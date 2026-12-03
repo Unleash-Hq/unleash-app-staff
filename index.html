@@ -110,6 +110,32 @@ section h3 span{font:500 12px/1 var(--mono);color:var(--muted);letter-spacing:.0
 .install{background:var(--panel);border:1px dashed var(--accent);border-radius:6px;padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px}
 .install p{margin:0;flex:1 1 240px}
 @media (max-width:480px){@media (prefers-reduced-motion:reduce){.tile{transition:none}}
+/* pages (toolbox pages inside the app) */
+.pg{display:grid;gap:14px}
+.pg .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.pg label{display:grid;gap:6px;font:600 13px/1.2 var(--body)}
+.pg input,.pg select,.pg textarea{width:100%;min-width:0;font:500 16px/1.3 var(--body);padding:11px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.pg textarea{min-height:88px;resize:vertical}
+.pg .check{display:flex;gap:10px;align-items:center;font-weight:500}
+.pg .check input{width:22px;height:22px;flex:none}
+.pg .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pg .primary{padding:12px 18px;font-size:15px}
+.flag{border:1px solid var(--warn);background:color-mix(in srgb,var(--warn) 10%,var(--panel));border-radius:6px;padding:10px 12px;font-size:13px}
+.flag b{color:var(--warn)}
+.ok{color:var(--accent);font-weight:600;min-height:1.4em;margin:0;font-size:14px}
+.pg table{width:100%;border-collapse:collapse;font-size:14px}
+.pg th,.pg td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.pg th{font:600 11px/1.2 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.pg .num{font-family:var(--mono);text-align:right}
+.pg .out{font:600 18px/1.3 var(--mono)}
+.sig{width:100%;max-width:420px;height:140px;border:1.5px dashed var(--line);border-radius:6px;background:#fff;touch-action:none}
+.mud{width:100%;height:auto;aspect-ratio:4/3;border:1.5px solid var(--line);border-radius:6px;background:#fff;touch-action:none}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{padding:8px 10px}
+.seg button.on{border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.pg h4{font:700 16px/1.1 var(--display);text-transform:uppercase;letter-spacing:.04em;margin:6px 0 0}
+.tile.blocked em{color:var(--warn)}
+@media print{body{padding:0}header,.userbar,#find,#home,#foot,.install,.banner,.acts,#detailx{display:none!important}.panel{border:0}}
 </style>
 </head>
 <body class="signin">
@@ -171,7 +197,7 @@ section h3 span{font:500 12px/1 var(--mono);color:var(--muted);letter-spacing:.0
 /* ---------- settings (filled in at publish time; see DEPLOY.md) ----------
    Empty base = the n8n workflows aren't switched on yet. The page then shows a clear
    "not switched on yet" message and makes no network calls. */
-const UNLEASH_APP_GATEWAY_BASE = "https://unleash.app.n8n.cloud/webhook/";
+const UNLEASH_APP_GATEWAY_BASE = "https://unleash.app.n8n.cloud/webhook/";   /* e.g. "https://unleash.app.n8n.cloud/webhook/" once Shane approves activation */
 const ROUTES = {
  "Unleash App: data and Simpro actions": "44604ad2-c2b4-4552-913f-77a8c71699e7",
  "Dashboard - Serve Quotes JSON": "dashboard/quotes",
@@ -195,7 +221,11 @@ const ROUTES = {
  "Dashboard - Serve Invoices JSON": "dashboard/invoices",
  "Dashboard - Retentions Snapshot": "dashboard/retentions",
  "Unleash App: expiries + Monday brief (Owner $)": "ef6629b0-9ff4-4ba1-b565-daad12bfc29c",
- "Unleash App: tool list from the Tools sheet": "fd9b9560-04dc-44bf-98a9-e3b22e12ec9a"
+ "Unleash App: tool list from the Tools sheet": "fd9b9560-04dc-44bf-98a9-e3b22e12ec9a",
+ "Unleash App: SWMS data (cost centres, scope, crew)": "e06c9514-ea5e-4ceb-bf53-6891972e2323",
+ "Unleash App: SWMS prepared by the office": "1586e5e9-c493-444f-acfa-bc55cbe08c81",
+ "Unleash - Weekly Check page (read + checklist)": "f45a0eaf-765d-4ba3-8f63-d425503c2038",
+ "Unleash App: ask Regs Safety": "c3653d88-38e7-4755-9817-1834d7e32e49"
 };             /* n8n workflow name -> webhook path (inactive workflows) */
 const AUTH_ROUTE = "Unleash App: logins, job search, alerts";
 const SECTIONS = [{"key": "quotes", "title": "Quotes", "status": "wired", "min_role": "office_only", "hub": "Unleash App - quoting", "members": 21, "blurb": "Quote Assistant, quote desk, photos, send and sign links", "routes": [{"what": "Search Simpro quotes", "wf": "Unleash App: data and Simpro actions"}, {"what": "Add quote to Simpro (validation gate runs first)", "wf": "Unleash App: data and Simpro actions"}, {"what": "Aerial photo", "wf": "Unleash App: data and Simpro actions"}, {"what": "Simpro quote photo folder", "wf": "Unleash App: data and Simpro actions"}, {"what": "Quote list (read)", "wf": "Dashboard - Serve Quotes JSON"}]}, {"key": "jobs", "title": "Jobs board", "status": "wired", "min_role": "field", "hub": "Unleash App - Dashboard", "members": 6, "blurb": "Open jobs, checklists and job hours", "routes": [{"what": "Find a job", "wf": "Unleash App: logins, job search, alerts"}, {"what": "Open jobs list (money stripped unless Owner)", "wf": "Dashboard - Serve Jobs JSON"}, {"what": "Job checklists / start dates", "wf": "Unleash App: job checklists"}, {"what": "Job hours ($ Owner only)", "wf": "Unleash App: job hours (and $ for Owner)"}]}, {"key": "pos", "title": "POs", "status": "wired", "min_role": "office", "hub": "Unleash App - POs", "members": 6, "blurb": "Create, send and track purchase orders", "routes": [{"what": "Create Simpro PO", "wf": "Unleash App: data and Simpro actions"}, {"what": "Mark PO sent to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Email PO to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Send PO in background", "wf": "Unleash App: send PO in background"}]}, {"key": "materials", "title": "Materials", "status": "wired", "min_role": "field", "hub": "Unleash App - materials", "members": 4, "blurb": "Quick and photo orders, crew order approvals", "routes": [{"what": "Crew order approvals (Office approves)", "wf": "Unleash App: crew order approvals"}, {"what": "Quick / photo order send", "wf": "Unleash App: background steps (keeps going if the phone locks)"}, {"what": "Catalogue (read)", "wf": "Dashboard - Serve Catalogue JSON"}]}, {"key": "suppliers", "title": "Suppliers", "status": "wired", "min_role": "office_only", "hub": "Unleash App - suppliers", "members": 5, "blurb": "Supplier invoices, receipts and statements", "routes": []}, {"key": "leads", "title": "Leads", "status": "wired", "min_role": "office_only", "hub": "Unleash App - leads", "members": 3, "blurb": "Leads board and lead sources", "routes": [{"what": "Leads board", "wf": "Unleash App: leads & quotes"}]}, {"key": "enquiries", "title": "Enquiries", "status": "coming-soon", "min_role": "office", "hub": "Unleash App - enquiries", "members": 0, "blurb": "New enquiries in one place", "routes": []}, {"key": "social", "title": "Social media", "status": "coming-soon", "min_role": "office_only", "hub": "Unleash App - social media", "members": 0, "blurb": "Facebook and Instagram posts and leads", "routes": []}, {"key": "staff", "title": "Staff", "status": "wired", "min_role": "office", "hub": "Unleash App - Staff", "members": 10, "blurb": "Leave, calendar, Toolbox Talks, team vote", "routes": [{"what": "Leave requests", "wf": "Unleash App: Leave requests (Simpro + Xero)"}, {"what": "Calendar add/remove", "wf": "Unleash App: calendar add/remove (Office)"}, {"what": "Toolbox Talk records", "wf": "Unleash App: Toolbox Talk records"}, {"what": "Team Vote", "wf": "Unleash App: Team Vote (best & worst play)"}, {"what": "One-on-ones (Owner)", "wf": "Unleash App: one-on-one notes (Owner only)"}]}, {"key": "dashboard", "title": "Dashboard", "status": "wired", "min_role": "office", "hub": "Unleash App - Dashboard", "members": 18, "blurb": "Schedules, roof tiling and live Simpro lists", "routes": [{"what": "Schedules / calendar", "wf": "Dashboard - Serve Schedules JSON"}, {"what": "Roof tiling (Owner + tiling subbie)", "wf": "Dashboard - Roof Tiling Snapshot"}, {"what": "Roof tiling page", "wf": "Unleash App: roof tiling dashboard (read-only)"}]}, {"key": "finance", "title": "Finance", "status": "wired", "min_role": "owner", "hub": "Unleash App - Xero/finance", "members": 7, "blurb": "Invoices, retentions, Business $$", "routes": [{"what": "Invoices (read)", "wf": "Dashboard - Serve Invoices JSON"}, {"what": "Retentions", "wf": "Dashboard - Retentions Snapshot"}, {"what": "Expiries + Monday brief", "wf": "Unleash App: expiries + Monday brief (Owner $)"}]}];            /* from section-map.json */
@@ -212,6 +242,7 @@ const store = {
 };
 const PREVIEW = (/#preview=(\w+)/.exec(location.hash) || [])[1] || "";
 const PREVIEW_ROLE = (/[#&]role=(\w+)/.exec(location.hash) || [])[1] || "owner";
+const PREVIEW_PAGE = (/[#&]p=(\w+)/.exec(location.hash) || [])[1] || "";
 const gatewayOn = () => !!UNLEASH_APP_GATEWAY_BASE && !PREVIEW;
 let session = PREVIEW ? null : store.get(SESSION_KEY);
 
@@ -259,11 +290,15 @@ $("lock").addEventListener("submit", async e => {
 });
 
 function signOut(msg){
+  const tok = session && session.t;
   store.del(SESSION_KEY); session = null;
   ["home","detail","find","foot","userbar","install"].forEach(id => $(id).hidden = true);
   document.body.classList.add("signin");
   $("lock").hidden = false; $("name").value = ""; $("pin").value = "";
   $("err").textContent = msg || "";
+  if (gatewayOn() && tok && tok !== "preview"){
+    call(AUTH_ROUTE, {op:"logout", t:tok}).catch(() => {});
+  }
 }
 $("signout").addEventListener("click", () => signOut(""));
 
@@ -293,7 +328,7 @@ function showHome(){
       const soon = t.status === "coming-soon";
       return `<button type="button" class="tile r-${t.min_role}${soon ? " soon" : ""}" data-k="${t.key}"><b>${esc(t.title)}</b><small>${esc(t.blurb)}</small><em>${soon ? "Coming soon" : (gatewayOn() ? "Open" : "Not switched on yet")}</em></button>`;
     }).join("")}</div></section>`;
-  }).join("");
+  }).join("") + pageTiles(s);
   $("me").textContent = s.name;
   $("tierpill").textContent = (s.role && /operations|subbie/i.test(s.role)) ? s.role : tier.n;
   $("tierpill").className = "pill " + tier.k;
@@ -307,6 +342,7 @@ function showHome(){
 
 /* ---------- a tile: what it's wired to, and its state ---------- */
 $("home").addEventListener("click", e => {
+  const pb = e.target.closest("button[data-p]"); if (pb){ openPage(pb.dataset.p); return; }
   const b = e.target.closest("button[data-k]"); if (!b) return;
   const t = SECTIONS.find(x => x.key === b.dataset.k); if (!t) return;
   const soon = t.status === "coming-soon";
@@ -338,6 +374,728 @@ $("find").addEventListener("submit", async e => {
   }
 });
 
+/* ---------- toolbox pages (built 4 Dec 2026; every workflow behind them is switched off) ---------- */
+const RT = {
+  bg: "Unleash App: background steps (keeps going if the phone locks)",
+  orders: "Unleash App: crew order approvals",
+  swmsData: "Unleash App: SWMS data (cost centres, scope, crew)",
+  swms: "Unleash App: SWMS prepared by the office",
+  leave: "Unleash App: Leave requests (Simpro + Xero)",
+  talk: "Unleash App: Toolbox Talk records",
+  oneonone: "Unleash App: one-on-one notes (Owner only)",
+  vote: "Unleash App: Team Vote (best & worst play)",
+  weekly: "Unleash - Weekly Check page (read + checklist)",
+  regs: "Unleash App: ask Regs Safety"
+};
+/* Steps that reach Simpro, Xero, email or Google stay off in the page itself until Shane says yes.
+   To allow one later, add "route|op" (or "route|*") to SEND_OK. Empty on purpose. */
+const SEND_OK = [];
+const GATED = {
+  [RT.bg + "|*"]: "this sends to Simpro and emails the office or supplier",
+  [RT.leave + "|*"]: "leave uses Google Sheets, email, Simpro and Xero",
+  [RT.talk + "|save"]: "saving the finished talk emails it and writes to Google Drive and Sheets",
+  [RT.vote + "|*"]: "Team Vote needs the Google Sheets login connected",
+  [RT.swmsData + "|get"]: "this reads the saved SWMS from Simpro"
+};
+class Gated extends Error {}
+function gateReason(route, op){
+  const a = route + "|" + op, b = route + "|*";
+  if (SEND_OK.includes(a) || SEND_OK.includes(b)) return "";
+  return GATED[a] || GATED[b] || "";
+}
+async function api(route, fields){
+  const why = gateReason(route, fields.op || "");
+  if (why) throw new Gated(why);
+  const r = await call(route, Object.assign({}, fields, {t: session.t}));
+  if (r && r.err === "login"){ signOut("You've been signed out. Sign in again to carry on."); throw new Error("login"); }
+  return r;
+}
+function errText(e){
+  if (e instanceof Gated) return "Off until Shane says yes: " + e.message + ". Your entry is kept on this phone.";
+  if (e instanceof Off) return "Not switched on yet. Your entry is kept on this phone.";
+  if (e && e.message === "login") return "";
+  return "Couldn't reach the server. Your entry is kept on this phone.";
+}
+const unwrap = v => { if (typeof v === "string"){ try{ return JSON.parse(v); }catch(e){ return v; } } return v; };
+const today = () => new Date().toLocaleDateString("en-CA");
+const slug = s => String(s || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30);
+const rid = () => (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).slice(0, 14);
+const lvl = () => (session && session.level) || 1;
+const dkey = p => "unleash-app-draft:" + p + ":" + slug(session && session.name);
+const RAD = d => d * Math.PI / 180;
+const f2 = n => (Math.round(n * 100) / 100).toFixed(2);
+
+/* form helpers */
+function fld(f){
+  const id = "f_" + f.id, ph = esc(f.ph || "");
+  if (f.type === "check") return `<label class="check"><input type="checkbox" id="${id}"> ${esc(f.label)}</label>`;
+  if (f.type === "select") return `<label>${esc(f.label)}<select id="${id}">${f.opts.map(o => `<option>${esc(o)}</option>`).join("")}</select></label>`;
+  if (f.type === "area") return `<label>${esc(f.label)}<textarea id="${id}" placeholder="${ph}"></textarea></label>`;
+  if (f.type === "file") return `<label>${esc(f.label)}<input id="${id}" type="file" accept="image/*" multiple></label>`;
+  const num = f.type === "number";
+  return `<label>${esc(f.label)}<input id="${id}" type="${f.type || "text"}"${num ? ` inputmode="decimal" step="${f.step || "any"}" min="0"` : ""} placeholder="${ph}" value="${esc(f.val ?? "")}" autocomplete="off"></label>`;
+}
+const grid = fs => `<div class="row2">${fs.map(fld).join("")}</div>`;
+function readForm(fs){
+  const o = {};
+  fs.forEach(f => { const el = $("f_" + f.id); if (!el) return;
+    if (f.type === "check") o[f.id] = el.checked;
+    else if (f.type === "file") o[f.id] = Array.from(el.files || []).map(x => x.name);
+    else o[f.id] = el.value.trim(); });
+  return o;
+}
+function fillForm(fs, o){
+  if (!o) return;
+  fs.forEach(f => { const el = $("f_" + f.id); if (!el || !(f.id in o) || f.type === "file") return;
+    if (f.type === "check") el.checked = !!o[f.id]; else el.value = o[f.id]; });
+}
+function say(id, text){ const el = $(id); if (el) el.textContent = text; }
+function flagBox(text){ return text ? `<p class="flag"><b>Off for now.</b> ${esc(text)}</p>` : ""; }
+
+/* signature pad */
+function sigPad(cv){
+  const ctx = cv.getContext("2d"); let down = false, used = false;
+  const r0 = cv.getBoundingClientRect(); cv.width = Math.max(300, Math.round(r0.width)); cv.height = Math.max(100, Math.round(r0.height));
+  ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.strokeStyle = "#111";
+  const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; };
+  cv.addEventListener("pointerdown", e => { down = used = true; cv.setPointerCapture(e.pointerId); const [x, y] = pt(e); ctx.beginPath(); ctx.moveTo(x, y); });
+  cv.addEventListener("pointermove", e => { if (!down) return; const [x, y] = pt(e); ctx.lineTo(x, y); ctx.stroke(); });
+  ["pointerup", "pointercancel"].forEach(t => cv.addEventListener(t, () => { down = false; }));
+  return { clear(){ ctx.clearRect(0, 0, cv.width, cv.height); used = false; }, data(){ return used ? cv.toDataURL("image/png") : ""; }, used: () => used };
+}
+
+/* simple "fill in, keep a draft, send when allowed" page */
+function formPage(p, o){
+  const fs = o.fields;
+  const html = `<div class="pg">${o.intro ? `<p class="note">${esc(o.intro)}</p>` : ""}
+    ${grid(fs.filter(f => f.type !== "area" && f.type !== "check" && f.type !== "file"))}
+    ${fs.filter(f => f.type === "check").length ? `<div class="row2">${fs.filter(f => f.type === "check").map(fld).join("")}</div>` : ""}
+    ${fs.filter(f => f.type === "area" || f.type === "file").map(fld).join("")}
+    ${o.extra || ""}
+    ${o.sign ? `<label>Signature<canvas class="sig" id="sigpad"></canvas></label><div class="acts"><button class="ghost" type="button" id="sigclear">Clear signature</button></div>` : ""}
+    ${flagBox(gateReason(o.route, o.op) ? (o.flag || gateReason(o.route, o.op)) : "")}
+    <div class="acts"><button class="ghost" type="button" id="pgdraft">Save on this phone</button>
+      <button class="primary" type="button" id="pgsend">${esc(o.sendLabel || "Send")}</button></div>
+    <p class="ok" id="pgmsg" role="status"></p></div>`;
+  return { html, init(){
+    fillForm(fs, Object.assign({}, o.defaults || {}, store.get(dkey(p.key)) || {}));
+    const pad = o.sign ? sigPad($("sigpad")) : null;
+    if (pad) $("sigclear").addEventListener("click", () => pad.clear());
+    if (o.init) o.init();
+    const keep = () => { const v = readForm(fs); if (o.collect) Object.assign(v, o.collect()); store.set(dkey(p.key), v); return v; };
+    $("pgdraft").addEventListener("click", () => { keep(); say("pgmsg", "Saved on this phone."); });
+    $("pgsend").addEventListener("click", async () => {
+      const v = keep();
+      const miss = (o.required || []).filter(k => !v[k]);
+      if (miss.length){ say("pgmsg", "Fill in: " + miss.map(k => (fs.find(f => f.id === k) || {label:k}).label).join(", ")); return; }
+      if (pad && o.sign === "required" && !pad.used()){ say("pgmsg", "Add a signature first."); return; }
+      say("pgmsg", "Sending…");
+      try{ await api(o.route, Object.assign({op: o.op, id: rid(), steps: JSON.stringify([{kind: o.op, data: v, sig: pad ? pad.data() : ""}])}));
+        store.del(dkey(p.key)); say("pgmsg", "Sent."); }
+      catch(e){ say("pgmsg", errText(e)); }
+    });
+  }};
+}
+
+
+/* ---------- Compliance watch + Ask Regs Safety (Regs Safety bot feeds these; report-only) ---------- */
+/* Swappable feed: Regs Safety fills this list (or the "regs:watch" list the workflow reads). Never invent items here.
+   Each item: {code, clause, source_url, effective, changed, checked}. Empty = "None flagged yet". */
+const COMPLIANCE_WATCH = [];
+const safeUrl = u => /^https:\/\/[^\s"'<>]+$/i.test(String(u || "")) ? String(u) : "";
+const linkTo = (u, label) => safeUrl(u) ? `<a href="${esc(safeUrl(u))}" target="_blank" rel="noopener noreferrer">${esc(label || "Source")}</a>` : "";
+function watchPanel(){
+  return `<div class="flag" style="border-color:var(--line);background:var(--bg)" id="cwatch"><b style="color:var(--ink)">Compliance watch</b>
+    <p class="note">Victorian rules we watch: BPC, VBA and the NCC / Plumbing Code of Australia. Kept up to date by the Regs Safety bot. Report only: it does not change how we work until the office says so.</p>
+    <div id="cwbody"><p class="note">None flagged yet.</p></div></div>`;
+}
+function watchRows(items){
+  const rows = (Array.isArray(items) ? items : []).filter(x => x && typeof x === "object" && (x.code || x.clause));
+  $("cwbody").innerHTML = rows.length
+    ? `<table><thead><tr><th>Code and clause</th><th>What changed</th><th>Effective</th><th>Last checked</th><th>Source</th></tr></thead><tbody>${rows.map(x => `<tr><td>${esc(x.code || "")} ${esc(x.clause || "")}</td><td>${esc(x.changed || "")}</td><td>${esc(x.effective || "")}</td><td>${esc(x.checked || "")}</td><td>${linkTo(x.source_url) || "<span class=\"note\">No source link</span>"}</td></tr>`).join("")}</tbody></table>`
+    : `<p class="note">None flagged yet.</p>`;
+}
+async function watchInit(){
+  if (!$("cwbody")) return;
+  watchRows(COMPLIANCE_WATCH);
+  if (!gatewayOn()) return;
+  try{ const r = await api(RT.regs, {op:"watch"}); if (r && Array.isArray(r.items) && r.items.length) watchRows(r.items); }catch(e){ /* keep the page list */ }
+}
+function qaCard(q){
+  const done = q.status === "answered";
+  const verified = done && q.verified === "yes" && !!safeUrl(q.source_url);
+  const ref = safeUrl(q.reference);
+  return `<div class="flag" style="border-color:var(--line);background:var(--bg)"><p class="meta">${esc((q.asked || "").slice(0, 10))} · ${esc(q.who || "")} · ${esc(q.task || "")}</p>
+    <p><b>${esc(q.question || "")}</b></p>
+    ${done ? `<p><span class="pill ${verified ? "field" : "owner"}" style="${verified ? "" : "background:var(--warn);color:#fff"}">${verified ? "Verified" : "Unverified"}</span></p>
+      <p><b>Code cited:</b> ${q.code || q.clause ? esc((q.code || "") + " " + (q.clause || "")) : "none given"}</p>
+      <p><b>Source:</b> ${linkTo(q.source_url) || "no official source"}</p>
+      <p><b>Why we do it this way:</b> ${esc(q.why || "not given")}</p>
+      ${ref ? `<p><b>Compliance reference:</b> ${linkTo(ref, "Open reference")}${/\.(png|jpe?g|webp)(\?|$)/i.test(ref) ? `<br><img src="${esc(ref)}" alt="Compliance reference" style="max-width:100%;border:1px solid var(--line);border-radius:4px" referrerpolicy="no-referrer">` : ""}</p>` : (q.reference ? `<p><b>Compliance reference:</b> ${esc(q.reference)}</p>` : "")}
+      ${verified ? "" : `<p class="note">No official source has been confirmed for this answer. Check the code itself before relying on it.</p>`}`
+    : `<p><b>Waiting for Regs Safety</b></p>`}</div>`;
+}
+function regsPage(p){
+  const fs = [{id:"who", label:"Your name", val: session.name || ""}, {id:"task", label:"Job or task", ph:"e.g. Re-sheeting a roof at 12 Smith St"}, {id:"question", label:"Your regulation question", type:"area", ph:"Ask it plainly, e.g. Do I need edge protection on a 22.5° pitch?"}];
+  return {html:`<div class="pg"><p class="note">Ask about a Victorian plumbing or building rule (BPC, VBA, NCC / Plumbing Code of Australia). Regs Safety answers with the code and clause and a link to the official source. If there is no official source, the answer says <b>Unverified</b>. Nothing is ever guessed.</p>
+    <div class="row2"><label>Your name<input id="f_who" value="${esc(session.name || "")}" readonly></label></div>
+    <div class="row2">${fld(fs[1])}</div>${fld(fs[2])}
+    <div class="acts"><button class="ghost" type="button" id="pgdraft">Save on this phone</button><button class="primary" type="button" id="pgsend">Ask Regs Safety</button><button class="ghost" type="button" id="qaload">Refresh past Q&amp;A</button></div>
+    <p class="ok" id="pgmsg" role="status"></p>
+    <h4>Past questions and answers</h4><div id="qalist"><p class="note">Press Refresh to load past Q&amp;A.</p></div></div>`,
+  init(){
+    fillForm(fs, store.get(dkey(p.key)));
+    const load = async () => {
+      try{ const r = await api(RT.regs, {op:"list"}); const items = r && Array.isArray(r.items) ? r.items : [];
+        $("qalist").innerHTML = items.length ? items.map(qaCard).join("") : `<p class="note">No questions yet.</p>`; }
+      catch(e){ $("qalist").innerHTML = `<p class="note">${esc(errText(e) || "Couldn't load.")}</p>`; }
+    };
+    $("qaload").addEventListener("click", load);
+    $("pgdraft").addEventListener("click", () => { store.set(dkey(p.key), {task: $("f_task").value, question: $("f_question").value}); say("pgmsg", "Saved on this phone."); });
+    $("pgsend").addEventListener("click", async () => {
+      const task = $("f_task").value.trim(), question = $("f_question").value.trim();
+      store.set(dkey(p.key), {task, question});
+      if (!task || question.length < 5){ say("pgmsg", "Add the job or task and your question."); return; }
+      say("pgmsg", "Sending…");
+      try{ const r = await api(RT.regs, {op:"ask", task, question});
+        if (r && r.ok){ store.del(dkey(p.key)); $("f_task").value = ""; $("f_question").value = ""; say("pgmsg", "Sent. Waiting for Regs Safety."); load(); }
+        else say("pgmsg", "Couldn't send. Check the job and question and try again."); }
+      catch(e){ say("pgmsg", errText(e)); }
+    });
+    if (gatewayOn()) load();
+  }};
+}
+
+/* ---------- pages ---------- */
+const JOBQ = {id:"job", label:"Job number or address", ph:"e.g. 1234 or 12 Smith St"};
+const PAGES = [
+  {key:"site_diary", title:"Site diary", group:"onsite", min_role:"field", blurb:"Daily notes, crew, weather and photos", gate:RT.bg,
+   render: p => formPage(p, {route:RT.bg, op:"diary", sendLabel:"Send to the office", required:["job","done"],
+     intro:"One entry per job per day. It goes on the Simpro job and the office gets a copy.",
+     defaults:{date: today()},
+     fields:[JOBQ, {id:"date", label:"Date", type:"date"}, {id:"weather", label:"Weather", type:"select", opts:["Fine","Hot","Windy","Rain, kept working","Rain, stopped work"]},
+       {id:"crew", label:"Who was on site"}, {id:"hours", label:"Hours on site", type:"number"},
+       {id:"status", label:"Job status", type:"select", opts:["No change","Ready to sign off","Waiting on materials","Waiting on customer","Weather delay"]},
+       {id:"done", label:"Work done today", type:"area"}, {id:"issues", label:"Delays, problems or variations", type:"area"}, {id:"photos", label:"Photos", type:"file"}]})},
+  {key:"job_signoff", title:"Job sign-off", group:"onsite", min_role:"field", blurb:"End-of-job checklist, photos and status", gate:RT.bg,
+   render: p => formPage(p, {route:RT.bg, op:"signoff", sendLabel:"Sign off the job", required:["job"], sign:"required",
+     intro:"One sign-off per job. Photos go to the Simpro job and Shane and Nick get a sign-off task.",
+     fields:[JOBQ, {id:"status", label:"Change job status to", type:"select", opts:["Leave as is","Completed","Ready to invoice"]},
+       {id:"c_work", label:"All work finished", type:"check"}, {id:"c_clean", label:"Site clean, rubbish gone", type:"check"},
+       {id:"c_test", label:"Water / flow tested", type:"check"}, {id:"c_photos", label:"Before and after photos taken", type:"check"},
+       {id:"c_walk", label:"Customer walk-through done", type:"check"}, {id:"c_left", label:"Leftover materials noted", type:"check"},
+       {id:"notes", label:"Notes for the office", type:"area"}, {id:"photos", label:"Photos", type:"file"}]})},
+  {key:"swms", title:"SWMS", group:"onsite", min_role:"field", subbie:true, blurb:"Sign on to the job's SWMS each day", render: swmsPage},
+  {key:"site_measure", title:"Site measure", group:"onsite", min_role:"field", blurb:"Gutter runs, roof type, pitch and photos", gate:RT.bg, render: measurePage},
+  {key:"mud_map", title:"Mud map", group:"onsite", min_role:"field", blurb:"Draw the roof plan: gutters, ridges, hips, valleys", render: mudPage},
+  {key:"quick_order", title:"Quick order", group:"orders", min_role:"field", blurb:"Order materials for a job; the office approves", render: quickOrderPage},
+  {key:"material_order", title:"Material order", group:"orders", min_role:"office", blurb:"Approve crew orders, roof materials orders", render: materialOrderPage},
+  {key:"roof_guide", title:"Roofing guide", group:"roofing", min_role:"field", blurb:"How we measure and draw roofs", render: guidePage},
+  {key:"roof_calc", title:"Roofing calculator", group:"roofing", min_role:"field", blurb:"Sheet lengths, sheets, hips and area", render: calcPage},
+  {key:"ask_regs", title:"Ask Regs Safety", group:"guides", min_role:"field", blurb:"Ask a BPC, VBA or NCC question; see past answers", render: regsPage},
+  {key:"leaves", title:"Leave", group:"team", min_role:"field", blurb:"Ask for leave and see your requests", gate:RT.leave, render: leavePage},
+  {key:"toolbox_talk", title:"Toolbox talk", group:"team", min_role:"field", blurb:"Sign on to this week's talk", render: talkPage},
+  {key:"my_review", title:"My review", group:"team", min_role:"field", blurb:"Your own notes before a one-on-one", render: p => reviewPage(p, true)},
+  {key:"one_on_ones", title:"One-on-ones", group:"team", min_role:"owner", blurb:"Notes for each staff member", render: p => reviewPage(p, false)},
+  {key:"team_vote", title:"Team vote", group:"team", min_role:"field", blurb:"Nominate and vote: best and worst play", gate:RT.vote, render: votePage},
+  {key:"team_score", title:"Team score", group:"team", min_role:"field", blurb:"Points board and round results", gate:RT.vote, render: scorePage},
+  {key:"managers_meeting", title:"Manager's meeting", group:"team", min_role:"office", blurb:"Weekly check: what was missed and who fixes it", render: meetingPage},
+  {key:"quote_desk", title:"Quote desk", group:"later", min_role:"office_only", status:"later", blurb:"Later: needs more work"},
+  {key:"lead_quotes", title:"Quotes in lead tracker", group:"later", min_role:"office_only", status:"later", blurb:"Later: needs more work"}
+];
+const PAGE_GROUPS = [
+  {key:"onsite", title:"On site"}, {key:"orders", title:"Orders"}, {key:"roofing", title:"Roofing"}, {key:"guides", title:"Guides & SOPs"},
+  {key:"team", title:"Team"}, {key:"later", title:"Coming later"}
+];
+function canSeePage(p, s){
+  const role = (s.role || "").toLowerCase();
+  if (role === "subbie") return !!p.subbie;
+  return canSee({key:p.key, min_role:p.min_role}, s);
+}
+function pageTiles(s){
+  return PAGE_GROUPS.map(g => {
+    const items = PAGES.filter(p => p.group === g.key && canSeePage(p, s));
+    if (!items.length) return "";
+    return `<section><h3>${esc(g.title)} <span>${items.length}</span></h3><div class="grid">${items.map(p => {
+      const soon = p.status === "later" || p.status === "ask";
+      const gated = p.gate && gateReason(p.gate, "*") ? " blocked" : "";
+      const em = p.status === "later" ? "Later" : p.status === "ask" ? "Waiting on Shane" : gated ? "Sending off for now" : (gatewayOn() ? "Open" : "Not switched on yet");
+      return `<button type="button" class="tile r-${p.min_role}${soon ? " soon" : ""}${gated}" data-p="${p.key}"><b>${esc(p.title)}</b><small>${esc(p.blurb)}</small><em>${esc(em)}</em></button>`;
+    }).join("")}</div></section>`;
+  }).join("");
+}
+function openPage(key){
+  const p = PAGES.find(x => x.key === key); if (!p || !session || !canSeePage(p, session)) return;
+  const v = p.render ? p.render(p) : {html:`<div class="pg"><p class="note">${esc(p.blurb)}</p></div>`, init(){}};
+  $("detail").innerHTML = `<h3>${esc(p.title)}</h3>${gatewayOn() || PREVIEW ? "" : `<p class="note"><b>Not switched on yet.</b> You can fill this in; it stays on this phone.</p>`}
+    ${v.html}<div><button class="ghost" type="button" id="detailx">Close</button></div>`;
+  const hadFind = !$("find").hidden;
+  $("home").hidden = true; $("find").hidden = true; $("detail").hidden = false;   /* a page fills the screen; Close goes back */
+  $("detailx").textContent = "Back to the app";
+  $("detailx").addEventListener("click", () => { $("detail").hidden = true; $("home").hidden = false; $("find").hidden = !hadFind; window.scrollTo(0, 0); });
+  window.scrollTo(0, 0);
+  v.init();
+}
+
+/* ---------- Site measure ---------- */
+function measurePage(p){
+  const fs = [JOBQ, {id:"roof", label:"Roof type", type:"select", opts:["Tile","Metal: corrugated","Metal: Trimdek / Klip-Lok","Other"]},
+    {id:"pitch", label:"Pitch (degrees)", type:"number", val:"22.5"}, {id:"storeys", label:"Storeys", type:"select", opts:["Single","Double","Three or more"]},
+    {id:"dps", label:"Downpipes", type:"number"}, {id:"access", label:"Access / parking"},
+    {id:"notes", label:"Notes", type:"area"}, {id:"photos", label:"Photos", type:"file"}];
+  const rows = () => Array.from(document.querySelectorAll("#runs tr[data-r]")).map(tr => ({name: tr.querySelector(".rn").value.trim(), m: Number(tr.querySelector(".rm").value) || 0}));
+  const rowHtml = (r = {name:"", m:""}) => `<tr data-r><td><input class="rn" value="${esc(r.name)}" placeholder="e.g. Front"></td><td><input class="rm" type="number" inputmode="decimal" step="any" min="0" value="${esc(r.m)}"></td><td><button class="ghost rx" type="button" aria-label="Remove run">✕</button></td></tr>`;
+  const total = () => { const t = rows().reduce((a, r) => a + r.m, 0); say("mtotal", `${f2(t)} m of gutter · order about ${f2(t * 1.1)} m with 10% extra`); };
+  const extra = `<h4>Gutter runs</h4><table><thead><tr><th>Run</th><th>Length (m)</th><th></th></tr></thead><tbody id="runs"></tbody></table>
+    <div class="acts"><button class="ghost" type="button" id="addrun">Add a run</button></div><p class="out" id="mtotal"></p>`;
+  const v = formPage(p, {route:RT.bg, op:"measure", fields:fs, extra, sendLabel:"Send to the office", required:["job"],
+    intro:"Measures go to sales with the photos and are saved on the Simpro job.",
+    collect: () => ({runs: rows()}),
+    init(){
+      const d = store.get(dkey(p.key)) || {};
+      (d.runs && d.runs.length ? d.runs : [{name:"",m:""}]).forEach(r => $("runs").insertAdjacentHTML("beforeend", rowHtml(r)));
+      $("addrun").addEventListener("click", () => { $("runs").insertAdjacentHTML("beforeend", rowHtml()); });
+      $("runs").addEventListener("input", total);
+      $("runs").addEventListener("click", e => { if (e.target.closest(".rx")){ e.target.closest("tr").remove(); total(); } });
+      total();
+    }});
+  return v;
+}
+
+/* ---------- Mud map: draw on a plan, lengths typed in, true lengths from pitch ---------- */
+const MUD_KINDS = {gutter:{c:"#1f6fb2", n:"Gutter"}, ridge:{c:"#c0392b", n:"Ridge"}, hip:{c:"#d68910", n:"Hip"}, valley:{c:"#1e8449", n:"Valley"}, sheet:{c:"#7d3c98", n:"Sheet run"}};
+function trueLen(kind, plan, pitch){
+  const t = Math.tan(RAD(pitch));
+  if (kind === "hip" || kind === "valley") return plan * Math.sqrt(1 + t * t / 2);   /* equal pitch both sides */
+  if (kind === "sheet") return plan / Math.cos(RAD(pitch));                        /* plan run gutter to ridge */
+  return plan;
+}
+function mudPage(p){
+  const html = `<div class="pg"><p class="note">Draw every ridge, hip and valley like a proper roof plan, and every gutter run. Drag to draw a line, then type its length on the plan. Pitch is 22.5° unless you change it.</p>
+    <div class="row2"><label>Job number or address<input id="mjob" autocomplete="off"></label><label>Pitch (degrees)<input id="mpitch" type="number" inputmode="decimal" step="any" value="22.5"></label>
+      <label>Trace over a photo or aerial (optional)<input id="mbg" type="file" accept="image/*"></label></div>
+    <div class="seg" id="mkinds">${Object.entries(MUD_KINDS).map(([k, v], i) => `<button type="button" class="ghost${i ? "" : " on"}" data-k="${k}" style="border-left:5px solid ${v.c}">${v.n}</button>`).join("")}</div>
+    <canvas class="mud" id="mud" width="800" height="600"></canvas>
+    <div class="acts"><button class="ghost" type="button" id="mundo">Undo</button><button class="ghost" type="button" id="mclear">Clear</button>
+      <button class="ghost" type="button" id="msave">Save on this phone</button><button class="ghost" type="button" id="mpng">Download picture</button></div>
+    <table><thead><tr><th>#</th><th>Line</th><th>Plan length (m)</th><th class="num">True length (m)</th></tr></thead><tbody id="mlist"></tbody></table>
+    <p class="out" id="mtot"></p>
+    ${flagBox("Attaching the plan to the Simpro job needs Simpro switched on and Shane's yes. For now, download the picture or keep it on this phone.")}
+    <p class="ok" id="mmsg" role="status"></p></div>`;
+  return {html, init(){
+    const cv = $("mud"), ctx = cv.getContext("2d");
+    let kind = "gutter", segs = [], drag = null, bg = null;
+    const d = store.get(dkey(p.key)); if (d){ segs = d.segs || []; $("mjob").value = d.job || ""; $("mpitch").value = d.pitch || "22.5"; }
+    const pitch = () => Number($("mpitch").value) || 22.5;
+    const pt = e => { const r = cv.getBoundingClientRect(); return [Math.round((e.clientX - r.left) * cv.width / r.width), Math.round((e.clientY - r.top) * cv.height / r.height)]; };
+    const snap = ([x, y]) => { for (const s of segs) for (const q of [[s.x1, s.y1], [s.x2, s.y2]]) if (Math.hypot(q[0] - x, q[1] - y) < 16) return q; return [x, y]; };
+    function draw(){
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height);
+      if (bg){ ctx.globalAlpha = .45; const s = Math.min(cv.width / bg.width, cv.height / bg.height); ctx.drawImage(bg, (cv.width - bg.width * s) / 2, (cv.height - bg.height * s) / 2, bg.width * s, bg.height * s); ctx.globalAlpha = 1; }
+      const all = drag ? segs.concat([drag]) : segs;
+      all.forEach((s, i) => {
+        ctx.strokeStyle = MUD_KINDS[s.k].c; ctx.lineWidth = s.k === "gutter" ? 6 : 4; ctx.setLineDash(s.k === "sheet" ? [10, 8] : []);
+        ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke(); ctx.setLineDash([]);
+        const mx = (s.x1 + s.x2) / 2, my = (s.y1 + s.y2) / 2, label = `${i + 1}${s.m ? ": " + f2(trueLen(s.k, Number(s.m), pitch())) + " m" : ""}`;
+        ctx.font = "600 16px IBM Plex Sans, sans-serif"; const w = ctx.measureText(label).width + 8;
+        ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.fillRect(mx - w / 2, my - 11, w, 22); ctx.fillStyle = "#111"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(label, mx, my);
+      });
+    }
+    function list(){
+      $("mlist").innerHTML = segs.map((s, i) => `<tr><td>${i + 1}</td><td>${MUD_KINDS[s.k].n}</td><td><input data-i="${i}" type="number" inputmode="decimal" step="any" min="0" value="${esc(s.m || "")}"></td><td class="num">${s.m ? f2(trueLen(s.k, Number(s.m), pitch())) : "–"}</td></tr>`).join("");
+      const tot = {}; segs.forEach(s => { if (s.m) tot[s.k] = (tot[s.k] || 0) + trueLen(s.k, Number(s.m), pitch()); });
+      say("mtot", Object.keys(tot).length ? Object.entries(tot).map(([k, v]) => `${MUD_KINDS[k].n}: ${f2(v)} m`).join(" · ") : "No lengths yet.");
+      draw();
+    }
+    cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); const [x, y] = snap(pt(e)); drag = {k:kind, x1:x, y1:y, x2:x, y2:y, m:""}; });
+    cv.addEventListener("pointermove", e => { if (!drag) return; [drag.x2, drag.y2] = snap(pt(e)); draw(); });
+    cv.addEventListener("pointerup", () => { if (drag && Math.hypot(drag.x2 - drag.x1, drag.y2 - drag.y1) > 12) segs.push(drag); drag = null; list(); });
+    $("mkinds").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (!b) return; kind = b.dataset.k; document.querySelectorAll("#mkinds button").forEach(x => x.classList.toggle("on", x === b)); });
+    $("mlist").addEventListener("change", e => { const i = e.target.dataset.i; if (i == null) return; segs[i].m = e.target.value; list(); });
+    $("mpitch").addEventListener("input", list);
+    $("mundo").addEventListener("click", () => { segs.pop(); list(); });
+    $("mclear").addEventListener("click", () => { if (segs.length && !confirm("Clear the whole plan?")) return; segs = []; list(); });
+    $("msave").addEventListener("click", () => { store.set(dkey(p.key), {job:$("mjob").value.trim(), pitch:$("mpitch").value, segs}); say("mmsg", "Saved on this phone."); });
+    $("mpng").addEventListener("click", () => { const a = document.createElement("a"); a.download = "mud-map-" + (slug($("mjob").value) || today()) + ".png"; a.href = cv.toDataURL("image/png"); a.click(); });
+    $("mbg").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; const img = new Image(); img.onload = () => { bg = img; draw(); }; img.src = URL.createObjectURL(f); });
+    list();
+  }};
+}
+
+/* ---------- Roofing calculator and guide ---------- */
+function calcPage(){
+  const html = `<div class="pg"><p class="note">For one roof face. Measure on plan (flat, from above); the calculator works out the true lengths from the pitch.</p>
+    <div class="row2"><label>Pitch (degrees)<input id="cp" type="number" inputmode="decimal" step="any" value="22.5"></label>
+      <label>Plan run, gutter to ridge (m)<input id="cr" type="number" inputmode="decimal" step="any" min="0"></label>
+      <label>Face length along the gutter (m)<input id="cl" type="number" inputmode="decimal" step="any" min="0"></label>
+      <label>Sheet cover width (mm)<input id="cw" type="number" inputmode="decimal" step="any" value="762"></label>
+      <label>Overhang into gutter (mm)<input id="co" type="number" inputmode="decimal" step="any" value="50"></label>
+      <label>Plan length of hips / valleys (m)<input id="ch" type="number" inputmode="decimal" step="any" min="0"></label></div>
+    <table><tbody id="cout"></tbody></table><p class="note">Hip and valley lengths assume the same pitch on both sides. Check anything unusual on site.</p>${watchPanel()}</div>`;
+  return {html, init(){
+    const n = id => Number($(id).value) || 0;
+    function run(){
+      const p = n("cp") || 22.5, c = Math.cos(RAD(p)), t = Math.tan(RAD(p));
+      const sheet = n("cr") / c + n("co") / 1000, sheets = n("cw") ? Math.ceil(n("cl") * 1000 / n("cw")) : 0;
+      const area = n("cl") * n("cr") / c, hip = n("ch") * Math.sqrt(1 + t * t / 2), rise = n("cr") * t;
+      const rows = [["Sheet length (gutter to ridge)", sheet ? f2(sheet) + " m" : "–"], ["Sheets for this face", sheets || "–"],
+        ["Roof area of this face", area ? f2(area) + " m²" : "–"], ["Rise (gutter to ridge height)", rise ? f2(rise) + " m" : "–"],
+        ["True hip / valley length", hip ? f2(hip) + " m" : "–"], ["Slope factor (true ÷ plan)", f2(1 / c)], ["Hip / valley factor", f2(Math.sqrt(1 + t * t / 2))]];
+      $("cout").innerHTML = rows.map(r => `<tr><td>${esc(r[0])}</td><td class="num out">${esc(r[1])}</td></tr>`).join("");
+    }
+    document.querySelectorAll("#detail input").forEach(i => i.addEventListener("input", run)); run(); watchInit();
+  }};
+}
+function guidePage(){
+  const rows = [10, 15, 20, 22.5, 25, 30, 35].map(p => { const c = Math.cos(RAD(p)), t = Math.tan(RAD(p));
+    return `<tr><td class="num">${p}°</td><td class="num">${f2(1 / c)}</td><td class="num">${f2(Math.sqrt(1 + t * t / 2))}</td></tr>`; }).join("");
+  return {html:`<div class="pg">
+    <p class="flag"><b>Draft.</b> Only the rules already written down are here. Shane to check and add the rest.</p>
+    <h4>Roof plans and mud maps</h4>
+    <ul><li>Draw every ridge, hip and valley, like a proper 2D roof plan.</li>
+      <li>Plans are mainly for gutters: always write every gutter run's length.</li>
+      <li>Use 22.5° pitch for true hip, valley and slope lengths unless you measured it.</li>
+      <li>Mark the roof sheet length (gutter to ridge) for every face.</li>
+      <li>Plans go on the Simpro job. Use the Mud map page to draw one on your phone.</li></ul>
+    <h4>Pitch factors</h4>
+    <p class="note">Plan length × factor = true length. Slope factor is for sheets and rafters; hip/valley factor is for hips and valleys with the same pitch both sides.</p>
+    <table><thead><tr><th>Pitch</th><th>Slope factor</th><th>Hip / valley factor</th></tr></thead><tbody>${rows}</tbody></table>${watchPanel()}</div>`, init(){ watchInit(); }};
+}
+
+/* ---------- Quick order (crew) -> waiting for office approval (data only) ---------- */
+async function pendingIds(){
+  const r = await api(RT.orders, {op:"get", key:"tb:order-pending"});
+  const v = unwrap(r && r.data && r.data.json);
+  return Array.isArray(v) ? v.filter(x => /^[a-z0-9]{6,24}$/.test(String(x))) : [];
+}
+function itemRows(id, items){
+  const row = it => { it = Object.assign({d:"", q:"", u:""}, it || {}); return `<tr data-r><td><input class="id" value="${esc(it.d)}" placeholder="What"></td><td><input class="iq" type="number" inputmode="decimal" step="any" min="0" value="${esc(it.q)}"></td><td><input class="iu" value="${esc(it.u)}" placeholder="m, ea, box"></td><td><button class="ghost rx" type="button" aria-label="Remove item">✕</button></td></tr>`; };
+  return {html:`<h4>Items</h4><table><thead><tr><th>Item</th><th>Qty</th><th>Unit</th><th></th></tr></thead><tbody id="${id}">${(items && items.length ? items : [{}]).map(x => row(x)).join("")}</tbody></table>
+    <div class="acts"><button class="ghost" type="button" id="${id}add">Add an item</button></div>`,
+    init(){ $(id + "add").addEventListener("click", () => $(id).insertAdjacentHTML("beforeend", row()));
+      $(id).addEventListener("click", e => { if (e.target.closest(".rx")) e.target.closest("tr").remove(); }); },
+    read: () => Array.from(document.querySelectorAll(`#${id} tr[data-r]`)).map(tr => ({d: tr.querySelector(".id").value.trim(), q: tr.querySelector(".iq").value, u: tr.querySelector(".iu").value.trim()})).filter(x => x.d)};
+}
+function quickOrderPage(p){
+  const fs = [JOBQ, {id:"supplier", label:"Supplier (if you know)"}, {id:"needed", label:"Needed by", type:"date"},
+    {id:"delivery", label:"Delivery", type:"select", opts:["Deliver to site","Pick up"]}, {id:"notes", label:"Notes", type:"area"}, {id:"photos", label:"Photo of what you need", type:"file"}];
+  const d = store.get(dkey(p.key)) || {};
+  const items = itemRows("qitems", d.items);
+  return {html:`<div class="pg"><p class="note">Your order waits for the office to approve it. The office then raises the PO.</p>
+    ${grid(fs.slice(0, 4))}${items.html}${fs.slice(4).map(fld).join("")}
+    ${flagBox("Sending an order straight to a supplier (and photo orders) runs through the background steps workflow, which writes to Simpro and emails suppliers. That stays off until Shane says yes. Sending it to the office for approval works once the app is switched on.")}
+    <div class="acts"><button class="ghost" type="button" id="qdraft">Save on this phone</button><button class="primary" type="button" id="qsend">Send to the office</button></div>
+    <p class="ok" id="qmsg" role="status"></p></div>`,
+  init(){
+    fillForm(fs, d); items.init();
+    const keep = () => { const v = Object.assign(readForm(fs), {items: items.read()}); store.set(dkey(p.key), v); return v; };
+    $("qdraft").addEventListener("click", () => { keep(); say("qmsg", "Saved on this phone."); });
+    $("qsend").addEventListener("click", async () => {
+      const v = keep();
+      if (!v.job || !v.items.length){ say("qmsg", "Add the job and at least one item."); return; }
+      const id = rid().replace(/[^a-z0-9]/g, "").slice(0, 12);
+      say("qmsg", "Sending…");
+      try{
+        await api(RT.orders, {op:"put", key:"tb:order:" + id, body: JSON.stringify(Object.assign({id, by: session.name, at: new Date().toISOString()}, v))});
+        const ids = await pendingIds(); ids.push(id);
+        await api(RT.orders, {op:"put", key:"tb:order-pending", body: JSON.stringify(ids)});
+        store.del(dkey(p.key)); say("qmsg", "Sent to the office for approval.");
+      }catch(e){ say("qmsg", errText(e)); }
+    });
+  }};
+}
+
+/* ---------- Material order (office): waiting crew orders + roof materials order ---------- */
+function materialOrderPage(p){
+  const fs = [JOBQ, {id:"roof", label:"Roof type", type:"select", opts:["Metal: corrugated","Metal: Trimdek / Klip-Lok","Tile","Other"]},
+    {id:"colour", label:"Colour"}, {id:"area", label:"Roof area (m²)", type:"number"}, {id:"ridge", label:"Ridge / hip capping (m)", type:"number"},
+    {id:"gutter", label:"Gutter (m)", type:"number"}, {id:"dps", label:"Downpipes", type:"number"}, {id:"notes", label:"Flashings and notes", type:"area"}];
+  const d = store.get(dkey(p.key)) || {};
+  const items = itemRows("ritems", d.items);
+  return {html:`<div class="pg">
+    <h4>Crew orders waiting</h4><div class="acts"><button class="ghost" type="button" id="oload">Load waiting orders</button></div>
+    <div id="olist"><p class="note">Press Load to see orders from the crew.</p></div>
+    <h4>Roof materials order</h4>${grid(fs.slice(0, 7))}${items.html}${fld(fs[7])}
+    ${flagBox("Approving an order raises a Simpro PO and emails the supplier through the background steps workflow. That stays off until Shane says yes. Saving the roof materials list works once the app is switched on.")}
+    <div class="acts"><button class="ghost" type="button" id="rdraft">Save on this phone</button><button class="primary" type="button" id="rsave">Save to the office list</button><button class="ghost" type="button" id="rsend">Send PO to supplier</button></div>
+    <p class="ok" id="omsg" role="status"></p></div>`,
+  init(){
+    fillForm(fs, d); items.init();
+    const keep = () => { const v = Object.assign(readForm(fs), {items: items.read()}); store.set(dkey(p.key), v); return v; };
+    $("rdraft").addEventListener("click", () => { keep(); say("omsg", "Saved on this phone."); });
+    $("rsave").addEventListener("click", async () => {
+      const v = keep(); if (!v.job){ say("omsg", "Add the job first."); return; }
+      say("omsg", "Saving…");
+      try{
+        const r = await api(RT.orders, {op:"get", key:"tb:roforder-jobs"});
+        let list = unwrap(r && r.data && r.data.json); if (!Array.isArray(list)) list = [];
+        list = list.filter(x => x && x.job !== v.job); list.push(Object.assign({by: session.name, at: new Date().toISOString()}, v));
+        await api(RT.orders, {op:"put", key:"tb:roforder-jobs", body: JSON.stringify(list)});
+        say("omsg", "Saved to the office list.");
+      }catch(e){ say("omsg", errText(e)); }
+    });
+    $("rsend").addEventListener("click", async () => { keep(); try{ await api(RT.bg, {op:"po", id: rid(), steps: "[]"}); }catch(e){ say("omsg", errText(e)); } });
+    $("oload").addEventListener("click", async () => {
+      say("omsg", "Loading…");
+      try{
+        const ids = await pendingIds(); const rows = [];
+        for (const id of ids){ const r = await api(RT.orders, {op:"get", key:"tb:order:" + id}); const o = unwrap(r && r.data && r.data.json); if (o && typeof o === "object") rows.push(o); }
+        $("olist").innerHTML = rows.length ? `<table><thead><tr><th>Job</th><th>From</th><th>Items</th><th></th></tr></thead><tbody>${rows.map(o => `<tr><td>${esc(o.job || "")}<br><span class="note">${esc(o.needed || "")} ${esc(o.delivery || "")}</span></td><td>${esc(o.by || "")}</td><td>${(o.items || []).map(i => esc(`${i.q || ""} ${i.u || ""} ${i.d || ""}`.trim())).join("<br>")}</td><td><button class="ghost" type="button" data-ok="${esc(o.id)}">Approve</button> <button class="ghost" type="button" data-del="${esc(o.id)}">Remove</button></td></tr>`).join("")}</tbody></table>` : `<p class="note">No orders waiting.</p>`;
+        say("omsg", "");
+      }catch(e){ say("omsg", errText(e)); }
+    });
+    $("olist").addEventListener("click", async e => {
+      const ok = e.target.closest("[data-ok]"), del = e.target.closest("[data-del]");
+      try{
+        if (ok){ await api(RT.bg, {op:"po", id: ok.dataset.ok, steps: "[]"}); }
+        if (del && confirm("Remove this order?")){
+          const id = del.dataset.del;
+          await api(RT.orders, {op:"del", key:"tb:order:" + id});
+          const ids = (await pendingIds()).filter(x => x !== id);
+          await api(RT.orders, {op:"put", key:"tb:order-pending", body: JSON.stringify(ids)});
+          del.closest("tr").remove(); say("omsg", "Removed.");
+        }
+      }catch(err){ say("omsg", errText(err)); }
+    });
+  }};
+}
+
+/* ---------- SWMS: office prepares, everyone signs on daily (data only) ---------- */
+const SWMS_TYPES = {
+  "Re-roof": ["Working at heights: edge protection or harness","Fragile or brittle roofing","Overhead power lines","Manual handling of sheets","Heat and sun","Wind lifting sheets","Falling objects below"],
+  "Gutters and downpipes": ["Working at heights: ladders and edge","Overhead power lines","Sharp metal edges","Heat and sun","Falling objects below"],
+  "Roof repair / leak": ["Working at heights","Fragile or brittle roofing","Wet or slippery roof","Electrical in roof space","Heat and sun"],
+  "Plumbing: general": ["Manual handling","Hot works","Electrical near water","Trenching / excavation","Confined spaces"]
+};
+function swmsPage(p){
+  const office = lvl() >= 2;
+  const ofs = [{id:"ojob", label:"Job number", ph:"numbers only"}, {id:"otype", label:"Job type", type:"select", opts:Object.keys(SWMS_TYPES)},
+    {id:"ohaz", label:"Hazards (one per line)", type:"area"}, {id:"octl", label:"Controls (one per line)", type:"area"}, {id:"oppe", label:"PPE"}];
+  return {html:`<div class="pg">
+    <p class="note">Pick the job, read the SWMS, then sign on. Sign on every day for jobs that run more than one day.</p>
+    <div class="acts"><button class="ghost" type="button" id="sload">Load this week's SWMS</button></div>
+    <label>Job<select id="sjob"><option value="">Press Load first</option></select></label>
+    <div id="sview"></div>
+    <h4>Sign on</h4><div class="row2"><label>Your name<input id="sname" value="${esc(session.name || "")}" autocomplete="off"></label><label>Extra hazard you spotted (optional)<input id="shaz" autocomplete="off"></label></div>
+    <label>Signature<canvas class="sig" id="ssig"></canvas></label>
+    <div class="acts"><button class="ghost" type="button" id="ssclear">Clear signature</button><button class="primary" type="button" id="ssign">Sign on</button></div>
+    ${office ? `<h4>Prepare a SWMS (office)</h4>${grid(ofs.slice(0, 2))}${ofs.slice(2).map(fld).join("")}
+      <div class="acts"><button class="primary" type="button" id="osave">Save SWMS</button><button class="ghost" type="button" id="odel">Remove</button></div>` : ""}
+    ${flagBox("Attaching the signed SWMS as a PDF on the Simpro job needs Simpro switched on and Shane's yes. Sign-ons are kept with the SWMS in the app.")}
+    <p class="ok" id="smsg" role="status"></p></div>`,
+  init(){
+    const pad = sigPad($("ssig")); let items = [];
+    $("ssclear").addEventListener("click", () => pad.clear());
+    const show = () => { const o = items.find(x => String(x.job) === $("sjob").value); if (!o){ $("sview").innerHTML = ""; return; }
+      const today_ = (o.signons || []).filter(s => s.date === today());
+      $("sview").innerHTML = `<p class="meta">${esc(o.type || "")} · prepared by ${esc(o.by || "office")}</p>
+        <b class="small">Hazards</b><ul>${(o.hazards || []).map(h => `<li>${esc(h)}</li>`).join("")}</ul>
+        <b class="small">Controls</b><ul>${(o.controls || []).map(h => `<li>${esc(h)}</li>`).join("")}</ul>
+        ${o.ppe ? `<p class="note"><b>PPE:</b> ${esc(o.ppe)}</p>` : ""}
+        <p class="note">Signed on today: ${today_.length ? today_.map(s => esc(s.name)).join(", ") : "nobody yet"}</p>`; };
+    $("sjob").addEventListener("change", show);
+    $("sload").addEventListener("click", async () => {
+      say("smsg", "Loading…");
+      try{
+        const r = await api(RT.swms, {op:"list"});
+        items = (r && Array.isArray(r.items) ? r.items : []).map(x => unwrap(x && x.json !== undefined ? x.json : x)).filter(x => x && x.job);
+        $("sjob").innerHTML = `<option value="">Pick a job</option>` + items.map(o => `<option value="${esc(o.job)}">${esc(o.job)} ${esc(o.title || o.type || "")}</option>`).join("");
+        say("smsg", items.length ? "" : "No SWMS prepared yet.");
+      }catch(e){ say("smsg", errText(e)); }
+    });
+    $("ssign").addEventListener("click", async () => {
+      const o = items.find(x => String(x.job) === $("sjob").value);
+      if (!o){ say("smsg", "Pick a job first."); return; }
+      if (!$("sname").value.trim() || !pad.used()){ say("smsg", "Add your name and signature."); return; }
+      const s = {name: $("sname").value.trim().slice(0, 60), date: today(), time: new Date().toTimeString().slice(0, 5), hazard: $("shaz").value.trim().slice(0, 200), sig: pad.data(), by: session.name};
+      const next = Object.assign({}, o, {signons: (o.signons || []).concat([s])});
+      if (s.hazard) next.hazards = (o.hazards || []).concat([s.hazard + " (added on site)"]);
+      say("smsg", "Signing on…");
+      try{ await api(RT.swms, {op:"save", job: String(o.job), body: JSON.stringify(next)}); Object.assign(o, next); pad.clear(); $("shaz").value = ""; show(); say("smsg", "Signed on."); }
+      catch(e){ say("smsg", errText(e)); }
+    });
+    if (office){
+      const fill = () => { $("f_ohaz").value = SWMS_TYPES[$("f_otype").value].join("\n"); };
+      $("f_otype").addEventListener("change", fill); fill();
+      $("f_octl").value = "Edge protection or harness and anchor\nLadder secured and footed\nSun protection and water\nExclusion zone below work area";
+      $("f_oppe").value = "Hard hat when overhead work, gloves, safety glasses, non-slip boots, hi-vis";
+      $("osave").addEventListener("click", async () => {
+        const v = readForm(ofs); if (!/^[0-9]{1,7}$/.test(v.ojob)){ say("smsg", "Job number: numbers only."); return; }
+        const old = items.find(x => String(x.job) === v.ojob) || {};
+        const body = Object.assign({}, old, {job: v.ojob, type: v.otype, hazards: v.ohaz.split("\n").map(s => s.trim()).filter(Boolean), controls: v.octl.split("\n").map(s => s.trim()).filter(Boolean), ppe: v.oppe, by: session.name, prepared: today(), signons: old.signons || []});
+        try{ await api(RT.swms, {op:"save", job: v.ojob, body: JSON.stringify(body)}); say("smsg", "SWMS saved."); }catch(e){ say("smsg", errText(e)); }
+      });
+      $("odel").addEventListener("click", async () => {
+        const j = $("f_ojob").value.trim(); if (!/^[0-9]{1,7}$/.test(j) || !confirm("Remove the SWMS for job " + j + "?")) return;
+        try{ await api(RT.swms, {op:"del", job: j}); say("smsg", "Removed."); }catch(e){ say("smsg", errText(e)); }
+      });
+    }
+  }};
+}
+
+/* ---------- Leave (all steps gated: Sheets, email, Simpro, Xero) ---------- */
+function leavePage(p){
+  const v = formPage(p, {route:RT.leave, op:"submit", sendLabel:"Ask for leave", required:["from","to"],
+    intro:"Your request goes to the office to approve. Approved leave goes into Simpro and Xero.",
+    fields:[{id:"type", label:"Type", type:"select", opts:["Annual leave","Sick / personal","RDO","Unpaid","Other"]},
+      {id:"from", label:"From", type:"date"}, {id:"to", label:"To", type:"date"}, {id:"hours", label:"Hours (if part day)", type:"number"},
+      {id:"notes", label:"Notes", type:"area"}],
+    extra:`<div class="acts"><button class="ghost" type="button" id="lmine">My requests</button>${lvl() >= 2 ? `<button class="ghost" type="button" id="lall">All requests (office)</button>` : ""}</div><div id="llist"></div>`,
+    init(){
+      const list = async all => { try{ const r = await api(RT.leave, all ? {op:"list"} : {op:"list", mine:"1"}); $("llist").textContent = JSON.stringify(r); }catch(e){ say("pgmsg", errText(e)); } };
+      $("lmine").addEventListener("click", () => list(false));
+      if ($("lall")) $("lall").addEventListener("click", () => list(true));
+    }});
+  return v;
+}
+
+/* ---------- Toolbox talk: sign on is data only; saving the finished record is gated ---------- */
+function talkPage(){
+  const office = lvl() >= 2;
+  const ofs = [{id:"tdate", label:"Date", type:"date", val: today()}, {id:"tpres", label:"Presenter", val: session.name || ""}, {id:"twhere", label:"Workplace"},
+    {id:"ttopics", label:"Topics", type:"area"}, {id:"thaz", label:"Hazards talked about", type:"area"}, {id:"tact", label:"Actions", type:"area"}];
+  return {html:`<div class="pg">
+    <div class="acts"><button class="ghost" type="button" id="tload">Load this week's talk</button></div><div id="tview"><p class="note">Press Load to see the open talk.</p></div>
+    <label>Signature<canvas class="sig" id="tsig"></canvas></label>
+    <div class="acts"><button class="ghost" type="button" id="tclear">Clear signature</button><button class="primary" type="button" id="tsign">Sign on</button></div>
+    ${office ? `<h4>Run a talk (office)</h4>${grid(ofs.slice(0, 3))}${ofs.slice(3).map(fld).join("")}
+      <div class="acts"><button class="primary" type="button" id="topen">Open talk for sign-on</button><button class="ghost" type="button" id="tsigs">Who signed</button>
+      <button class="ghost" type="button" id="tclose">Close talk</button><button class="ghost" type="button" id="tsave">Save and send record</button></div>
+      ${flagBox("Saving and sending the finished record emails it and writes to Google Drive and Sheets. That stays off until the Google logins are connected and Shane says yes.")}` : ""}
+    <p class="ok" id="tmsg" role="status"></p></div>`,
+  init(){
+    const pad = sigPad($("tsig")); let talk = null;
+    $("tclear").addEventListener("click", () => pad.clear());
+    $("tload").addEventListener("click", async () => {
+      try{ const r = await api(RT.talk, {op:"current"}); talk = unwrap(r && r.talk);
+        $("tview").innerHTML = talk && talk.id ? `<p class="meta">${esc(talk.date || "")} · ${esc(talk.presenter || "")} · ${esc(talk.workplace || "")}</p><p>${esc(talk.topics || "")}</p>` : `<p class="note">No talk open right now.</p>`; }
+      catch(e){ say("tmsg", errText(e)); }
+    });
+    $("tsign").addEventListener("click", async () => {
+      if (!talk || !talk.id){ say("tmsg", "Load the open talk first."); return; }
+      if (!pad.used()){ say("tmsg", "Add your signature."); return; }
+      try{ await api(RT.talk, {op:"sign", talk: talk.id, sig: pad.data()}); pad.clear(); say("tmsg", "Signed on."); }catch(e){ say("tmsg", errText(e)); }
+    });
+    if (!office) return;
+    $("topen").addEventListener("click", async () => {
+      const v = readForm(ofs); const body = {id: "tt-" + rid(), date: v.tdate, presenter: v.tpres, workplace: v.twhere, topics: v.ttopics, hazards: v.thaz, actions: v.tact};
+      try{ await api(RT.talk, {op:"open", talk: body.id, body: JSON.stringify(body)}); talk = body; say("tmsg", "Talk open for sign-on."); }catch(e){ say("tmsg", errText(e)); }
+    });
+    $("tsigs").addEventListener("click", async () => { if (!talk) return say("tmsg", "Load or open a talk first.");
+      try{ const r = await api(RT.talk, {op:"sigs", talk: talk.id}); const s = unwrap(r && r.sigs) || []; say("tmsg", `${s.length} signed on.`); }catch(e){ say("tmsg", errText(e)); } });
+    $("tclose").addEventListener("click", async () => { if (!talk || !confirm("Close this talk?")) return;
+      try{ await api(RT.talk, {op:"close", talk: talk.id}); say("tmsg", "Talk closed."); }catch(e){ say("tmsg", errText(e)); } });
+    $("tsave").addEventListener("click", async () => { try{ await api(RT.talk, {op:"save"}); }catch(e){ say("tmsg", errText(e)); } });
+  }};
+}
+
+/* ---------- My review (self) and One-on-ones (Owner) : data only ---------- */
+function reviewPage(p, self){
+  const fs = self
+    ? [{id:"month", label:"How did the month go?", type:"select", opts:["Great","Good","OK","Hard","Bad"]}, {id:"wins", label:"What went well", type:"area"},
+       {id:"hard", label:"What was hard", type:"area"}, {id:"goals", label:"Goals for the next 3 months", type:"area"}, {id:"help", label:"Training or help you want", type:"area"}]
+    : [{id:"date", label:"Date", type:"date", val: today()}, {id:"wins", label:"Wins", type:"area"}, {id:"issues", label:"Issues", type:"area"},
+       {id:"goals", label:"Goals agreed", type:"area"}, {id:"actions", label:"Actions (who, by when)", type:"area"}, {id:"next", label:"Next one-on-one", type:"date"}];
+  return {html:`<div class="pg">
+    ${self ? `<p class="note">Only you and Shane see this. Fill it in before your one-on-one.</p>` : `<div class="row2"><label>Staff member<input id="rwho" autocomplete="off" placeholder="Their name"></label></div>
+      <div class="acts"><button class="ghost" type="button" id="rload">Load notes</button></div><div id="rself"></div>`}
+    ${grid(fs.filter(f => f.type !== "area"))}${fs.filter(f => f.type === "area").map(fld).join("")}
+    <div class="acts">${self ? `<button class="ghost" type="button" id="rget">Load my last one</button>` : ""}<button class="ghost" type="button" id="rdraft">Save on this phone</button><button class="primary" type="button" id="rsave">Save</button></div>
+    <p class="ok" id="rmsg" role="status"></p></div>`,
+  init(){
+    const who = () => self ? "" : slug($("rwho").value);
+    const dk = () => dkey(p.key) + (self ? "" : ":" + who());
+    fillForm(fs, store.get(dk()));
+    $("rdraft").addEventListener("click", () => { if (!self && !who()) return say("rmsg", "Type the staff member's name."); store.set(dk(), readForm(fs)); say("rmsg", "Saved on this phone."); });
+    $("rsave").addEventListener("click", async () => {
+      if (!self && !who()) return say("rmsg", "Type the staff member's name.");
+      const v = readForm(fs); store.set(dk(), v); say("rmsg", "Saving…");
+      try{ await api(RT.oneonone, self ? {op:"selfput", body: JSON.stringify(v)} : {op:"put", p: who(), body: JSON.stringify(v)}); say("rmsg", "Saved."); }
+      catch(e){ say("rmsg", errText(e)); }
+    });
+    if (self){ $("rget").addEventListener("click", async () => { try{ const r = await api(RT.oneonone, {op:"selfget"}); fillForm(fs, unwrap(r && r.data && r.data.json)); say("rmsg", "Loaded."); }catch(e){ say("rmsg", errText(e)); } }); }
+    else $("rload").addEventListener("click", async () => {
+      if (!who()) return say("rmsg", "Type the staff member's name.");
+      try{
+        const r = await api(RT.oneonone, {op:"get", p: who()}); fillForm(fs, unwrap(r && r.data && r.data.json));
+        const s = await api(RT.oneonone, {op:"get", p: "self-" + who()}); const sv = unwrap(s && s.data && s.data.json);
+        $("rself").innerHTML = sv && typeof sv === "object" ? `<div class="flag" style="border-color:var(--line);background:var(--bg)"><b style="color:var(--ink)">Their own review</b><ul>${Object.entries(sv).map(([k, x]) => `<li><b>${esc(k)}:</b> ${esc(x)}</li>`).join("")}</ul></div>` : `<p class="note">They haven't filled in My review yet.</p>`;
+        say("rmsg", "Loaded.");
+      }catch(e){ say("rmsg", errText(e)); }
+    });
+  }};
+}
+
+/* ---------- Team vote and Team score (Google Sheets: gated) ---------- */
+function votePage(p){
+  return formPage(p, {route:RT.vote, op:"nom", sendLabel:"Nominate", required:["nominee","what"],
+    intro:"Nominate someone for the best or worst play this round. Everyone votes at the end of the round.",
+    fields:[{id:"cat", label:"Category", type:"select", opts:["Best play","Worst play"]}, {id:"nominee", label:"Who"}, {id:"what", label:"What happened", type:"area"}],
+    flag:"Team Vote keeps its rounds in a Google Sheet. It needs the Google Sheets login connected and Shane's yes before it works."});
+}
+function scorePage(){
+  const office = lvl() >= 2;
+  return {html:`<div class="pg"><p class="note">Points from team votes and jobs. The board shows the running total for this round.</p>
+    <div class="acts"><button class="ghost" type="button" id="sfun">Show the board</button>${office ? `<button class="ghost" type="button" id="sres">Round results (office)</button>` : ""}</div>
+    <div id="sboard"></div>
+    ${office ? `<h4>Log points (office)</h4><div class="row2"><label>Who<input id="spwho" autocomplete="off"></label><label>Points<input id="sppts" type="number" inputmode="numeric" step="1"></label><label>For what<input id="spwhat" autocomplete="off"></label></div>
+      <div class="acts"><button class="primary" type="button" id="splog">Log points</button></div>` : ""}
+    ${flagBox("Team Score reads the Team Vote Google Sheet. It needs the Google Sheets login connected and Shane's yes before it works.")}
+    <p class="ok" id="smsg2" role="status"></p></div>`,
+  init(){
+    const go = async f => { try{ const r = await api(RT.vote, f); $("sboard").textContent = JSON.stringify(r); }catch(e){ say("smsg2", errText(e)); } };
+    $("sfun").addEventListener("click", () => go({op:"fun"}));
+    if (!office) return;
+    $("sres").addEventListener("click", () => go({op:"result"}));
+    $("splog").addEventListener("click", () => go({op:"pts", nominee: $("spwho").value.trim(), pts: $("sppts").value, what: $("spwhat").value.trim()}));
+  }};
+}
+
+/* ---------- Manager's meeting: Weekly Check items, tick-off with owner + reason, agenda, carry-over ---------- */
+const AGENDA = ["Progress invoices missed","Photos missing","Sign-offs waiting","SWMS and safety","Jobs at risk (late, over budget)","Wins this week"];
+function meetingPage(){
+  return {html:`<div class="pg"><p class="note">Weekly check for the managers meeting. Each missed item gets a reason, who fixes it and by when. Anything not done carries over to next week.</p>
+    <div class="acts"><button class="primary" type="button" id="wload">Load this week</button><button class="ghost" type="button" id="wprint">Print</button></div>
+    <div id="wlist"><p class="note">Press Load. The list refreshes from Simpro each morning.</p></div>
+    <h4>Agenda notes</h4><div id="wagenda">${AGENDA.map((a, i) => `<label>${esc(a)}<textarea data-a="${i}" placeholder="Notes"></textarea></label>`).join("")}</div>
+    <div class="acts"><button class="primary" type="button" id="wsave">Save the meeting</button></div>
+    <p class="ok" id="wmsg" role="status"></p></div>`,
+  init(){
+    let acts = {};
+    const itemsOf = data => {
+      const out = []; const add = (sec, it, i) => { const label = typeof it === "string" ? it : (it.label || it.title || it.name || [it.job, it.customer, it.what].filter(Boolean).join(" · ") || JSON.stringify(it));
+        const k = slug(sec) + ":" + (it && (it.id || it.job) ? slug(it.id || it.job) : i); out.push({k, sec, label}); };
+      if (Array.isArray(data)) data.forEach((it, i) => add("Items", it, i));
+      else if (data && typeof data === "object") Object.entries(data).forEach(([sec, v]) => Array.isArray(v) ? v.forEach((it, i) => add(sec, it, i)) : null);
+      return out;
+    };
+    const render = (items, signed) => {
+      const carry = Object.entries(acts).filter(([k, a]) => k !== "_meeting" && a && !a.done && !items.some(x => x.k === k));
+      $("wlist").innerHTML = (items.length ? `<table><thead><tr><th>Done</th><th>Item</th><th>Why missed</th><th>Who</th><th>By</th></tr></thead><tbody>${items.map(it => { const a = acts[it.k] || {};
+        return `<tr data-k="${esc(it.k)}"><td><input type="checkbox" class="wd"${a.done ? " checked" : ""} aria-label="Done"></td><td><span class="meta">${esc(it.sec)}</span><br>${esc(it.label)}</td><td><input class="ww" value="${esc(a.why || "")}"></td><td><input class="wo" value="${esc(a.who || "")}"></td><td><input class="wb" type="date" value="${esc(a.by || "")}"></td></tr>`; }).join("")}</tbody></table>` : `<p class="note">Nothing flagged this week.</p>`)
+        + (carry.length ? `<h4>Carried over</h4><ul>${carry.map(([k, a]) => `<li>${esc(a.label || k)}${a.who ? " · " + esc(a.who) : ""}${a.by ? " · by " + esc(a.by) : ""}</li>`).join("")}</ul>` : "")
+        + (signed ? `<p class="meta">Sign-offs signed: ${esc(Array.isArray(signed) ? signed.length : Object.keys(signed || {}).length)}</p>` : "");
+      const m = acts._meeting || {}; document.querySelectorAll("#wagenda textarea").forEach(t => { t.value = (m.agenda || [])[t.dataset.a] || ""; });
+      $("wlist").dataset.items = JSON.stringify(items);
+    };
+    $("wload").addEventListener("click", async () => {
+      say("wmsg", "Loading…");
+      try{ const r = await api(RT.weekly, {op:"get"}); acts = unwrap(r && r.actions) || {}; if (typeof acts !== "object") acts = {};
+        render(itemsOf(unwrap(r && r.data)), unwrap(r && r.signed)); say("wmsg", r && r.updated ? "Data from " + r.updated : ""); }
+      catch(e){ say("wmsg", errText(e)); }
+    });
+    $("wsave").addEventListener("click", async () => {
+      const items = JSON.parse($("wlist").dataset.items || "[]");
+      document.querySelectorAll("#wlist tr[data-k]").forEach(tr => { const it = items.find(x => x.k === tr.dataset.k) || {};
+        acts[tr.dataset.k] = {label: it.label, done: tr.querySelector(".wd").checked, why: tr.querySelector(".ww").value.trim(), who: tr.querySelector(".wo").value.trim(), by: tr.querySelector(".wb").value}; });
+      acts._meeting = {date: today(), by: session.name, agenda: Array.from(document.querySelectorAll("#wagenda textarea")).map(t => t.value.trim())};
+      say("wmsg", "Saving…");
+      try{ await api(RT.weekly, {op:"put", body: JSON.stringify(acts)}); say("wmsg", "Meeting saved."); }catch(e){ say("wmsg", errText(e)); }
+    });
+    $("wprint").addEventListener("click", () => window.print());
+  }};
+}
+
 /* ---------- home-screen app + signal ---------- */
 let deferred = null;
 const standalone = () => window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
@@ -361,10 +1119,10 @@ window.addEventListener("online", net); window.addEventListener("offline", net);
   if (PREVIEW){
     /* Preview mode for screenshots: sample data only, no network calls. Real flow is unchanged without the hash. */
     $("draftnote").hidden = false;
-    if (PREVIEW === "home"){
+    if (PREVIEW === "home" || PREVIEW === "page"){
       const lv = {field:1, office:2, operations:2, owner:3, subbie:1}[PREVIEW_ROLE] || 3;
       session = {t:"preview", name:"Sample Staff", level:lv, role:/operations|subbie/.test(PREVIEW_ROLE) ? PREVIEW_ROLE[0].toUpperCase() + PREVIEW_ROLE.slice(1) : ""};
-      showHome(); return;
+      showHome(); if (PREVIEW === "page" && PREVIEW_PAGE) openPage(PREVIEW_PAGE); return;
     }
     $("name").value = "Sample Staff"; $("pin").value = "0000";
     return;

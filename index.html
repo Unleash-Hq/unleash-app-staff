@@ -1329,6 +1329,7 @@ function pageTiles(s){
 }
 function openPage(key){
   const p = PAGES.find(x => x.key === key); if (!p || !session || !canSeePage(p, session)) return;
+  if (p.key === "marketing_hub" && p.href) { window.open(p.href, "_blank", "noopener,noreferrer"); return; }
   cjOnChange = null;
   const v = p.render ? p.render(p) : {html:`<div class="pg"><p class="note">${esc(p.blurb)}</p></div>`, init(){}};
   $("detail").innerHTML = `<h3>${esc(p.title)}</h3>${gatewayOn() || PREVIEW || p.status === "stub" || p.status === "link" ? "" : `<p class="note"><b>Not switched on yet.</b> You can fill this in; it stays on this phone.</p>`}

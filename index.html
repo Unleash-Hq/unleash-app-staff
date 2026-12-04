@@ -365,7 +365,7 @@ const AUTH_ROUTE = "Unleash App: logins, job search, alerts";
 /* Workflows that are switched on in n8n (checked by API 4 Dec 2026). Only used to word a failed call: add a route here when its workflow goes live. */
 const LIVE_ROUTES = ["Unleash App: logins, job search, alerts", "Unleash App: ask Regs Safety", "Dashboard - Serve Jobs JSON", "Dashboard - Serve Schedules JSON", "Dashboard - Roof Tiling Snapshot", "Dashboard - Serve Catalogue JSON",
   "Unleash App: crew order approvals", "Unleash App: job hours (and $ for Owner)", "Unleash App: job checklists", "Unleash App: data and Simpro actions", "Unleash App: SWMS data (cost centres, scope, crew)", "Unleash App: SWMS prepared by the office", "Unleash App: one-on-one notes (Owner only)", "Unleash App: Team Vote (best & worst play)", "Unleash App: Toolbox Talk records", "Unleash - Weekly Check page (read + checklist)", "Unleash App: expiries + Monday brief (reads only)"];
-const APP_BUILD = "2026-12-04-turn-on";
+const APP_BUILD = "2026-12-04-resume";
 const SECTIONS = [{"key": "quotes", "title": "Quotes", "status": "wired", "min_role": "office_only", "hub": "Unleash App - quoting", "members": 21, "blurb": "Quote Assistant, quote desk, photos, send and sign links", "routes": [{"what": "Search Simpro quotes", "wf": "Unleash App: data and Simpro actions"}, {"what": "Add quote to Simpro (validation gate runs first)", "wf": "Unleash App: data and Simpro actions"}, {"what": "Aerial photo", "wf": "Unleash App: data and Simpro actions"}, {"what": "Simpro quote photo folder", "wf": "Unleash App: data and Simpro actions"}, {"what": "Quote list (read)", "wf": "Dashboard - Serve Quotes JSON"}]}, {"key": "jobs", "title": "Jobs board", "status": "wired", "min_role": "field", "hub": "Unleash App - Dashboard", "members": 6, "blurb": "Open jobs, checklists and job hours", "routes": [{"what": "Find a job", "wf": "Unleash App: logins, job search, alerts"}, {"what": "Open jobs list (money stripped unless Owner)", "wf": "Dashboard - Serve Jobs JSON"}, {"what": "Job checklists / start dates", "wf": "Unleash App: job checklists"}, {"what": "Job hours ($ Owner only)", "wf": "Unleash App: job hours (and $ for Owner)"}]}, {"key": "pos", "title": "POs", "status": "wired", "min_role": "office", "hub": "Unleash App - POs", "members": 6, "blurb": "Create, send and track purchase orders", "routes": [{"what": "Create Simpro PO", "wf": "Unleash App: data and Simpro actions"}, {"what": "Mark PO sent to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Email PO to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Send PO in background", "wf": "Unleash App: send PO in background"}]}, {"key": "materials", "title": "Materials", "status": "wired", "min_role": "field", "hub": "Unleash App - materials", "members": 4, "blurb": "Quick and photo orders, crew order approvals", "routes": [{"what": "Crew order approvals (Office approves)", "wf": "Unleash App: crew order approvals"}, {"what": "Quick / photo order send", "wf": "Unleash App: background steps (keeps going if the phone locks)"}, {"what": "Catalogue (read)", "wf": "Dashboard - Serve Catalogue JSON"}]}, {"key": "suppliers", "title": "Suppliers", "status": "wired", "min_role": "office_only", "hub": "Unleash App - suppliers", "members": 5, "blurb": "Supplier invoices, receipts and statements", "routes": []}, {"key": "leads", "title": "Leads", "status": "wired", "min_role": "office_only", "hub": "Unleash App - leads", "members": 3, "blurb": "Leads board and lead sources", "routes": [{"what": "Leads board", "wf": "Unleash App: leads & quotes"}]}, {"key": "enquiries", "title": "Enquiries", "status": "coming-soon", "min_role": "office", "hub": "Unleash App - enquiries", "members": 0, "blurb": "New enquiries in one place", "routes": []}, {"key": "social", "title": "Social media", "status": "coming-soon", "min_role": "office_only", "hub": "Unleash App - social media", "members": 0, "blurb": "Facebook and Instagram posts and leads", "routes": []}, {"key": "staff", "title": "Staff", "status": "wired", "min_role": "office", "hub": "Unleash App - Staff", "members": 10, "blurb": "Leave, calendar, Toolbox Talks, team vote", "routes": [{"what": "Leave requests", "wf": "Unleash App: Leave requests (Simpro + Xero)"}, {"what": "Calendar add/remove", "wf": "Unleash App: calendar add/remove (Office)"}, {"what": "Toolbox Talk records", "wf": "Unleash App: Toolbox Talk records"}, {"what": "Team Vote", "wf": "Unleash App: Team Vote (best & worst play)"}, {"what": "One-on-ones (Owner)", "wf": "Unleash App: one-on-one notes (Owner only)"}]}, {"key": "dashboard", "title": "Dashboard", "status": "wired", "min_role": "office", "hub": "Unleash App - Dashboard", "members": 18, "blurb": "Schedules, roof tiling and live Simpro lists", "routes": [{"what": "Schedules / calendar", "wf": "Dashboard - Serve Schedules JSON"}, {"what": "Roof tiling (Owner + tiling subbie)", "wf": "Dashboard - Roof Tiling Snapshot"}, {"what": "Roof tiling page", "wf": "Unleash App: roof tiling dashboard (read-only)"}]}, {"key": "finance", "title": "Finance", "status": "wired", "min_role": "owner", "hub": "Unleash App - Xero/finance", "members": 7, "blurb": "Invoices, retentions, Business $$", "routes": [{"what": "Invoices (read)", "wf": "Dashboard - Serve Invoices JSON"}, {"what": "Retentions", "wf": "Dashboard - Retentions Snapshot"}, {"what": "Expiries + Monday brief", "wf": "Unleash App: expiries + Monday brief (Owner $)"}]}];            /* from section-map.json */
 const SESSION_KEY = "unleash-app-session", NOHINT_KEY = "unleash-app-nohint"; /* separate from /toolbox keys (same site) */
 const GENERIC_FAIL = "Name or PIN not recognised.";
@@ -381,28 +381,95 @@ const store = {
 const PREVIEW = (/#preview=(\w+)/.exec(location.hash) || [])[1] || "";
 const PREVIEW_ROLE = (/[#&]role=(\w+)/.exec(location.hash) || [])[1] || "owner";
 const PREVIEW_PAGE = (/[#&]p=(\w+)/.exec(location.hash) || [])[1] || "";
-const gatewayOn = () => !!UNLEASH_APP_GATEWAY_BASE && !PREVIEW;
+function gatewayOn(){ return !!UNLEASH_APP_GATEWAY_BASE && !PREVIEW; }
 let session = PREVIEW ? null : store.get(SESSION_KEY);
 
 /* ---------- gateway call: never throws past here without a reason ---------- */
 class Off extends Error {}
-async function call(route, fields){
-  if (!gatewayOn()) throw new Off("off");
-  const path = ROUTES[route]; if (!path) throw new Off("noroute");
+const CALL_TIMEOUT_MS = 25000, CALL_RETRY_MAX = 6;
+const awakeWait = [];
+function pageAwake(){ return document.visibilityState !== "hidden" && navigator.onLine !== false; }
+function pokeAwake(){ if (!pageAwake()) return; const q = awakeWait.splice(0); q.forEach(fn => { try{ fn(); }catch(e){} }); }
+window.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pokeAwake(); });
+window.addEventListener("pageshow", pokeAwake);
+window.addEventListener("online", pokeAwake);
+function waitUntilAwake(ms){
+  if (pageAwake() && !ms) return Promise.resolve();
+  return new Promise(resolve => {
+    let done = false;
+    const finish = () => { if (done) return; done = true; resolve(); };
+    if (ms) setTimeout(finish, ms);
+    awakeWait.push(finish);
+  });
+}
+let resumeBusy = 0;
+function resumeBanner(on, text){
+  let el = $("resumebar");
+  if (!el){
+    el = document.createElement("p"); el.id = "resumebar"; el.className = "banner"; el.setAttribute("role","status");
+    el.hidden = true;
+    const host = $("offline") || $("offbanner") || document.body;
+    host.parentNode ? host.parentNode.insertBefore(el, host.nextSibling) : document.body.appendChild(el);
+  }
+  if (on){ resumeBusy++; el.hidden = false; el.textContent = text || "Still loading… this will finish when you're back, you don't need to keep the screen on."; }
+  else { resumeBusy = Math.max(0, resumeBusy - 1); if (!resumeBusy){ el.hidden = true; el.textContent = ""; } }
+}
+/* Reads and last-write-wins puts of the same body can be retried. Anything that could double-send mail, sign twice, or write to Simpro is not retried. */
+function callRetryable(route, fields){
+  const op = String((fields && fields.op) || "");
+  if (route === AUTH_ROUTE && (op === "login" || op === "logout")) return false;
+  if (route === RT.bg || route === RT.leave || route === RT.planRead) return false;
+  if (route === RT.talk && /^(sign|addmanual|open|close|save)$/.test(op)) return false;
+  if (route === RT.vote) return false;
+  if (/^(quotestatus|followfield|jobnote|jobstatus|followtask|nom|del)$/.test(op)) return false;
+  return true;
+}
+async function callOnce(route, path, fields, ms){
+  const ac = new AbortController();
+  const tid = setTimeout(() => { try{ ac.abort(); }catch(e){} }, ms || CALL_TIMEOUT_MS);
   let res;
-  try{ res = await fetch(UNLEASH_APP_GATEWAY_BASE + path, {method:"POST", body:new URLSearchParams(fields)}); }
+  try{ res = await fetch(UNLEASH_APP_GATEWAY_BASE + path, {method:"POST", body:new URLSearchParams(fields), signal: ac.signal}); }
   catch(e){
+    clearTimeout(tid);
     /* n8n answers a browser call to a switched-off workflow with a 500 that has no CORS headers, so the browser only sees "failed to fetch".
        When the phone is online and the route is not one of the switched-on ones, say "not switched on yet" instead of "couldn't reach the server". */
     if (navigator.onLine !== false && !LIVE_ROUTES.includes(route)) throw new Off("inactive");
+    const aborted = e && (e.name === "AbortError" || /abort/i.test(String(e && e.message || "")));
+    if (aborted && !pageAwake()) throw new Error("interrupted");
+    if (aborted) throw new Error("timeout");
     throw new Error("network");
   }
+  clearTimeout(tid);
   const text = await res.text();
   /* n8n answers 404 "webhook ... is not registered" while a workflow is switched off */
   if (res.status === 404 || /not registered|workflow (?:is )?not active/i.test(text)) throw new Off("inactive");
   let j = null; try{ j = JSON.parse(text); }catch(e){}
   if (!j) throw new Error("bad");
   return j;
+}
+async function call(route, fields){
+  if (!gatewayOn()) throw new Off("off");
+  const path = ROUTES[route]; if (!path) throw new Off("noroute");
+  const retry = callRetryable(route, fields);
+  let last;
+  for (let i = 0; i < (retry ? CALL_RETRY_MAX : 1); i++){
+    try{ return await callOnce(route, path, fields, CALL_TIMEOUT_MS); }
+    catch(e){
+      last = e;
+      if (e instanceof Off || !retry) throw e;
+      const msg = e && e.message;
+      if (msg !== "interrupted" && msg !== "network" && msg !== "timeout") throw e;
+      /* Screen off, app switch, a call, or no signal: wait to wake, then try again.
+         If the phone is already awake and online, only a short retry (a real outage should surface quickly). */
+      if (!pageAwake()){
+        resumeBanner(true);
+        try{ await waitUntilAwake(120000); }finally{ resumeBanner(false); }
+        continue;
+      }
+      throw e;
+    }
+  }
+  throw last;
 }
 
 /* ---------- sign in: name + PIN together, one generic failure message ---------- */
@@ -2825,9 +2892,43 @@ function qtCsv(){
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "open-quotes-" + today() + ".csv"; document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+async function qtPackFetch(){
+  const r = await api(RT.checklists, {op:"quotespack"});
+  if (r && r.err === "login") throw new Error("login");
+  if (!r || r.ok === false || r.pack !== true || r.data == null) throw new Error("nopack");
+  const rows = qtRows(r).filter(q => q && typeof q === "object" && q.ID != null).map(q => lvl() >= 2 ? q : jbStrip(q));
+  const follow = {};
+  rows.forEach(q => { const cf = Array.isArray(q.CustomFields) ? q.CustomFields : [];
+    const val = id => { const f = cf.find(x => x && x.CustomField && +x.CustomField.ID === id); return f ? qtDay(f.Value) : ""; };
+    follow[String(q.ID)] = {fu1: val(QT_FU1), fu2: val(QT_FU2)}; });
+  let team = r.team; if (typeof team === "string") team = unwrap(team);
+  if (!team || typeof team !== "object" || Array.isArray(team)) team = {};
+  return {rows, updated: r.updated || new Date().toISOString(), follow, team};
+}
+async function qtAllFetch(){
+  try{
+    const p = await qtPackFetch();
+    return {rows: p.rows, updated: p.updated, follow: p.follow, team: p.team};
+  }catch(e){
+    if (e && e.message === "login") throw e;
+    const [quotes, follow, team] = await Promise.all([
+      qtQuotesFetch(),
+      qtFollowFetch().catch(() => ({})),
+      qtTeamFetch().catch(() => ({}))
+    ]);
+    return {rows: quotes.rows, updated: quotes.updated, follow, team};
+  }
+}
 async function qtLoad(force){
-  const tries = [["quotes", qtQuotesFetch], ["qfollow", qtFollowFetch], ["qfu", qtTeamFetch]];
-  await Promise.all(tries.map(([k, f]) => jbRead(k, f, force ? {force:true, wait:25000} : {}).catch(() => null)));
+  const opt = force ? {force:true, wait:25000} : {};
+  try{
+    await jbRead("quotes", async () => {
+      const p = await qtAllFetch();
+      jbSaveLocal("qfollow", p.follow); jbState("qfollow", "ok");
+      jbSaveLocal("qfu", p.team); jbState("qfu", "ok");
+      return {rows: p.rows, updated: p.updated};
+    }, opt);
+  }catch(e){}
   qtRedraw();
 }
 function quotesPage(p){
@@ -3579,8 +3680,8 @@ function meetingPage(){
       catch(e){ st.acts = {}; st.items = []; st.signed = null; st.src.weekly = why(e); }
       try{ const r = await api(RT.checklists, {op:"get", key:"tb:board-checklists"}); st.board = mBoardJobs(unwrap(r && r.data && r.data.json)); st.src["jobs board"] = "loaded"; }
       catch(e){ st.board = []; st.src["jobs board"] = why(e); }
-      try{ const ids = await pendingIds(); const rows = [];
-        for (const id of ids){ const r = await api(RT.orders, {op:"get", key:"tb:order:" + id}); const o = unwrap(r && r.data && r.data.json); if (o && typeof o === "object") rows.push(o); }
+      try{ const ids = await pendingIds();
+        const rows = (await Promise.all(ids.map(async id => { const r = await api(RT.orders, {op:"get", key:"tb:order:" + id}); const o = unwrap(r && r.data && r.data.json); return (o && typeof o === "object") ? o : null; }))).filter(Boolean);
         st.orders = rows; st.src.orders = "loaded"; }
       catch(e){ st.orders = []; st.src.orders = why(e); }
       try{ const j = await api(RT.simpJobs, {stage:"in(Pending,Progress)"}); const s = await api(RT.simpSched, {}); const c = await api(RT.simpJobs, {stage:"in(Complete)"});

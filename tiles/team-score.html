@@ -1,0 +1,559 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob: data:; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'"><meta name="ot-build" content="2026-12-05-original-tiles"><script>/* Unleash App bridge for an original Toolbox page (build 2026-12-05-original-tiles).
+   This page runs inside the Unleash App. It has NO outside connection: its content rules block every outside request.
+   Its old Make addresses were taken out. Each call it makes goes, by message, to the app page that opened it; the app adds the login,
+   decides what is allowed (same rules as the rest of the app) and asks the n8n route. Anything not connected yet answers with a plain note. */
+(function(){
+  "use strict";
+  var P = window.parent, IN = !!P && P !== window, S = null;
+  window.__OT_ERRS = []; window.addEventListener("error", function(e){ if (window.__OT_ERRS.length < 20) window.__OT_ERRS.push(String(e && e.message || "error")); });
+  try { S = IN && typeof P.otSess === "function" ? P.otSess(window) : null; } catch (e) { S = null; }
+  window.__OT_IN = IN; window.__OT_SESS = S;
+  /* the page's own login check reads its old session key: answer it from the app login (name and level only, no token) */
+  var SK = "unleash-toolbox-session";
+  try {
+    var gi = Storage.prototype.getItem, si = Storage.prototype.setItem, ri = Storage.prototype.removeItem;
+    Storage.prototype.getItem = function(k){ if (k === SK) return S ? JSON.stringify({t:"app", name:S.name, level:S.level, role:S.role || ""}) : null; return gi.call(this, k); };
+    Storage.prototype.setItem = function(k, v){ if (k === SK) return; return si.call(this, k, v); };
+    Storage.prototype.removeItem = function(k){ if (k === SK) return; return ri.call(this, k); };
+  } catch (e) {}
+  var seq = 0, wait = {};
+  window.addEventListener("message", function(e){
+    if (!IN || e.source !== P || e.origin !== location.origin) return;
+    var m = e.data; if (!m || m.ot !== 1 || !m.id || !wait[m.id]) return;
+    var w = wait[m.id]; delete wait[m.id]; w(m);
+  });
+  function ask(hook, fields){
+    return new Promise(function(res){
+      if (!IN) return res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})});
+      var id = "r" + (++seq) + Date.now().toString(36);
+      wait[id] = res;
+      try { P.postMessage({ot:1, id:id, hook:hook, fields:fields}, location.origin); } catch (x) { delete wait[id]; res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})}); }
+    });
+  }
+  function fieldsOf(body){
+    var f = {};
+    try {
+      if (body == null) return f;
+      if (typeof body === "object" && typeof body.forEach === "function" && typeof body.append === "function" && typeof body.getAll === "function" && !(typeof Blob !== "undefined" && body instanceof Blob)) body.forEach(function(v, k){ if (typeof v === "string") f[k] = v; });
+      else if (typeof body === "string") { var s = body.trim(); if (s.charAt(0) === "{") { var o = JSON.parse(s); Object.keys(o).forEach(function(k){ f[k] = typeof o[k] === "string" ? o[k] : JSON.stringify(o[k]); }); } else new URLSearchParams(s).forEach(function(v, k){ f[k] = String(v); }); }
+    } catch (e) {}
+    delete f.t;
+    return f;
+  }
+  var realFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function(input, opt){
+    var u = String(input && input.url || input || "");
+    var m = /^app:([a-z]+)$/.exec(u);
+    if (!m) return Promise.reject(new TypeError("Blocked: this page can't reach outside addresses."));
+    return ask(m[1], fieldsOf(opt && opt.body)).then(function(r){
+      return new Response(typeof r.text === "string" ? r.text : "", {status: r.status || 200, headers: {"Content-Type": "text/plain; charset=utf-8"}});
+    });
+  };
+  if (navigator.sendBeacon) navigator.sendBeacon = function(){ return false; };
+  /* Claude-only helpers: not connected in the app. Pages that need them say so instead of failing quietly. */
+  window.__OT_NC = function(what){ try { P.postMessage({ot:1, nc:1, what:String(what || "").slice(0, 160)}, location.origin); } catch (e) {} };
+  if (!window.claude) window.claude = {
+    use: function(n){ if (n === "user" && S) return Promise.resolve({name:S.name, canEdit:function(){ return Promise.resolve(false); }, isOwner:function(){ return Promise.resolve((S.level || 0) >= 3); }}); return Promise.resolve(null); },
+    complete: function(){ window.__OT_NC("Claude"); return Promise.reject(new Error("Not connected yet in the app.")); }
+  };
+  /* links to other sites open in a new tab (inside the app frame they would be blocked) */
+  document.addEventListener("click", function(e){
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null; if (!a) return;
+    var h = a.getAttribute("href") || "";
+    if (/^https?:\/\//i.test(h) && h.indexOf(location.origin + "/") !== 0){ e.preventDefault(); try { window.open(h, "_blank", "noopener"); } catch (x) {} }
+  }, true);
+})();
+</script><style>#tb-top,#gw-back,#gw-gate a,#tbRefreshBtn{display:none!important}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet"><meta name="referrer" content="no-referrer"><title>Team Score – Unleash Toolbox</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<meta name="theme-color" content="#2f5d6e">
+<style>
+:root{--bg:#f3f5f6;--panel:#fff;--ink:#1f2629;--muted:#5d686d;--line:#d3d8db;--accent:#2f5d6e;--soft:#e4edf0;--go:#1f7a4a;--go-soft:#e3f3ea;--no:#b4471b;--no-soft:#fbe9e1;--gold:#9a6b00;--gold-soft:#fff2d6;
+--display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#15191b;--panel:#1e2427;--ink:#e7ecee;--muted:#9aa6ab;--line:#323b3f;--accent:#6fa3b6;--soft:#1f2f35;--go:#5cc28a;--go-soft:#173226;--no:#f08a62;--no-soft:#3a2219;--gold:#f0c060;--gold-soft:#33290f;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);padding-bottom:60px}
+main{max-width:720px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+h1{font:700 clamp(32px,7vw,42px)/1.05 var(--display);text-transform:uppercase;margin:6px 0 2px}
+h2{font:700 22px/1.1 var(--display);text-transform:uppercase;margin:22px 0 10px}
+.hi{color:var(--muted);margin:0 0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 12px}
+label{display:block;font-weight:600;margin:0 0 6px}
+.f{margin:0 0 14px}
+select,input,textarea{width:100%;font:16px var(--body);padding:11px 12px;border:2px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+.btn{display:block;width:100%;font:700 20px/1 var(--display);text-transform:uppercase;letter-spacing:.05em;padding:16px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.msg{padding:12px 14px;border-radius:8px;margin:0 0 12px;font-weight:600}
+.msg.ok{background:var(--go-soft);color:var(--go)}.msg.err{background:var(--no-soft);color:var(--no)}
+.prizes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}
+@media (max-width:480px){.prizes{grid-template-columns:1fr}}
+.prize{border-radius:10px;padding:12px 14px;border:1px solid var(--line);background:var(--panel)}
+.prize b{display:block;font:700 20px/1.1 var(--display);text-transform:uppercase}
+.prize span{font-size:14px;color:var(--muted)}
+.prize.best{border-left:6px solid var(--go)}.prize.best b{color:var(--go)}
+.prize.worst{border-left:6px solid var(--no)}.prize.worst b{color:var(--no)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 12px}
+.tabs button{font:700 18px/1 var(--display);text-transform:uppercase;letter-spacing:.04em;padding:13px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.tabs small{display:block;font:400 13px var(--body);text-transform:none;letter-spacing:0;margin-top:4px;opacity:.85}
+.nom{border-left:6px solid var(--line)}
+.nom.mine{border-left-color:var(--go);background:var(--go-soft)}
+.nom h3{margin:0;font:700 22px/1.1 var(--display);text-transform:uppercase}
+.nom .what{margin:6px 0 0;white-space:pre-wrap}
+.nom .meta{color:var(--muted);font-size:13px;margin:6px 0 0}
+.nom .vb{margin-top:10px;font:700 17px/1 var(--display);text-transform:uppercase;letter-spacing:.04em;padding:12px;width:100%;border-radius:8px;border:2px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer}
+.nom.mine .vb{background:var(--go);border-color:var(--go);color:#fff}
+.nom .vb:disabled{opacity:.55;cursor:default}
+.empty{color:var(--muted);text-align:center;padding:20px 8px}
+.gate{text-align:center}.gate a{color:var(--accent);font-weight:600}
+.status{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+.status span{font-size:14px;font-weight:600;padding:6px 10px;border-radius:999px;background:var(--soft)}
+.status span.done{background:var(--go-soft);color:var(--go)}
+.rank{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center}
+.rank .pos{font:700 28px/1 var(--display);color:var(--muted);min-width:28px;text-align:center}
+.rank h3{margin:0;font:700 20px/1.1 var(--display);text-transform:uppercase}
+.rank .what{grid-column:2/-1;margin:0;font-size:14px;color:var(--muted);white-space:pre-wrap}
+.rank .n{font:700 28px/1 var(--display);text-align:right}
+.rank .n small{display:block;font:400 12px var(--body);color:var(--muted)}
+.rank .bar{grid-column:2/-1;height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.rank .bar i{display:block;height:100%;background:var(--accent)}
+.rank.top{border-left:6px solid var(--gold);background:var(--gold-soft)}
+.rank.top .pos{color:var(--gold)}
+.rank .acts{grid-column:1/-1;display:flex;justify-content:flex-end}
+.rank .acts button{font:600 13px var(--body);padding:6px 10px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer}
+.reveal{position:fixed;inset:0;z-index:9500;background:#11181d;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px}
+.reveal .cat{font:700 clamp(22px,5vw,34px)/1 var(--display);text-transform:uppercase;letter-spacing:.12em;opacity:.75}
+.reveal .name{font:700 clamp(54px,14vw,120px)/1 var(--display);text-transform:uppercase;margin:18px 0 10px}
+.reveal .name.best{color:#7ee0a8}.reveal .name.worst{color:#ff9d76}
+.reveal .what{font-size:clamp(17px,3vw,24px);max-width:820px;opacity:.9;white-space:pre-wrap}
+.reveal .prize-line{margin-top:18px;font:700 clamp(20px,4vw,30px)/1.2 var(--display);text-transform:uppercase;color:#f6c75a}
+.reveal .drum{font:700 clamp(40px,10vw,90px)/1 var(--display);letter-spacing:.2em;animation:p .5s infinite alternate}
+@keyframes p{from{opacity:.35}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.reveal .drum{animation:none}}
+.reveal .rb{margin-top:28px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.reveal .rb button{font:700 18px/1 var(--display);text-transform:uppercase;letter-spacing:.05em;padding:14px 22px;border-radius:10px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer}
+.reveal .rb button.go{background:#2f8fc6;border-color:#2f8fc6}
+.filters{display:flex;gap:6px;flex-wrap:wrap}
+.filters button{font:600 15px var(--body);padding:9px 13px;border-radius:999px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+details summary{list-style-position:inside}
+[hidden]{display:none!important}
+</style>
+</head><body>
+<style>
+#tb-top{position:sticky;top:0;z-index:9000;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1b232b;color:#fff;
+  padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));
+  font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#tb-top a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px 0 14px;border-radius:12px;background:#2f8fc6;color:#fff;text-decoration:none;font-size:17px;font-weight:700;letter-spacing:.01em}
+#tb-top a:active{transform:scale(.97)}
+#tb-top a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#tb-top svg{width:22px;height:22px;flex:none}
+#tb-top span{font:700 14px/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media print{#tb-top{display:none!important}}
+</style>
+<nav id="tb-top" aria-label="Toolbox"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Toolbox home</a><span>Unleash Toolbox</span></nav>
+<main>
+<h1>Team Score</h1>
+<p class="hi" id="hi">Office only. Votes and points since the last toolbox meeting. Open it at the meeting, reveal the winners, then close the round to reset the scores.</p>
+
+<div id="gate" class="card gate" hidden><p id="gateMsg">You need to log in first.</p><p><a href="./">Go to the Toolbox home</a></p></div>
+
+<div id="app" hidden>
+<div id="flash"></div>
+<div class="f"><label for="round">Round</label><select id="round"></select></div>
+<div class="prizes">
+  <div class="prize best"><b>Highest score</b><span>Wins a $50 voucher</span></div>
+  <div class="prize worst"><b>Lowest score</b><span>Gives a 5-minute toolbox talk next meeting: how not to do it again, plus a fun fact about themselves</span></div>
+</div>
+<div class="status" id="status"></div>
+<button class="btn" id="revealBtn" type="button">Reveal the winners</button>
+
+<h2>Leaderboard</h2>
+<div id="board"><p class="empty">Loading…</p></div>
+<details class="card" style="margin-top:-2px"><summary style="cursor:pointer;font-weight:600">How the score works</summary>
+<p style="margin:10px 0 0;font-size:14px">Best-play vote <b>+3</b> · Worst-play vote <b>−3</b> · Late <b>−1</b> · Callback <b>−3</b> · Material re-order <b>−2</b> · Unapproved day off / no-show <b>−3</b> · Office bonus <b>+1 to +5</b><br>
+Clean round: no lateness <b>+2</b>, no callbacks <b>+2</b>, no re-orders <b>+2</b> (counted for the whole round, shown live).<br>
+Sick days and approved leave never cost points: taking them is a protected right.</p></details>
+
+<h2>Rectifications to sort</h2>
+<p class="hi" style="margin-top:-4px">Jobs set to <b>Job : Rectification</b> in Simpro. Point each one at whoever caused it (callback −3), or mark it no fault.</p>
+<div id="rect"><p class="empty">Loading from Simpro…</p></div>
+<label style="font-weight:400;display:flex;gap:8px;align-items:center;margin:0 0 6px"><input type="checkbox" id="rectOld" style="width:auto"> Also show archived jobs</label>
+<details class="card" id="rectDoneWrap" hidden><summary style="cursor:pointer;font-weight:600" id="rectDoneSum">Already sorted</summary><div id="rectDone" style="margin-top:8px;font-size:14px"></div></details>
+
+<h2>Log points</h2>
+<form class="card" id="ptsForm" novalidate>
+  <div class="f"><label for="pWho">Who</label><select id="pWho"><option value="">Pick a name…</option></select></div>
+  <div class="f"><label>What happened</label>
+    <div class="filters" id="pType" role="group" aria-label="Event">
+      <button type="button" data-t="late" data-p="-1" aria-pressed="false">Late −1</button>
+      <button type="button" data-t="callback" data-p="-3" aria-pressed="false">Callback −3</button>
+      <button type="button" data-t="reorder" data-p="-2" aria-pressed="false">Re-order −2</button>
+      <button type="button" data-t="noshow" data-p="-3" aria-pressed="false">No-show −3</button>
+      <button type="button" data-t="bonus" data-p="1" aria-pressed="false">Bonus +</button>
+    </div></div>
+  <div class="f" id="bonusWrap" hidden><label for="pBonus">Bonus points</label><select id="pBonus"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
+  <div class="f"><label for="pNote">Note (job number or what happened, optional)</label><input id="pNote" maxlength="200" placeholder="e.g. Job 1234, wrong flashing colour ordered"></div>
+  <button class="btn" id="pSave" type="submit">Log it</button>
+</form>
+<div id="log"></div>
+
+<h2>Team chat 💬</h2>
+<div id="funList"></div>
+<h2>Who got votes</h2>
+<div id="noms"></div>
+
+<h2>Who hasn't voted</h2>
+<div class="card" id="missing"><p class="empty">Loading…</p></div>
+
+<h2>Not in the comp</h2>
+<div class="card"><p class="hi" style="margin-top:0;font-size:14px">Untick anyone who shouldn't be on the leaderboard (office staff, yourself). Saved on this device.</p><div id="incl" class="crewl"></div></div>
+
+<h2>After the toolbox meeting</h2>
+<div class="card">
+  <p class="hi" style="margin-top:0"><b>This happens by itself:</b> when the Toolbox Talk is sent, scores reset and a new round starts. The winners of the round that just finished are saved to the Record below. Votes, points and the team chat all start fresh (everyone starts on the clean-round bonus). Only use this button if you held a toolbox meeting without sending a Toolbox Talk.</p>
+  <button class="btn" id="newRound" type="button">Reset now (no Toolbox Talk sent)</button>
+</div>
+
+<h2>Record</h2>
+<div id="record"><p class="empty">Loading…</p></div>
+</div>
+</main>
+
+<div class="reveal" id="rv" hidden role="dialog" aria-modal="true" aria-label="Winner reveal">
+  <div class="cat" id="rvCat"></div>
+  <div id="rvBody"></div>
+  <div class="rb"><button type="button" class="go" id="rvNext">Reveal</button><button type="button" id="rvClose">Close</button></div>
+</div>
+
+<script>
+(function () {
+  const HOOK = "app:vote";
+  const NAMES_URL = "app:auth";
+  let S = null; try { S = JSON.parse(localStorage.getItem("unleash-toolbox-session") || "null") } catch (e) {}
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "\x26amp;", "<": "\x26lt;", ">": "\x26gt;", '"': "\x26quot;", "'": "\x26#39;"})[c]);
+  if (!S || !S.t) { $("gate").hidden = false; return; }
+  if ((Number(S.level) || 1) < 2) { $("gateMsg").textContent = "The scores are for the office. Staff vote on the Team Vote page."; $("gate").hidden = false; return; }
+  $("app").hidden = false;
+
+  async function call(fields) {
+    let text;
+    try { const r = await fetch(HOOK, {method: "POST", body: new URLSearchParams(Object.assign({t: S.t}, fields))}); text = (await r.text()).trim(); }
+    catch (e) { throw new Error("Couldn't reach the server. Check your signal and try again."); }
+    if (text.slice(0, 3) !== "ok|") {
+      if (text === "Accepted") throw new Error("That didn't go through. Your login may have expired, or a note starts with = + - or @. Fix it, or go back to the Toolbox home and log in again.");
+      throw new Error("The server didn't answer properly. Try again.");
+    }
+    return text.slice(3);
+  }
+  const flash = (kind, text) => { $("flash").innerHTML = text ? '<div class="msg ' + kind + '">' + esc(text) + "</div>" : ""; if (text) $("flash").scrollIntoView({block: "nearest"}); };
+  const dec = s => { try { return decodeURIComponent(String(s).replace(/\+/g, " ")) } catch (e) { return s } };
+  const key = s => String(s || "").trim().toLowerCase();
+  const MN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const EV = {late: "Late", callback: "Callback", reorder: "Material re-order", noshow: "No-show / unapproved day off", bonus: "Bonus"};
+  const VOTE_PTS = 3, CLEAN = 2, NOFAULT = "No fault";
+  let RECT = null, PEOPLE = [];
+
+  let ROWS = [], ROUNDS = [], SEL = null, NAMES = [], OUT = [];
+  try { NAMES = (JSON.parse(localStorage.getItem("unleash-toolbox-names") || "[]") || []).filter(n => !/^test\b/i.test(n)); } catch (e) {}
+  try { OUT = JSON.parse(localStorage.getItem("unleash-vote-out") || "[]") || []; } catch (e) {}
+  const saveOut = () => { try { localStorage.setItem("unleash-vote-out", JSON.stringify(OUT)); } catch (e) {} };
+
+  function parse(body) {
+    const p = body.split("|");
+    ROWS = p.slice(2).join("|").split("~").map(x => x.trim()).filter(Boolean).map(x => {
+      const c = x.split("|").map(dec);
+      return {row: +c[0], round: c[1], kind: c[2], cat: c[3], nominee: c[4], what: c[5], by: c[6], when: c[7], h: c[8]};
+    });
+    const seen = {};
+    ROUNDS = ROWS.filter(r => r.kind === "round" && /^20\d\d-\d\d(-\d\d)?$/.test(r.round)).sort((a, b) => b.row - a.row).filter(r => !seen[r.round] && (seen[r.round] = 1));
+  }
+
+  function compute(round) {
+    const noms = ROWS.filter(r => r.kind === "nom" && r.round === round && r.nominee).map(n => Object.assign({votes: 0, comments: []}, n));
+    const latest = {};
+    ROWS.filter(r => r.kind === "vote" && r.round === round).sort((a, b) => a.row - b.row).forEach(v => { latest[v.cat + "|" + key(v.by)] = v; });
+    /* A nomination from the old page counts as that person's vote, unless they also voted in that category */
+    const nomVote = {};
+    noms.slice().sort((a, b) => a.row - b.row).forEach(n => { const k = n.cat + "|" + key(n.by); if (n.by && !latest[k]) nomVote[k] = {row: n.row, round, kind: "vote", cat: n.cat, nominee: n.nominee, what: n.what, by: n.by, h: String(n.row)}; });
+    Object.assign(latest, nomVote);
+    const voters = {best: new Set(), worst: new Set()};
+    Object.values(latest).forEach(v => { let n = noms.find(x => x.row === +v.h && x.cat === v.cat);
+      if (!n && !(+v.h) && v.nominee) { n = noms.find(x => x.direct && x.cat === v.cat && key(x.nominee) === key(v.nominee)); if (!n) { n = {row: -1, direct: true, cat: v.cat, nominee: String(v.nominee).trim(), what: "", by: "", votes: 0, comments: []}; noms.push(n); } }
+      if (n && key(n.nominee) !== key(v.by)) { n.votes++; voters[v.cat].add(key(v.by)); if (v.what && v.what !== n.what) n.comments.push(v.what); } });
+    const pts = ROWS.filter(r => r.kind === "pts" && r.round === round && r.nominee && EV[r.cat] && r.nominee !== NOFAULT).map(r => Object.assign({p: parseInt(r.h, 10) || 0}, r));
+    /* People: staff list plus anyone with a nomination or points */
+    const ppl = {};
+    const touch = n => { const k = key(n); if (!k) return null; if (!ppl[k]) ppl[k] = {name: String(n).trim(), best: 0, worst: 0, ev: [], plays: []}; return ppl[k]; };
+    NAMES.forEach(touch);
+    noms.forEach(n => { const p = touch(n.nominee); p[n.cat] += n.votes; if (n.votes) p.plays.push(n); });
+    pts.forEach(e => touch(e.nominee).ev.push(e));
+    const list = Object.values(ppl).filter(p => !OUT.includes(key(p.name))).map(p => {
+      const has = t => p.ev.some(e => e.cat === t);
+      const clean = [["late", "No lateness"], ["callback", "No callbacks"], ["reorder", "No re-orders"]].filter(([t]) => !has(t)).map(([, l]) => l);
+      const evPts = p.ev.reduce((s, e) => s + e.p, 0);
+      p.clean = clean;
+      p.score = p.best * VOTE_PTS - p.worst * VOTE_PTS + evPts + clean.length * CLEAN;
+      return p;
+    }).sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+    return {noms, voters, pts, list};
+  }
+
+  function render() {
+    if (!ROUNDS.length) { $("board").innerHTML = '<p class="empty">No rounds yet. Start one below.</p>'; return; }
+    if (!SEL || !ROUNDS.some(r => r.round === SEL)) SEL = ROUNDS[0].round;
+    $("round").innerHTML = ROUNDS.map((r, i) => '<option value="' + esc(r.round) + '">' + esc(r.what || r.round) + (i === 0 ? " (current)" : "") + "</option>").join("");
+    $("round").value = SEL;
+    const {noms, voters, pts, list} = compute(SEL);
+    const all = new Set([...voters.best, ...voters.worst]);
+    $("status").innerHTML = "<span>" + noms.length + " people voted for</span><span>" + pts.length + " points logged</span><span class=\"done\">" + all.size + " people voted</span>";
+
+    /* Leaderboard */
+    if (!list.length) $("board").innerHTML = '<p class="empty">No one on the leaderboard yet.</p>';
+    else {
+      const hi = list[0].score, lo = list[list.length - 1].score, spread = Math.max(1, hi - Math.min(0, lo));
+      let pos = 0, last = null;
+      $("board").innerHTML = list.map((p, i) => {
+        if (p.score !== last) { pos = i + 1; last = p.score; }
+        const top = list.length > 1 && hi !== lo && p.score === hi, bot = list.length > 1 && p.score === lo && hi !== lo;
+        const bits = [];
+        if (p.best) bits.push(p.best + " best vote" + (p.best > 1 ? "s" : "") + " +" + p.best * VOTE_PTS);
+        if (p.worst) bits.push(p.worst + " worst vote" + (p.worst > 1 ? "s" : "") + " −" + p.worst * VOTE_PTS);
+        const grp = {}; p.ev.forEach(e => { grp[e.cat] = grp[e.cat] || {n: 0, p: 0}; grp[e.cat].n++; grp[e.cat].p += e.p; });
+        Object.keys(grp).forEach(t => bits.push((grp[t].n > 1 ? grp[t].n + "× " : "") + EV[t].split(" /")[0] + " " + (grp[t].p > 0 ? "+" : "−") + Math.abs(grp[t].p)));
+        if (p.clean.length) bits.push(p.clean.join(", ") + " +" + p.clean.length * CLEAN);
+        return '<div class="card rank' + (top ? " top" : "") + '"' + (bot ? ' style="border-left:6px solid var(--no);background:var(--no-soft)"' : "") + '><div class="pos">' + pos + "</div><h3>" + esc(p.name) +
+          (top ? " · $50" : bot ? " · talk" : "") + '</h3><div class="n">' + (p.score > 0 ? "+" : "") + p.score + "<small>points</small></div>" +
+          '<p class="what">' + esc(bits.join(" · ") || "Nothing yet") + "</p>" +
+          '<div class="bar"><i style="width:' + Math.max(2, Math.round(100 * (p.score - Math.min(0, lo)) / spread)) + '%"></i></div></div>';
+      }).join("");
+    }
+
+    /* Points log */
+    $("log").innerHTML = pts.length ? pts.slice().sort((a, b) => b.row - a.row).map(e =>
+      '<div class="card rank" style="padding:12px"><div class="pos" style="font-size:22px">' + (e.p > 0 ? "+" : "−") + Math.abs(e.p) + "</div><h3 style=\"font-size:18px\">" + esc(e.nominee) + " · " + esc(EV[e.cat]) + "</h3><div></div>" +
+      '<p class="what">' + esc([e.what, "logged by " + e.by + (e.when ? ", " + e.when : "")].filter(Boolean).join(" · ")) + '</p><div class="acts"><button type="button" data-rm="' + e.row + '">Take down</button></div></div>').join("")
+      : '<p class="empty" style="padding:6px">No points logged this round yet.</p>';
+
+    const fun = ROWS.filter(r => r.kind === "fun" && r.round === SEL && r.nominee && r.what).sort((a, b) => a.row - b.row);
+    $("funList").innerHTML = fun.length ? fun.map(f => '<div class="card" style="padding:12px;border-left:6px solid ' + (f.cat === "best" ? "var(--go)" : "var(--no)") + '"><p style="margin:0;font-size:13px;color:var(--muted)">' + (f.cat === "best" ? "😀 Best thing this month" : "😬 Worst thing this month") + " · <b>" + esc(f.nominee) + '</b></p><p style="margin:4px 0 0">' + esc(f.what) + '</p><div class="acts" style="display:flex;justify-content:flex-end"><button type="button" data-rm="' + f.row + '" style="font:600 13px var(--body);padding:6px 10px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer">Take down</button></div></div>').join("") : '<p class="empty" style="padding:6px">Nothing posted yet.</p>';
+    /* Nominations */
+    $("noms").innerHTML = ["best", "worst"].map(c => {
+      const l = noms.filter(n => n.cat === c && (!n.direct || n.votes)).sort((a, b) => b.votes - a.votes || a.row - b.row);
+      return '<p style="font-weight:600;margin:8px 0">' + (c === "best" ? "Best play" : "Worst play") + "</p>" + (l.length ? l.map(n =>
+        '<div class="card rank" style="padding:12px"><div class="pos" style="font-size:22px">' + n.votes + "</div><h3 style=\"font-size:18px\">" + esc(n.nominee) + '</h3><div></div><p class="what">' + esc(n.what) + (n.by ? " · nominated by " + esc(n.by) : "") + "</p>" +
+        (n.comments.length ? '<div class="what" style="grid-column:2/-1;margin-top:4px">' + n.comments.map(c => '<div style="margin-top:4px;padding:6px 8px;background:var(--soft);border-radius:6px;color:var(--ink)">“' + esc(c) + "”</div>").join("") + "</div>" : "") +
+        (n.direct ? "" : '<div class="acts"><button type="button" data-rm="' + n.row + '">Take down</button></div>') + "</div>").join("") : '<p class="empty" style="padding:6px">None yet.</p>');
+    }).join("");
+
+    /* Missing voters */
+    if (!NAMES.length) $("missing").innerHTML = '<p class="empty">Couldn\'t load the staff list.</p>';
+    else {
+      const miss = NAMES.filter(n => !OUT.includes(key(n)) && !(voters.best.has(key(n)) && voters.worst.has(key(n))));
+      $("missing").innerHTML = miss.length
+        ? '<p style="margin:0">' + miss.map(n => esc(n) + (voters.best.has(key(n)) ? " (still to vote worst)" : voters.worst.has(key(n)) ? " (still to vote best)" : "")).join(", ") + "</p>"
+        : '<p style="margin:0;font-weight:600;color:var(--go)">Everyone has voted for both.</p>';
+    }
+    $("incl").innerHTML = NAMES.map(n => '<label style="display:inline-flex;gap:6px;align-items:center;margin:0 14px 8px 0;font-weight:400"><input type="checkbox" style="width:auto" data-in="' + esc(key(n)) + '"' + (OUT.includes(key(n)) ? "" : " checked") + "> " + esc(n) + "</label>").join("") || '<p class="empty">Staff list not loaded.</p>';
+    const sel = $("pWho"), keep = sel.value;
+    sel.innerHTML = '<option value="">Pick a name…</option>' + list.map(p => "<option>" + esc(p.name) + "</option>").join("");
+    sel.value = keep;
+    PEOPLE = list.map(p => p.name); renderRect();
+    renderRecord();
+  }
+
+  async function load() {
+    try { parse(await call({op: "all"})); render(); autoSave(); }
+    catch (err) { $("board").innerHTML = ""; flash("err", err.message); }
+  }
+  $("round").onchange = () => { SEL = $("round").value; render(); };
+
+  /* Rectification jobs from Simpro: office points each one at a person */
+  const rectDone = () => {
+    const m = {};
+    ROWS.filter(r => r.kind === "pts" && r.cat === "callback").forEach(r => { const x = /^Job (\d+)\b/.exec(r.what || ""); if (x) m[x[1]] = r; });
+    return m;
+  };
+  function renderRect() {
+    if (RECT === null) return;
+    if (typeof RECT === "string") { $("rect").innerHTML = '<p class="empty">' + esc(RECT) + "</p>"; return; }
+    const done = rectDone(), old = $("rectOld").checked;
+    const todo = RECT.filter(j => !done[j.ID] && (old || j.Stage !== "Archived"));
+    const opts = '<option value="">Who caused it?</option>' + PEOPLE.map(n => "<option>" + esc(n) + "</option>").join("");
+    $("rect").innerHTML = todo.length ? todo.map(j => {
+      const cust = j.Customer ? (j.Customer.CompanyName || [j.Customer.GivenName, j.Customer.FamilyName].join(" ")) : "";
+      return '<div class="card" style="padding:12px;border-left:6px solid var(--no)"><div style="font-weight:600">Job ' + j.ID + " · " + esc(j.Name) + "</div>" +
+        '<div class="hi" style="margin:2px 0 8px;font-size:13px">' + esc([cust, j.Stage, j.DateModified ? "updated " + String(j.DateModified).slice(0, 10) : ""].filter(Boolean).join(" · ")) + "</div>" +
+        '<div style="display:grid;grid-template-columns:1fr auto auto;gap:6px;align-items:center"><select data-rsel="' + j.ID + '" style="padding:8px">' + opts + "</select>" +
+        '<button type="button" class="vb" style="margin:0;width:auto;padding:10px 12px;font:700 15px/1 var(--display);text-transform:uppercase;border-radius:8px;border:2px solid var(--no);background:var(--no);color:#fff;cursor:pointer" data-rgo="' + j.ID + '">Callback −3</button>' +
+        '<button type="button" style="padding:10px 12px;font:600 14px var(--body);border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer" data-rnf="' + j.ID + '">No fault</button></div></div>';
+    }).join("") : '<p class="empty" style="padding:6px">All rectification jobs are sorted.</p>';
+    const ids = RECT.filter(j => done[j.ID]);
+    $("rectDoneWrap").hidden = !ids.length;
+    $("rectDoneSum").textContent = "Already sorted (" + ids.length + ")";
+    $("rectDone").innerHTML = ids.map(j => { const d = done[j.ID]; return "<div>Job " + j.ID + " · " + esc(j.Name) + " → <b>" + esc(d.nominee) + "</b>" + (d.nominee === NOFAULT ? "" : " (" + esc(d.h) + ")") + "</div>"; }).join("");
+  }
+  async function loadRect() {
+    try {
+      const t = await call({op: "rect"}); const nl = t.indexOf("\n");
+      const code = t.slice(0, nl).split("|")[1];
+      if (code !== "200") { RECT = "Simpro didn't answer (" + code + "). Refresh to try again."; }
+      else { RECT = JSON.parse(t.slice(nl + 1) || "[]"); if (!Array.isArray(RECT)) RECT = []; }
+    } catch (e) { RECT = "Couldn't load rectification jobs from Simpro: " + e.message; }
+    renderRect();
+  }
+  $("rectOld").onchange = renderRect;
+  $("rect").addEventListener("click", async e => {
+    const go = e.target.closest("[data-rgo]"), nf = e.target.closest("[data-rnf]");
+    const id = (go || nf || {}).dataset ? (go ? go.dataset.rgo : nf ? nf.dataset.rnf : null) : null; if (!id) return;
+    const j = RECT.find(x => String(x.ID) === id); if (!j) return;
+    const who = nf ? NOFAULT : $("rect").querySelector('[data-rsel="' + id + '"]').value;
+    if (!who) return flash("err", "Pick who caused job " + id + " first, or tap No fault.");
+    if (SEL !== ROUNDS[0].round) return flash("err", "Switch back to the current round first.");
+    const b = go || nf; b.disabled = true; b.textContent = "Saving…";
+    const note = ("Job " + id + " · " + String(j.Name || "")).replace(/^[=+@-]+/, "").slice(0, 190);
+    try {
+      await call({op: "pts", round: SEL, cat: "callback", nominee: who, pts: nf ? "0" : "-3", what: note});
+      flash("ok", nf ? "Job " + id + " marked no fault." : "Job " + id + " callback put on " + who + " (−3).");
+      await load();
+    } catch (err) { flash("err", err.message); b.disabled = false; b.textContent = nf ? "No fault" : "Callback −3"; }
+  });
+  $("incl").addEventListener("change", e => {
+    const c = e.target.closest("[data-in]"); if (!c) return;
+    OUT = OUT.filter(x => x !== c.dataset.in); if (!c.checked) OUT.push(c.dataset.in); saveOut(); render();
+  });
+
+  /* Log points */
+  let PT = null;
+  $("pType").addEventListener("click", e => {
+    const b = e.target.closest("button[data-t]"); if (!b) return;
+    PT = b.dataset.t; $("pType").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b));
+    $("bonusWrap").hidden = PT !== "bonus";
+  });
+  $("ptsForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const who = $("pWho").value, note = $("pNote").value.trim();
+    if (!who) return flash("err", "Pick who it's for.");
+    if (!PT) return flash("err", "Tap what happened: Late, Callback, Re-order, No-show or Bonus.");
+    if (/^[=+@-]/.test(note)) return flash("err", "The note can't start with = + - or @.");
+    if (SEL !== ROUNDS[0].round) return flash("err", "Switch back to the current round to log points.");
+    const p = PT === "bonus" ? $("pBonus").value : $("pType").querySelector('[data-t="' + PT + '"]').dataset.p;
+    const btn = $("pSave"); btn.disabled = true; btn.textContent = "Logging…";
+    try {
+      await call({op: "pts", round: SEL, cat: PT, nominee: who, pts: p, what: note});
+      flash("ok", "Logged " + EV[PT] + " for " + who + " (" + (+p > 0 ? "+" : "−") + Math.abs(p) + ").");
+      $("pNote").value = ""; PT = null; $("pType").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", "false")); $("bonusWrap").hidden = true;
+      await load();
+    } catch (err) { flash("err", err.message); }
+    btn.disabled = false; btn.textContent = "Log it";
+  });
+
+  $("app").addEventListener("click", async e => {
+    const rm = e.target.closest("[data-rm]"); if (!rm) return;
+    if (rm.dataset.sure !== "1") { rm.dataset.sure = "1"; rm.textContent = "Tap again to take down"; rm.style.borderColor = "var(--no)"; rm.style.color = "var(--no)"; return; }
+    rm.disabled = true; rm.textContent = "Taking down…";
+    try { await call({op: "hide", row: rm.dataset.rm}); flash("ok", "Taken down."); await load(); }
+    catch (err) { flash("err", err.message); rm.disabled = false; rm.textContent = "Take down"; }
+  });
+
+  /* Freeze a finished round's winners into the record (once) */
+  async function saveResult(round) {
+    if (ROWS.some(r => r.kind === "result" && r.round === round)) return false;
+    const {list} = compute(round);
+    if (!list.length) return false;
+    const hi = list[0].score, lo = list[list.length - 1].score;
+    const top = list.filter(p => p.score === hi), bot = hi !== lo ? list.filter(p => p.score === lo) : [];
+    const why = (ps, c) => ps.map(p => p.plays.filter(n => n.cat === c).map(n => n.what || n.comments.join("; ")).join("; ")).filter(Boolean).join(" | ").replace(/^[=+@-]+/, "").slice(0, 290);
+    await call({op: "result", round, cat: "best", nominee: top.map(p => p.name).join(" & ").slice(0, 60), pts: String(hi), what: why(top, "best")});
+    if (bot.length) await call({op: "result", round, cat: "worst", nominee: bot.map(p => p.name).join(" & ").slice(0, 60), pts: String(lo), what: why(bot, "worst")});
+    return true;
+  }
+  /* When a Toolbox Talk is sent, the server opens a new round. The first time the office opens Team Score after that,
+     the round that just finished gets its winners saved to the record automatically. */
+  let AUTO = false;
+  async function autoSave() {
+    if (AUTO || ROUNDS.length < 2 || !NAMES.length) return;
+    const prev = ROUNDS[1].round;
+    if (ROWS.some(r => r.kind === "result" && r.round === prev)) return;
+    if (!ROWS.some(r => r.round === prev && (r.kind === "vote" || r.kind === "pts"))) return;
+    AUTO = true;
+    try { if (await saveResult(prev)) { parse(await call({op: "all"})); render(); flash("ok", "The Toolbox Talk was sent, so scores have reset. Last round's winners are saved in the Record."); } }
+    catch (e) { AUTO = false; }
+  }
+
+  /* Close the round: freeze the result into the record, then start a fresh round dated today */
+  $("newRound").onclick = async () => {
+    const b = $("newRound"), cur = ROUNDS[0];
+    const d = new Date(), id = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    if (cur && cur.round === id) return flash("err", "A new round was already started today. Reset again after the next toolbox meeting.");
+    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Tap again to save & reset"; return; }
+    b.disabled = true; b.textContent = "Saving…";
+    try {
+      if (cur) await saveResult(cur.round);
+      const title = "Toolbox " + d.getDate() + " " + MN[d.getMonth()].slice(0, 3) + " " + d.getFullYear();
+      await call({op: "round", round: id, title});
+      SEL = id; await load(); flash("ok", "Results saved to the record and scores reset. " + title + " round is open.");
+    } catch (err) { flash("err", err.message); }
+    b.disabled = false; b.dataset.sure = ""; b.textContent = "Reset now (no Toolbox Talk sent)";
+  };
+
+  /* Record of past rounds: saved results, newest first */
+  function renderRecord() {
+    const res = ROWS.filter(r => r.kind === "result");
+    const past = ROUNDS.slice(1);
+    if (!past.length) { $("record").innerHTML = '<p class="empty" style="padding:6px">No finished rounds yet. Results are saved here each time you reset after a toolbox meeting.</p>'; return; }
+    $("record").innerHTML = past.map(r => {
+      const best = res.find(x => x.round === r.round && x.cat === "best"), worst = res.find(x => x.round === r.round && x.cat === "worst");
+      const line = (x, lab, col) => x ? '<div style="margin-top:6px"><b style="color:' + col + '">' + lab + ":</b> " + esc(x.nominee) + " (" + (+x.h > 0 ? "+" : "") + esc(x.h) + ")" + (x.what ? '<div class="hi" style="margin:2px 0 0;font-size:13px">' + esc(x.what) + "</div>" : "") + "</div>" : "";
+      return '<div class="card" style="padding:12px"><div style="font-weight:600">' + esc(r.what || r.round) + "</div>" +
+        (best || worst ? line(best, "$50 voucher", "var(--go)") + line(worst, "Toolbox talk", "var(--no)") : '<div class="hi" style="margin:4px 0 0;font-size:13px">No result saved. Pick it in the Round box above to see the scores.</div>') + "</div>";
+    }).join("");
+  }
+
+
+  /* Big-screen reveal: drumroll, highest score, then lowest score */
+  let STEP = 0, SEQ = [];
+  function showStep() {
+    const s = SEQ[Math.floor(STEP / 2)];
+    if (!s) { $("rv").hidden = true; return; }
+    $("rvCat").textContent = s.cat === "best" ? "Top of the team this round" : "Bottom of the ladder this round";
+    if (STEP % 2 === 0) { $("rvBody").innerHTML = '<div class="drum">…</div>'; $("rvNext").textContent = "Reveal"; return; }
+    const w = s.list;
+    const why = w.map(p => p.plays.filter(n => n.cat === s.cat).map(n => esc(n.what) +
+      (s.cat === "worst" && n.comments.length ? '<div style="margin-top:10px;font-size:.85em;opacity:.85">' + n.comments.map(c => "“" + esc(c) + "”").join("<br>") + "</div>" : "")).join("<br>")).filter(Boolean).join("<br><br>");
+    $("rvBody").innerHTML = w.length
+      ? '<div class="name ' + s.cat + '">' + w.map(p => esc(p.name)).join(" \x26amp; ") + "</div>" +
+        '<div class="what">' + (w[0].score > 0 ? "+" : "") + w[0].score + " points" + (why ? "<br><br>" + why : "") + "</div>" +
+        '<div class="prize-line">' + (s.cat === "best" ? "Wins the $50 voucher" : "Gives the 5-minute toolbox talk next meeting") + (w.length > 1 ? " (it's a tie)" : "") + "</div>" +
+        (s.cat === "worst" ? '<div class="what" style="margin-top:14px;text-align:left;display:inline-block">Your talk:<br>1. What went wrong<br>2. How we stop it happening again<br>3. A fun fact about yourself the team doesn\'t know</div>' : "")
+      : '<div class="name">No one yet</div>';
+    $("rvNext").textContent = Math.floor(STEP / 2) < SEQ.length - 1 ? "Next" : "Done";
+  }
+  $("revealBtn").onclick = () => {
+    if (!SEL) return;
+    let R = SEL;
+    if (ROUNDS.length > 1 && R === ROUNDS[0].round && !ROWS.some(r => r.round === R && r.kind === "vote")) R = ROUNDS[1].round;
+    const {list} = compute(R);
+    if (list.length < 2) return flash("err", "Need at least two people on the leaderboard.");
+    const hi = list[0].score, lo = list[list.length - 1].score;
+    SEQ = [{cat: "best", list: list.filter(p => p.score === hi)}];
+    if (hi !== lo) SEQ.push({cat: "worst", list: list.filter(p => p.score === lo)});
+    STEP = 0; $("rv").hidden = false; showStep();
+    try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(() => {}); } catch (e) {}
+  };
+  $("rvNext").onclick = () => { STEP++; showStep(); };
+  $("rvClose").onclick = () => { $("rv").hidden = true; try { document.fullscreenElement && document.exitFullscreen(); } catch (e) {} };
+
+  (async () => { try {
+    const r = await fetch(NAMES_URL, {method: "POST", body: new URLSearchParams({op: "names"})}); const j = await r.json();
+    const list = String(j.names || "").split("|").map(x => x.trim()).filter(Boolean);
+    if (list.length) { try { localStorage.setItem("unleash-toolbox-names", JSON.stringify(list)); } catch (e) {} NAMES = list.filter(n => !/^test\b/i.test(n)); if (ROUNDS.length) { render(); autoSave(); } }
+  } catch (e) {} })();
+  load().then(loadRect);
+})();
+</script>
+</body></html>

@@ -1,0 +1,946 @@
+<!doctype html><html><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob: data:; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'"><meta name="ot-build" content="2026-12-05-original-tiles"><script>/* Unleash App bridge for an original Toolbox page (build 2026-12-05-original-tiles).
+   This page runs inside the Unleash App. It has NO outside connection: its content rules block every outside request.
+   Its old Make addresses were taken out. Each call it makes goes, by message, to the app page that opened it; the app adds the login,
+   decides what is allowed (same rules as the rest of the app) and asks the n8n route. Anything not connected yet answers with a plain note. */
+(function(){
+  "use strict";
+  var P = window.parent, IN = !!P && P !== window, S = null;
+  window.__OT_ERRS = []; window.addEventListener("error", function(e){ if (window.__OT_ERRS.length < 20) window.__OT_ERRS.push(String(e && e.message || "error")); });
+  try { S = IN && typeof P.otSess === "function" ? P.otSess(window) : null; } catch (e) { S = null; }
+  window.__OT_IN = IN; window.__OT_SESS = S;
+  /* the page's own login check reads its old session key: answer it from the app login (name and level only, no token) */
+  var SK = "unleash-toolbox-session";
+  try {
+    var gi = Storage.prototype.getItem, si = Storage.prototype.setItem, ri = Storage.prototype.removeItem;
+    Storage.prototype.getItem = function(k){ if (k === SK) return S ? JSON.stringify({t:"app", name:S.name, level:S.level, role:S.role || ""}) : null; return gi.call(this, k); };
+    Storage.prototype.setItem = function(k, v){ if (k === SK) return; return si.call(this, k, v); };
+    Storage.prototype.removeItem = function(k){ if (k === SK) return; return ri.call(this, k); };
+  } catch (e) {}
+  var seq = 0, wait = {};
+  window.addEventListener("message", function(e){
+    if (!IN || e.source !== P || e.origin !== location.origin) return;
+    var m = e.data; if (!m || m.ot !== 1 || !m.id || !wait[m.id]) return;
+    var w = wait[m.id]; delete wait[m.id]; w(m);
+  });
+  function ask(hook, fields){
+    return new Promise(function(res){
+      if (!IN) return res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})});
+      var id = "r" + (++seq) + Date.now().toString(36);
+      wait[id] = res;
+      try { P.postMessage({ot:1, id:id, hook:hook, fields:fields}, location.origin); } catch (x) { delete wait[id]; res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})}); }
+    });
+  }
+  function fieldsOf(body){
+    var f = {};
+    try {
+      if (body == null) return f;
+      if (typeof body === "object" && typeof body.forEach === "function" && typeof body.append === "function" && typeof body.getAll === "function" && !(typeof Blob !== "undefined" && body instanceof Blob)) body.forEach(function(v, k){ if (typeof v === "string") f[k] = v; });
+      else if (typeof body === "string") { var s = body.trim(); if (s.charAt(0) === "{") { var o = JSON.parse(s); Object.keys(o).forEach(function(k){ f[k] = typeof o[k] === "string" ? o[k] : JSON.stringify(o[k]); }); } else new URLSearchParams(s).forEach(function(v, k){ f[k] = String(v); }); }
+    } catch (e) {}
+    delete f.t;
+    return f;
+  }
+  var realFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function(input, opt){
+    var u = String(input && input.url || input || "");
+    var m = /^app:([a-z]+)$/.exec(u);
+    if (!m) return Promise.reject(new TypeError("Blocked: this page can't reach outside addresses."));
+    return ask(m[1], fieldsOf(opt && opt.body)).then(function(r){
+      return new Response(typeof r.text === "string" ? r.text : "", {status: r.status || 200, headers: {"Content-Type": "text/plain; charset=utf-8"}});
+    });
+  };
+  if (navigator.sendBeacon) navigator.sendBeacon = function(){ return false; };
+  /* Claude-only helpers: not connected in the app. Pages that need them say so instead of failing quietly. */
+  window.__OT_NC = function(what){ try { P.postMessage({ot:1, nc:1, what:String(what || "").slice(0, 160)}, location.origin); } catch (e) {} };
+  if (!window.claude) window.claude = {
+    use: function(n){ if (n === "user" && S) return Promise.resolve({name:S.name, canEdit:function(){ return Promise.resolve(false); }, isOwner:function(){ return Promise.resolve((S.level || 0) >= 3); }}); return Promise.resolve(null); },
+    complete: function(){ window.__OT_NC("Claude"); return Promise.reject(new Error("Not connected yet in the app.")); }
+  };
+  /* links to other sites open in a new tab (inside the app frame they would be blocked) */
+  document.addEventListener("click", function(e){
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null; if (!a) return;
+    var h = a.getAttribute("href") || "";
+    if (/^https?:\/\//i.test(h) && h.indexOf(location.origin + "/") !== 0){ e.preventDefault(); try { window.open(h, "_blank", "noopener"); } catch (x) {} }
+  }, true);
+})();
+</script><style>#tb-top,#gw-back,#gw-gate a,#tbRefreshBtn{display:none!important}</style><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<style>
+#tb-top{position:sticky;top:0;z-index:9000;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1b232b;color:#fff;
+  padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));
+  font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#tb-top a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px 0 14px;border-radius:12px;background:#2f8fc6;color:#fff;text-decoration:none;font-size:17px;font-weight:700;letter-spacing:.01em}
+#tb-top a:active{transform:scale(.97)}
+#tb-top a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#tb-top svg{width:22px;height:22px;flex:none}
+#tb-top span{font:700 14px/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media print{#tb-top{display:none!important}}
+</style>
+<nav id="tb-top" aria-label="Unleash Team"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Home</a><span>Unleash Team</span></nav>
+<script>window.GW_CFG={"level": "field"}</script>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2f5d6e">
+<style>
+#gw-gate{position:fixed;inset:0;z-index:9999;background:rgba(15,20,24,.72);display:grid;place-items:center;padding:16px}
+#gw-gate form{background:#fff;color:#1b232b;border-radius:10px;padding:22px;max-width:380px;width:100%;display:grid;gap:12px;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+#gw-gate h2{margin:0;font:700 22px/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;text-transform:uppercase}
+#gw-gate p{margin:0;color:#5d6b77}
+#gw-gate .m{color:#1b232b}
+#gw-gate input{font:500 17px ui-monospace,Menlo,Consolas,monospace;padding:11px;border:2px solid #d3dade;border-radius:6px;width:100%;box-sizing:border-box}
+#gw-gate button{font:600 16px system-ui,sans-serif;padding:12px;border:0;border-radius:6px;background:#1f5c8a;color:#fff;cursor:pointer}
+#gw-gate .err{color:#b4471b;font-weight:600;min-height:1.4em}
+#gw-back{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:50;font:600 13px system-ui,sans-serif;background:#1b232b;color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px;opacity:.85}
+@media print{#gw-back,#gw-gate{display:none!important}}
+</style>
+
+<script>
+/* Website version: this page reaches Simpro, email and the team's shared lists through the Unleash toolbox gateway in Make,
+   using the person's Unleash Team login (name + PIN), instead of the viewer's Claude connectors. */
+(function () {
+  const CFG = window.GW_CFG || {};
+  const GW = "app:gw";
+  const AUTH = "app:auth";
+  const SESSION_KEY = "unleash-toolbox-session";
+  let S = null; try { S = JSON.parse(localStorage.getItem(SESSION_KEY) || "null") } catch (e) {}
+  const OFFICE = CFG.level === "office";
+  const RUNNABLE = {8021858: 1, 8026102: 1, 8036148: 1, 8145816: 1, 8041491: 1, 8042144: 1, 8057732: 1, 7968742: 1};
+  async function post(fields) {
+    let res, text;
+    try { res = await fetch(GW, {method: "POST", body: new URLSearchParams(Object.assign({t: (S && S.t) || ""}, fields))}); text = await res.text() }
+    catch (e) { throw {code: "upstream_error", retryable: true, message: "Couldn't reach the server. Check your signal and try again."} }
+    let j = null; try { j = JSON.parse(text) } catch (e) {}
+    if (!j || !j.ok) {
+      if (text.trim() === "Accepted") throw {code: "not_granted", message: "Your login can't do that, or it has expired. Go back to the Unleash Team app and log in again."};
+      throw {code: (j && j.code) || "upstream_error", retryable: !j, message: (j && j.message) || "The server didn't answer properly. Try again."};
+    }
+    return j;
+  }
+  async function getRecord(store, key) {
+    const j = await post({op: "get", store: String(store), key: String(key)});
+    const d = j.data || {};
+    if (d.json == null && d.status == null && d.detail == null) return undefined;
+    return {key: j.key, data: d};
+  }
+  window.gwRecord = getRecord;
+  const STORE_KEYS = CFG.storeKeys || {};
+  const mcp = {
+    async callTool(server, tool, args) {
+      args = args || {};
+      if (tool === "scenarios_run") {
+        if (!RUNNABLE[args.scenarioId]) return {payload: {skipped: true}}; // list refreshes run on their own schedule in Make
+        await post({op: "run", sc: String(args.scenarioId), payload: (args.data && args.data.payload) || ""});
+        return {payload: {ok: true, result: {status: 1}}};
+      }
+      if (tool === "data-store-records_list") {
+        const keys = STORE_KEYS[args.dataStoreId] || [];
+        const recs = [];
+        for (const k of keys) { try { const r = await getRecord(args.dataStoreId, k); if (r) recs.push(r) } catch (e) { if (e.code === "not_granted") throw e } }
+        return {payload: recs};
+      }
+      if (tool === "send_message") {
+        const esc = s => String(s || "").replace(/[&<>]/g, c => ({"&": "\x26amp;", "<": "\x26lt;", ">": "\x26gt;"}[c]));
+        const html = args.htmlBody || ('<div style="font-family:Arial,sans-serif;font-size:10pt">' + esc(args.body).split("\n").join("<br>") + "</div>");
+        const att = (args.attachments || []).map(a => ({filename: a.filename, content: a.content}));
+        await post({op: "mail", to: (args.to || [])[0] || "", subject: args.subject || "", html, natt: String(att.length), att: JSON.stringify(att)});
+        return {payload: {ok: true}};
+      }
+      throw {code: "not_in_manifest", message: "That isn't available on the website version."};
+    },
+    async watchTool() { return () => {} }
+  };
+  /* Shared lists: each collection is kept as one record in Make; reads poll every 20 seconds. */
+  /* Data refresh: loads when the page opens, then only at 7am, 12pm and 4pm (if the page is still open) or when the Refresh button is tapped. Saves cut Make usage. */
+  if (!window.__tbRefresh) { (function(){
+    const fns = new Set(), SLOTS = [7, 12, 16]; let last = Date.now();
+    function run(){ last = Date.now(); fns.forEach(f => { try { f() } catch (e) {} }) }
+    setInterval(() => { if (document.hidden || !fns.size) return; const now = new Date(), prev = new Date(last);
+      for (const h of SLOTS) { const s = new Date(now); s.setHours(h, 0, 0, 0); if (s > prev && s <= now) { run(); break } } }, 60000);
+    function addBtn(){ if (document.getElementById("tbRefreshBtn")) return;
+      const st = document.createElement("style"); st.textContent = "#tbRefreshBtn{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;padding:9px 14px;border-radius:999px;border:0;background:#1d3b5a;color:#fff;font:600 14px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;opacity:.92}#tbRefreshBtn:disabled{opacity:.6}@media print{#tbRefreshBtn{display:none}}"; document.head.appendChild(st);
+      const b = document.createElement("button"); b.id = "tbRefreshBtn"; b.type = "button"; b.textContent = "\u21bb Refresh"; b.title = "Load the latest data";
+      b.addEventListener("click", () => { b.disabled = true; b.textContent = "Refreshing\u2026"; run(); setTimeout(() => { b.disabled = false; b.textContent = "\u21bb Refresh" }, 2500) });
+      document.body.appendChild(b) }
+    window.__tbRefresh = { add(f){ fns.add(f); if (document.body) addBtn(); else document.addEventListener("DOMContentLoaded", addBtn) }, remove(f){ fns.delete(f) }, run };
+  })() }
+  function makeDb(prefix) {
+    const cache = {}, subs = {};
+    const keyOf = c => "tb:" + prefix + "-" + c;
+    async function load(c) {
+      const r = await getRecord(224077, keyOf(c));
+      let obj = {}; try { obj = r && r.data && r.data.json ? JSON.parse(r.data.json) : {} } catch (e) { obj = {} }
+      cache[c] = obj && typeof obj === "object" ? obj : {}; return cache[c];
+    }
+    async function save(c, mutate) {
+      const cur = await load(c); mutate(cur);
+      await post({op: "put", key: keyOf(c), body: JSON.stringify(cur)});
+      cache[c] = cur; notify(c);
+    }
+    function snap(c, q) {
+      let docs = Object.entries(cache[c] || {}).map(([id, v]) => ({id, data: () => v, exists: true}));
+      if (q.order) { const [f, dir] = q.order; docs.sort((a, b) => { const x = a.data()[f], y = b.data()[f]; return (x > y ? 1 : x < y ? -1 : 0) * (dir === "desc" ? -1 : 1) }) }
+      if (q.limit) docs = docs.slice(0, q.limit);
+      return {docs, size: docs.length, empty: !docs.length, forEach: fn => docs.forEach(fn)};
+    }
+    function notify(c) { (subs[c] || []).forEach(s => { try { s.cb(snap(c, s.q)) } catch (e) {} }) }
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    function coll(c, q) {
+      q = q || {};
+      return {
+        doc: id => { id = id || uid(); return {
+          id,
+          set: v => save(c, o => { o[id] = JSON.parse(JSON.stringify(v)) }),
+          update: v => save(c, o => { o[id] = Object.assign({}, o[id] || {}, JSON.parse(JSON.stringify(v))) }),
+          delete: () => save(c, o => { delete o[id] }),
+          get: async () => { const o = await load(c); return {id, exists: id in o, data: () => o[id]} },
+          onSnapshot: (cb, err) => coll(c).onSnapshot(s => { const d = s.docs.find(x => x.id === id); cb(d || {id, exists: false, data: () => undefined}) }, err)
+        } },
+        add: async v => { const id = uid(); await save(c, o => { o[id] = JSON.parse(JSON.stringify(v)) }); return {id} },
+        orderBy: (f, dir) => coll(c, Object.assign({}, q, {order: [f, dir]})),
+        where: () => coll(c, q),
+        limit: n => coll(c, Object.assign({}, q, {limit: n})),
+        get: async () => { await load(c); return snap(c, q) },
+        onSnapshot: (cb, err) => {
+          const s = {cb, q}; (subs[c] = subs[c] || []).push(s);
+          let stop = false;
+          const tick = async () => { if (stop) return; try { await load(c); notify(c) } catch (e) { if (err) try { err(e) } catch (x) {} } };
+          tick(); window.__tbRefresh.add(tick);
+          return () => { stop = true; window.__tbRefresh.remove(tick); subs[c] = (subs[c] || []).filter(x => x !== s) };
+        }
+      };
+    }
+    return {collection: c => coll(c), doc: path => { const [c, id] = String(path).split("/"); return coll(c).doc(id) }};
+  }
+  const db = CFG.dbPrefix ? makeDb(CFG.dbPrefix) : null;
+  const downloads = {
+    async save({filename, data}) {
+      let blob = data instanceof Blob ? data : data instanceof ArrayBuffer || ArrayBuffer.isView(data) ? new Blob([data]) : null, href;
+      if (!blob && typeof data === "string") { if (data.startsWith("data:")) href = data; else blob = new Blob([data], {type: /\.html?$/i.test(filename || "") ? "text/html" : "text/plain"}) }
+      if (!href) href = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = href; a.download = filename || "download"; document.body.appendChild(a); a.click(); a.remove();
+      if (blob) setTimeout(() => URL.revokeObjectURL(href), 4000);
+    }
+  };
+  window.claude = {use: async name => !(S && S.t) ? null : name === "mcp" ? mcp : name === "db" ? db : name === "downloads" ? downloads : null};
+
+  function showGate(msg) {
+    if (document.getElementById("gw-gate")) { document.querySelector("#gw-gate p.m").textContent = msg; return }
+    const d = document.createElement("div"); d.id = "gw-gate";
+    d.innerHTML = '<form><h2>Unleash Team login</h2><p class="m"></p><a href="./" style="font:600 16px system-ui,sans-serif;padding:12px;border-radius:6px;background:#1f5c8a;color:#fff;text-align:center;text-decoration:none">Go to the Unleash Team app</a></form>';
+    document.body.appendChild(d); d.querySelector("p.m").textContent = msg;
+  }
+  window.gwShowGate = showGate;
+  const NEED = OFFICE ? 2 : 1;
+  const check = async () => {
+    if (!S || !S.t) { showGate("Log in on the Unleash Team app first, then open this page from there."); return }
+    if ((S.level || 0) < NEED) { showGate("This page needs an Office or Owner login. You're logged in as " + (S.name || "Field") + "."); return }
+    if (!navigator.onLine) return;
+    try {
+      const r = await fetch(AUTH, {method: "POST", body: new URLSearchParams({op: "whoami", t: S.t})});
+      const t = await r.text();
+      if (t.trim() === "Accepted") { try { localStorage.removeItem(SESSION_KEY) } catch (e) {} showGate("You've been signed out. Log in again on the Unleash Team app.") }
+    } catch (e) {}
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", check); else check();
+})();
+</script>
+<title>Unleash Toolbox Talk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: one phone-first column of numbered sections in the same order as the paper form, ending in a send panel */
+:root{
+  --bg:#eef2f5; --surface:#ffffff; --fg:#14202b; --muted:#5b6876; --line:#d3dbe2; --field:#f6f9fb;
+  --brand:#1e93c8; --brand-ink:#ffffff; --brand-soft:#e3f2fa; --ok:#2f7a4f; --warn:#b4471f;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f161d; --surface:#17212b; --fg:#e7edf2; --muted:#93a1ae; --line:#2a3743; --field:#1d2935;
+  --brand:#3aa8dc; --brand-ink:#06141c; --brand-soft:#142f3f; --ok:#5cc08a; --warn:#f08a62; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0f161d; --surface:#17212b; --fg:#e7edf2; --muted:#93a1ae; --line:#2a3743; --field:#1d2935;
+  --brand:#3aa8dc; --brand-ink:#06141c; --brand-soft:#142f3f; --ok:#5cc08a; --warn:#f08a62; color-scheme:dark }
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.45 var(--body);margin:0}
+header.top{background:#14202b;color:#fff;padding:18px 16px 16px}
+header.top .wrap{max-width:720px;margin:0 auto}
+header.top small{font:600 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:#8fd0ee}
+header.top h1{font:700 32px/1 var(--display);text-transform:uppercase;margin:4px 0 6px}
+header.top p{margin:0;color:#c3ced7;font-size:14px}
+main{max-width:720px;margin:0 auto;padding:12px 16px 120px;display:grid;gap:12px}
+section.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+section.card h2{display:flex;align-items:center;gap:10px;font:700 21px/1.1 var(--display);text-transform:uppercase;margin:0 0 12px}
+section.card h2 .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--brand);color:var(--brand-ink);font-size:15px}
+.hint{color:var(--muted);font-size:14px;margin:-6px 0 12px}
+label.f{display:grid;gap:4px;font-weight:600;font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:420px){.grid2{grid-template-columns:1fr}}
+input[type=text],input[type=date],input[type=time],textarea,select{font:16px var(--body);color:var(--fg);background:var(--field);border:1.5px solid var(--line);border-radius:7px;padding:10px;width:100%}
+textarea{min-height:84px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:var(--brand)}
+button{font:600 15px var(--body);cursor:pointer;border-radius:7px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);padding:10px 14px}
+button.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand)}
+button.ghost{background:transparent}
+button:disabled{opacity:.5;cursor:not-allowed}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.chip{border-radius:999px;padding:7px 12px;font-size:14px;background:var(--brand-soft);border-color:transparent;color:var(--fg)}
+.chip.on{background:var(--brand);color:var(--brand-ink)}
+ul.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+ul.list li{display:flex;gap:8px;align-items:flex-start;background:var(--field);border:1px solid var(--line);border-radius:7px;padding:8px 10px}
+ul.list li span{flex:1;white-space:pre-wrap}
+ul.list li button{padding:2px 8px;font-size:13px}
+.addrow{display:flex;gap:8px;margin-top:10px}
+.addrow input{flex:1}
+.staff{display:grid;gap:8px}
+.person{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--field)}
+.person .nm{flex:1;font-weight:600}
+.person .st{font-size:13px;color:var(--muted)}
+.person img{height:38px;max-width:120px;background:#fff;border-radius:4px}
+.person.signed{border-color:var(--ok)}
+.person.signed .st{color:var(--ok);font-weight:600}
+.actions-tbl{display:grid;gap:8px}
+.act{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:6px;align-items:start}
+@media (max-width:520px){.act{grid-template-columns:1fr 1fr}.act .what{grid-column:1/-1}}
+.sendbar{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));z-index:40}
+.sendbar .wrap{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.sendbar .msg{flex:1;font-size:14px;color:var(--muted)}
+.sendbar .msg.err{color:var(--warn);font-weight:600}
+.sendbar .msg.ok{color:var(--ok);font-weight:600}
+#gw-back{bottom:calc(74px + env(safe-area-inset-bottom,0px))!important}
+dialog{border:0;border-radius:12px;padding:0;width:min(560px,94vw);background:var(--surface);color:var(--fg)}
+dialog::backdrop{background:rgba(10,16,22,.65)}
+.dlg{padding:16px;display:grid;gap:10px}
+.dlg h3{margin:0;font:700 22px var(--display);text-transform:uppercase}
+.dlg p{margin:0;font-size:14px;color:var(--muted)}
+.pad{background:#fff;border:2px dashed #9fb0bd;border-radius:8px;touch-action:none;width:100%;height:180px;display:block}
+.row{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.history{display:grid;gap:6px;font-size:14px}
+.history div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:6px 0}
+.history .muted{color:var(--muted)}
+.empty{color:var(--muted);font-size:14px;font-style:italic}
+.live{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--brand-soft);border-radius:8px;padding:10px 12px;margin:-4px 0 12px}
+.live .lm{font-size:14px;font-weight:600}
+.live.on .lm{color:var(--ok)}
+.badge{font-size:12px;font-weight:600;color:var(--ok)}
+.staffcard p{margin:0 0 8px}
+.staffcard ul{margin:0 0 10px;padding-left:20px}
+.done{font:700 22px var(--display);color:var(--ok);text-transform:uppercase}
+.notecard{border-left:5px solid var(--brand)}
+.note .meta{display:block;font-size:12px;color:var(--muted);margin-top:2px}
+.note .nbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.note.used{opacity:.6}
+.note{flex-wrap:wrap}.note .nbtns{width:100%}
+.addrow textarea{flex:1;min-height:52px}
+.nmsg{font-size:13px;color:var(--muted);margin-top:6px;min-height:1em}
+.nmsg.err{color:var(--warn);font-weight:600}
+#tbRefreshBtn{bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+.sendbar .primary{white-space:nowrap}
+@media print{.sendbar,#gw-back,header.top p{display:none!important}}
+</style>
+
+<header class="top"><div class="wrap">
+  <small>Unleash Plumbing · Safety</small>
+  <h1>Toolbox Talk</h1>
+  <p id="topText">Fill this in as you go – it saves itself and every office login sees the same talk. Open sign-on for the team, then press Finish & send at the end.</p>
+</div></header>
+
+<main id="staffView" hidden>
+  <section class="card staffcard" id="stWait">
+    <h2>Toolbox Talk sign-on</h2>
+    <p id="stWaitMsg">Checking for an open toolbox talk…</p>
+    <button id="stRefresh">Refresh</button>
+  </section>
+  <section class="card staffcard" id="stTalk" hidden>
+    <h2 id="stTitle">Today's toolbox talk</h2>
+    <p id="stMeta"></p>
+    <p><b>Topics discussed</b></p><ul id="stTopics"></ul>
+    <div id="stHazWrap"><p><b>Hazards & safety items</b></p><p id="stHaz" style="white-space:pre-wrap"></p></div>
+    <div id="stSignWrap">
+      <p><b>Signing as <span id="stName"></span></b> – I attended this toolbox talk and understand the information discussed.</p>
+      <canvas class="pad" id="stPad"></canvas>
+      <div class="row" style="margin-top:10px"><button id="stClear">Clear</button><button class="primary" id="stSign">Sign on</button></div>
+      <p class="hint" id="stMsg" style="margin:8px 0 0"></p>
+    </div>
+    <div id="stDone" hidden><p class="done">Signed on ✓</p><p id="stDoneMsg"></p></div>
+  </section>
+</main>
+
+<main id="hostView">
+  <section class="card notecard" id="notesCard">
+    <h2><span class="n">✎</span>Notes for the next talk</h2>
+    <p class="hint">Add things here through the month – Shane, Elissa, Nick and the office all see the same list. At the talk, tap <b>Add to topics</b> – once the talk is sent, those notes come off the list.</p>
+    <ul class="list" id="noteList"><li class="empty" style="background:none;border:0;padding:0">Loading notes…</li></ul>
+    <div class="addrow"><textarea id="noteIn" rows="2" placeholder="e.g. Ladder left unsecured on site – remind everyone"></textarea><button id="noteAdd">Add note</button></div>
+    <div class="nmsg" id="noteMsg"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">1</span>Details</h2>
+    <div class="grid2">
+      <label class="f">Workplace<input type="text" id="workplace" autocomplete="off"></label>
+      <label class="f">Hosted by<input type="text" id="presenter" autocomplete="off"></label>
+      <label class="f">Date<input type="date" id="date"></label>
+      <label class="f">Time<input type="time" id="time"></label>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">2</span>Topics discussed</h2>
+    <p class="hint">Tap a common topic or type your own. Add any detail the team needs to remember.</p>
+    <div class="chips" id="topicChips"></div>
+    <ul class="list" id="topicList"></ul>
+    <div class="addrow"><input type="text" id="topicIn" placeholder="e.g. Blanket to fascia – quarter roll for the last 100 mm only"><button id="topicAdd">Add</button></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">3</span>Hazards & safety items</h2>
+    <p class="hint">Any hazards, near misses, incidents or site issues raised. Leave blank if none.</p>
+    <textarea id="hazards" placeholder="e.g. Loose sheets on the Kew job – tie down at end of day"></textarea>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">4</span>Comments & feedback</h2>
+    <textarea id="comments" placeholder="Feedback or questions from the team"></textarea>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">5</span>Actions</h2>
+    <p class="hint">What needs doing, who's responsible and by when.</p>
+    <div class="actions-tbl" id="actions"></div>
+    <div class="addrow"><button id="actAdd">+ Add action</button></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">6</span>Staff present – sign on</h2>
+    <div class="live" id="live"><button class="primary" id="openBtn">Open sign-on for staff phones</button><span class="lm" id="liveMsg">Staff can't sign on their phones until you open it.</span></div>
+    <p class="hint">Staff open <b>Toolbox Talk</b> in the app on their own phone and sign – their signature appears here. Anyone without their phone can tap <b>Sign here</b> on this phone.</p>
+    <div class="addrow" id="meWrap" hidden style="margin:0 0 10px"><button class="primary" id="meSign" style="flex:1">Sign on</button></div>
+    <div class="staff" id="staff"></div>
+    <div class="addrow"><input type="text" id="extraIn" placeholder="Add a name (visitor, subbie, new starter)"><button id="extraAdd">Add</button></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="n">7</span>Sent from this phone</h2>
+    <div class="history" id="history"></div>
+    <div class="addrow"><button class="ghost" id="clearBtn">Discard this talk and start again</button></div>
+  </section>
+</main>
+
+<div class="sendbar" id="sendbar"><div class="wrap">
+  <div class="msg" id="msg">New talk – it saves itself as you go.</div>
+  <button class="primary" id="sendBtn">Finish & send</button>
+</div></div>
+
+<dialog id="sigDlg"><div class="dlg">
+  <h3 id="sigName">Sign</h3>
+  <p>I attended this toolbox talk and understand the information discussed.</p>
+  <canvas class="pad" id="pad"></canvas>
+  <div class="row"><button class="ghost" id="sigCancel">Cancel</button><button id="sigClear">Clear</button><button class="primary" id="sigOk">Save signature</button></div>
+</div></dialog>
+
+<script>
+(function(){
+  const HOOK = "app:talk";
+  const DRAFT_KEY = "unleash-toolbox-talk-draft";
+  const HIST_KEY = "unleash-toolbox-talk-history";
+  const DEFAULT_HOST = "Elissa Davis";
+  const DEFAULT_WORKPLACE = "Factory 2/17 Clancys Rd, Mt Evelyn";
+  const AUTH = "app:auth";
+  const NAMES_KEY = "unleash-toolbox-names";
+  // Staff list comes from the Staff tab of the Unleash Team app sheet (same list as the login screen)
+  const NOT_ON_SIGN_ON = [];  // everyone on the login list can sign on, office logins included
+  const onSignOn = n => !NOT_ON_SIGN_ON.includes(String(n).trim().toLowerCase());
+  let STAFF = (() => { try { const a = JSON.parse(localStorage.getItem(NAMES_KEY) || "null"); return Array.isArray(a) && a.length ? a.map(s => String(s).trim()).filter(Boolean).filter(onSignOn) : [] } catch(e) { return [] } })();
+  const TOPICS = ["SWMS – everyone signing them","Working at heights / harness & anchors","Ladders & access","PPE","Completion photos on every job","Loom video on every job","Manual handling","Heat, sun & hydration","Weather – wind & rain","Housekeeping & site cleanup","Vehicles, tools & tagging","Incidents & near misses"];
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"\x26amp;","<":"\x26lt;",">":"\x26gt;",'"':"\x26quot;"}[c]));
+  const store = {
+    get(k){ try { return JSON.parse(localStorage.getItem(k) || "null") } catch(e){ return null } },
+    set(k,v){ try { localStorage.setItem(k, JSON.stringify(v)) } catch(e){} },
+    del(k){ try { localStorage.removeItem(k) } catch(e){} }
+  };
+  let S = store.get("unleash-toolbox-session") || {};
+  const pad2 = n => String(n).padStart(2,"0");
+  function nowParts(){ const d = new Date(); return {date: d.getFullYear()+"-"+pad2(d.getMonth()+1)+"-"+pad2(d.getDate()), time: pad2(d.getHours())+":"+pad2(d.getMinutes())} }
+  function fresh(){
+    const n = nowParts();
+    return {id: "tt-" + Date.now().toString(36) + Math.random().toString(36).slice(2,8), workplace: DEFAULT_WORKPLACE, presenter: DEFAULT_HOST, date: n.date, time: n.time,
+      topics: [], hazards: "", comments: "", actions: [{what:"",who:"",when:""}], people: STAFF.map(n => ({name:n, sig:null, at:null, staff:true}))};
+  }
+  let D = store.get(DRAFT_KEY) || fresh();
+  let touch = () => {};
+  const save = () => { store.set(DRAFT_KEY, D); touch() };
+  if (!Array.isArray(D.notesUsed)) D.notesUsed = [];
+
+  function setMsg(t, cls){ const m = $("msg"); m.textContent = t; m.className = "msg" + (cls ? " " + cls : "") }
+
+  // ---- details
+  ["workplace","presenter","date","time","hazards","comments"].forEach(k => {
+    const el = $(k); el.value = D[k] || "";
+    el.addEventListener("input", () => { D[k] = el.value; save(); pushLive() });
+  });
+
+  // ---- topics
+  function renderTopics(){
+    $("topicChips").innerHTML = TOPICS.map((t,i) => '<button class="chip'+(D.topics.includes(t)?' on':'')+'" data-i="'+i+'">'+esc(t)+'</button>').join("");
+    $("topicList").innerHTML = D.topics.length ? D.topics.map((t,i) => '<li><span>'+esc(t)+'</span><button data-del="'+i+'" aria-label="Remove">✕</button></li>').join("") : '<li class="empty" style="background:none;border:0;padding:0">No topics yet.</li>';
+  }
+  $("topicChips").addEventListener("click", e => {
+    const b = e.target.closest("button[data-i]"); if (!b) return;
+    const t = TOPICS[+b.dataset.i]; const i = D.topics.indexOf(t);
+    if (i >= 0) D.topics.splice(i,1); else D.topics.push(t);
+    save(); renderTopics(); pushLive();
+  });
+  $("topicList").addEventListener("click", e => { const b = e.target.closest("button[data-del]"); if (!b) return; D.topics.splice(+b.dataset.del,1); save(); renderTopics(); pushLive() });
+  function addTopic(){ const v = $("topicIn").value.trim(); if (!v) return; D.topics.push(v); $("topicIn").value = ""; save(); renderTopics(); pushLive() }
+  $("topicAdd").addEventListener("click", addTopic);
+  $("topicIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addTopic() } });
+
+  // ---- actions
+  function renderActions(){
+    $("actions").innerHTML = D.actions.map((a,i) =>
+      '<div class="act" data-i="'+i+'"><input class="what" type="text" data-k="what" placeholder="Action" value="'+esc(a.what)+'">'+
+      '<input type="text" data-k="who" placeholder="Responsible" value="'+esc(a.who)+'">'+
+      '<input type="text" data-k="when" placeholder="By when" value="'+esc(a.when)+'">'+
+      '<button data-del="'+i+'" aria-label="Remove action">✕</button></div>').join("");
+  }
+  $("actions").addEventListener("input", e => { const row = e.target.closest(".act"); if (!row || !e.target.dataset.k) return; D.actions[+row.dataset.i][e.target.dataset.k] = e.target.value; save() });
+  $("actions").addEventListener("click", e => { const b = e.target.closest("button[data-del]"); if (!b) return; D.actions.splice(+b.dataset.del,1); if (!D.actions.length) D.actions.push({what:"",who:"",when:""}); save(); renderActions() });
+  $("actAdd").addEventListener("click", () => { D.actions.push({what:"",who:"",when:""}); save(); renderActions() });
+
+  // ---- staff & signatures
+  function renderStaff(){
+    $("staff").innerHTML = D.people.map((p,i) =>
+      '<div class="person'+(p.sig?' signed':'')+'"><div class="nm">'+esc(p.name)+'<div class="st">'+(p.sig ? (p.remote ? 'Signed on own phone ' : 'Signed here ')+esc(p.at) : 'Not signed yet')+'</div></div>'+
+      (p.sig ? '<img alt="Signature of '+esc(p.name)+'" src="'+p.sig+'">'+(p.remote ? '' : '<button data-undo="'+i+'">Redo</button>') : '<button data-sign="'+i+'">Sign here</button>')+
+      (p.staff ? '' : '<button data-rm="'+i+'" aria-label="Remove">✕</button>')+'</div>').join("");
+    renderMe();
+  }
+  $("staff").addEventListener("click", e => {
+    const s = e.target.closest("button[data-sign]"), u = e.target.closest("button[data-undo]"), r = e.target.closest("button[data-rm]");
+    if (s) openPad(+s.dataset.sign);
+    if (u) { D.people[+u.dataset.undo].sig = null; D.people[+u.dataset.undo].at = null; save(); renderStaff(); openPad(+u.dataset.undo) }
+    if (r) { D.people.splice(+r.dataset.rm,1); save(); renderStaff() }
+  });
+  function addExtra(){ const v = $("extraIn").value.trim(); if (!v) return; D.people.push({name:v, sig:null, at:null}); $("extraIn").value = ""; save(); renderStaff() }
+  $("extraAdd").addEventListener("click", addExtra);
+  $("extraIn").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); addExtra() } });
+
+  const dlg = $("sigDlg"), cv = $("pad"); let ctx, drawing = false, inked = false, who = -1, last = null;
+  function sizePad(){ const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; cv.width = r.width*dpr; cv.height = r.height*dpr; ctx = cv.getContext("2d"); ctx.scale(dpr,dpr); ctx.lineWidth = 3; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#111"; inked = false }
+  function openPad(i){ who = i; $("sigName").textContent = D.people[i].name; dlg.showModal(); requestAnimationFrame(sizePad) }
+  const pt = e => { const r = cv.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top} };
+  cv.addEventListener("pointerdown", e => { drawing = true; last = pt(e); cv.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last.x,last.y,1.1,0,7); ctx.fill(); inked = true });
+  cv.addEventListener("pointermove", e => { if (!drawing) return; const p = pt(e); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last = p; inked = true });
+  ["pointerup","pointercancel"].forEach(ev => cv.addEventListener(ev, () => drawing = false));
+  $("sigClear").addEventListener("click", sizePad);
+  $("sigCancel").addEventListener("click", () => dlg.close());
+  $("sigOk").addEventListener("click", () => {
+    if (!inked) { alertPad(); return }
+    // shrink to a small PNG so the record stays light
+    const out = document.createElement("canvas"); out.width = 360; out.height = Math.round(360 * cv.height / cv.width);
+    const o = out.getContext("2d"); o.fillStyle = "#fff"; o.fillRect(0,0,out.width,out.height); o.drawImage(cv,0,0,out.width,out.height);
+    const n = new Date();
+    D.people[who].sig = out.toDataURL("image/png");
+    D.people[who].at = pad2(n.getHours())+":"+pad2(n.getMinutes())+" "+pad2(n.getDate())+"/"+pad2(n.getMonth()+1)+"/"+n.getFullYear();
+    if (isMe(D.people[who].name)) D.people[who].remote = true;
+    renderStaff(); dlg.close(); save();
+  });
+  function alertPad(){ $("sigName").textContent = D.people[who].name + " – please sign in the box" }
+
+  // ---- history
+  function renderHistory(){
+    const h = store.get(HIST_KEY) || [];
+    $("history").innerHTML = h.length ? h.slice(0,10).map(x => '<div><span>'+esc(fmtDate(x.date))+' · '+esc(x.workplace)+'</span><span class="muted">'+x.n+' signed</span></div>').join("") : '<span class="empty">Nothing sent from this phone yet.</span>';
+  }
+  function fmtDate(iso){ const p = String(iso||"").split("-"); return p.length === 3 ? p[2]+"/"+p[1]+"/"+p[0] : iso }
+
+  // ---- building the record
+  function cleanActions(){ return D.actions.filter(a => (a.what||"").trim()) }
+  function recordHtml(withSigs){
+    const signed = D.people.filter(p => p.sig);
+    const acts = cleanActions();
+    const cell = 'style="border:1px solid #c9d2da;padding:6px 8px;vertical-align:top;text-align:left"';
+    const th = 'style="border:1px solid #c9d2da;padding:6px 8px;background:#e3f2fa;text-align:left"';
+    return '<div style="font-family:Arial,sans-serif;font-size:11pt;color:#14202b;max-width:760px">'+
+      '<h2 style="margin:0 0 4px">TOOL BOX TALK – Unleash Plumbing</h2>'+
+      '<table style="border-collapse:collapse;width:100%;margin:8px 0">'+
+      '<tr><th '+th+'>Workplace</th><td '+cell+' colspan="3">'+esc(D.workplace)+'</td></tr>'+
+      '<tr><th '+th+'>Date</th><td '+cell+'>'+esc(fmtDate(D.date))+'</td><th '+th+'>Time</th><td '+cell+'>'+esc(D.time)+'</td></tr>'+
+      '<tr><th '+th+'>Hosted by</th><td '+cell+' colspan="3">'+esc(D.presenter)+'</td></tr></table>'+
+      '<h3 style="margin:14px 0 6px">Staff present</h3>'+
+      '<table style="border-collapse:collapse;width:100%"><tr><th '+th+'>Name</th><th '+th+'>Signature</th><th '+th+'>Signed</th></tr>'+
+      signed.map(p => '<tr><td '+cell+'>'+esc(p.name)+'</td><td '+cell+'>'+(withSigs ? '<img src="'+p.sig+'" style="height:44px" alt="signature">' : '✔ signed on app')+'</td><td '+cell+'>'+esc(p.at)+'</td></tr>').join("")+'</table>'+
+      '<p style="font-size:9pt;color:#5b6876;margin:4px 0 0">Each person signed to confirm they attended and understood the information discussed.</p>'+
+      '<h3 style="margin:14px 0 6px">Topics discussed</h3><ul style="margin:0;padding-left:20px">'+D.topics.map(t => '<li>'+esc(t)+'</li>').join("")+'</ul>'+
+      '<h3 style="margin:14px 0 6px">Hazards & safety items</h3><div style="white-space:pre-wrap">'+(esc(D.hazards.trim()) || 'None raised')+'</div>'+
+      '<h3 style="margin:14px 0 6px">Comments / feedback</h3><div style="white-space:pre-wrap">'+(esc(D.comments.trim()) || 'None')+'</div>'+
+      '<h3 style="margin:14px 0 6px">Actions</h3>'+(acts.length ?
+        '<table style="border-collapse:collapse;width:100%"><tr><th '+th+'>Action</th><th '+th+'>Responsible</th><th '+th+'>Timeframe</th></tr>'+
+        acts.map(a => '<tr><td '+cell+'>'+esc(a.what)+'</td><td '+cell+'>'+esc(a.who)+'</td><td '+cell+'>'+esc(a.when)+'</td></tr>').join("")+'</table>' : '<div>No actions</div>')+
+      '<p style="font-size:9pt;color:#5b6876;margin-top:14px">Recorded in the Unleash Team app by '+esc(S.name || "")+' · Record '+esc(D.id)+'</p></div>';
+  }
+  // ---- signed PDF (for Drive + email)
+  function loadJsPdf(){
+    if (window.jspdf) return Promise.resolve(window.jspdf.jsPDF);
+    return new Promise((res, rej) => { const s = document.createElement("script"); s.src = "lib/jspdf.umd.min.js"; s.onload = () => res(window.jspdf.jsPDF); s.onerror = () => rej(new Error("pdf")); document.head.appendChild(s) });
+  }
+  async function makePdf(signed){
+    const jsPDF = await loadJsPdf();
+    const doc = new jsPDF({unit: "mm", format: "a4"});
+    const W = 210, M = 15, CW = W - 2*M; let y = M;
+    const need = h => { if (y + h > 282) { doc.addPage(); y = M } };
+    const text = (s, size, bold, gap) => { doc.setFont("helvetica", bold ? "bold" : "normal"); doc.setFontSize(size); const lines = doc.splitTextToSize(String(s || ""), CW); lines.forEach(l => { need(size*0.45); doc.text(l, M, y); y += size*0.45 }); y += gap || 0 };
+    const head = s => { y += 3; need(10); doc.setFillColor(227,242,250); doc.rect(M, y-4.5, CW, 7, "F"); text(s, 11, true, 2) };
+    text("TOOL BOX TALK – Unleash Plumbing", 16, true, 2);
+    text("Workplace: " + D.workplace, 10.5, false, 0.5);
+    text("Date: " + fmtDate(D.date) + "     Time: " + D.time, 10.5, false, 0.5);
+    text("Hosted by: " + D.presenter, 10.5, false, 1);
+    head("Staff present – signed on");
+    doc.setFontSize(9); doc.setFont("helvetica","bold"); need(6); doc.text("Name", M, y); doc.text("Signature", M+60, y); doc.text("Signed", M+130, y); y += 3;
+    signed.forEach(p => {
+      need(18); doc.setDrawColor(201,210,218); doc.line(M, y, M+CW, y);
+      doc.setFont("helvetica","normal"); doc.setFontSize(10); doc.text(p.name, M, y+7);
+      try { doc.addImage(p.sig, "PNG", M+60, y+1, 48, 14, undefined, "FAST") } catch(e) {}
+      doc.setFontSize(9); doc.text(String(p.at||""), M+130, y+7); if (p.remote) doc.text("on own phone (" + p.name + " login)", M+130, y+11);
+      y += 16;
+    });
+    doc.line(M, y, M+CW, y); y += 4;
+    text("Each person signed to confirm they attended and understood the information discussed.", 8.5, false, 1);
+    head("Topics discussed"); D.topics.forEach(tp => text("•  " + tp, 10.5, false, 0.5));
+    head("Hazards & safety items"); text(D.hazards.trim() || "None raised", 10.5);
+    head("Comments / feedback"); text(D.comments.trim() || "None", 10.5);
+    head("Actions"); const acts = cleanActions(); if (!acts.length) text("No actions", 10.5); acts.forEach(a => text("•  " + a.what + (a.who ? "  –  " + a.who : "") + (a.when ? "  –  by " + a.when : ""), 10.5, false, 0.5));
+    y += 4; text("Recorded in the Unleash Team app by " + (S.name || "") + " · Record " + D.id, 8, false);
+    return doc.output("datauristring").split(",")[1];
+  }
+
+  // ---- live sign-on (staff sign on their own phones)
+  async function api(fields){
+    S = store.get("unleash-toolbox-session") || {};
+    const r = await fetch(HOOK, {method: "POST", body: new URLSearchParams(Object.assign({t: S.t || ""}, fields))});
+    const txt = (await r.text()).trim(); let j = null; try { j = JSON.parse(txt) } catch(e) {}
+    if (!j || !j.ok) throw new Error(txt === "Accepted" ? "login" : "server");
+    return j;
+  }
+  function liveBody(){ return JSON.stringify({id: D.id, date: fmtDate(D.date), time: D.time, host: D.presenter, workplace: D.workplace, topics: D.topics, hazards: D.hazards}) }
+  let pollT = null, pushT = null;
+  function renderLive(){
+    const box = $("live"); box.classList.toggle("on", !!D.open);
+    $("openBtn").hidden = !!D.open;
+    const n = D.people.filter(p => p.remote).length;
+    $("liveMsg").textContent = D.open ? "Sign-on is open – staff can sign on their phones now (" + n + " signed on their phone)" : "Staff can't sign on their phones until you open it.";
+  }
+  async function openLive(){
+    if (!D.topics.length) { setMsg("Add the topics first, so staff can see what was covered.", "err"); return }
+    $("openBtn").disabled = true;
+    try { await api({op: "open", talk: D.id, body: liveBody()}); D.open = true; save(); renderLive(); startPoll(); setMsg("Sign-on open. Staff: tap Toolbox Talk in the app and sign.", "ok") }
+    catch(e) { setMsg(e.message === "login" ? "Your login can't open sign-on (Office login needed)." : "Couldn't open sign-on – check signal.", "err") }
+    finally { $("openBtn").disabled = false }
+  }
+  $("openBtn").addEventListener("click", openLive);
+  function pushLive(){ if (!D.open) return; clearTimeout(pushT); pushT = setTimeout(() => api({op: "open", talk: D.id, body: liveBody()}).catch(() => {}), 1500) }
+  async function pollSigs(){
+    if (!D.open) return;
+    try {
+      const j = await api({op: "sigs", talk: D.id});
+      let changed = false;
+      (j.sigs || []).forEach(o => {
+        let d = null; try { d = JSON.parse(o.j) } catch(e) {}
+        if (!d || !d.name || !d.sig || d.talk !== D.id) return;
+        let p = D.people.find(x => x.name.trim().toLowerCase() === d.name.trim().toLowerCase());
+        if (!p) { p = {name: d.name, sig: null, at: null}; D.people.push(p); changed = true }
+        if (!p.sig || p.remote && p.sig !== d.sig) { p.sig = d.sig; p.at = d.at; p.remote = true; changed = true }
+      });
+      if (changed) { save(); renderStaff() }
+      renderLive();
+    } catch(e) {}
+  }
+  function startPoll(){ clearInterval(pollT); if (D.open) { pollSigs(); pollT = setInterval(() => { if (!document.hidden) pollSigs() }, 1800000); if (window.__tbRefresh) window.__tbRefresh.add(pollSigs) } }
+  function closeLive(id){ return api({op: "close", talk: id}).catch(() => {}) }
+
+  function b64utf8(s){ const b = new TextEncoder().encode(s); let bin = ""; for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode.apply(null, b.subarray(i, i+0x8000)); return btoa(bin) }
+
+  // ---- notes for the next talk (shared: Owner, Office and Operations logins)
+  let NOTES = [];
+  function noteMsg(t, err){ const m = $("noteMsg"); m.textContent = t || ""; m.className = "nmsg" + (err ? " err" : "") }
+  function renderNotes(){
+    const used = D.notesUsed || [];
+    $("noteList").innerHTML = NOTES.length ? NOTES.map(n => {
+      const u = used.includes(n.id);
+      return '<li class="note'+(u?' used':'')+'"><span>'+esc(n.text)+'<span class="meta">'+esc(n.by || "")+(n.at ? ' · '+esc(n.at) : '')+'</span></span><span class="nbtns">'+
+        (u ? '<span class="badge">Added to topics ✓</span>' : '<button data-use="'+esc(n.id)+'">Add to topics</button>')+
+        '<button data-ndel="'+esc(n.id)+'" aria-label="Delete note">✕</button></span></li>';
+    }).join("") : '<li class="empty" style="background:none;border:0;padding:0">No notes yet.</li>';
+  }
+  async function loadNotes(){
+    try {
+      const j = await api({op: "notes"});
+      NOTES = (j.notes || []).map(o => { try { return JSON.parse(o.j) } catch(e) { return null } }).filter(n => n && n.id && n.text != null);
+      NOTES.sort((a, b) => String(a.id).localeCompare(String(b.id)));
+      renderNotes(); noteMsg("");
+    } catch(e) { if (!NOTES.length) $("noteList").innerHTML = '<li class="empty" style="background:none;border:0;padding:0">Couldn\'t load notes – no signal?</li>' }
+  }
+  async function addNote(){
+    const v = $("noteIn").value.trim(); if (!v) return;
+    const id = "n" + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
+    $("noteAdd").disabled = true; noteMsg("Saving…");
+    try { await api({op: "noteadd", id: id, text: JSON.stringify(v)}); $("noteIn").value = ""; await loadNotes(); noteMsg("Note saved – everyone with an office login can see it.") }
+    catch(e) { noteMsg(e.message === "login" ? "Your login can't add notes (Office login needed)." : "Couldn't save the note – check signal.", true) }
+    finally { $("noteAdd").disabled = false }
+  }
+  $("noteAdd").addEventListener("click", addNote);
+  $("noteList").addEventListener("click", async e => {
+    const u = e.target.closest("button[data-use]"), d = e.target.closest("button[data-ndel]");
+    if (u) {
+      const n = NOTES.find(x => x.id === u.dataset.use); if (!n) return;
+      if (!D.topics.includes(n.text)) D.topics.push(n.text);
+      if (!D.notesUsed.includes(n.id)) D.notesUsed.push(n.id);
+      save(); renderTopics(); renderNotes(); pushLive();
+    } else if (d) {
+      const n = NOTES.find(x => x.id === d.dataset.ndel); if (!n) return;
+      if (!confirm("Delete this note?\n\n" + n.text)) return;
+      try { await api({op: "notedel", id: n.id}); NOTES = NOTES.filter(x => x.id !== n.id); D.notesUsed = D.notesUsed.filter(x => x !== n.id); save(); renderNotes() }
+      catch(e) { noteMsg("Couldn't delete – check signal.", true) }
+    }
+  });
+
+  // ---- the talk saves itself and is shared between every office login (Shane, Elissa, Nick and the office).
+  // Each change is time-stamped, so two phones editing at once both keep their changes.
+  const TEXT_F = ["workplace","presenter","date","time","hazards","comments"];
+  let LAST = null, dirty = false, syncing = false, again = false, sending = false, syncT = null, editSeq = 0, lastFocusSync = 0;
+  const lc = s => String(s == null ? "" : s).trim().toLowerCase();
+  const isMe = n => !!lc(S.name) && lc(n) === lc(S.name);
+  const whenStr = ms => { const d = new Date(ms), h = d.getHours(); return (h % 12 || 12) + ":" + pad2(d.getMinutes()) + (h < 12 ? "am" : "pm") };
+  const hasContent = x => !!((x.topics || []).length || (x.hazards || "").trim() || (x.comments || "").trim() || (x.actions || []).some(a => (a.what || "").trim()) || (x.people || []).some(p => p.sig));
+  const snapOf = x => JSON.parse(JSON.stringify({id: x.id, workplace: x.workplace || "", presenter: x.presenter || "", date: x.date || "", time: x.time || "", hazards: x.hazards || "", comments: x.comments || "", topics: x.topics || [], actions: x.actions || [], people: (x.people || []).map(p => ({name: p.name, at: p.at || ""}))}));
+  const ensureSt = x => { const s = x.st = x.st || {}; ["f","tA","tD","pS","pD"].forEach(k => s[k] = s[k] || {}); return s };
+  function stampChanges(){
+    const now = Date.now(), st = ensureSt(D), a = LAST || snapOf(D), b = snapOf(D);
+    TEXT_F.forEach(k => { if (a[k] !== b[k]) st.f[k] = now });
+    if (JSON.stringify(a.actions) !== JSON.stringify(b.actions)) st.f.actions = now;
+    b.topics.forEach(t => { if (!a.topics.includes(t)) st.tA[t] = now });
+    a.topics.forEach(t => { if (!b.topics.includes(t)) st.tD[t] = now });
+    const was = {}; a.people.forEach(p => was[lc(p.name)] = p);
+    const is = {}; b.people.forEach(p => { const k = lc(p.name); is[k] = 1; if (!was[k] || was[k].at !== p.at) st.pS[k] = now });
+    a.people.forEach(p => { const k = lc(p.name); if (!is[k]) st.pD[k] = now });
+    LAST = b;
+  }
+  function showStatus(st){
+    const by = D.savedBy && !isMe(D.savedBy) ? " by " + D.savedBy : "";
+    if (st === "saving") setMsg("In progress – saving…");
+    else if (st === "offline") setMsg("In progress – no signal. It's kept on this phone and saves when you're back online.", "err");
+    else if (st === "login") setMsg("Your login has expired. Log in again on the Unleash Team app – this talk is kept on the phone.", "err");
+    else if (st === "gone") setMsg("That talk was finished or cleared on another phone. This is a new one.", "ok");
+    else if (dirty && hasContent(D)) setMsg("In progress – saving…");
+    else if (D.savedAt) setMsg("In progress – saved " + whenStr(D.savedAt) + by + ".", "ok");
+    else setMsg("New talk – it saves itself as you go.");
+  }
+  function mergeTalk(L, R){
+    const ls = ensureSt(L), rs = ensureSt(R);
+    const max = (a, b) => { const o = Object.assign({}, a); Object.keys(b).forEach(k => o[k] = Math.max(o[k] || 0, b[k])); return o };
+    const st = {f: max(ls.f, rs.f), tA: max(ls.tA, rs.tA), tD: max(ls.tD, rs.tD), pS: max(ls.pS, rs.pS), pD: max(ls.pD, rs.pD)};
+    const out = Object.assign({}, R, {st});
+    TEXT_F.forEach(k => { const a = ls.f[k] || 0, b = rs.f[k] || 0, l = L[k] || "", r = R[k] || ""; out[k] = a > b ? l : b > a ? r : (r || l) });
+    const topics = (R.topics || []).slice(); (L.topics || []).forEach(t => { if (!topics.includes(t)) topics.push(t) });
+    out.topics = topics.filter(t => !((st.tD[t] || 0) > (st.tA[t] || 0)));
+    const filled = a => (a || []).some(x => (x.what || "").trim());
+    const aa = ls.f.actions || 0, ab = rs.f.actions || 0;
+    out.actions = aa > ab ? L.actions : ab > aa ? R.actions : filled(R.actions) ? R.actions : L.actions;
+    if (!out.actions || !out.actions.length) out.actions = [{what:"",who:"",when:""}];
+    const lp = {}, rp = {}, order = [];
+    (R.people || []).forEach(p => { const k = lc(p.name); rp[k] = p; order.push(k) });
+    (L.people || []).forEach(p => { const k = lc(p.name); lp[k] = p; if (!rp[k]) order.push(k) });
+    out.people = order.filter(k => !((st.pD[k] || 0) > (st.pS[k] || 0))).map(k => {
+      const l = lp[k], r = rp[k], a = ls.pS[k] || 0, b = rs.pS[k] || 0;
+      return !l ? r : !r ? l : a > b ? l : b > a ? r : r.sig ? r : l.sig ? l : r;
+    });
+    out.notesUsed = Array.from(new Set((R.notesUsed || []).concat(L.notesUsed || [])));
+    out.open = !!(L.open || R.open);
+    return out;
+  }
+  function applyTalk(){
+    if (!Array.isArray(D.notesUsed)) D.notesUsed = [];
+    TEXT_F.forEach(k => { const el = $(k); if (document.activeElement !== el && el.value !== (D[k] || "")) el.value = D[k] || "" });
+    renderTopics(); if (!$("actions").contains(document.activeElement)) renderActions();
+    if (STAFF.length) syncStaff(); else renderStaff();
+    renderLive(); renderNotes();
+  }
+  function resetTalk(){ clearTimeout(syncT); D = fresh(); dirty = false; LAST = snapOf(D); store.set(DRAFT_KEY, D) }
+  async function syncNow(){
+    clearTimeout(syncT);
+    if (sending) return;
+    if (syncing) { again = true; return }
+    if (dlg.open) { syncT = setTimeout(syncNow, 3000); return }
+    syncing = true; let failed = false, posted = false;
+    if (dirty && hasContent(D)) showStatus("saving");
+    try {
+      const j = await api({op: "draftget"}), R = j.draft;
+      if (!R || !R.id) {
+        if (D.savedAt) { clearInterval(pollT); resetTalk(); renderAll(); renderNotes(); showStatus("gone"); return }
+      } else if (R.id !== D.id && D.savedAt) {
+        D = R; ensureSt(D); LAST = snapOf(D); dirty = false; store.set(DRAFT_KEY, D); applyTalk(); startPoll();
+      } else if (R.id !== D.id || R.savedAt !== D.savedAt) {
+        const m = mergeTalk(D, R); m.id = R.id;
+        if (JSON.stringify(snapOf(m)) !== JSON.stringify(snapOf(R))) dirty = true;
+        D = m; LAST = snapOf(D); store.set(DRAFT_KEY, D); applyTalk();
+      }
+      if (dirty && (hasContent(D) || D.savedAt)) {
+        S = store.get("unleash-toolbox-session") || {};
+        const seq = editSeq, at = Date.now();
+        await api({op: "draftsave", body: JSON.stringify(Object.assign({id: D.id}, D, {savedBy: S.name || "", savedAt: at}))});
+        D.savedBy = S.name || ""; D.savedAt = at; store.set(DRAFT_KEY, D); posted = true;
+        if (editSeq === seq) dirty = false;
+      } else dirty = false;
+      pushLive(); showStatus();
+    } catch(e) {
+      failed = true; showStatus(e.message === "login" ? "login" : "offline");
+      if (e.message !== "login") syncT = setTimeout(syncNow, 30000);
+    } finally {
+      syncing = false;
+      if (!failed) { if (again || dirty) { again = false; syncT = setTimeout(syncNow, 1500) } else if (posted) syncT = setTimeout(syncNow, 3000) }
+    }
+  }
+  function startSync(){
+    if (hasContent(D) && (!D.st || !D.savedAt)) dirty = true;
+    ensureSt(D); LAST = snapOf(D);
+    touch = () => { stampChanges(); editSeq++; dirty = true; store.set(DRAFT_KEY, D); if (sending) return; showStatus(); clearTimeout(syncT); syncT = setTimeout(syncNow, 4000) };
+    showStatus(); syncNow();
+    const refreshAll = () => { syncNow(); loadNotes(); pollSigs() };
+    if (window.__tbRefresh) window.__tbRefresh.add(refreshAll);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { if (dirty) syncNow(); return }
+      if (Date.now() - lastFocusSync > 20000) { lastFocusSync = Date.now(); refreshAll() }
+    });
+    window.addEventListener("online", () => syncNow());
+  }
+  function renderMe(){
+    const w = $("meWrap"), b = $("meSign"), nm = String(S.name || "").trim();
+    w.hidden = !nm; if (!nm) return;
+    const p = D.people.find(x => isMe(x.name));
+    b.textContent = p && p.sig ? "Signed on as " + nm + " ✓ (tap to redo)" : "Sign on as " + nm;
+    b.className = p && p.sig ? "" : "primary";
+  }
+  $("meSign").addEventListener("click", () => {
+    let i = D.people.findIndex(x => isMe(x.name));
+    if (i < 0) { D.people.push({name: String(S.name).trim(), sig: null, at: null}); i = D.people.length - 1 }
+    openPad(i);
+  });
+  function clearServerDraft(){ return api({op: "draftclear"}).catch(() => {}) }
+
+  // ---- send
+  $("sendBtn").addEventListener("click", async () => {
+    await syncNow();
+    let signed = D.people.filter(p => p.sig);
+    if (!D.workplace.trim() || !D.presenter.trim() || !D.date) { setMsg("Fill in workplace, who hosted it and date.", "err"); return }
+    if (!D.topics.length) { setMsg("Add at least one topic.", "err"); return }
+    if (!signed.length) { setMsg("At least one person needs to sign.", "err"); return }
+    S = store.get("unleash-toolbox-session") || {};
+    if (!S.t) { setMsg("Log in on the Unleash Team app first.", "err"); return }
+    if (!confirm("Finish and send this toolbox talk?\n\n" + signed.length + " signed on. It goes to the register, Google Drive and the office email.")) return;
+    const btn = $("sendBtn"); btn.disabled = true; sending = true; clearTimeout(syncT); setMsg("Sending…");
+    let pdf;
+    try { if (D.open) await pollSigs(); pdf = await makePdf(D.people.filter(p => p.sig)) }
+    catch(e) { btn.disabled = false; sending = false; setMsg("Couldn't build the PDF – check signal and press Finish & send again.", "err"); return }
+    const fields = {
+      t: S.t, op: "save", id: D.id, date: fmtDate(D.date), time: D.time, workplace: D.workplace.trim(), presenter: D.presenter.trim(),
+      attendees: D.people.filter(p => p.sig).map(p => p.name + " (" + p.at + (p.remote ? ", own phone" : "") + ")").join("\n"), nsigned: String(D.people.filter(p => p.sig).length),
+      topics: D.topics.join("\n"), hazards: D.hazards.trim(), comments: D.comments.trim(),
+      actions: cleanActions().map(a => a.what + (a.who ? " – " + a.who : "") + (a.when ? " – by " + a.when : "")).join("\n"),
+      html: recordHtml(false) + '<p style="font-family:Arial,sans-serif;font-size:10pt">The signed PDF is attached.</p>',
+      fname: "Toolbox Talk " + D.date + " " + D.time.replace(":","") + ".pdf", att: pdf
+    };
+    try {
+      const r = await fetch(HOOK, {method: "POST", body: new URLSearchParams(fields)});
+      const txt = (await r.text()).trim();
+      let j = null; try { j = JSON.parse(txt) } catch(e) {}
+      if (!j || !j.ok) throw new Error(txt === "Accepted" ? "login" : "server");
+      signed = D.people.filter(p => p.sig);
+      const h = store.get(HIST_KEY) || []; h.unshift({date: D.date, workplace: D.workplace, n: signed.length, id: D.id}); store.set(HIST_KEY, h.slice(0,30));
+      if (D.open) closeLive(D.id);
+      const usedNotes = (D.notesUsed || []).slice();
+      clearServerDraft();
+      usedNotes.forEach(id => api({op: "notedel", id: id}).catch(() => {}));
+      NOTES = NOTES.filter(n => !usedNotes.includes(n.id));
+      clearInterval(pollT); resetTalk(); renderAll(); renderNotes();
+      setMsg("Sent ✔ Saved to the register, Google Drive and emailed to the office.", "ok");
+    } catch (e) {
+      setMsg(e.message === "login" ? "Your login has expired. Log in again on the Unleash Team app – this talk is kept on the phone." : "Couldn't send – check signal and press Finish & send again. Nothing is lost.", "err");
+    } finally { btn.disabled = false; sending = false }
+  });
+  $("clearBtn").addEventListener("click", () => {
+    if (D.people.some(p => p.sig) || D.topics.length || D.savedAt) { if (!confirm("Discard this toolbox talk and start again? It clears it from every office phone.")) return }
+    if (D.open) closeLive(D.id);
+    if (D.savedAt) clearServerDraft();
+    clearInterval(pollT); resetTalk(); renderAll(); renderNotes(); setMsg("New toolbox talk started.");
+  });
+
+  function renderAll(){ if (!D.presenter) D.presenter = DEFAULT_HOST; ["workplace","presenter","date","time","hazards","comments"].forEach(k => $(k).value = D[k] || ""); renderTopics(); renderActions(); renderStaff(); renderHistory(); renderLive() }
+  function syncStaff(){
+    // keep anyone who has signed or was added by hand, then make sure every current staff member is listed
+    const keep = D.people.filter(p => p.sig || !STAFF.includes(p.name) && !p.staff);
+    const have = new Set(keep.map(p => p.name));
+    const staffRows = STAFF.filter(n => !have.has(n)).map(n => (D.people.find(p => p.name === n)) || {name: n, sig: null, at: null});
+    staffRows.forEach(p => p.staff = true);
+    D.people = staffRows.concat(keep).sort((a, b) => (STAFF.indexOf(a.name) + 1 || 999) - (STAFF.indexOf(b.name) + 1 || 999));
+    store.set(DRAFT_KEY, D); renderStaff();
+  }
+  async function loadStaff(){
+    try {
+      const r = await fetch(AUTH, {method: "POST", body: new URLSearchParams({op: "names"})});
+      const j = JSON.parse(await r.text());
+      const list = String(j.names || "").split("|").map(s => s.trim()).filter(Boolean);
+      if (list.length) { store.set(NAMES_KEY, list); STAFF = list.filter(onSignOn) }
+    } catch(e) {}
+    syncStaff();
+  }
+  // ---- staff view: sign on your own phone
+  function staffView(){
+    $("hostView").hidden = true; $("sendbar").hidden = true;
+    $("staffView").hidden = false;
+    $("topText").textContent = "When the toolbox talk is open, read what was covered and sign on below with your finger.";
+    $("stName").textContent = S.name || "";
+    const sc = $("stPad"); let sctx, sdraw = false, sinked = false, slast = null;
+    const ssize = () => { const r = sc.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; sc.width = r.width*dpr; sc.height = r.height*dpr; sctx = sc.getContext("2d"); sctx.scale(dpr,dpr); sctx.lineWidth = 3; sctx.lineCap = "round"; sctx.lineJoin = "round"; sctx.strokeStyle = "#111"; sinked = false };
+    const spt = e => { const r = sc.getBoundingClientRect(); return {x: e.clientX - r.left, y: e.clientY - r.top} };
+    sc.addEventListener("pointerdown", e => { sdraw = true; slast = spt(e); sc.setPointerCapture(e.pointerId); sctx.beginPath(); sctx.arc(slast.x,slast.y,1.1,0,7); sctx.fill(); sinked = true });
+    sc.addEventListener("pointermove", e => { if (!sdraw) return; const p = spt(e); sctx.beginPath(); sctx.moveTo(slast.x,slast.y); sctx.lineTo(p.x,p.y); sctx.stroke(); slast = p; sinked = true });
+    ["pointerup","pointercancel"].forEach(ev => sc.addEventListener(ev, () => sdraw = false));
+    $("stClear").addEventListener("click", ssize);
+    let talk = null;
+    const SIGNED_KEY = "unleash-toolbox-talk-signed";
+    async function check(){
+      try {
+        const j = await api({op: "current"}); talk = j.talk;
+        if (!talk || !talk.id) { $("stTalk").hidden = true; $("stWait").hidden = false; $("stWaitMsg").textContent = "No toolbox talk is open right now. When the host opens sign-on it'll appear here."; return }
+        $("stWait").hidden = true; $("stTalk").hidden = false;
+        $("stTitle").textContent = "Toolbox talk – " + (talk.date || "");
+        $("stMeta").textContent = (talk.workplace || "") + (talk.host ? " · Hosted by " + talk.host : "");
+        $("stTopics").innerHTML = (talk.topics || []).map(x => "<li>" + esc(x) + "</li>").join("");
+        $("stHazWrap").hidden = !(talk.hazards || "").trim(); $("stHaz").textContent = talk.hazards || "";
+        const done = store.get(SIGNED_KEY) === talk.id;
+        $("stSignWrap").hidden = done; $("stDone").hidden = !done;
+        $("stDoneMsg").textContent = "Thanks " + (S.name || "") + " – your signature is on " + (talk.host || "the host") + "'s toolbox talk.";
+        if (!done && !sctx) requestAnimationFrame(ssize);
+      } catch(e) { $("stWaitMsg").textContent = e.message === "login" ? "Your login has expired. Go back to the Unleash Team app and log in again." : "Couldn't check – no signal? Tap Refresh."; }
+    }
+    $("stRefresh").addEventListener("click", check);
+    $("stSign").addEventListener("click", async () => {
+      if (!talk) return;
+      if (!sinked) { $("stMsg").textContent = "Please sign in the box first."; return }
+      const out = document.createElement("canvas"); out.width = 360; out.height = Math.round(360 * sc.height / sc.width);
+      const o = out.getContext("2d"); o.fillStyle = "#fff"; o.fillRect(0,0,out.width,out.height); o.drawImage(sc,0,0,out.width,out.height);
+      $("stSign").disabled = true; $("stMsg").textContent = "Signing on…";
+      try { await api({op: "sign", talk: talk.id, sig: out.toDataURL("image/png")}); store.set(SIGNED_KEY, talk.id); $("stMsg").textContent = ""; check() }
+      catch(e) { $("stMsg").textContent = "Couldn't sign on – check signal and try again." }
+      finally { $("stSign").disabled = false }
+    });
+    check(); setInterval(() => { if (!document.hidden) check() }, 1800000);
+  }
+
+  if ((S.level || 0) >= 2) { renderAll(); loadStaff(); startPoll(); loadNotes(); startSync() }
+  else staffView();
+})();
+</script>
+</body></html>

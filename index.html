@@ -93,19 +93,23 @@ body.signin .banner.draft{background:rgba(255,255,255,.14);border:1px dashed rgb
 section h3{font:700 20px/1 var(--display);text-transform:uppercase;letter-spacing:.04em;margin:0 0 12px;display:flex;gap:10px;align-items:baseline}
 section h3 span{font:500 12px/1 var(--mono);color:var(--muted);letter-spacing:.08em}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-.tile{display:grid;gap:4px;align-content:start;text-align:left;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:4px;padding:14px 14px 14px 12px;min-width:0;font:inherit;transition:border-color .15s,transform .15s}
-.tile:hover{border-color:var(--ink);border-left-color:var(--accent);transform:translateY(-1px)}
-.tile b{font-weight:600;font-size:16px}
-.tile small{color:var(--muted);font-size:13px}
-.tile em{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;font-style:normal;color:var(--muted);margin-top:4px}
-.tile.soon{border-left-color:var(--line);opacity:.75}
-.tile.white{background:#fff;border-left-color:var(--line);border-style:solid}
-.tile.today-tile{border-left-width:8px}
+.tile{display:grid;gap:6px;align-content:start;text-align:left;color:#fff;background:#2f5d6e;border:1px solid #2f5d6e;border-radius:4px;padding:16px;min-width:0;font:inherit;transition:filter .15s,transform .15s}
+.tile:hover{filter:brightness(1.12);transform:translateY(-1px)}
+.tile b{font-weight:600;font-size:15px;line-height:1.35}
+.tile small{color:rgba(255,255,255,.86);font-size:13px;line-height:1.5}
+.tile em{justify-self:start;font:500 10px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;font-style:normal;color:rgba(255,255,255,.92);background:rgba(255,255,255,.16);border-radius:3px;padding:4px 6px;margin-top:4px}
+.tile.white{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-left:5px solid #2f5d6e;padding-left:12px}
+.tile.white:hover{filter:none;border-color:var(--ink);border-left-color:#2f5d6e}
+.tile.white small{color:var(--muted)}
+.tile.white em{color:var(--muted);background:var(--bg)}
+.tile.white.dark{border-left-color:var(--t-owner)}
+.tile.white.dark:hover{border-left-color:var(--t-owner)}
+.tile.blocked em{background:#fff;color:#b4471b}
 .jobbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:4px;padding:8px 10px;margin:0 0 12px;position:sticky;top:0;z-index:5}
 .jobbar .cjn{display:block;min-width:0;flex:1 1 160px}
 .jobbar .cjn b{white-space:nowrap;margin:0 6px 0 4px;font-size:17px}
 .jobbar .cjn span{overflow-wrap:anywhere}
-.jobbar .cjn small{font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.jobbar .cjn small{font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin-right:8px}
 .jobbar button{min-height:44px}
 .cjpick{border:1px solid var(--line);border-radius:4px;padding:10px;margin:0 0 12px;background:var(--panel)}
 .cjpick label{display:grid;gap:4px}
@@ -126,17 +130,34 @@ section h3 span{font:500 12px/1 var(--mono);color:var(--muted);letter-spacing:.0
 .tquick{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
 .hx h3 span{font-weight:400}
 .hxp button[disabled]{opacity:.6;cursor:not-allowed}
-.tile.r-owner{border-left-color:var(--t-owner)}
-.tile.r-office,.tile.r-office_only{border-left-color:var(--t-office)}
 .panel{background:var(--panel);border:1px solid var(--line);border-top:4px solid var(--accent);border-radius:6px;padding:clamp(16px,4vw,24px);display:grid;gap:12px}
 .panel h3{margin:0}
 .panel ul{margin:0;padding-left:18px;font-size:14px}
 .panel .meta{font:500 12px/1.5 var(--mono);color:var(--muted)}
+.find h3{font:700 18px/1 var(--display);text-transform:uppercase;letter-spacing:.04em;margin:0}
 .find .row{display:flex;gap:10px;flex-wrap:wrap}
 .find input{flex:1 1 220px;min-width:0;font:500 17px/1.2 var(--body);padding:14px;border:2px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
 .note{font-size:13px;color:var(--muted);margin:0}
 .install{background:var(--panel);border:1px dashed var(--accent);border-radius:6px;padding:12px 14px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px}
 .install p{margin:0;flex:1 1 240px}
+.coming{border-top-color:var(--ink)}
+.coming .cuhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.coming .cuhead h3{margin:0}
+.coming .cubtns{display:flex;gap:8px;flex-wrap:wrap}
+.coming .cubtns .primary{padding:9px 12px;font-size:13px}
+.coming .cubtns button[disabled]{opacity:.65;cursor:not-allowed}
+.culegend{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.culegend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:baseline}
+.culegend i.tent{background:none;border:1px dashed var(--muted)}
+.coming h4{font:700 12px/1 var(--display);letter-spacing:.06em;text-transform:uppercase;margin:8px 0 0}
+.coming h4 span{font:500 11px/1 var(--mono);color:var(--muted);margin-left:6px}
+.cuweek{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:6px}
+.cuday{background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:6px 8px;min-height:56px;display:grid;align-content:start;gap:2px;font-size:12px;color:var(--muted)}
+.cuday b{font:600 11px/1.2 var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.cuday.today{border:2px solid var(--ink)}
+.hxp .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hxp .acts select{flex:1 1 200px;min-height:40px;font:inherit;padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+.foot{text-align:center}
 @media (prefers-reduced-motion:reduce){.tile{transition:none}}
 /* pages (toolbox pages inside the app) */
 .pg{display:grid;gap:14px}
@@ -187,7 +208,6 @@ section h3 span{font:500 12px/1 var(--mono);color:var(--muted);letter-spacing:.0
 .rocrew summary{cursor:pointer;font:700 14px/1.2 var(--display);text-transform:uppercase;letter-spacing:.04em}
 .rocrew .acts{margin:10px 0}
 .pg h4{font:700 16px/1.1 var(--display);text-transform:uppercase;letter-spacing:.04em;margin:6px 0 0}
-.tile.blocked em{color:var(--warn)}
 .pg .rlbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .pg .rlbar input{flex:1 1 220px}
 .pg .rlseg{display:flex;gap:6px}
@@ -297,12 +317,12 @@ tr.pvunc td{background:#fdf2e9}
       <input id="jq" type="search" placeholder="Job number, street or customer" aria-label="Find a job" enterkeyhint="search">
       <button class="primary" type="submit">Search</button>
     </div>
-    <p class="note" id="jstatus">Searches open jobs in Simpro.</p>
+    <p class="note" id="jstatus">Opens the Jobs Board with every open job that matches.</p>
   </form>
 
   <main id="home" hidden></main>
   <section class="panel" id="detail" hidden aria-live="polite"></section>
-  <p class="note" id="foot" hidden>Every tile works with just your PIN. No n8n or Claude login needed.</p>
+  <p class="note foot" id="foot" hidden>Blue tiles work straight from this app. White tiles open elsewhere. Every tile works with just your PIN. No n8n or Claude login needed.</p>
 </div>
 
 <script>
@@ -441,7 +461,8 @@ const GROUPS = [
 function showHome(){
   const s = session; const tier = TIER[s.level] || TIER[1];
   const vis = SECTIONS.filter(t => canSee(t, s));
-  const stubs = GROUPS.map(g => {
+  const SHOW_PLACEHOLDER_GROUP = false;   /* not on the original Toolbox home, so hidden; the old workflow tiles come back here when their pages exist */
+  const stubs = !SHOW_PLACEHOLDER_GROUP ? "" : GROUPS.map(g => {
     const items = g.keys.map(k => vis.find(t => t.key === k)).filter(Boolean);
     if (!items.length) return "";
     return `<section><h3>${esc(g.title)} <span>${items.length}</span></h3><div class="grid">${items.map(t => {
@@ -1074,7 +1095,7 @@ function regsPage(p){
 const JOBQ = {id:"job", label:"Job number or address", ph:"e.g. 1234 or 12 Smith St"};
 const PAGES = [
   {key:"today", title:"Today", group:"today", min_role:"field", blurb:"Your bookings, what's waiting for you, and approvals at the office", render: todayPage},
-  {key:"site_diary", title:"Site Diary", group:"onsite", min_role:"field", blurb:"Daily notes, crew, weather and photos", gate:RT.bg,
+  {key:"site_diary", title:"Site Diary", group:"onsite", min_role:"field", blurb:"Daily notes, weather and photos per job. Works with no signal: sends to Simpro later", gate:RT.bg,
    render: p => formPage(p, {route:RT.bg, op:"diary", sendLabel:"Send to the office", required:["job","done"],
      intro:"One entry per job per day. It goes on the Simpro job and the office gets a copy.",
      defaults:{date: today()},
@@ -1082,7 +1103,7 @@ const PAGES = [
        {id:"crew", label:"Who was on site"}, {id:"hours", label:"Hours on site", type:"number"},
        {id:"status", label:"Job status", type:"select", opts:["No change","Ready to sign off","Waiting on materials","Waiting on customer","Weather delay"]},
        {id:"done", label:"Work done today", type:"area"}, {id:"issues", label:"Delays, problems or variations", type:"area"}, {id:"photos", label:"Photos", type:"file"}]})},
-  {key:"job_signoff", title:"Job Sign-Off", group:"onsite", min_role:"field", blurb:"End-of-job checklist, photos and status", gate:RT.bg,
+  {key:"job_signoff", title:"Job Sign-Off", group:"onsite", min_role:"field", blurb:"Checklist and signature. Files it in Simpro and sets the job status", gate:RT.bg,
    render: p => formPage(p, {route:RT.bg, op:"signoff", sendLabel:"Sign off the job", required:["job"], sign:"required",
      intro:"One sign-off per job. Photos go to the Simpro job and Shane and Nick get a sign-off task.",
      fields:[JOBQ, {id:"status", label:"Change job status to", type:"select", opts:["Leave as is","Completed","Ready to invoice"]},
@@ -1090,42 +1111,42 @@ const PAGES = [
        {id:"c_test", label:"Water / flow tested", type:"check"}, {id:"c_photos", label:"Before and after photos taken", type:"check"},
        {id:"c_walk", label:"Customer walk-through done", type:"check"}, {id:"c_left", label:"Leftover materials noted", type:"check"},
        {id:"notes", label:"Notes for the office", type:"area"}, {id:"photos", label:"Photos", type:"file"}]})},
-  {key:"swms", title:"SWMS", group:"onsite", min_role:"field", subbie:true, blurb:"Sign on to the job's SWMS each day", render: swmsPage},
-  {key:"site_measure", title:"Site Measure", group:"onsite", min_role:"field", blurb:"Gutter runs, roof type, pitch and photos", gate:RT.bg, render: measurePage},
-  {key:"simpro_link", title:"Simpro", group:"onsite", min_role:"field", blurb:"Open Simpro in a new tab", status:"link", href:"https://unleashplumbing.simprosuite.com/", stub:"Opens Simpro. Sign in with your own Simpro login.", render: stubPage},
-  {key:"upload_job", title:"Upload to Job", group:"onsite", min_role:"field", blurb:"Photos and notes onto the Simpro job", gate:RT.bg,
+  {key:"swms", title:"SWMS", group:"onsite", min_role:"field", subbie:true, blurb:"Office gets the SWMS ready for each job. On site, open your job, tick the controls, add any new hazards and everyone signs on; PDF goes in the job's SWMS folder in Simpro", render: swmsPage},
+  {key:"site_measure", title:"Site Measure", group:"onsite", min_role:"field", blurb:"Sketch pad, photos and measurements. Saves to the Simpro quote or job and emails sales", gate:RT.bg, render: measurePage},
+  {key:"simpro_link", title:"Simpro", group:"onsite", min_role:"field", blurb:"Opens the Simpro Mobile app on your phone, or takes you to the store to download it", status:"link", href:"https://unleashplumbing.simprosuite.com/", stub:"Opens Simpro. Sign in with your own Simpro login.", render: stubPage},
+  {key:"upload_job", title:"Upload to Job", group:"onsite", min_role:"field", blurb:"Take photos or pick files and drop them straight into the Simpro job", gate:RT.bg,
    render: p => formPage(p, {route:RT.bg, op:"upload", sendLabel:"Upload to the job", required:["job"], intro:"Photos and a note go onto the Simpro job.",
      fields:[JOBQ, {id:"note", label:"Note for the job", type:"area"}, {id:"photos", label:"Photos", type:"file"}]})},
-  {key:"mud_map", title:"Mud Map", group:"orders", min_role:"field", blurb:"Draw the roof plan: gutters, ridges, hips, valleys", render: mudPage},
-  {key:"plan_view", title:"Plan view", group:"orders", min_role:"office", blurb:"Tidy 2D plan from plan data: pitches, flashings, unclear items marked", render: planViewPage},
-  {key:"quick_order", title:"Quick Order", group:"orders", min_role:"field", blurb:"Screws, blanket or a flashing photo. Office logins send the PO to the supplier; crew orders go to the office for approval first", render: quickOrderPage},
+  {key:"quick_order", title:"Quick Order", group:"orders", min_role:"field", blurb:"Screws, blanket or a flashing photo. Office logins send the PO straight to the supplier; crew orders go to the office for approval first", render: quickOrderPage},
   {key:"material_order", title:"Roof Materials Order", group:"orders", min_role:"office", blurb:"Full roof take-off. One Simpro PO per supplier, emailed with the PDF", render: materialOrderPage},
-  {key:"roof_guide", title:"Victorian Roofing Field Guide", group:"guides", min_role:"field", blurb:"How we measure and draw roofs", render: guidePage},
-  {key:"roof_calc", title:"Roof Calculators", group:"guides", min_role:"field", blurb:"Sheet lengths, sheets, hips and area", render: calcPage},
+  {key:"mud_map", title:"Mud Map", group:"orders", min_role:"field", blurb:"Drop in the plans PDF: draws the roof with every gutter, fascia, ridge, hip and valley length (qty@length) and sheet estimates, then saves the A3 mud map to the Simpro job", render: mudPage},
+  {key:"plan_view", title:"Plan view", group:"orders", min_role:"office", blurb:"Tidy 2D plan from plan data: pitches, flashings, unclear items marked", render: planViewPage},
+  {key:"roof_guide", title:"Victorian Roofing Field Guide", group:"guides", min_role:"field", blurb:"Build Profiles, falls, flashings and code/regs notes", render: guidePage},
+  {key:"roof_calc", title:"Roof Calculators", group:"guides", min_role:"field", blurb:"Roof calculator (area, sheets, gutter length), roof pitch from rise and run, and gutter flow rate: downpipes, sumps, box gutter depth with green/red checks", render: calcPage},
   {key:"ask_regs", title:"Regs lookup and Ask Regs Safety", group:"guides", min_role:"field", blurb:"Search the BPC, VBA and NCC rules we watch, ask a question, see past answers", render: regsPage},
-  {key:"leaves", title:"Leave", group:"team", min_role:"field", blurb:"Ask for leave and see your requests", gate:RT.leave, render: leavePage},
-  {key:"toolbox_talk", title:"Toolbox Talk", group:"team", min_role:"field", blurb:"Sign on to this week's talk", render: talkPage},
-  {key:"my_review", title:"My Review", group:"team", min_role:"field", blurb:"Your own notes before a one-on-one", render: p => reviewPage(p, true)},
-  {key:"one_on_ones", title:"One-on-ones", group:"team", min_role:"owner", blurb:"Notes for each staff member", render: p => reviewPage(p, false)},
-  {key:"team_vote", title:"Team Vote", group:"team", min_role:"field", blurb:"Nominate and vote: best and worst play", gate:RT.vote, render: votePage},
-  {key:"team_score", title:"Team Score", group:"team", min_role:"field", blurb:"Points board and round results", gate:RT.vote, render: scorePage},
-  {key:"managers_meeting", title:"Weekly Managers Meeting", group:"jobs", min_role:"office", blurb:"What we're doing, and what each manager has missed", render: meetingPage},
-  {key:"jobs_board", title:"Jobs Board", group:"jobs", min_role:"field", subbie:true, blurb:"Every open job, where it's at, and what the team needs to do. View only below Office", render: jobsBoardPage},
-  {key:"roof_tiling", title:"Roof Tiling", group:"jobs", min_role:"owner", blurb:"Roof tiling jobs and quotes from Simpro (no $)", render: roofTilingPage},
-  {key:"quote_assistant", title:"Quote Assistant", group:"quoting", min_role:"office", white:true, status:"stub", stub:"Being rebuilt in the app (plan ready). Until then use Quote Assistant from the Toolbox.", blurb:"Build a quote from the site measure and sales notes", render: stubPage},
-  {key:"quote_desk", title:"Office Quote Desk", group:"quoting", min_role:"office_only", white:true, status:"later", blurb:"Later: needs more work"},
-  {key:"quotes_list", title:"Quotes", group:"quoting", min_role:"office", blurb:"Open quotes, follow-ups due, and quotes sent with no follow-up date", render: quotesPage},
-  {key:"lead_quotes", title:"Lead Tracker", group:"admin", min_role:"office_only", white:true, status:"later", blurb:"Later: needs more work"},
-  {key:"warranty", title:"Warranty Sheet", group:"admin", min_role:"office", status:"stub", stub:"Not in the app yet. Use the Warranty Sheet in the Toolbox for now.", blurb:"Fill in and save the warranty as a PDF", render: stubPage},
-  {key:"expiries", title:"Expiries", group:"admin", min_role:"office", blurb:"Licences, tickets and rego: what's expired or due soon", render: expiriesPage},
-  {key:"content_plan", title:"Roofing Content Plan", group:"marketing", min_role:"office", status:"stub", stub:"Not in the app yet. Use the Content Plan in the Toolbox for now.", blurb:"What we post and when", render: stubPage},
-  {key:"sop_job", title:"Job SOP: Enquiry to Paid", group:"rules", min_role:"field", status:"stub", stub:"Not in the app yet. Use the SOP in the Toolbox for now.", blurb:"Every step from first call to paid", render: stubPage},
-  {key:"sop_followup", title:"Quote & Invoice Follow-Up SOP", group:"rules", min_role:"office", status:"stub", stub:"Not in the app yet. Use the SOP in the Toolbox for now.", blurb:"When and how we follow up", render: stubPage},
-  {key:"money_dash", title:"Business $$ Dashboard", group:"money", min_role:"owner", white:true, status:"stub", stub:"Not in the app yet. Use Business $$ Dashboard from the Toolbox.", blurb:"The money dashboard", render: stubPage},
-  {key:"business_money", title:"Business $$", group:"money", min_role:"owner", status:"stub", stub:"Not in the app yet. Use Business $$ in the Toolbox for now.", blurb:"Money in, money out", render: stubPage},
-  {key:"monday_brief", title:"Monday Brief", group:"money", min_role:"owner", blurb:"The week ahead: hours booked, jobs and quotes", render: mondayBriefPage},
-  {key:"website_login", title:"Website login", group:"links", min_role:"office", status:"stub", stub:"The link isn't set in the app yet. Use the Toolbox link for now.", blurb:"Sign in to the website", render: stubPage},
-  {key:"marketing_hub", title:"Marketing Hub", group:"links", min_role:"office", status:"stub", stub:"The link isn't set in the app yet. Use the Toolbox link for now.", blurb:"Marketing files and plans", render: stubPage}
+  {key:"leaves", title:"Leave", group:"team", min_role:"field", blurb:"Ask for annual, sick or other leave. Office approves it here and it goes into Simpro and Xero", gate:RT.leave, render: leavePage},
+  {key:"toolbox_talk", title:"Toolbox Talk", group:"team", min_role:"field", blurb:"Toolbox talk: staff tap here to sign on with their own phone. Office logins run the talk and send it – saved as a signed PDF in Drive, the register and emailed to the office", render: talkPage},
+  {key:"one_on_ones", title:"One-on-ones", group:"team", min_role:"owner", blurb:"Monthly chat notes for each of the team: last time's goals, what to bring up, history", render: p => reviewPage(p, false)},
+  {key:"my_review", title:"My Review", group:"team", min_role:"field", blurb:"Rate yourself before your review with Shane. Only Shane sees it", render: p => reviewPage(p, true)},
+  {key:"team_vote", title:"Team Vote", group:"team", min_role:"field", blurb:"Nominate and vote for the best and worst play of the month before the toolbox meeting", gate:RT.vote, render: votePage},
+  {key:"team_score", title:"Team Score", group:"team", min_role:"field", blurb:"Monthly leaderboard: votes, lateness, callbacks, re-orders and bonuses. Point rectification jobs at a person, then reveal the winners at the meeting", gate:RT.vote, render: scorePage},
+  {key:"managers_meeting", title:"Weekly Managers Meeting", group:"jobs", min_role:"office", blurb:"Missed photos, sign-offs and invoices, plus the meeting action checklist", render: meetingPage},
+  {key:"jobs_board", title:"Jobs Board", group:"jobs", min_role:"field", subbie:true, blurb:"Every open job by stage, team actions and notes. Field logins can view only", render: jobsBoardPage},
+  {key:"roof_tiling", title:"Roof Tiling", group:"jobs", min_role:"owner", blurb:"Every open roof tiling job and quote (Roof Tiling Works cost centre or Roof Tile Works status), job notes, and a calendar of the tiling work booked in Simpro. Works with no signal", render: roofTilingPage},
+  {key:"quote_assistant", title:"Quote Assistant", group:"quoting", min_role:"office", white:true, status:"stub", stub:"Being rebuilt in the app (plan ready). Until then use Quote Assistant from the Toolbox.", blurb:"Build, send and track quotes into Simpro", render: stubPage},
+  {key:"quote_desk", title:"Office Quote Desk", group:"quoting", min_role:"office_only", white:true, status:"later", blurb:"Office-side quoting workbench"},
+  {key:"quotes_list", title:"Quotes", group:"quoting", min_role:"office", blurb:"Every open Simpro quote. Change the status and set Follow up 1 and 2 (same dates as Simpro, plus a task for Elissa and Shane)", render: quotesPage},
+  {key:"lead_quotes", title:"Lead Tracker", group:"admin", min_role:"office_only", white:true, status:"later", blurb:"Every enquiry and where it's up to"},
+  {key:"warranty", title:"Warranty Sheet", group:"admin", min_role:"office", status:"stub", stub:"Not in the app yet. Use the Warranty Sheet in the Toolbox for now.", blurb:"Fill in the job and save the customer's warranty PDF", render: stubPage},
+  {key:"expiries", title:"Expiries", group:"admin", min_role:"office", blurb:"Licences, insurances, rego and test gear. Shows what's expired or due in the next 30 days", render: expiriesPage},
+  {key:"content_plan", title:"Roofing Content Plan – Nov 2026", group:"marketing", min_role:"office", status:"stub", stub:"Not in the app yet. Use the Content Plan in the Toolbox for now.", blurb:"This month's posts, scripts and competitor notes", render: stubPage},
+  {key:"sop_job", title:"Job SOP: Enquiry to Paid", group:"rules", min_role:"field", status:"stub", stub:"Not in the app yet. Use the SOP in the Toolbox for now.", blurb:"Every step from accepted quote to payment", render: stubPage},
+  {key:"sop_followup", title:"Quote & Invoice Follow-Up SOP", group:"rules", min_role:"office", status:"stub", stub:"Not in the app yet. Use the SOP in the Toolbox for now.", blurb:"When and how to chase quotes and invoices", render: stubPage},
+  {key:"money_dash", title:"Business $$ Dashboard", group:"money", min_role:"owner", white:true, status:"stub", stub:"Not in the app yet. Use Business $$ Dashboard from the Toolbox.", blurb:"Revenue, profit and cash at a glance", render: stubPage},
+  {key:"business_money", title:"Business $$", group:"money", min_role:"owner", status:"stub", stub:"Not in the app yet. Use Business $$ in the Toolbox for now.", blurb:"Live Xero and Simpro: sales, margins, debtors, cash, job profit and Simpro v Xero. Updates every time you open it", render: stubPage},
+  {key:"monday_brief", title:"Monday Brief", group:"money", min_role:"owner", blurb:"The week on one screen: jobs booked, quotes out, money owed, jobs to invoice, expiries", render: mondayBriefPage},
+  {key:"website_login", title:"Website login", group:"links", white:true, min_role:"office", status:"stub", stub:"The link isn't set in the app yet. Use the Toolbox link for now.", blurb:"Log in to the unleashplumbing.com.au WordPress back end", render: stubPage},
+  {key:"marketing_hub", title:"Marketing Hub – Paid Ads", group:"links", white:true, min_role:"office", status:"stub", stub:"The link isn't set in the app yet. Use the Toolbox link for now.", blurb:"ReadyToRank reporting hub: paid ads results for Unleash Plumbing", render: stubPage}
 ];
 /* same group names and order as the original Toolbox home */
 const PAGE_GROUPS = [
@@ -1147,7 +1168,9 @@ function pageTiles(s){
       const soon = p.status === "later" || p.status === "ask" || p.status === "stub";
       const gated = p.gate && gateReason(p.gate, "*") ? " blocked" : "";
       const em = p.status === "later" ? "Later" : p.status === "ask" ? "Waiting on Shane" : p.status === "stub" ? "Not in the app yet" : p.status === "link" ? "Opens Simpro" : gated ? "Sending off for now" : (gatewayOn() ? "Open" : "Not switched on yet");
-      return `<button type="button" class="tile r-${p.min_role}${soon ? " soon" : ""}${p.white ? " white" : ""}${p.key === "today" ? " today-tile" : ""}${gated}" data-p="${p.key}"><b>${esc(p.title)}</b><small>${esc(p.blurb)}</small><em>${esc(em)}</em></button>`;
+      /* looks like the original Toolbox tile: filled (in-page) or white (opens elsewhere); a small chip only when something is not working yet */
+      const chip = em === "Open" ? "" : `<em>${esc(em)}</em>`;
+      return `<button type="button" class="tile r-${p.min_role}${soon ? " soon" : ""}${p.white ? " white" : ""}${p.key === "money_dash" ? " dark" : ""}${gated}" data-p="${p.key}"><b>${esc(p.title)}</b><small>${esc(p.blurb)}</small>${chip}</button>`;
     }).join("")}</div></section>`;
   }).join("");
 }
@@ -1167,7 +1190,7 @@ function openPage(key){
 }
 
 /* ---------- One job kept open across pages (stored on this phone, per person) ---------- */
-const CJ_PAGES = ["today", "material_order", "quick_order", "site_diary", "job_signoff", "upload_job", "jobs_board"];
+const CJ_PAGES = ["today", "material_order", "quick_order", "site_diary", "job_signoff", "upload_job", "jobs_board", "site_measure"];
 const cjKey = () => "unleash-app-job:" + slug(session && session.name);
 function curJob(){ const j = store.get(cjKey()); return j && j.no ? j : null; }
 function setCurJob(j){
@@ -1251,6 +1274,11 @@ function cjEmbed(kind, fr){
       if (sj && card && card.hidden) orig.call(w, sj);
       w.pickJob = function(x){ const r = orig.apply(this, arguments); if (x && x.ID != null) setCurJob({no:String(x.ID), name:x.Name || "", site:x.Site && x.Site.Name || ""}); return r; };
       cjOnChange = nj => { if (!nj || !card || !card.isConnected) return; const cur = d.getElementById("jc-no"); if (!cur || cur.textContent !== nj.no) orig.call(w, {ID:nj.no, Name:nj.name || "", Site:{Name:nj.site || ""}}); };
+    }
+    if (kind === "measure" && typeof w.setKind === "function"){
+      const no = d.getElementById("num");
+      if (sj && no && !no.value.trim()){ w.setKind("jobs"); no.value = sj.ID; const cu = d.getElementById("site"); if (cu && !cu.value) cu.value = sj.Site.Name || ""; w.saveDraft(); }
+      cjOnChange = null;
     }
     if (kind === "jobs"){ cjOnChange = null; }
   }catch(e){}
@@ -1454,12 +1482,26 @@ function stubPage(p){
 /* ---------- home: Coming up and Staff logins, as on the original Toolbox (read only here) ---------- */
 function homeExtras(s){
   const owner = (+s.level || 0) >= 3 && !/subbie/i.test(s.role || "");
-  return `<section class="hx"><h3>Coming up</h3><div class="panel hxp"><p class="note">The calendar isn't connected to the app yet. What's coming up will show here, read only.</p><div class="acts"><button type="button" class="ghost" disabled>Add to calendar: not switched on yet</button></div></div></section>`
-    + (owner ? `<section class="hx"><h3>Staff logins <span>Owner only</span></h3><div class="panel hxp"><p class="note">Who is signed in to the app, read only. Not switched on yet: the login workflow doesn't share the list yet.</p><div class="acts"><button type="button" class="ghost" disabled title="Switched off until Shane says yes">Sign them out now: switched off</button></div></div></section>` : "");
+  /* Coming up: the original's layout (legend, this week, next week, later). No calendar feed in the app yet, so every day shows a dash and the buttons are off. */
+  const DN = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const now = new Date(); const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
+  const dm = d => d.getDate() + " " + MN[d.getMonth()];
+  const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const week = (start, n) => `<div class="cuweek">${Array.from({length:n}, (_, i) => { const d = addD(start, i); const t = d.toDateString() === now.toDateString();
+    return `<div class="cuday${t ? " today" : ""}"><b>${DN[i]} ${d.getDate()}</b><span>\u2014</span></div>`; }).join("")}</div>`;
+  const legend = [["Roof install","#3e8f5f"],["Toolbox Talk","#c8962b"],["Meeting","#3d6fa5"],["RDO","#7d5ab5"],["Leave","#2e9a8a"],["Public holiday","#c0501c"]]
+    .map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("") + `<span><i class="tent"></i>Tentative</span>`;
+  const cu = `<section class="hx"><div class="panel hxp coming"><div class="cuhead"><h3>Coming up</h3><div class="cubtns"><button type="button" class="primary" disabled title="Not switched on yet">+ Add to calendar</button><button type="button" class="ghost" disabled title="Not switched on yet">Office TV view</button></div></div>
+    <div class="culegend">${legend}</div>
+    <h4>This week <span>${dm(mon)} \u2013 ${dm(addD(mon, 6))}</span></h4>${week(mon, 7)}
+    <h4>Next week <span>${dm(addD(mon, 7))} \u2013 ${dm(addD(mon, 11))}</span></h4>${week(addD(mon, 7), 5)}
+    <h4>Later</h4><p class="note">Not switched on yet. The calendar feed isn't connected to the app, so bookings will show here, read only, once it is.</p></div></section>`;
+  const sl = owner ? `<section class="hx"><h3>Staff logins <span>Owner only</span></h3><div class="panel hxp"><p class="note">Add people, change PINs or set a time to be in the staff sheet. The Log and Summary tabs show who used what and any wrong PINs.</p><div class="acts"><select disabled aria-label="Staff member"><option>Not switched on yet</option></select><button type="button" class="ghost" disabled title="Switched off until Shane says yes">Sign them out now: switched off</button></div><p class="note">Use this to end a lost phone or someone who's left, after setting them to No in the sheet. Who is signed in shows here once the login workflow shares the list.</p></div></section>` : "";
+  return cu + sl;
 }
 
 /* ---------- Site measure ---------- */
-function measurePage(p){
+function measurePageNative(p){   /* the earlier app-built form, kept for reference; the tile now opens the original page (measurePage below) */
   const fs = [JOBQ, {id:"roof", label:"Roof type", type:"select", opts:["Tile","Metal: corrugated","Metal: Trimdek / Klip-Lok","Other"]},
     {id:"pitch", label:"Pitch (degrees)", type:"number", val:"22.5"}, {id:"storeys", label:"Storeys", type:"select", opts:["Single","Double","Three or more"]},
     {id:"dps", label:"Downpipes", type:"number"}, {id:"access", label:"Access / parking"},
@@ -2397,6 +2439,7 @@ function roReadingReply(res){
 async function roHandle(op, args, kind){
   args = args || {}; kind = kind || "roof";
   if (kind === "jobs") return jbHandle(op, args);
+  if (kind === "measure") return measureHandle(op, args);
   const tile = kind === "quick" ? {key:"quick_order", min_role:"field"} : {key:"material_order", min_role:"office"};
   if (!session || !canSee(tile, session)) throw roErr("not_granted", "Your login can’t use this page.");
   if (op === "simpro.open-jobs"){
@@ -2502,6 +2545,26 @@ function roEmbedPage(kind, what, gz){
       }catch(e){ $("romsg").textContent = "This phone’s browser is too old to open " + what + ". Update the browser, or use a newer phone or a computer."; }
     })();
   }};
+}
+/* ---------- Site Measure: the original Toolbox page, embedded (sketch pad, photos, quote or job). Search reads only; saving and emailing sales are refused until Shane says yes. ---------- */
+function measurePage(p){ return roEmbedPage("measure", "the site measure page", () => SITE_MEASURE_GZ); }
+const SITE_MEASURE_GZ = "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";
+async function measureHandle(op, args){
+  args = args || {};
+  const p = PAGES.find(x => x.key === "site_measure");
+  if (!session || !p || !canSeePage(p, session)) throw roErr("not_granted", "Your login can’t use this page.");
+  if (op !== "measure.jobs" && op !== "measure.search") throw roErr("approval_required", "Sending is switched off until Shane says yes. Nothing was saved to Simpro or emailed.");
+  if (op === "measure.search" && args.kind !== "jobs"){ const x = roErr("upstream_error", "Searching Simpro quotes isn’t switched on in the app yet. Type the quote number below."); x.app = true; throw x; }
+  let rows;
+  try{ const j = await jbRead("jobs", jbJobsFetch); rows = JSON.parse(j && j.json || "[]"); }
+  catch(e){ const x = roErr("upstream_error", jbWhy(e) === "off" ? "Searching Simpro isn’t switched on in the app yet. Type the job number below." : "Couldn’t reach Simpro. Check your signal and try again, or type the number below."); x.app = true; throw x; }
+  if (!Array.isArray(rows)) rows = [];
+  if (op === "measure.jobs") return rows.slice(0, 400);
+  const q = String(args.id || args.q || "").toLowerCase().trim();
+  if (args.id) return rows.filter(j => String(j.ID) === String(args.id)).slice(0, 25);
+  const words = q.split(/\s+/).filter(Boolean);
+  const cust = j => { const c = j && j.Customer; if (!c) return ""; return [c.GivenName, c.FamilyName, c.CompanyName].filter(Boolean).join(" "); };
+  return rows.filter(j => { const t = [j.ID, j.Name, j.Site && j.Site.Name, cust(j)].join(" ").toLowerCase(); return words.every(w => t.includes(w)); }).slice(0, 25);
 }
 function materialOrderPage(p){ return roEmbedPage("roof", "the roof materials order page", () => ROOF_ORDER_GZ); }
 function quickOrderPage(p){ return roEmbedPage("quick", "the quick order page", () => QUICK_ORDER_GZ); }

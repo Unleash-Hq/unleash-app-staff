@@ -2,7 +2,7 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-04-turn-on">
+<meta name="app-build" content="2026-12-04-leave">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="googlebot" content="noindex, nofollow">
@@ -363,9 +363,9 @@ const ROUTES = {
 };             /* n8n workflow name -> webhook path (inactive workflows) */
 const AUTH_ROUTE = "Unleash App: logins, job search, alerts";
 /* Workflows that are switched on in n8n (checked by API 4 Dec 2026). Only used to word a failed call: add a route here when its workflow goes live. */
-const LIVE_ROUTES = ["Unleash App: logins, job search, alerts", "Unleash App: ask Regs Safety", "Dashboard - Serve Jobs JSON", "Dashboard - Serve Schedules JSON", "Dashboard - Roof Tiling Snapshot", "Dashboard - Serve Catalogue JSON",
+const LIVE_ROUTES = ["Unleash App: Leave requests (Simpro + Xero)", "Unleash App: logins, job search, alerts", "Unleash App: ask Regs Safety", "Dashboard - Serve Jobs JSON", "Dashboard - Serve Schedules JSON", "Dashboard - Roof Tiling Snapshot", "Dashboard - Serve Catalogue JSON",
   "Unleash App: crew order approvals", "Unleash App: job hours (and $ for Owner)", "Unleash App: job checklists", "Unleash App: data and Simpro actions", "Unleash App: SWMS data (cost centres, scope, crew)", "Unleash App: SWMS prepared by the office", "Unleash App: one-on-one notes (Owner only)", "Unleash App: Team Vote (best & worst play)", "Unleash App: Toolbox Talk records", "Unleash - Weekly Check page (read + checklist)", "Unleash App: expiries + Monday brief (reads only)"];
-const APP_BUILD = "2026-12-04-resume";
+const APP_BUILD = "2026-12-04-leave";
 const SECTIONS = [{"key": "quotes", "title": "Quotes", "status": "wired", "min_role": "office_only", "hub": "Unleash App - quoting", "members": 21, "blurb": "Quote Assistant, quote desk, photos, send and sign links", "routes": [{"what": "Search Simpro quotes", "wf": "Unleash App: data and Simpro actions"}, {"what": "Add quote to Simpro (validation gate runs first)", "wf": "Unleash App: data and Simpro actions"}, {"what": "Aerial photo", "wf": "Unleash App: data and Simpro actions"}, {"what": "Simpro quote photo folder", "wf": "Unleash App: data and Simpro actions"}, {"what": "Quote list (read)", "wf": "Dashboard - Serve Quotes JSON"}]}, {"key": "jobs", "title": "Jobs board", "status": "wired", "min_role": "field", "hub": "Unleash App - Dashboard", "members": 6, "blurb": "Open jobs, checklists and job hours", "routes": [{"what": "Find a job", "wf": "Unleash App: logins, job search, alerts"}, {"what": "Open jobs list (money stripped unless Owner)", "wf": "Dashboard - Serve Jobs JSON"}, {"what": "Job checklists / start dates", "wf": "Unleash App: job checklists"}, {"what": "Job hours ($ Owner only)", "wf": "Unleash App: job hours (and $ for Owner)"}]}, {"key": "pos", "title": "POs", "status": "wired", "min_role": "office", "hub": "Unleash App - POs", "members": 6, "blurb": "Create, send and track purchase orders", "routes": [{"what": "Create Simpro PO", "wf": "Unleash App: data and Simpro actions"}, {"what": "Mark PO sent to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Email PO to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Send PO in background", "wf": "Unleash App: send PO in background"}]}, {"key": "materials", "title": "Materials", "status": "wired", "min_role": "field", "hub": "Unleash App - materials", "members": 4, "blurb": "Quick and photo orders, crew order approvals", "routes": [{"what": "Crew order approvals (Office approves)", "wf": "Unleash App: crew order approvals"}, {"what": "Quick / photo order send", "wf": "Unleash App: background steps (keeps going if the phone locks)"}, {"what": "Catalogue (read)", "wf": "Dashboard - Serve Catalogue JSON"}]}, {"key": "suppliers", "title": "Suppliers", "status": "wired", "min_role": "office_only", "hub": "Unleash App - suppliers", "members": 5, "blurb": "Supplier invoices, receipts and statements", "routes": []}, {"key": "leads", "title": "Leads", "status": "wired", "min_role": "office_only", "hub": "Unleash App - leads", "members": 3, "blurb": "Leads board and lead sources", "routes": [{"what": "Leads board", "wf": "Unleash App: leads & quotes"}]}, {"key": "enquiries", "title": "Enquiries", "status": "coming-soon", "min_role": "office", "hub": "Unleash App - enquiries", "members": 0, "blurb": "New enquiries in one place", "routes": []}, {"key": "social", "title": "Social media", "status": "coming-soon", "min_role": "office_only", "hub": "Unleash App - social media", "members": 0, "blurb": "Facebook and Instagram posts and leads", "routes": []}, {"key": "staff", "title": "Staff", "status": "wired", "min_role": "office", "hub": "Unleash App - Staff", "members": 10, "blurb": "Leave, calendar, Toolbox Talks, team vote", "routes": [{"what": "Leave requests", "wf": "Unleash App: Leave requests (Simpro + Xero)"}, {"what": "Calendar add/remove", "wf": "Unleash App: calendar add/remove (Office)"}, {"what": "Toolbox Talk records", "wf": "Unleash App: Toolbox Talk records"}, {"what": "Team Vote", "wf": "Unleash App: Team Vote (best & worst play)"}, {"what": "One-on-ones (Owner)", "wf": "Unleash App: one-on-one notes (Owner only)"}]}, {"key": "dashboard", "title": "Dashboard", "status": "wired", "min_role": "office", "hub": "Unleash App - Dashboard", "members": 18, "blurb": "Schedules, roof tiling and live Simpro lists", "routes": [{"what": "Schedules / calendar", "wf": "Dashboard - Serve Schedules JSON"}, {"what": "Roof tiling (Owner + tiling subbie)", "wf": "Dashboard - Roof Tiling Snapshot"}, {"what": "Roof tiling page", "wf": "Unleash App: roof tiling dashboard (read-only)"}]}, {"key": "finance", "title": "Finance", "status": "wired", "min_role": "owner", "hub": "Unleash App - Xero/finance", "members": 7, "blurb": "Invoices, retentions, Business $$", "routes": [{"what": "Invoices (read)", "wf": "Dashboard - Serve Invoices JSON"}, {"what": "Retentions", "wf": "Dashboard - Retentions Snapshot"}, {"what": "Expiries + Monday brief", "wf": "Unleash App: expiries + Monday brief (Owner $)"}]}];            /* from section-map.json */
 const SESSION_KEY = "unleash-app-session", NOHINT_KEY = "unleash-app-nohint"; /* separate from /toolbox keys (same site) */
 const GENERIC_FAIL = "Name or PIN not recognised.";
@@ -616,7 +616,6 @@ const SEND_OK = [];
 const GATED = {
   [RT.data + "|*"]: "this sends to Simpro, suppliers or email",
   [RT.bg + "|*"]: "this sends to Simpro and emails the office or supplier",
-  [RT.leave + "|*"]: "leave uses Google Sheets, email, Simpro and Xero",
   [RT.planRead + "|*"]: "the plan reader is built but waits for its model login in n8n before it is switched on",   /* Shane said yes (4 Dec); open with SEND_OK.push(RT.planRead+"|read") once workflow gbPhIf103myXGpwj is active */
   [RT.checklists + "|jobnote"]: "this writes to Simpro", [RT.checklists + "|jobstatus"]: "this writes to Simpro",
   [RT.checklists + "|quotestatus"]: "this writes to Simpro", [RT.checklists + "|followtask"]: "this writes to Simpro",
@@ -1189,7 +1188,7 @@ const PAGES = [
   {key:"roof_guide", title:"Victorian Roofing Field Guide", group:"guides", min_role:"field", blurb:"Build Profiles, falls, flashings and code/regs notes", render: guidePage},
   {key:"roof_calc", title:"Roof Calculators", group:"guides", min_role:"field", blurb:"Roof calculator (area, sheets, gutter length), roof pitch from rise and run, and gutter flow rate: downpipes, sumps, box gutter depth with green/red checks", render: calcPage},
   {key:"ask_regs", title:"Regs lookup and Ask Regs Safety", group:"guides", min_role:"field", blurb:"Search the BPC, VBA and NCC rules we watch, ask a question, see past answers", render: regsPage},
-  {key:"leaves", title:"Leave", group:"team", min_role:"field", blurb:"Ask for annual, sick or other leave. Office approves it here and it goes into Simpro and Xero", gate:RT.leave, render: leavePage},
+  {key:"leaves", title:"Leave", group:"team", min_role:"field", blurb:"Ask for annual, sick or other leave. Office approves it here and it goes into Simpro", gate:RT.leave, render: leavePage},
   {key:"toolbox_talk", title:"Toolbox Talk", group:"team", min_role:"field", blurb:"Toolbox talk: staff tap here to sign on with their own phone. Office logins run the talk and send it – saved as a signed PDF in Drive, the register and emailed to the office", render: talkPage},
   {key:"one_on_ones", title:"One-on-ones", group:"team", min_role:"owner", blurb:"Monthly chat notes for each of the team: last time's goals, what to bring up, history", render: p => reviewPage(p, false)},
   {key:"my_review", title:"My Review", group:"team", min_role:"field", blurb:"Rate yourself before your review with Shane. Only Shane sees it", render: p => reviewPage(p, true)},
@@ -1399,11 +1398,11 @@ function todayPage(p){
       L.push(tdRow("Expiries in the next 30 days", ex && Array.isArray(ex.items) ? ex.items.filter(i => i.status === "expired" || i.status === "soon").length + " expired or due soon" : TD_OFF + " (Expiries).", "expiries"));
     }
     L.push(tdRow("Toolbox Talk", "This week's talk to sign on to.", "toolbox_talk"));
-    L.push(tdRow("Your leave", TD_OFF + ": leave requests aren't in the app yet.", "leaves"));
+    L.push(tdRow("Your leave", "Ask for leave or see your requests.", "leaves"));
     $("td-wait").innerHTML = L.join("");
     const O = office
-      ? [tdRow("Crew orders to approve", TD_OFF + ": crew order approvals are off until Shane says yes.", ""), tdRow("Leave to approve", TD_OFF + ".", ""), tdRow("Job sign-offs to check", TD_OFF + ": sign-offs aren't sent yet.", "")]
-      : [tdRow("Your crew orders", TD_OFF + ": crew orders go to the office for approval once that is switched on.", "quick_order"), tdRow("Your leave requests", TD_OFF + ".", "")];
+      ? [tdRow("Crew orders to approve", TD_OFF + ": crew order approvals are off until Shane says yes.", ""), tdRow("Leave to approve", "Open Leave to approve or decline requests.", "leaves"), tdRow("Job sign-offs to check", TD_OFF + ": sign-offs aren't sent yet.", "")]
+      : [tdRow("Your crew orders", TD_OFF + ": crew orders go to the office for approval once that is switched on.", "quick_order"), tdRow("Your leave requests", "Ask for leave or see your requests.", "leaves")];
     if (owner) O.push(tdRow("Monday brief", "Hours, jobs and quotes for the week.", "monday_brief"));
     $("td-office").innerHTML = O.join("");
     $("td-quick").innerHTML = ["site_diary", "job_signoff", "quick_order", "jobs_board"].map(k => PAGES.find(x => x.key === k)).filter(x => x && canSeePage(x, session)).map(x => `<button type="button" class="tile" data-tdp="${x.key}"><b>${esc(x.title)}</b></button>`).join("");
@@ -3254,20 +3253,79 @@ function swmsPage(p){
   }};
 }
 
-/* ---------- Leave (all steps gated: Sheets, email, Simpro, Xero) ---------- */
+/* ---------- Leave (live 4 Dec 2026: Google Sheet + one email to the office + Simpro booking after approval; Xero is added by hand) ----------
+   Workflow Af6wnXaH8OXvAP80. The workflow takes the person's name and level from the sign-in, never from this page. */
+const LEAVE_TYPES = ["Annual leave", "Personal / sick / carer's leave", "Unpaid leave", "Long service leave", "RDO", "Other"];
+const leaveWeekdays = (from, to) => {
+  const out = []; if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || from > to) return out;
+  const d = new Date(from + "T12:00:00Z"), end = new Date(to + "T12:00:00Z");
+  while (d <= end && out.length < 61){ const w = d.getUTCDay(); if (w !== 0 && w !== 6) out.push(d.toISOString().slice(0, 10)); d.setUTCDate(d.getUTCDate() + 1); }
+  return out;
+};
+const leaveDay = s => { const d = new Date(String(s) + "T12:00:00Z"); return isNaN(d) ? String(s) : d.toLocaleDateString("en-AU", {day:"numeric", month:"short", timeZone:"UTC"}); };
 function leavePage(p){
-  const v = formPage(p, {route:RT.leave, op:"submit", sendLabel:"Ask for leave", required:["from","to"],
-    intro:"Your request goes to the office to approve. Approved leave goes into Simpro and Xero.",
-    fields:[{id:"type", label:"Type", type:"select", opts:["Annual leave","Sick / personal","RDO","Unpaid","Other"]},
-      {id:"from", label:"From", type:"date"}, {id:"to", label:"To", type:"date"}, {id:"hours", label:"Hours (if part day)", type:"number"},
-      {id:"notes", label:"Notes", type:"area"}],
-    extra:`<div class="acts"><button class="ghost" type="button" id="lmine">My requests</button>${lvl() >= 2 ? `<button class="ghost" type="button" id="lall">All requests (office)</button>` : ""}</div><div id="llist"></div>`,
-    init(){
-      const list = async all => { try{ const r = await api(RT.leave, all ? {op:"list"} : {op:"list", mine:"1"}); $("llist").textContent = JSON.stringify(r); }catch(e){ say("pgmsg", errText(e)); } };
-      $("lmine").addEventListener("click", () => list(false));
-      if ($("lall")) $("lall").addEventListener("click", () => list(true));
-    }});
-  return v;
+  const office = lvl() >= 2;
+  const fs = [{id:"type", label:"Type", type:"select", opts:LEAVE_TYPES}, {id:"from", label:"From", type:"date"}, {id:"to", label:"To", type:"date"},
+    {id:"hours", label:"Hours per day (only if part day)", type:"number", step:"0.5"}, {id:"notes", label:"Notes", type:"area"}];
+  const html = `<div class="pg"><p class="note">Your request goes to the office to approve. Approved leave is booked in Simpro (Monday to Friday only). Xero is added by the office by hand.</p>
+    ${grid(fs.filter(f => f.type !== "area"))}${fs.filter(f => f.type === "area").map(fld).join("")}
+    <p class="note" id="lcount" role="status"></p>
+    <div class="acts"><button class="ghost" type="button" id="pgdraft">Save on this phone</button><button class="primary" type="button" id="pgsend">Ask for leave</button></div>
+    <p class="ok" id="pgmsg" role="status"></p>
+    <div class="acts"><button class="ghost" type="button" id="lmine">My requests</button>${office ? `<button class="ghost" type="button" id="lall">All requests (office)</button>` : ""}</div>
+    <div id="llist"></div></div>`;
+  return {html, init(){
+    fillForm(fs, store.get(dkey(p.key)));
+    const days = () => { const v = readForm(fs); return leaveWeekdays(v.from, v.to); };
+    const count = () => { const v = readForm(fs), n = days().length; $("lcount").textContent = !v.from || !v.to ? "" : v.from > v.to ? "The To date is before the From date." : n ? n + " working day" + (n === 1 ? "" : "s") + " (Monday to Friday)." : "That range is only a weekend."; };
+    ["f_from", "f_to"].forEach(id => $(id).addEventListener("change", count)); count();
+    $("pgdraft").addEventListener("click", () => { store.set(dkey(p.key), readForm(fs)); say("pgmsg", "Saved on this phone."); });
+    let sending = false;
+    $("pgsend").addEventListener("click", async () => {
+      if (sending) return;
+      const v = readForm(fs); store.set(dkey(p.key), v);
+      if (!v.from || !v.to){ say("pgmsg", "Fill in: From, To"); return; }
+      const ds = days();
+      if (!ds.length){ say("pgmsg", "Pick a range with at least one working day."); return; }
+      if (ds.length > 60){ say("pgmsg", "That is more than 60 working days. Send it in two requests."); return; }
+      sending = true; $("pgsend").disabled = true; say("pgmsg", "Sending…");
+      try{
+        const r = await api(RT.leave, {op:"submit", type:v.type, from:ds[0], to:ds[ds.length - 1], dates:ds.join(","), hours:v.hours, notes:v.notes});
+        if (r && r.ok){ store.del(dkey(p.key)); say("pgmsg", "Sent to the office. You will see it under My requests."); list(false); }
+        else say("pgmsg", "That didn't go through. Check the dates (from 2 months ago to 13 months ahead) and hours (0.5 to 12), then try again.");
+      }catch(e){ say("pgmsg", errText(e)); }
+      sending = false; $("pgsend").disabled = false;
+    });
+    async function decide(id, decision, who, type, dates){
+      if (!window.confirm((decision === "Approved" ? "Approve " : "Decline ") + who + "'s " + type + " (" + dates + ")?" + (decision === "Approved" ? " This books it in Simpro." : ""))) return;
+      say("pgmsg", "Saving…");
+      try{
+        const r = await api(RT.leave, {op:"decide", id, decision});
+        say("pgmsg", r && r.ok ? (decision === "Approved" ? "Approved. It is being booked in Simpro now." : "Declined.") : "Already decided, or it is your own request.");
+        list(true);
+      }catch(e){ say("pgmsg", errText(e)); }
+    }
+    async function list(all){
+      $("llist").innerHTML = `<p class="note">Loading…</p>`;
+      try{
+        const r = await api(RT.leave, all ? {op:"list"} : {op:"list", mine:"1"});
+        const rows = r && Array.isArray(r.rows) ? r.rows : [];
+        if (!rows.length){ $("llist").innerHTML = `<p class="note">No leave requests.</p>`; return; }
+        const me = String(session && session.name || "").toLowerCase();
+        $("llist").innerHTML = `<table><thead><tr>${all ? "<th>Who</th>" : ""}<th>Type</th><th>Dates</th><th>Status</th>${all ? "<th></th>" : ""}</tr></thead><tbody>${rows.map(x => {
+          const when = x.from === x.to ? leaveDay(x.from) : leaveDay(x.from) + " to " + leaveDay(x.to);
+          const can = all && x.status === "Pending" && (String(x.name).toLowerCase() !== me || lvl() >= 3);
+          return `<tr><td>${all ? esc(x.name) + "</td><td>" : ""}${esc(x.type)}${x.hours ? " (" + esc(x.hours) + " h/day)" : ""}</td><td>${esc(when)} (${esc(x.days)} day${Number(x.days) === 1 ? "" : "s"})${x.notes ? `<br><small>${esc(x.notes)}</small>` : ""}</td>
+            <td>${esc(x.status)}${all && x.simpro ? `<br><small>Simpro: ${esc(String(x.simpro).slice(0, 120))}</small>` : ""}</td>${all ? `<td>${can ? `<button class="ghost" type="button" data-d="Approved" data-id="${esc(x.id)}">Approve</button> <button class="ghost" type="button" data-d="Declined" data-id="${esc(x.id)}">Decline</button>` : ""}</td>` : ""}</tr>`;
+        }).join("")}</tbody></table>`;
+        $("llist").querySelectorAll("button[data-id]").forEach(btn => btn.addEventListener("click", () => {
+          const x = rows.find(y => y.id === btn.dataset.id); if (x) decide(x.id, btn.dataset.d, x.name, x.type, x.from === x.to ? leaveDay(x.from) : leaveDay(x.from) + " to " + leaveDay(x.to));
+        }));
+      }catch(e){ $("llist").innerHTML = ""; say("pgmsg", errText(e)); }
+    }
+    $("lmine").addEventListener("click", () => list(false));
+    if ($("lall")) $("lall").addEventListener("click", () => list(true));
+  }};
 }
 
 /* ---------- Toolbox talk: sign on is data only; saving the finished record is gated ---------- */

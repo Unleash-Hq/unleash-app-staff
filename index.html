@@ -2,7 +2,7 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-05-quote-assistant-tabs">
+<meta name="app-build" content="2026-12-05-quote-assistant-pricing">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="googlebot" content="noindex, nofollow">
@@ -370,7 +370,7 @@ const AUTH_ROUTE = "Unleash App: logins, job search, alerts";
 /* Workflows that are switched on in n8n (checked by API 4 Dec 2026). Only used to word a failed call: add a route here when its workflow goes live. */
 const LIVE_ROUTES = ["Unleash App: send PO in background", "Unleash App: on-site writes", "Unleash App: Leave requests (Simpro + Xero)", "Unleash App: logins, job search, alerts", "Unleash App: ask Regs Safety", "Dashboard - Serve Jobs JSON", "Dashboard - Serve Schedules JSON", "Dashboard - Roof Tiling Snapshot", "Dashboard - Serve Catalogue JSON",
   "Unleash App: crew order approvals", "Unleash App: job hours (and $ for Owner)", "Unleash App: job checklists", "Unleash App: data and Simpro actions", "Unleash App: SWMS data (cost centres, scope, crew)", "Unleash App: SWMS prepared by the office", "Unleash App: one-on-one notes (Owner only)", "Unleash App: Team Vote (best & worst play)", "Unleash App: Toolbox Talk records", "Unleash - Weekly Check page (read + checklist)", "Unleash App: expiries + Monday brief (reads only)", "Unleash App: plan reading (Estimator)", "Unleash App: plan reading status", "Unleash App: quote drafts (test mode)"];
-const APP_BUILD = "2026-12-05-quote-assistant-tabs";
+const APP_BUILD = "2026-12-05-quote-assistant-pricing";
 const SECTIONS = [{"key": "quotes", "title": "Quotes", "status": "wired", "min_role": "office_only", "hub": "Unleash App - quoting", "members": 21, "blurb": "Quote Assistant, quote desk, photos, send and sign links", "routes": [{"what": "Search Simpro quotes", "wf": "Unleash App: data and Simpro actions"}, {"what": "Add quote to Simpro (validation gate runs first)", "wf": "Unleash App: data and Simpro actions"}, {"what": "Aerial photo", "wf": "Unleash App: data and Simpro actions"}, {"what": "Simpro quote photo folder", "wf": "Unleash App: data and Simpro actions"}, {"what": "Quote list (read)", "wf": "Dashboard - Serve Quotes JSON"}]}, {"key": "jobs", "title": "Jobs board", "status": "wired", "min_role": "field", "hub": "Unleash App - Dashboard", "members": 6, "blurb": "Open jobs, checklists and job hours", "routes": [{"what": "Find a job", "wf": "Unleash App: logins, job search, alerts"}, {"what": "Open jobs list (money stripped unless Owner)", "wf": "Dashboard - Serve Jobs JSON"}, {"what": "Job checklists / start dates", "wf": "Unleash App: job checklists"}, {"what": "Job hours ($ Owner only)", "wf": "Unleash App: job hours (and $ for Owner)"}]}, {"key": "pos", "title": "POs", "status": "wired", "min_role": "office", "hub": "Unleash App - POs", "members": 6, "blurb": "Create, send and track purchase orders", "routes": [{"what": "Create Simpro PO", "wf": "Unleash App: data and Simpro actions"}, {"what": "Mark PO sent to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Email PO to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Send PO in background", "wf": "Unleash App: send PO in background"}]}, {"key": "materials", "title": "Materials", "status": "wired", "min_role": "field", "hub": "Unleash App - materials", "members": 4, "blurb": "Quick and photo orders, crew order approvals", "routes": [{"what": "Crew order approvals (Office approves)", "wf": "Unleash App: crew order approvals"}, {"what": "Quick / photo order send", "wf": "Unleash App: background steps (keeps going if the phone locks)"}, {"what": "Catalogue (read)", "wf": "Dashboard - Serve Catalogue JSON"}]}, {"key": "suppliers", "title": "Suppliers", "status": "wired", "min_role": "office_only", "hub": "Unleash App - suppliers", "members": 5, "blurb": "Supplier invoices, receipts and statements", "routes": []}, {"key": "leads", "title": "Leads", "status": "wired", "min_role": "office_only", "hub": "Unleash App - leads", "members": 3, "blurb": "Leads board and lead sources", "routes": [{"what": "Leads board", "wf": "Unleash App: leads & quotes"}]}, {"key": "enquiries", "title": "Enquiries", "status": "coming-soon", "min_role": "office", "hub": "Unleash App - enquiries", "members": 0, "blurb": "New enquiries in one place", "routes": []}, {"key": "social", "title": "Social media", "status": "coming-soon", "min_role": "office_only", "hub": "Unleash App - social media", "members": 0, "blurb": "Facebook and Instagram posts and leads", "routes": []}, {"key": "staff", "title": "Staff", "status": "wired", "min_role": "office", "hub": "Unleash App - Staff", "members": 10, "blurb": "Leave, calendar, Toolbox Talks, team vote", "routes": [{"what": "Leave requests", "wf": "Unleash App: Leave requests (Simpro + Xero)"}, {"what": "Calendar add/remove", "wf": "Unleash App: calendar add/remove (Office)"}, {"what": "Toolbox Talk records", "wf": "Unleash App: Toolbox Talk records"}, {"what": "Team Vote", "wf": "Unleash App: Team Vote (best & worst play)"}, {"what": "One-on-ones (Owner)", "wf": "Unleash App: one-on-one notes (Owner only)"}]}, {"key": "dashboard", "title": "Dashboard", "status": "wired", "min_role": "office", "hub": "Unleash App - Dashboard", "members": 18, "blurb": "Schedules, roof tiling and live Simpro lists", "routes": [{"what": "Schedules / calendar", "wf": "Dashboard - Serve Schedules JSON"}, {"what": "Roof tiling (Owner + tiling subbie)", "wf": "Dashboard - Roof Tiling Snapshot"}, {"what": "Roof tiling page", "wf": "Unleash App: roof tiling dashboard (read-only)"}]}, {"key": "finance", "title": "Finance", "status": "wired", "min_role": "owner", "hub": "Unleash App - Xero/finance", "members": 7, "blurb": "Invoices, retentions, Business $$", "routes": [{"what": "Invoices (read)", "wf": "Dashboard - Serve Invoices JSON"}, {"what": "Retentions", "wf": "Dashboard - Retentions Snapshot"}, {"what": "Expiries + Monday brief", "wf": "Unleash App: expiries + Monday brief (Owner $)"}]}];            /* from section-map.json */
 const SESSION_KEY = "unleash-app-session", NOHINT_KEY = "unleash-app-nohint"; /* separate from /toolbox keys (same site) */
 const GENERIC_FAIL = "Name or PIN not recognised.";
@@ -1343,7 +1343,7 @@ function openPage(key){
 }
 
 /* ---------- One job kept open across pages (stored on this phone, per person) ---------- */
-const CJ_PAGES = ["today", "material_order", "quick_order", "site_diary", "job_signoff", "upload_job", "jobs_board", "site_measure"];
+const CJ_PAGES = ["today", "material_order", "quick_order", "site_diary", "job_signoff", "upload_job", "jobs_board", "site_measure", "mud_map"];
 const cjKey = () => "unleash-app-job:" + slug(session && session.name);
 function curJob(){ const j = store.get(cjKey()); return j && j.no ? j : null; }
 function setCurJob(j){
@@ -1369,7 +1369,7 @@ function cjBar(){
     <div class="cjpick" id="cjpick" hidden><label>Find the job<input id="cjq" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="Job no., street or customer"></label>
       <div id="cjres" class="cjres" role="list"></div>
       <p class="note" id="cjnote"></p>
-      <div class="acts"><button type="button" class="primary" id="cjuse">Use this job no.</button><button type="button" class="ghost" id="cjcancel">Cancel</button></div></div>`;
+      <div class="acts"><button type="button" class="primary" id="cjuse">Use this job no.</button><button type="button" class="ghost" id="cjrefresh">Refresh from Simpro</button><button type="button" class="ghost" id="cjcancel">Cancel</button></div></div>`;
 }
 let cjOnChange = null;   /* the open page's own hook: fill its job box when the job changes */
 function cjPaint(){
@@ -1386,23 +1386,37 @@ function cjOpen(){
   const n = cjJobs().length;
   $("cjnote").textContent = n ? `Searching the ${n} open jobs saved on this phone. Or type the job no. and press "Use this job no.".` : "No job list on this phone yet (it comes from Simpro). Type the job no. and press \"Use this job no.\".";
   setTimeout(() => $("cjq").focus(), 30);
+  cjLoad(false);
 }
+/* same as the Roof Materials Order page: load the open Simpro jobs when the search opens (read only, saved copy first), Refresh from Simpro on demand */
+async function cjLoad(force){
+  if (!jbOnline()) return;
+  try{
+    if (force){ if ($("cjnote")) $("cjnote").textContent = "Getting the latest jobs from Simpro…"; await jbRead("jobs", jbJobsFetch, {force:true, wait:25000}); }
+    else await jbRead("jobs", jbJobsFetch);
+  }catch(e){ if (force && $("cjnote")) $("cjnote").textContent = "Couldn’t reach Simpro just now. Check your signal and try again, or type the job no."; return; }
+  const n = cjJobs().length, c = store.get(jbKey("jobs"));
+  if ($("cjnote")) $("cjnote").textContent = `${n} open jobs from Simpro${c ? ", updated " + new Date(c.at).toLocaleTimeString("en-AU", {hour:"numeric", minute:"2-digit"}) : ""}. Type a job no., street or customer.`;
+  if ($("cjq") && $("cjq").value.trim()) $("cjq").dispatchEvent(new Event("input"));
+}
+const cjCust = j => j && j.Customer ? (j.Customer.CompanyName || [j.Customer.GivenName, j.Customer.FamilyName].filter(Boolean).join(" ")) : "";
 function cjInit(){
   if (!$("jobbar")) return;
   cjPaint();
   const close = () => { $("cjpick").hidden = true; };
   $("cjq").addEventListener("input", () => {
     const hits = cjFind($("cjq").value);
-    $("cjres").innerHTML = hits.map(j => `<button type="button" role="listitem" data-cj="${esc(j.ID)}"><b>${esc(j.ID)}</b> ${esc(j.Name || "")}<small>${esc(j.Site && j.Site.Name || "")}</small></button>`).join("") || ($("cjq").value.trim() ? `<p class="note">No saved job matches. You can still use the job no. you typed.</p>` : "");
+    $("cjres").innerHTML = hits.map(j => `<button type="button" role="listitem" data-cj="${esc(j.ID)}"><b>${esc(j.ID)}</b> ${esc(j.Name || "")}<small>${esc([j.Site && j.Site.Name, cjCust(j), j.Stage === "Progress" ? "In progress" : j.Stage].filter(Boolean).join(" · "))}</small></button>`).join("") || ($("cjq").value.trim() ? `<p class="note">No saved job matches. You can still use the job no. you typed.</p>` : "");
   });
   $("cjres").addEventListener("click", e => { const b = e.target.closest("[data-cj]"); if (!b) return; const j = cjJobs().find(x => String(x.ID) === b.dataset.cj); if (j){ setCurJob({no:String(j.ID), name:j.Name || "", site:j.Site && j.Site.Name || ""}); close(); } });
   $("cjuse").addEventListener("click", () => { const v = $("cjq").value.trim(); const m = v.match(/^\s*(\d{1,10})\b/); if (!m){ $("cjnote").textContent = "Type the job number (just the digits), or pick one from the list."; return; } const hit = cjJobs().find(x => String(x.ID) === m[1]); setCurJob(hit ? {no:m[1], name:hit.Name || "", site:hit.Site && hit.Site.Name || ""} : {no:m[1]}); close(); });
   $("cjcancel").addEventListener("click", close);
+  $("cjrefresh").addEventListener("click", async e => { const b = e.currentTarget; b.disabled = true; await cjLoad(true); b.disabled = false; });
   $("cjq").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); const first = $("cjres").querySelector("[data-cj]"); if (first) first.click(); else $("cjuse").click(); } });
 }
 /* forms with a "Job number or address" box: fill it from the kept job; typing a job no. there keeps it */
 function cjForm(){
-  const f = $("f_job"); if (!f) return;
+  const f = $("f_job") || $("mjob"); if (!f) return;
   const j = curJob();
   if (!f.value.trim() && j) f.value = cjText(j);
   let mine = f.value;
@@ -1680,7 +1694,19 @@ function roofTilingPage(p){
    things: pricing sheet, customer match, list / open / save drafts, and a test copy to Shane. This page asks the n8n quote drafts route, which checks
    the login, refuses Field logins, and stays in TEST MODE on the server (nothing to customers, nothing written to Simpro). Office and Owner only. ---------- */
 const QA_FRAME = "quote-assistant.html";
-const QA_OPS = {prices:1, match:1, list:1, get:1, save:1, testsend:1};
+const QA_OPS = {prices:1, match:1, list:1, get:1, save:1, testsend:1, jobs:1, jobsrefresh:1, jobget:1, jobset:1};
+/* the job picker is the Roof Materials Order one: the same open-jobs list (Dashboard - Serve Jobs JSON, read only), the same cache-first read, the same kept job */
+const qaRecentKey = () => "unleash-app-qa-recent:" + slug(session && session.name);
+const qaCust = j => { const c = j && j.Customer; return c ? (c.CompanyName || [c.GivenName, c.FamilyName].filter(Boolean).join(" ")) : ""; };
+function qaJobRow(j){ const c = j.Customer || {}; return {id:String(j.ID), name:String(j.Name || ""), site:String(j.Site && j.Site.Name || ""), customer:qaCust(j), stage:String(j.Stage || ""), cid:c.ID != null ? String(c.ID) : "", email:String(c.Email || c.EmailAddress || ""), phone:String(c.Phone || c.Mobile || c.CellPhone || c.DayPhone || "")}; }
+async function qaJobsOp(force){
+  const v = force ? (await jbRead("jobs", jbJobsFetch, {force:true, wait:25000}), store.get(jbKey("jobs")) && store.get(jbKey("jobs")).v) : await jbRead("jobs", jbJobsFetch);
+  let rows = []; try{ rows = JSON.parse(v && v.json || "[]"); }catch(e){ rows = []; }
+  if (!Array.isArray(rows)) rows = [];
+  const list = rows.filter(j => j && j.ID != null).map(qaJobRow);
+  return {ok:true, jobs:list.slice(0, 600), updated:(v && v.updated) || "", recent:(store.get(qaRecentKey()) || []).slice(0, 5), kept:curJob()};
+}
+function qaJobsWhy(e){ const w = jbWhy(e); return w === "off" ? "Simpro job search isn’t switched on in the app yet. Type the site and client by hand." : w === "login" ? "Sign in again to search Simpro jobs." : "Couldn’t reach Simpro just now. Check your signal and press Refresh from Simpro."; }
 function qaCanMoney(){ return !!session && (+session.level || 0) >= 2 && !/subbie/i.test(session.role || ""); }
 function qaPage(p){
   if (!qaCanMoney()) return {html:`<div class="pg"><p class="note"><b>The Quote Assistant is for Office and Owner logins.</b></p></div>`, init(){}};
@@ -1700,6 +1726,15 @@ function qaHostInit(){
     if (!qaCanMoney()) return reply({ok:false, err:"role", message:"The Quote Assistant is for Office and Owner logins."});
     if (!gatewayOn()) return reply({ok:false, err:"off", message:"Not switched on yet."});
     const pl = m.payload && typeof m.payload === "object" ? m.payload : {};
+    if (m.op === "jobs" || m.op === "jobsrefresh"){ try{ return reply(await qaJobsOp(m.op === "jobsrefresh")); }catch(err){ return reply({ok:false, err:"jobs", message:qaJobsWhy(err)}); } }
+    if (m.op === "jobget") return reply({ok:true, job:curJob()});
+    if (m.op === "jobset"){
+      const no = String(pl.no || "").replace(/\D/g, "").slice(0, 10); if (!no) return reply({ok:false, err:"job", message:"Use the Simpro job number."});
+      const rec = {no, name:String(pl.name || "").slice(0, 120), site:String(pl.site || "").slice(0, 120)};
+      setCurJob(rec);
+      const old = (store.get(qaRecentKey()) || []).filter(x => x && x.no !== no); old.unshift(Object.assign({}, rec, {customer:String(pl.customer || "").slice(0, 120), at:Date.now()})); store.set(qaRecentKey(), old.slice(0, 8));
+      return reply({ok:true});
+    }
     let payload = {};
     if (m.op === "match") payload = {email:String(pl.email || "").slice(0, 200), phone:String(pl.phone || "").slice(0, 40), id:String(pl.id || "").replace(/\D/g, "").slice(0, 12)};
     else if (m.op === "get" || m.op === "testsend") payload = {key:String(pl.key || "").slice(0, 40)};

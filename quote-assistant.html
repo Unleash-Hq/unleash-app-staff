@@ -8,8 +8,20 @@
 .qchecks .qbad{margin:0;padding-left:0;list-style:none;display:grid;gap:4px;font-size:14px}
 .qtest+.tabs button{min-height:44px}
 @media (max-width:420px){.tabs button{font-size:14px!important;padding-inline:0!important}}
+.qjump{position:sticky;top:96px;z-index:4;display:flex;gap:6px;overflow-x:auto;white-space:nowrap;padding:6px 2px;margin:0 -2px 8px;background:var(--bg);border-bottom:1px solid var(--line);-webkit-overflow-scrolling:touch}
+.qjump button{flex:none;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:600}
+.qinc{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.qbasis{margin-top:6px!important}
+[data-sec]{scroll-margin-top:150px}
+#qa-rules .lng{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#qa-rules .mf input{width:100%;box-sizing:border-box}
+.qjres{display:grid;gap:6px}
+.qjob{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:2px;width:100%;min-height:56px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font-size:16px}
+.qjob small{font-size:13px;color:var(--muted);font-weight:500}
+.qjob em{font-style:normal}
+#qa-job .field input{min-height:48px}
 </style></head><body>
-<title>Quote Assistant</title><meta name="qa-build" content="2026-12-05-quote-assistant-tabs">
+<title>Quote Assistant</title><meta name="qa-build" content="2026-12-05-quote-assistant-pricing">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
@@ -611,18 +623,18 @@ const DEF_ITEMS=[
 /* Shane, 18 Nov 2026: four job types on the main page – Re-roof, Re-gutter ($200/hr), Maintenance ($300/hr), Small jobs under $2,500 ($350/hr, materials marked up 100%) */
 const MODES={reroof:{name:'Re-roofing',btn:'Re-roof',short:'Re-roof',lo:35,hi:45,cc:'Re - Roofing Tin'},regutter:{name:'Re-guttering',btn:'Re-gutter',short:'Re-gutter',lo:35,hi:45,cc:'Gutter replacement'},repair:{name:'Maintenance & repairs',btn:'Maintenance',short:'Maintenance',lo:50,hi:60,cc:'Maintenance/Repairs'},small:{name:'Small job (under $2,500)',btn:'Small jobs',short:'Small job',lo:50,hi:60,cc:'Maintenance/Repairs',max:2500,matAll:true}};
 const MODE_ORDER=['reroof','regutter','repair','small'];
-const defModes=()=>({repair:{labInc:300,gp:55},reroof:{labInc:175.5,gp:40},regutter:{labInc:200,gp:40},small:{labInc:350,gp:50}});
+const defModes=()=>({repair:{labEx:300,tier:'repairs'},reroof:{labEx:200,tier:'builders'},regutter:{labEx:250,tier:'builders'},small:{labEx:350,tier:'repairs'}});
 const REROOF_CC=['Re - Roofing Tin','Tile to Tin Re roofing','New roofing'];
 const modeOf=(j=J())=>j&&MODES[j.mode]?j.mode:'repair';
 const modeSet=(m=modeOf())=>{const P=D.price;if(!P.modes)P.modes=defModes();if(!P.modes[m])P.modes[m]=defModes()[m];return P.modes[m]};
-const labSellEx=m=>numOf(modeSet(m).labInc)/1.1;
+const labSellEx=m=>numOf(modeSet(m).labEx);
 const numOf=v=>parseFloat(String(v??'').replace(/[^0-9.\-]/g,''))||0;
 const strOf=v=>v==null?'':String(v).trim();
 /* Shane, 27 Oct 2026: no "water test" anywhere in client scope – strip it from every scope line shown, printed, emailed or put on the sign link */
 const noWT=t=>{t=String(t??'');if(!/water[\s-]*test/i.test(t))return t;t=t.replace(/,?\s*(and\s+)?water[\s-]*test(ed|ing)?(\s+(?:the|new)\s+(?:new\s+)?[a-z ]{0,25}?(?:gutters?|roof|box gutters?|flashings?|sheets?|repairs?|work))?(\s+to ensure a watertight finish)?/ig,'').replace(/\s+,/g,',').replace(/\s{2,}/g,' ').replace(/\s+\./g,'.').replace(/,\s*and leave/i,' and leave').replace(/\band\s+and\b/ig,'and').trim();return /^[\s.,;:-]*$/.test(t)?'':t};
 function migPrice(){const P=D.price;if(typeof D.rules==='string'&&!D.rules.startsWith(DEF_RULES.slice(0,30))){if(!D.rulesOld&&!/UNLEASH QUOTING RULE BOOK/.test(D.rules))D.rulesOld=D.rules;D.rules=DEF_RULES;D.setDirty=true}if(!P.modes){P.modes=defModes();P.labour=68.18;P.gp=55}
   /* 18 Nov 2026: Maintenance labour $300/hr inc; new Re-gutter ($200/hr) and Small jobs ($350/hr, 100% material markup = 50% GP) */
-  if(!P.m4){const dm=defModes();P.modes.repair=Object.assign({},P.modes.repair||{},{labInc:300});P.modes.regutter=dm.regutter;P.modes.small=dm.small;P.m4=1;D.setDirty=true}
+  if(!P.m4){const dm=defModes();P.modes.repair=Object.assign({},P.modes.repair||{},{labEx:300});P.modes.regutter=dm.regutter;P.modes.small=dm.small;P.m4=1;D.setDirty=true}
   if(!P.gp2){P.gp2=1;P.sheetAt=0}
   /* 21 Oct 2026: ridges, cappings and flashings are part of the roof section */
   if(typeof D.rules==='string'&&!D.rules.includes('never a separate section (Shane, 21 Oct 2026)')){D.rules=D.rules.replace('  5. "Ridges, cappings & flashings": Included.','  5. Ridges, cappings and flashings are part of the roof section: in section 1 and again in each profile alternative (with the matching profile flashings), never a separate section (Shane, 21 Oct 2026).').replace('new sheets in the base profile with screws, fixings and delivery. Base profile is Custom Orb','new sheets in the base profile with screws, fixings and delivery, PLUS all ridge capping, hip capping, barge capping, valleys and flashings (apron / top capping) for that roof. Base profile is Custom Orb');if(!D.rules.includes('never a separate section (Shane, 21 Oct 2026)'))D.rules+='\n\nRIDGES AND FLASHINGS (Shane, 21 Oct 2026)\n- Ridges, cappings and flashings are part of the roof section: in section 1 and again in each profile alternative (with the matching profile flashings), never a separate section (Shane, 21 Oct 2026).'}
@@ -639,19 +651,24 @@ function migPrice(){const P=D.price;if(typeof D.rules==='string'&&!D.rules.start
   if(typeof D.rules==='string'&&!/UNLEASH QUOTING RULE BOOK/.test(D.rules))D.rules=D.rules.replace('- One task per line, in a consistent formal style. Start with a verb:','- FEWER dot points with MORE in each (Shane, 20 Oct): group related tasks into one fuller line instead of many short ones. Consistent formal style. Start with a verb:');
   if(!P.pbEx){P.pbEx=1;if(numOf(P.labour)===68)P.labour=68.18;(P.items||[]).forEach(x=>{if(isSheet(x)&&x.g==='prebuild')x.cost=String(+(numOf(x.cost)/1.1).toFixed(4))});P.sheetAt=0}
   if(typeof D.rules==='string'&&!/UNLEASH QUOTING RULE BOOK/.test(D.rules)&&D.rules.includes('- Sell ex GST = cost / (1 - GP). Itemise cost (labour + materials) on every line.'))D.rules=D.rules.replace('- Sell ex GST = cost / (1 - GP). Itemise cost (labour + materials) on every line.','- Labour sells at the JOB TYPE labour sell rate in the PRICE LIST; materials with only a cost sell at cost / (1 - GP). Itemise cost (labour + materials) on every line.')}
-const defPrice=()=>({labour:68.18,hoursDay:8,gp:55,pbEx:1,modes:defModes(),items:DEF_ITEMS.map(([g,name,unit,sell,cost],n)=>({id:'d'+n,g,name,unit,sell:sell===''?'':String(sell.toFixed(2)),cost:String(cost.toFixed(2))}))});
+const defPrice=()=>({labour:68,hoursDay:8,gp:55,pbEx:1,nm1:1,tierRepairs:55,tierBuilders:40,waste:5,pitch:22.5,minJob:2000,modes:defModes(),items:DEF_ITEMS.map(([g,name,unit,sell,cost],n)=>({id:'d'+n,g,name,unit,sell:sell===''?'':String(sell.toFixed(2)),cost:String(cost.toFixed(2))}))});
 const gpRate=m=>Math.min(95,Math.max(0,numOf(modeSet(m).gp)))/100;
-const sellAtGp=c=>Math.round(numOf(c)/(1-gpRate())*100)/100;
+const tierOf=(m=modeOf())=>{const t=modeSet(m).tier;return t==='repairs'||t==='sheet'?t:'builders'};
+const mkPct=(m=modeOf())=>{const t=tierOf(m),P=D.price;if(t==='sheet')return null;const v=t==='repairs'?P.tierRepairs:P.tierBuilders;return (v==null||String(v).trim()==='')?(t==='repairs'?55:40):numOf(v)};
+const mkTxt=(m=modeOf())=>{const p=mkPct(m);return p==null?'sheet markups':'+'+(+p.toFixed(2))+'% on cost'};
+const sellAtGp=c=>{const p=mkPct();return Math.round(numOf(c)*(1+(p==null?40:p)/100)*100)/100};
 const labHrs=x=>{const v=numOf(x.lab);return x.labU==='hr'?v:v/60};
 const labCost=x=>Math.round(labHrs(x)*numOf(D.price.labour)*100)/100;
 const itemCost=x=>Math.round((numOf(x.cost)+labCost(x))*100)/100;
 /* sheet items are priced exactly as Simpro prices them: material sell (cost x markup, ex GST) + the item's minutes x the job type's labour sell rate. On a re-roof that is Simpro's own price to the cent; on a repair the labour part is at the repair rate. Blank sell: material at target GP + labour at the job type's rate */
-const itemSell=x=>{if(MODES[modeOf()].matAll&&numOf(x.cost)>0)return Math.round((sellAtGp(numOf(x.cost))+labHrs(x)*labSellEx())*100)/100;if(isSheet(x)&&x.msU!=null)return Math.round((Math.round(numOf(x.msU)*110)/110+labHrs(x)*labSellEx())*100)/100;if(strOf(x.sell)==='')return Math.round((sellAtGp(numOf(x.cost))+labHrs(x)*labSellEx())*100)/100;return numOf(x.sell)};
+/* material sell per unit ex GST: cost + the job type's tier markup (or the sheet's own markup when the tier is 'sheet'), rounded the way Simpro rounds inc GST */
+const qaMat=x=>{const p=mkPct();if(p==null&&x.msU!=null)return Math.round(numOf(x.msU)*110)/110;return Math.round(numOf(x.cost)*(1+(p==null?40:p)/100)*110)/110};
+const itemSell=x=>{if(MODES[modeOf()].matAll&&numOf(x.cost)>0)return Math.round((sellAtGp(numOf(x.cost))+labHrs(x)*labSellEx())*100)/100;if(isSheet(x)&&(numOf(x.cost)>0||x.msU!=null))return Math.round((qaMat(x)+labHrs(x)*labSellEx())*100)/100;if(strOf(x.sell)==='')return Math.round((sellAtGp(numOf(x.cost))+labHrs(x)*labSellEx())*100)/100;return numOf(x.sell)};
 const labTxt=x=>numOf(x.lab)>0?`${strOf(x.lab)} ${x.labU==='hr'?'hr':'min'}/${x.unit||'ea'}`:'';
 function priceText(){const P=D.price;const m=modeOf(),M=MODES[m],ms=modeSet(m),LS=labSellEx(m),LC=numOf(P.labour);const out=[`PRICE LIST (Shane keeps this up to date - use these figures exactly)`,
   `- JOB TYPE: ${M.name.toUpperCase()}. These job-type figures override anything in the house rules about labour rate or GP.`,
   `- Labour COST $${LC.toFixed(2)}/hr per person (Simpro wage cost, excluding overhead). 1 day = ${numOf(P.hoursDay)} hrs per person.`,
-  `- Labour SELLS at $${LS.toFixed(2)}/hr per person ex GST ($${numOf(ms.labInc).toFixed(2)} inc GST). Never apply the GP formula to labour.`,
+  `- Labour SELLS at $${LS.toFixed(2)}/hr per person ex GST ($${numOf(ms.labEx).toFixed(2)} inc GST). Never apply the GP formula to labour.`,
   `- Each line: cost = materials cost + hrs x $${LC.toFixed(2)}; sell = materials sell + hrs x $${LS.toFixed(2)}.`,
   M.matAll?`- SMALL JOB: EVERY material (price-list, sheet and one-off) sells at cost / ${(1-gpRate()).toFixed(2)} ex GST, a ${Math.round(gpRate()/(1-gpRate())*100)}% markup on cost. Ignore the material sells in the price list.`:`- Materials with only a cost: sell ex GST = cost / ${(1-gpRate()).toFixed(2)} (target ${numOf(ms.gp)}% GP).`,
   ...(M.max?[`- The whole job must come in under $${M.max.toLocaleString('en-AU')} inc GST. If it goes over, say so and suggest Maintenance instead.`]:[]),
@@ -734,7 +751,7 @@ const lineCost=l=>strOf(l.cost)===''?null:c2(q(l.qty)*numOf(l.cost));
 function hrsOf(l){const v=strOf(l.hrs).toLowerCase();if(!v)return 0;const m=v.match(/^([\d.]+)\s*(m|min|mins|minutes)$/);if(m)return +m[1]/60;const h=v.match(/^([\d.]+)\s*(h|hr|hrs|hours)$/);if(h)return +h[1];const c=calc(v);return c.ok?c.v:0}
 /* back-costing: material cost is always qty x the item's own material cost (never padded with labour), labour is hours x the labour rate */
 function pickItem(l,it){l.unit=it.unit||l.unit;l.cost=String(itemCost(it));l.sell=String(itemSell(it));
-  if(isSheet(it)){l.matU=numOf(it.cost);l.msU=it.msU!=null?it.msU:null;l.simpro=it.simpro||null}else{delete l.matU;delete l.msU;delete l.simpro}
+  if(isSheet(it)){l.matU=numOf(it.cost);l.msU=numOf(it.cost)>0?qaMat(it):(it.msU!=null?it.msU:null);l.simpro=it.simpro||null}else{delete l.matU;delete l.msU;delete l.simpro}
   const hp=labHrs(it);if(hp>0){l.hpu=hp;l.hrs=String(+(hp*(q(l.qty)||1)).toFixed(2))}else delete l.hpu}
 /* match a line to its pricing-sheet item: same name ignoring case/spaces, or an old built-in rate name mapped to its Simpro prebuild, so labour and material split the way Simpro does */
 const nmKey=v=>String(v||'').toLowerCase().replace(/\s*\[simpro[^\]]*\]\s*/g,'').replace(/[^a-z0-9.]+/g,' ').trim();
@@ -2190,7 +2207,7 @@ const simLabSell=()=>(numOf(D.price.simLabInc)||175.5)/1.1;
 const SIM_LAB_COST=118.18181818182;
 /* LaborMarkup that makes Simpro's Labour rate sell at exPerHr ex GST; nudged off exactly 35 so our own labour lines are never mistaken for the automatic labour row */
 const labMkFor=exPerHr=>{let mk=+((exPerHr/SIM_LAB_COST-1)*100).toFixed(10);if(Math.abs(mk-35)<1e-6)mk=35.000001;return mk};
-const labRowInc=m=>numOf(modeSet(m).labInc)||175.5;
+const labRowInc=m=>+((numOf(modeSet(m).labEx)||200)*1.1).toFixed(4);
 function simLines(s,m=modeOf()){const out=[];const rowEx=labRowInc(m)/1.1;s.lines.filter(l=>q(l.qty)>0||numOf(l.sell)>0).forEach(l=>{const Q=q(l.qty)||1;let neg=0;const nm=`${l.name}${l.unit&&l.unit!=='lot'?' ('+l.unit+')':''}${l.simpro?` [Simpro ${l.simpro.type==='Prebuild'?'prebuild':'item'} ${l.simpro.id}]`:''}`;
   const one=(type,desc,qty,costT,sellT)=>{const qn=+(+qty).toFixed(4)||1;
     if(type==='Labor'){const mk=labMkFor(sellT/qn);out.push({line:l,oneOff:true,lab:true,neg,qty:qn,u:SIM_LAB_COST*(1+mk/100),hrs:0,path:'labor',m2:'get',b2:'{}',body:JSON.stringify({LaborType:1,LaborMarkup:mk,Total:{Qty:qn}})});return}
@@ -2812,11 +2829,11 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(b.id==='stScan'){stScan();return}
   if(b.id==='stFree'){if(!stArm){stArm=true;stRender();setTimeout(()=>{if(stArm){stArm=false;stRender()}},6000);return}stArm=false;stFree()}});
 let priceQ='',priceDel=null;
-function sheetRow(x){const c=itemCost(x),sl=numOf(x.sell);const m=numOf(x.lab);
+function sheetRow(x){const c=itemCost(x),sl=numOf(itemSell(x));const m=numOf(x.lab);
   return `<div class="ln pr sh"><div class="lnh"><b style="flex:1">${esc(x.name)}</b><span class="pgp">${sl>0?'GP '+pct(gpOf(sl,c)):''}</span></div>
    <div class="psum">${x.uses?`<b>Used ${x.uses}× recently</b> · `:''}${x.simpro?`Simpro ${x.simpro.type==='Prebuild'?'prebuild':'item'} ${x.simpro.id} · `:''}${m>0?`${r1(m)} min labour (${money(labCost(x))}) + `:'no labour time · '}material ${money(numOf(x.cost))} = cost <b>${money(c)}</b>/${esc(x.unit)} · sells <b>${money(sl)}</b>/${esc(x.unit)} ex</div></div>`}
 function priceRow(x){if(isSheet(x))return sheetRow(x);const sell=strOf(x.sell)!=='';const gp=sell&&numOf(x.sell)>0?gpOf(numOf(x.sell),itemCost(x)):null;
-  return `<div class="ln pr" data-pi="${x.id}"><div class="lnh"><input type="text" data-p="${x.id}:name" value="${esc(x.name)}" aria-label="Item" placeholder="Item name"><span class="pgp" data-pgp="${x.id}">${gp!=null?'GP '+pct(gp):numOf(modeSet().gp)+'%'}</span><button class="ghost" data-pdelx="${x.id}" aria-label="Remove">${priceDel===x.id?'Remove?':'✕'}</button></div>
+  return `<div class="ln pr" data-pi="${x.id}"><div class="lnh"><input type="text" data-p="${x.id}:name" value="${esc(x.name)}" aria-label="Item" placeholder="Item name"><span class="pgp" data-pgp="${x.id}">${gp!=null?'GP '+pct(gp):mkTxt()}</span><button class="ghost" data-pdelx="${x.id}" aria-label="Remove">${priceDel===x.id?'Remove?':'✕'}</button></div>
    <div class="lng"><div class="mf"><label>Unit</label><input type="text" data-p="${x.id}:unit" value="${esc(x.unit)}"></div>
     <div class="mf"><label>Material <i>ex</i></label><input type="text" inputmode="decimal" data-p="${x.id}:cost" value="${esc(x.cost)}"></div>
     <div class="mf"><label>Sell <i>ex</i></label><input type="text" inputmode="decimal" data-p="${x.id}:sell" value="${esc(x.sell)}" placeholder="${money(itemSell(Object.assign({},x,{sell:''})))}"></div></div>
@@ -2824,13 +2841,10 @@ function priceRow(x){if(isSheet(x))return sheetRow(x);const sell=strOf(x.sell)!=
    <div class="psum" data-psum="${x.id}">${psum(x)}</div></div>`}
 function psum(x){const u=esc(x.unit||'ea');return numOf(x.lab)>0?`Labour ${money(labCost(x))} + material ${money(numOf(x.cost))} = cost <b>${money(itemCost(x))}</b>/${u} · sells <b>${money(itemSell(x))}</b>/${u}`:`Cost <b>${money(itemCost(x))}</b>/${u} · sells <b>${money(itemSell(x))}</b>/${u}`}
 function renderPrices(){const P=D.price;const q=priceQ.toLowerCase();
-  main.innerHTML=`<section class="card"><h2>Prices</h2><p class="muted" style="margin:0;font-size:14px">Claude prices every job from these figures. Change one and the next price uses it, on every phone. Add labour per item in minutes or hours per unit (e.g. 10 min per m). Leave Sell blank and the material sells at the job type’s materials GP, plus labour at its labour sell rate. Labour is always costed at the labour cost rate (Simpro’s $68.18: its $118.18 rate less the $50/hr overhead).</p>
+  main.innerHTML=`<section class="card"><h2>Prices</h2><p class="muted" style="margin:0;font-size:14px">These are the rules every price in this quote follows (test mode). The Drive pricing sheet is the master for item costs and minutes; Load from sheet reads it. Materials sell at cost plus the job type's markup. Labour sells at the job type's hourly rate, ex GST, and is costed at the labour cost rate below. GST is added on top and shown separately. Change a figure and the next line you add uses it; lines already on the quote keep their price.</p>
     <div class="lng l2"><div class="mf"><label>Labour cost <i>$/hr</i></label><input type="text" inputmode="decimal" data-pset="labour" value="${esc(P.labour)}"></div>
      <div class="mf"><label>Hrs <i>/day</i></label><input type="text" inputmode="decimal" data-pset="hoursDay" value="${esc(P.hoursDay)}"></div></div>
-    ${MODE_ORDER.map(m=>{const ms=modeSet(m);return `<div class="modeset"><div class="row"><b>${MODES[m].name}</b><span class="spacer"></span><span class="muted" style="font-size:13px">job GP ${MODES[m].lo}–${MODES[m].hi}%</span></div>
-     <div class="lng l3"><div class="mf"><label>Labour sells <i>$/hr inc</i></label><input type="text" inputmode="decimal" data-mset="${m}:labInc" value="${esc(ms.labInc)}"></div>
-      <div class="mf"><label>Materials GP <i>% (${Math.round(Math.min(95,numOf(ms.gp))/(100-Math.min(95,numOf(ms.gp)))*100)}% markup)</i></label><input type="text" inputmode="decimal" data-mset="${m}:gp" value="${esc(ms.gp)}"></div>
-      <div class="mf"><label>Labour GP</label><div class="pgp" data-mlab="${m}">${labGpTxt(m)}</div></div></div></div>`}).join('')}
+    ${qaModeSets()}
     <p class="muted" style="margin:0;font-size:13px">Item sells and GP below are shown for the job you have open (${MODES[modeOf()].name}).</p>
     <input type="text" id="priceQ" placeholder="Search prices, prebuilds, flashings" value="${esc(priceQ)}" aria-label="Search prices"></section>
    ${q?'':`<section class="card"><h2>Pricing spreadsheet</h2><p class="muted" style="margin:0 0 8px;font-size:14px">Simpro prebuilds, flashings and materials with their labour minutes live in a Google Sheet. Change minutes, material costs or markups there, then load them here. Labour cost stays at the Simpro cost rate set above.</p>
@@ -2840,7 +2854,7 @@ function renderPrices(){const P=D.price;const q=priceQ.toLowerCase();
      const SH=['prebuild','flash','smat'].includes(g);if(SH&&!L.length)return '';
      return `<section class="card"><h2>${esc(PG[g])}</h2>${SH&&!q?`<details><summary>Show ${L.length} items</summary>${L.map(priceRow).join('')}</details>`:L.map(priceRow).join('')||'<p class="muted" style="margin:0">Nothing here yet.</p>'}${['prebuild','flash','smat'].includes(g)?(L.length?'':''):`<button class="chip" data-padd="${g}">+ Add item</button>`}</section>`}).join('')}
    <button class="ghost" id="priceReset">${priceDel==='__all'?'Tap again to put the original prices back':'Put the original prices back'}</button>`}
-function priceLive(){const P=D.price;document.querySelectorAll('[data-pgp]').forEach(el=>{const x=P.items.find(i=>i.id===el.dataset.pgp);if(!x)return;const sell=strOf(x.sell)!=='';el.textContent=sell&&numOf(x.sell)>0?'GP '+pct(gpOf(numOf(x.sell),itemCost(x))):numOf(modeSet().gp)+'%';
+function priceLive(){const P=D.price;document.querySelectorAll('[data-pgp]').forEach(el=>{const x=P.items.find(i=>i.id===el.dataset.pgp);if(!x)return;const sell=strOf(x.sell)!=='';el.textContent=sell&&numOf(x.sell)>0?'GP '+pct(gpOf(numOf(x.sell),itemCost(x))):mkTxt();
     const inp=document.querySelector(`[data-p="${x.id}:sell"]`);if(inp)inp.placeholder=money(itemSell(Object.assign({},x,{sell:''})));const ps=document.querySelector(`[data-psum="${x.id}"]`);if(ps)ps.innerHTML=psum(x);const pp=document.querySelector(`[data-pper="${x.id}"]`);if(pp)pp.textContent='per '+(x.unit||'ea')});document.querySelectorAll('[data-mlab]').forEach(el=>{el.textContent=labGpTxt(el.dataset.mlab)})}
 function priceList(){return `<datalist id="priceItems">${D.price.items.filter(x=>strOf(x.name)).map(x=>`<option value="${esc(x.name)}"></option>`).join('')}</datalist>`}
 let jobQ='',showArch=false;
@@ -2900,8 +2914,8 @@ function updateBars(){const j=J();document.getElementById('hdr').textContent=j.a
   const nb=document.getElementById('nextBtn');const k=ORDER.indexOf(tab);nb.hidden=k<0||k===ORDER.length-1;if(!nb.hidden)nb.textContent='Next: '+({quote:'Quote',photos:'Photos',send:'Send'})[ORDER[k+1]]}
 function touch(){const j=J();j.updated=Date.now();save()}
 function labGpTxt(m){const s=labSellEx(m),c=numOf(D.price.labour);return `${money(s)} ex · GP ${pct(gpOf(s,c))}`}
-function modeSwitch(j){const cur=modeOf(j);return `<div class="modes" role="group" aria-label="Job type">${MODE_ORDER.map(m=>`<button data-mode="${m}" aria-pressed="${cur===m}"><b>${MODES[m].btn}</b><span>${money(numOf(modeSet(m).labInc))}/hr inc${MODES[m].max?' · under '+money(MODES[m].max).replace(/\.00$/,''):''}${MODES[m].matAll?' · materials +'+Math.round(gpRate(m)/(1-gpRate(m))*100)+'%':''}</span></button>`).join('')}</div>`}
-function gpTag(gp,j=J()){const M=MODES[modeOf(j)],v=Math.round(gp*100),ok=v>=M.lo&&v<=M.hi;return `<b>GP ${pct(gp)}</b> <span class="gpt ${ok?'ok':v>M.hi?'hi':'lo'}">${M.short} target ${M.lo}–${M.hi}%${ok?'':v>M.hi?' · above':' · below'}</span>${M.max&&totals(j).inc>M.max?` <span class="gpt hi">Over ${money(M.max)} inc – use Maintenance</span>`:''}`}
+function modeSwitch(j){const cur=modeOf(j);return `<div class="modes" role="group" aria-label="Job type">${MODE_ORDER.map(m=>`<button data-mode="${m}" aria-pressed="${cur===m}"><b>${MODES[m].btn}</b><span>${money(numOf(modeSet(m).labEx)).replace(/\.00$/,'')}/hr ex GST · ${mkTxt(m)}${MODES[m].max?' · under '+money(MODES[m].max).replace(/\.00$/,''):''}</span></button>`).join('')}</div>`}
+function gpTag0(gp,j=J()){const M=MODES[modeOf(j)],v=Math.round(gp*100),ok=v>=M.lo&&v<=M.hi;return `<b>GP ${pct(gp)}</b> <span class="gpt ${ok?'ok':v>M.hi?'hi':'lo'}">${M.short} target ${M.lo}–${M.hi}%${ok?'':v>M.hi?' · above':' · below'}</span>${M.max&&totals(j).inc>M.max?` <span class="gpt hi">Over ${money(M.max)} inc – use Maintenance</span>`:''}`}
 /* switching type moves the labour part of every line to the new labour sell rate; material sells stay as they are */
 function setMode(j,m){const old=modeOf(j);if(old===m)return;const d=labSellEx(m)-labSellEx(old);
   if(j.sections.length){snapshot(j);j.sections.forEach(s=>s.lines.forEach(l=>{const H=hrsOf(l),Q=q(l.qty)||0;if(H>0&&Q>0)l.sell=String(c2(numOf(l.sell)+H*d/Q))}))}
@@ -3137,7 +3151,16 @@ window.addEventListener('pageshow',()=>setTimeout(resumeTasks,1500));
    - everything that used Claude, Make, Gmail, Calendar, Sheets, Speak, sign links or the PDF library is switched off */
 const BRIDGE_ON = (window.parent && window.parent !== window);
 const QA_TEST = true;
-const QA_MIN_JOB = 2000, QA_WASTE = 5, QA_PITCH = 22.5;
+/* pricing rules in force (Shane, 4-5 Dec 2026). Stored in the price settings so they can be edited on the Prices screen. */
+const qaPv = (k, d) => { const v = D && D.price && D.price[k]; return v == null || String(v).trim() === '' ? d : numOf(v); };
+const qaMin = () => qaPv('minJob', 2000), qaWaste = () => qaPv('waste', 5), qaPitch = () => qaPv('pitch', 22.5);
+const QA_TIERS_NOTE = 'Repairs markup 50 to 60% (default 55%), builders 40%, on cost. Hourly rates $200, $250, $300, $350 ex GST are from Eden and not confirmed. $68/hr labour cost basis.';
+/* one-time move of saved price settings from the old page's maths to the new rules (flag nm1) */
+(function qaMigratePricing(){
+  const P = D.price; if (!P || P.nm1) return;
+  P.nm1 = 1; P.labour = 68; P.tierRepairs = 55; P.tierBuilders = 40; P.waste = 5; P.pitch = 22.5; P.minJob = 2000; P.modes = defModes(); delete P.gp2x;
+  D.setDirty = true; try{ saveSettings(); }catch(e){}
+})();
 let _rid = 0; const _pend = {};
 function bridge(op, payload){
   return new Promise((res, rej) => {
@@ -3218,16 +3241,85 @@ function qaChecksHtml(j){
   const bad = [], all = [];
   j.sections.forEach(s => s.lines.forEach(l => { const g = qaLineGate(l); all.push(g); if (g.g !== 'green') bad.push({s, l, g}); }));
   const tot = grand(j), warn = [];
-  if (tot > 0 && tot < QA_MIN_JOB) warn.push('Under the ' + money(QA_MIN_JOB).replace('.00', '') + ' minimum job value (warning only). Start from ' + money(QA_MIN_JOB).replace('.00', '') + ' inc GST.');
+  if (tot > 0 && tot < qaMin()) warn.push('Under the ' + money(qaMin()).replace('.00', '') + ' minimum job value (warning only). Start from ' + money(qaMin()).replace('.00', '') + ' inc GST.');
   const M = MODES[modeOf(j)], t = totals(j);
+  const rp = qaPv('tierRepairs', 55); if (rp < 50 || rp > 60) warn.push('Repairs markup is ' + rp + '%. Shane said 50 to 60%.');
   if (M.max && t.inc > M.max) warn.push('Over ' + money(M.max).replace('.00', '') + ' inc: use Maintenance instead of Small jobs.');
   const red = all.some(x => x.g === 'red'), amb = all.some(x => x.g === 'amber') || warn.length;
   const gate = red ? 'red' : amb ? 'amber' : 'green';
-  return `<section class="card qchecks"><div class="row"><h2 style="flex:1">Checks</h2><span class="qchip qc-${gate}">${gate === 'green' ? 'All OK' : gate === 'amber' ? 'Check' : 'Needs fixing'}</span></div>
-   ${warn.map(w => `<div class="note">${esc(w)}</div>`).join('')}
+  const mk = mkPct(modeOf(j));
+  const basis = `<p class="muted qbasis" style="margin:0;font-size:14px"><b>Priced as ${esc(M.name)}:</b> materials ${esc(mkTxt(modeOf(j)))}; labour ${money(labSellEx(modeOf(j))).replace('.00', '')}/hr ex GST (rate not confirmed); labour cost ${money(numOf(D.price.labour)).replace('.00', '')}/hr. ${money(t.ex)} ex GST + ${money(t.gst)} GST = ${money(t.inc)}.</p>
+   <p class="muted qcc200" style="margin:0;font-size:14px"><span class="qchip qc-amber">$200.00 cost centre</span> On a <b>new</b> quote Simpro adds its own $200.00 cost centre. It is <b>not</b> in the total above and nothing is created in Simpro in test mode (our reading of your answer, not confirmed).</p>`;
+  return `<section class="card qchecks" id="qa-checks"><div class="row"><h2 style="flex:1">Checks</h2><span class="qchip qc-${gate}">${gate === 'green' ? 'All OK' : gate === 'amber' ? 'Check' : 'Needs fixing'}</span></div>
+   ${warn.map(w => `<div class="note">${esc(w)}</div>`).join('')}${basis}
    ${bad.length ? `<ul class="qbad">${bad.slice(0, 14).map(b => `<li><span class="qchip qc-${b.g.g}">${b.g.g === 'red' ? 'Fix' : 'Check'}</span> ${esc(b.l.name || '(no name)')} <small class="muted">· ${esc(b.s.name)} · ${esc(b.g.why)}</small></li>`).join('')}${bad.length > 14 ? `<li class="muted">and ${bad.length - 14} more</li>` : ''}</ul>` : `<p class="muted" style="margin:0;font-size:14px">${all.length ? 'Every line has a name, quantity and a price from the sheet.' : 'No lines yet.'}</p>`}</section>`;
 }
 /* ---------- Job tab: customer finder, roof area, say-the-job without Claude ---------- */
+/* ---------- Job tab: Find a Simpro job (the Roof Materials Order picker: same open-jobs list, read only, saved copy first) ---------- */
+let qaJobs = {list:null, busy:false, msg:'', recent:[], kept:null};
+const qaJobShort = j => ({id:String(j.id), name:j.name || '', site:j.site || '', customer:j.customer || '', stage:j.stage || '', cid:j.cid || '', email:j.email || '', phone:j.phone || ''});
+function qaFindJobs(q){
+  q = String(q || '').trim().toLowerCase(); if (!q || !qaJobs.list) return [];
+  const words = q.split(/\s+/);
+  return qaJobs.list.filter(j => { const hay = (j.id + ' ' + j.name + ' ' + j.site + ' ' + j.customer).toLowerCase(); return /^\d+$/.test(q) ? j.id.startsWith(q) || hay.includes(q) : words.every(w => hay.includes(w)); }).slice(0, 8);
+}
+function qaJobBtn(j, tag){
+  return `<button type="button" role="listitem" class="qjob" data-qjob="${esc(j.id)}"><span><b>${esc(j.id)}</b> ${esc(j.name)}${tag ? ` <em class="qchip qc-green">${esc(tag)}</em>` : ''}</span><small>${esc([j.site, j.customer, j.stage === 'Progress' ? 'In progress' : j.stage].filter(Boolean).join(' · '))}</small></button>`;
+}
+function qaJobStart(){
+  /* nothing typed yet: the job kept open on this phone and the ones picked lately first, then the newest open jobs */
+  const out = [], seen = {};
+  const add = (j, tag) => { if (!j || !j.id || seen[j.id]) return; seen[j.id] = 1; out.push(qaJobBtn(qaJobShort(j), tag)); };
+  const full = id => (qaJobs.list || []).find(x => x.id === String(id));
+  if (qaJobs.kept && qaJobs.kept.no) add(full(qaJobs.kept.no) || {id:qaJobs.kept.no, name:qaJobs.kept.name, site:qaJobs.kept.site}, 'Kept job');
+  (qaJobs.recent || []).forEach(r => add(full(r.no) || {id:r.no, name:r.name, site:r.site, customer:r.customer}, 'Recent'));
+  if (qaJobs.list) qaJobs.list.slice().sort((a, b) => Number(b.id) - Number(a.id)).slice(0, 5).forEach(j => add(j, ''));
+  return out.slice(0, 8).join('');
+}
+function qaJobPaint(){
+  const m = document.getElementById('qa-jmsg'), r = document.getElementById('qa-jres'), q = document.getElementById('qa-jq'); if (!m || !r || !q) return;
+  const v = q.value.trim(), hits = qaFindJobs(v);
+  r.innerHTML = v ? hits.map(j => qaJobBtn(j)).join('') : qaJobStart();
+  m.textContent = qaJobs.msg || '';
+  if (v && qaJobs.list && !hits.length) m.textContent = /^\d+$/.test(v) ? 'Job ' + v + ' isn’t in the open jobs list. Press Refresh from Simpro if it was just made, or type the site and client below.' : 'No open jobs match that. Try a street name or job number.';
+}
+async function qaLoadJobs(force){
+  if (qaJobs.busy) return;
+  if (!BRIDGE_ON){ qaJobs.msg = 'Not connected to the staff page.'; return qaJobPaint(); }
+  qaJobs.busy = true; qaJobs.msg = force ? 'Getting the latest jobs from Simpro…' : 'Loading open Simpro jobs…'; qaJobPaint();
+  try{
+    const r = await bridge(force ? 'jobsrefresh' : 'jobs', {});
+    if (!r || !r.ok) throw {message:(r && r.message) || 'Couldn’t load Simpro jobs.'};
+    qaJobs.list = r.jobs || []; qaJobs.recent = r.recent || []; qaJobs.kept = r.kept || null;
+    let when = ''; try{ when = r.updated ? ', updated ' + new Date(r.updated).toLocaleTimeString('en-AU', {hour:'numeric', minute:'2-digit'}) : ''; }catch(e){}
+    qaJobs.msg = qaJobs.list.length + ' open jobs from Simpro' + when + '. Type a job no., street or customer.';
+  }catch(e){ qaJobs.msg = (e && e.message) || 'Couldn’t load Simpro jobs.'; }
+  qaJobs.busy = false; qaJobPaint();
+}
+function qaPickJob(id){
+  const j = J(); const rec = (qaJobs.list || []).find(x => x.id === String(id)) || (qaJobs.recent || []).map(r => ({id:r.no, name:r.name, site:r.site, customer:r.customer || '', cid:'', email:'', phone:''})).find(x => x.id === String(id)) || (qaJobs.kept && qaJobs.kept.no === String(id) ? {id:qaJobs.kept.no, name:qaJobs.kept.name, site:qaJobs.kept.site, customer:'', cid:'', email:'', phone:''} : null);
+  if (!rec) return;
+  if (rec.site) j.address = rec.site;
+  if (rec.customer) j.client = rec.customer;
+  if (rec.email) j.email = rec.email;
+  if (rec.phone) j.phone = rec.phone;
+  if (rec.cid){ j.simproCid = rec.cid; j.newCustomer = false; }
+  j.simproJob = {no:rec.id, name:rec.name || '', stage:rec.stage || ''};
+  qaJobs.msg = 'Filled in job ' + rec.id + (rec.name ? ': ' + rec.name : '') + '.';
+  touch(); if (BRIDGE_ON) bridge('jobset', {no:rec.id, name:rec.name, site:rec.site, customer:rec.customer}).catch(() => {});
+  qaJobs.kept = {no:rec.id, name:rec.name, site:rec.site};
+  render();
+}
+function qaJobCard(j){
+  const sj = j.simproJob;
+  return `<section class="card" id="qa-job"><h2>Find a Simpro job</h2>
+   <div class="field"><label for="qa-jq">Job no., street or customer</label><input type="search" id="qa-jq" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="e.g. 4474 or Smith St"></div>
+   <div id="qa-jres" class="qjres" role="list"></div>
+   <p class="muted" id="qa-jmsg" style="margin:0;font-size:14px" role="status"></p>
+   ${sj ? `<div class="row"><span class="qchip qc-green">Job ${esc(sj.no)}${sj.name ? ' · ' + esc(sj.name) : ''}</span>${j.simproCid ? `<span class="qchip qc-green">Simpro customer ${esc(j.simproCid)}</span>` : ''}</div>` : ''}
+   <div class="row"><button type="button" id="qaJobRefresh">Refresh from Simpro</button></div>
+   <p class="muted" style="margin:0;font-size:13px">Tap a job and the site address and client are filled in. Reading only: nothing is written to Simpro and nobody is contacted.</p></section>`;
+}
 let qaMatch = {};
 function qaCustomerCard(j){
   const m = qaMatch;
@@ -3240,13 +3332,13 @@ function qaCustomerCard(j){
    ${j.newCustomer ? '<p class="muted" style="margin:0;font-size:14px">Marked as a new customer on this draft. Nothing is created in Simpro until Shane says go.</p>' : ''}</section>`;
 }
 function qaRoofCard(j){
-  const r = j.roof || {}; const fp = numOf(r.fp), pitch = r.pitch === '' || r.pitch == null ? QA_PITCH : numOf(r.pitch), waste = r.waste === '' || r.waste == null ? QA_WASTE : numOf(r.waste);
+  const r = j.roof || {}; const fp = numOf(r.fp), pitch = r.pitch === '' || r.pitch == null ? qaPitch() : numOf(r.pitch), waste = r.waste === '' || r.waste == null ? qaWaste() : numOf(r.waste);
   const area = fp > 0 ? Math.round(fp / Math.cos(pitch * Math.PI / 180) * (1 + waste / 100) * 10) / 10 : 0;
   const its = qaItems().filter(x => /^m2$/i.test(x.unit));
   const pref = its.findIndex(x => /re ?roof/i.test(x.name) && /corrugated|custom orb/i.test(x.name));
   return `<section class="card" id="qa-roof"><h2>Roof area</h2>
    <button type="button" disabled>Roof area from Google (Solar)</button><p class="muted" style="margin:0;font-size:14px">Off until Shane adds the Google Solar key. Type the footprint here, or draw the roof on the Photos tab.</p>
-   <div class="lng l3"><div class="mf"><label>Footprint <i>m²</i></label><input type="text" inputmode="decimal" data-roof="fp" value="${esc(r.fp || '')}"></div><div class="mf"><label>Pitch <i>°</i></label><input type="text" inputmode="decimal" data-roof="pitch" value="${esc(r.pitch == null || r.pitch === '' ? QA_PITCH : r.pitch)}"></div><div class="mf"><label>Waste <i>%</i></label><input type="text" inputmode="decimal" data-roof="waste" value="${esc(r.waste == null || r.waste === '' ? QA_WASTE : r.waste)}"></div></div>
+   <div class="lng l3"><div class="mf"><label>Footprint <i>m²</i></label><input type="text" inputmode="decimal" data-roof="fp" value="${esc(r.fp || '')}"></div><div class="mf"><label>Pitch <i>°</i></label><input type="text" inputmode="decimal" data-roof="pitch" value="${esc(r.pitch == null || r.pitch === '' ? qaPitch() : r.pitch)}"></div><div class="mf"><label>Waste <i>%</i></label><input type="text" inputmode="decimal" data-roof="waste" value="${esc(r.waste == null || r.waste === '' ? qaWaste() : r.waste)}"></div></div>
    <p class="muted" style="margin:0;font-size:15px" id="qaRoofOut">${area ? 'Roof area ' + r1(area) + ' m² (footprint ÷ cos ' + pitch + '° + ' + waste + '% waste)' : 'Roof area: type the footprint.'}</p>
    <div class="field"><label for="qaRoofItem">Roof item (pricing sheet)</label><select id="qaRoofItem">${its.length ? its.map((x, i) => `<option value="${esc(x.id)}" ${i === pref ? 'selected' : ''}>${esc(x.name)} (${money(numOf(itemSell(x)))}/m²)</option>`).join('') : '<option value="">Load the pricing sheet first (Prices)</option>'}</select></div>
    <button id="qaRoofAdd" ${its.length ? '' : 'disabled'}>Add roof line</button></section>`;
@@ -3297,20 +3389,59 @@ function paintPhotos(j, all, loading){
   const pic = sec.querySelector('#picPlan'); if (pic){ pic.disabled = true; const lb = pic.closest('label'); if (lb){ lb.style.opacity = '.5'; lb.style.pointerEvents = 'none'; } }
   const h = sec.querySelector('h2'); if (h) h.insertAdjacentHTML('afterend', '<div class="note" style="font-size:14px">Roof area from Google Solar is off until Shane adds the key. The aerial plan, Mud map and picture-to-plan buttons need Claude and are not in the app yet (they are greyed out). <b>Blank sketch</b> works: trace the roof by hand. Or type the footprint on the Job tab.</div>');
 }
+/* ---------- gp tag: no per-type GP target any more (those targets belonged to the old GP maths) ---------- */
+function gpTag(gp, j = J()){
+  const m = modeOf(j), M = MODES[m], t = totals(j);
+  return `<b>GP ${pct(gp)}</b> <span class="gpt ok">${esc(M.short)} · materials ${esc(mkTxt(m))} · labour ${money(labSellEx(m)).replace('.00', '')}/hr ex</span>${M.max && t.inc > M.max ? ` <span class="gpt hi">Over ${money(M.max)} inc – use Maintenance</span>` : ''}`;
+}
+/* ---------- Prices screen: the rules in force, editable ---------- */
+function qaModeSets(){
+  const P = D.price;
+  const rules = `<div class="modeset" id="qa-rules"><div class="row"><b>Markups on cost</b><span class="spacer"></span><span class="muted" style="font-size:13px">tiered (test mode)</span></div>
+   <div class="lng l2"><div class="mf"><label>Repairs <i>% on cost (50 to 60)</i></label><input type="text" inputmode="decimal" data-pset="tierRepairs" value="${esc(P.tierRepairs == null ? 55 : P.tierRepairs)}"></div>
+    <div class="mf"><label>Builders <i>% on cost</i></label><input type="text" inputmode="decimal" data-pset="tierBuilders" value="${esc(P.tierBuilders == null ? 40 : P.tierBuilders)}"></div></div>
+   <div class="lng l2"><div class="mf"><label>Waste <i>%</i></label><input type="text" inputmode="decimal" data-pset="waste" value="${esc(P.waste == null ? 5 : P.waste)}"></div>
+    <div class="mf"><label>Default pitch <i>°</i></label><input type="text" inputmode="decimal" data-pset="pitch" value="${esc(P.pitch == null ? 22.5 : P.pitch)}"></div></div>
+   <div class="lng l2"><div class="mf"><label>Minimum job <i>$ inc GST, warning only</i></label><input type="text" inputmode="decimal" data-pset="minJob" value="${esc(P.minJob == null ? 2000 : P.minJob)}"></div>
+    <div class="mf"><label>Labour cost <i>$/hr (the Labour cost box above)</i></label><div class="pgp">${money(numOf(P.labour)).replace('.00', '')}</div></div></div>
+   <p class="muted" style="margin:0;font-size:13px">Repairs default 55%, builders 40%. The old page's materials GP (40, 40, 55, 50) is gone. Hourly rates $200, $250, $300, $350 are from Eden and <b>not confirmed</b>; they are ex GST here and GST is added on top.</p></div>`;
+  const per = MODE_ORDER.map(m => { const ms = modeSet(m);
+    return `<div class="modeset"><div class="row"><b>${esc(MODES[m].name)}</b><span class="spacer"></span><span class="muted" style="font-size:13px">${esc(mkTxt(m))}</span></div>
+     <div class="lng l3"><div class="mf"><label>Labour sells <i>$/hr ex GST</i></label><input type="text" inputmode="decimal" data-mset="${m}:labEx" value="${esc(ms.labEx)}"></div>
+      <div class="mf"><label>Markup tier</label><select data-mset="${m}:tier" aria-label="Markup tier"><option value="repairs" ${tierOf(m) === 'repairs' ? 'selected' : ''}>Repairs</option><option value="builders" ${tierOf(m) === 'builders' ? 'selected' : ''}>Builders</option><option value="sheet" ${tierOf(m) === 'sheet' ? 'selected' : ''}>Sheet markups</option></select></div>
+      <div class="mf"><label>Labour GP</label><div class="pgp" data-mlab="${m}">${labGpTxt(m)}</div></div></div></div>`; }).join('');
+  return rules + per;
+}
+/* ---------- Quote tab: sticky jump bar ---------- */
+function qaJumpBar(j){
+  const t = totals(j);
+  const chips = [['sumcard', 'Included']].concat(j.sections.map((s, i) => ['sec:' + s.id, (i + 1) + ' ' + String(s.name || 'Section').slice(0, 14) + ' ' + money(t.incs[i]).replace('.00', '')])).concat([['qa-checks', 'Checks']]);
+  return `<nav class="qjump" id="qjump" aria-label="Jump to a part of the quote">${chips.map(c => `<button type="button" data-qj="${esc(c[0])}">${esc(c[1])}</button>`).join('')}</nav>`;
+}
+function qaJumpTo(k){
+  const el = k === 'sumcard' ? dq('.sumcard') : k === 'qa-checks' ? document.getElementById('qa-checks') : dq('[data-sec="' + k.replace(/^sec:/, '') + '"]'); if (!el) return;
+  const top = (dq('.top') ? dq('.top').offsetHeight : 0) + (document.getElementById('qjump') ? document.getElementById('qjump').offsetHeight : 0) + 6;
+  window.scrollTo({top:Math.max(0, el.getBoundingClientRect().top + window.scrollY - top), behavior:'auto'});
+}
+function qaStick(){ const jb = document.getElementById('qjump'), tp = dq('.top'); if (jb && tp) jb.style.top = tp.offsetHeight + 'px'; }
+window.addEventListener('resize', qaStick);
 /* ---------- tabs ---------- */
 const qaRenderJob0 = renderJob0;
 function renderJob(){
   qaRenderJob0();
-  const j = J(); const secs = main.querySelectorAll('section.card');
+  const j = J(); main.insertAdjacentHTML('afterbegin', qaJobCard(j)); qaJobPaint(); if (qaJobs.list == null && !qaJobs.busy && BRIDGE_ON) qaLoadJobs(false);
+  const secs = main.querySelectorAll('section.card');
   const say = [...secs].find(s => /Say the job/.test(s.textContent.slice(0, 40)));
   if (say){ const h = document.createElement('div'); h.innerHTML = qaSaidExtra(j); say.append(...h.childNodes); }
-  const site = secs[0]; if (site){ site.insertAdjacentHTML('afterend', qaCustomerCard(j)); }
+  const site = secs[1]; if (site){ site.insertAdjacentHTML('afterend', qaCustomerCard(j)); }
   const notes = [...main.querySelectorAll('section.card')].find(s => /^Notes/.test(s.textContent.trim())); if (notes) notes.insertAdjacentHTML('afterend', qaRoofCard(j));
 }
 const qaRenderQuote0 = renderQuote0;
 function renderQuote(){
   qaRenderQuote0();
-  const j = J(); const sc = dq('.sumcard'); if (sc) sc.insertAdjacentHTML('afterend', qaChecksHtml(j));
+  const j = J(); const sc = dq('.sumcard');
+  if (sc){ sc.insertAdjacentHTML('afterend', qaChecksHtml(j)); const h = sc.querySelector('h2'); const hr = h && h.closest('.row'); if (hr) hr.insertAdjacentHTML('beforebegin', '<div class="qinc muted">What’s included</div>'); }
+  if (j.sections.length){ main.insertAdjacentHTML('afterbegin', qaJumpBar(j)); qaStick(); }
 }
 const qaRenderSend0 = renderSend0;
 function renderSend(){
@@ -3319,6 +3450,10 @@ function renderSend(){
   const off = {showClient:'Show the client', signLinkBtn:'Copy client sign link', toClientMail:'Email quote to client', sendOffice:'Send to office', toSimpro:'Add to Simpro'};
   Object.keys(off).forEach(id => { const b = document.getElementById(id); if (!b) return; b.disabled = true; b.className = ''; b.innerHTML = off[id] + '<span>Off while we are in test mode. Nothing goes to the client or Simpro until Shane says go.</span>'; });
   const act = dq('.actions'); if (!act) return;
+  act.insertAdjacentHTML('beforebegin', `<section class="card" id="qa-sendnotes"><h2>Before this can go live</h2>
+   <p class="muted" style="margin:0;font-size:14px"><span class="qchip qc-amber">$200.00 cost centre</span> Simpro adds its own $200.00 cost centre when a new quote is created. It is not in this quote's total and nothing is created in Simpro in test mode. This is our reading of your answer and is not confirmed.</p>
+   <p class="muted" style="margin:0;font-size:14px"><span class="qchip qc-amber">Sign link</span> The sign link is moving from Make to n8n. It is prepared on paper only: the button above stays off, Make stays on until the n8n one is tested, and each step needs its own yes from Shane.</p>
+   <p class="muted" style="margin:0;font-size:14px"><span class="qchip qc-amber">Simpro push</span> The pricing sheet on Drive is the master. It is updated first, then pushed to Simpro. Nothing is pushed to Simpro from here yet.</p></section>`);
   const sc = document.getElementById('showClientPreview');
   act.insertAdjacentHTML('afterbegin', `<button class="primary" id="qaTestSend">Send a test copy to Shane<span>Saves the draft, then emails one copy to shane@unleashplumbing.com.au only. ${qaState.testMsg ? esc(qaState.testMsg) : ''}</span></button><button id="qaSaveNow">Save draft now<span>${qaState.t === 'saved' ? esc(qaState.msg) : 'Drafts also save by themselves a couple of seconds after each change.'}</span></button><button id="qaPreview" ${J().sections.length ? '' : 'disabled'}>Preview what the client sees<span>Read only. Signing is off in test mode.</span></button>`);
 }
@@ -3326,6 +3461,11 @@ const qaRenderSettings0 = renderSettings0;
 function renderSettings(){
   qaRenderSettings0();
   [...main.querySelectorAll('section.card')].forEach(s => { if (/House rules for Claude|Pricing speed|Shared storage/.test(s.textContent.slice(0, 40))) s.remove(); });
+  const P = D.price;
+  main.insertAdjacentHTML('afterbegin', `<section class="card" id="qa-setrules"><h2>Pricing rules in force</h2>
+   <p class="muted" style="margin:0;font-size:14px">Materials: cost plus <b>${esc(P.tierRepairs == null ? 55 : P.tierRepairs)}%</b> for repairs (Shane's range 50 to 60) and <b>${esc(P.tierBuilders == null ? 40 : P.tierBuilders)}%</b> for builders. Labour cost <b>${money(numOf(P.labour)).replace('.00', '')}/hr</b>. Waste <b>${qaWaste()}%</b>, default pitch <b>${qaPitch()}°</b>, minimum job <b>${money(qaMin()).replace('.00', '')}</b> inc GST (a warning only).</p>
+   <p class="muted" style="margin:0;font-size:14px">Hourly rates ex GST (not confirmed): ${MODE_ORDER.map(m => esc(MODES[m].short) + ' ' + money(labSellEx(m)).replace('.00', '')).join(' · ')}. GST is added on top and shown separately.</p>
+   <button type="button" class="wide" id="qaToPrices">Change these on the Prices screen</button></section>`);
 }
 const qaRenderJobs0 = renderJobs0;
 let qaDrafts = {list:null, busy:false, error:''};
@@ -3366,6 +3506,7 @@ const qaSnap = {}, qaSig = {}, qaConflict = {}; let qaEdits = [], qaFlushT = nul
 function qaFlat(j){
   const f = {};
   ['address','client','phone','email','quoteNo','seller','mode','jobScope','siteNotes','warranty','simproCid','newCustomer'].forEach(k => f['job ' + k] = j[k] == null ? '' : String(j[k]));
+  f['job simproJob'] = j.simproJob && j.simproJob.no ? String(j.simproJob.no) : '';
   j.sections.forEach(s => { const p = 'section ' + s.id; f[p + ' name'] = s.name; f[p + ' cost centre'] = s.cc; f[p + ' how the client sees it'] = s.opt ? 'optional' : grpOf(s) ? 'alternative: ' + grpOf(s) : 'included'; f[p + ' exclusions'] = (s.excl || []).join(' | ');
     s.lines.forEach(l => { const q2 = 'line ' + l.id; ['name','qty','unit','sell','cost','hrs','scope'].forEach(k => f[q2 + ' ' + k] = l[k] == null ? '' : String(l[k])); f[q2 + ' in'] = s.name; }); });
   return f;
@@ -3384,9 +3525,9 @@ function qaMap(j){
   const job = JSON.parse(JSON.stringify(j)); delete job.undo; job.chat = []; job.said = strOf(job.said).slice(0, 4000);
   return {status:'draft', customer:{name:strOf(j.client), email:strOf(j.email), phone:strOf(j.phone), simproId:strOf(j.simproCid), type:'', createNew:!!j.newCustomer}, site:strOf(j.address), jobType:mode.name, source:'app', simproQuoteId:strOf(j.quoteNo).replace(/\D/g, ''),
     notes:[strOf(j.jobScope), strOf(j.siteNotes) ? 'Site: ' + strOf(j.siteNotes) : ''].filter(Boolean).join('\n').slice(0, 3900),
-    settings:{tier:modeOf(j) === 'repair' || modeOf(j) === 'small' ? 'repairs' : 'builders', repairsPct:numOf(modeSet('repair').gp), buildersPct:numOf(modeSet('reroof').gp), hourly:+labSellEx(modeOf(j)).toFixed(2), waste:j.roof && j.roof.waste !== '' && j.roof.waste != null ? numOf(j.roof.waste) : QA_WASTE, pitch:j.roof && j.roof.pitch !== '' && j.roof.pitch != null ? numOf(j.roof.pitch) : QA_PITCH, minJob:QA_MIN_JOB, gpPerHour:68, finalInc:''},
-    roof:{footprint:j.roof && j.roof.fp !== '' ? numOf(j.roof.fp) : '', pitch:j.roof && j.roof.pitch !== '' && j.roof.pitch != null ? numOf(j.roof.pitch) : QA_PITCH, waste:j.roof && j.roof.waste !== '' && j.roof.waste != null ? numOf(j.roof.waste) : QA_WASTE, area:'', method:j.roof && j.roof.fp ? 'manual' : '', rects:[]},
-    assumptions:['Quote Assistant (tabs). Total is as it starts: default options, no extras.'], lines, job, jobv:1};
+    settings:{tier:tierOf(modeOf(j)) === 'sheet' ? 'standard' : tierOf(modeOf(j)), repairsPct:qaPv('tierRepairs', 55), buildersPct:qaPv('tierBuilders', 40), hourly:+labSellEx(modeOf(j)).toFixed(2), waste:j.roof && j.roof.waste !== '' && j.roof.waste != null ? numOf(j.roof.waste) : qaWaste(), pitch:j.roof && j.roof.pitch !== '' && j.roof.pitch != null ? numOf(j.roof.pitch) : qaPitch(), minJob:qaMin(), gpPerHour:numOf(D.price.labour) || 68, finalInc:''},
+    roof:{footprint:j.roof && j.roof.fp !== '' ? numOf(j.roof.fp) : '', pitch:j.roof && j.roof.pitch !== '' && j.roof.pitch != null ? numOf(j.roof.pitch) : qaPitch(), waste:j.roof && j.roof.waste !== '' && j.roof.waste != null ? numOf(j.roof.waste) : qaWaste(), area:'', method:j.roof && j.roof.fp ? 'manual' : '', rects:[]},
+    assumptions:['Quote Assistant (tabs). Total is as it starts: default options, no extras.', 'Pricing: ' + mkTxt(modeOf(j)) + ' for materials; labour $' + labSellEx(modeOf(j)) + '/hr ex GST (' + MODES[modeOf(j)].name + ', rate not confirmed); labour cost $' + numOf(D.price.labour) + '/hr.', 'Simpro adds its own $200.00 cost centre on a new quote. Not added to this total (switched off, reading not confirmed).'].concat(j.simproJob && j.simproJob.no ? ['Simpro job ' + j.simproJob.no + (j.simproJob.name ? ' (' + String(j.simproJob.name).slice(0, 80) + ')' : '') + ' picked from the open jobs list (read only).'] : []), lines, job, jobv:1};
 }
 function qaWorth(j){ return !!(strOf(j.address) || strOf(j.client) || strOf(j.email) || strOf(j.phone) || strOf(j.said) || j.sections.length); }
 function qaQueueFlush(){
@@ -3428,12 +3569,16 @@ main.addEventListener('click', async e => {
   if (b.dataset.qanew){ j.newCustomer = true; j.simproCid = ''; touch(); render(); return; }
   if (b.id === 'qaRoofAdd'){
     const id = (document.getElementById('qaRoofItem') || {}).value; const it = qaItems().find(x => x.id === id); const r = j.roof || {};
-    const fp = numOf(r.fp), pitch = r.pitch === '' || r.pitch == null ? QA_PITCH : numOf(r.pitch), waste = r.waste === '' || r.waste == null ? QA_WASTE : numOf(r.waste);
+    const fp = numOf(r.fp), pitch = r.pitch === '' || r.pitch == null ? qaPitch() : numOf(r.pitch), waste = r.waste === '' || r.waste == null ? qaWaste() : numOf(r.waste);
     const area = fp > 0 ? Math.round(fp / Math.cos(pitch * Math.PI / 180) * (1 + waste / 100) * 10) / 10 : 0;
     if (!it || !(area > 0)){ qaMatch = Object.assign({}, qaMatch); qaNoteMsg('Type the roof footprint first.'); return; }
     snapshot(j); let s = j.sections.find(x => x.name === 'Roof'); if (!s){ s = newSection('Roof', MODES[modeOf(j)].cc); j.sections.push(s); }
     const l = newLine({name:it.name, qty:String(area), unit:it.unit || 'm2'}); pickItem(l, it); s.lines.push(l); touch(); tab = 'quote'; render(); window.scrollTo(0, 0); return;
   }
+  if (b.dataset.qjob){ qaPickJob(b.dataset.qjob); return; }
+  if (b.id === 'qaJobRefresh'){ qaLoadJobs(true); return; }
+  if (b.dataset.qj){ qaJumpTo(b.dataset.qj); return; }
+  if (b.id === 'qaToPrices'){ document.getElementById('priceBtn').click(); return; }
   if (b.id === 'qaMakeLines'){ qaMakeLines(); return; }
   if (b.id === 'qaRefresh'){ qaDrafts.list = null; qaLoadDrafts(); renderDrafts(); return; }
   if (b.dataset.qaopen){ qaOpen(b.dataset.qaopen); return; }
@@ -3448,16 +3593,19 @@ main.addEventListener('click', async e => {
   }
   if (b.id === 'qaPreview'){ renderClient(); const sg = document.getElementById('toSign'); if (sg){ sg.disabled = true; sg.textContent = 'Signing is off in test mode'; } return; }
 }, true);
+main.addEventListener('focusin', e => { if (e.target && e.target.id === 'qa-jq'){ if (qaJobs.list == null) qaLoadJobs(false); else qaJobPaint(); } });
+main.addEventListener('input', e => { if (e.target && e.target.id === 'qa-jq') qaJobPaint(); });
+main.addEventListener('keydown', e => { if (e.target && e.target.id === 'qa-jq' && e.key === 'Enter'){ e.preventDefault(); const h = qaFindJobs(e.target.value); if (h.length === 1) qaPickJob(h[0].id); } });
 main.addEventListener('change', e => {
-  const el = e.target; if (!el.dataset || !el.dataset.roof) return; const j = J(); if (!j.roof) j.roof = {fp:'', pitch:QA_PITCH, waste:QA_WASTE};
+  const el = e.target; if (!el.dataset || !el.dataset.roof) return; const j = J(); if (!j.roof) j.roof = {fp:'', pitch:qaPitch(), waste:qaWaste()};
   j.roof[el.dataset.roof] = el.value; touch();
-  const r = j.roof, fp = numOf(r.fp), pitch = r.pitch === '' ? QA_PITCH : numOf(r.pitch), waste = r.waste === '' ? QA_WASTE : numOf(r.waste);
+  const r = j.roof, fp = numOf(r.fp), pitch = r.pitch === '' ? qaPitch() : numOf(r.pitch), waste = r.waste === '' ? qaWaste() : numOf(r.waste);
   const area = fp > 0 ? Math.round(fp / Math.cos(pitch * Math.PI / 180) * (1 + waste / 100) * 10) / 10 : 0;
   const o = document.getElementById('qaRoofOut'); if (o) o.textContent = area ? 'Roof area ' + r1(area) + ' m² (footprint ÷ cos ' + pitch + '° + ' + waste + '% waste)' : 'Roof area: type the footprint.';
 });
 document.getElementById('jobsBtn').hidden = true;
 /* the staff page tells us who is signed in for the header; nothing else is shared with this page */
-window.__qa = {J:() => J(), D:() => D, totals:() => totals(J()), grand:() => grand(J()), state:() => qaState, save:qaSaveDraft, gate:qaLineGate, checks:() => qaChecksHtml(J()), parse:qaParseText, itemsLoaded:() => qaItems().length};
+window.__qa = {sell:itemSell, mk:mkPct, labEx:labSellEx, modeSet, pickItem, newLine, newSection, setMode, price:() => D.price, items:() => qaItems(), tierOf, jump:qaJumpTo, J:() => J(), D:() => D, totals:() => totals(J()), grand:() => grand(J()), state:() => qaState, save:qaSaveDraft, gate:qaLineGate, checks:() => qaChecksHtml(J()), parse:qaParseText, itemsLoaded:() => qaItems().length};
 if (BRIDGE_ON){ loadPriceSheet(true); qaSetState('', ''); }
 else qaSetState('', '');
 

@@ -2,7 +2,7 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-05-quote-assistant-pricing">
+<meta name="app-build" content="2026-12-05-original-tiles">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="googlebot" content="noindex, nofollow">
@@ -270,6 +270,11 @@ tr.pvunc td{background:#fdf2e9}
 @media print{body{padding:0}header,.userbar,#find,#home,#foot,.install,.banner,.acts,#detailx{display:none!important}.panel{border:0}}
 .pg.qa{padding:0}
 .qaframe{display:block;width:100%;border:0;background:#E9EDF0;border-radius:6px}
+.ot{gap:8px}
+.otbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 8px;font-weight:600;color:var(--muted,#5b6876)}
+.otbar .ghost{min-height:40px}
+.otframe{display:block;width:100%;border:0;background:#fff;border-radius:6px}
+.otnote{margin:0 0 8px}
 </style>
 </head>
 <body class="signin">
@@ -370,7 +375,7 @@ const AUTH_ROUTE = "Unleash App: logins, job search, alerts";
 /* Workflows that are switched on in n8n (checked by API 4 Dec 2026). Only used to word a failed call: add a route here when its workflow goes live. */
 const LIVE_ROUTES = ["Unleash App: send PO in background", "Unleash App: on-site writes", "Unleash App: Leave requests (Simpro + Xero)", "Unleash App: logins, job search, alerts", "Unleash App: ask Regs Safety", "Dashboard - Serve Jobs JSON", "Dashboard - Serve Schedules JSON", "Dashboard - Roof Tiling Snapshot", "Dashboard - Serve Catalogue JSON",
   "Unleash App: crew order approvals", "Unleash App: job hours (and $ for Owner)", "Unleash App: job checklists", "Unleash App: data and Simpro actions", "Unleash App: SWMS data (cost centres, scope, crew)", "Unleash App: SWMS prepared by the office", "Unleash App: one-on-one notes (Owner only)", "Unleash App: Team Vote (best & worst play)", "Unleash App: Toolbox Talk records", "Unleash - Weekly Check page (read + checklist)", "Unleash App: expiries + Monday brief (reads only)", "Unleash App: plan reading (Estimator)", "Unleash App: plan reading status", "Unleash App: quote drafts (test mode)"];
-const APP_BUILD = "2026-12-05-quote-assistant-pricing";
+const APP_BUILD = "2026-12-05-original-tiles";
 const SECTIONS = [{"key": "quotes", "title": "Quotes", "status": "wired", "min_role": "office_only", "hub": "Unleash App - quoting", "members": 21, "blurb": "Quote Assistant, quote desk, photos, send and sign links", "routes": [{"what": "Search Simpro quotes", "wf": "Unleash App: data and Simpro actions"}, {"what": "Add quote to Simpro (validation gate runs first)", "wf": "Unleash App: data and Simpro actions"}, {"what": "Aerial photo", "wf": "Unleash App: data and Simpro actions"}, {"what": "Simpro quote photo folder", "wf": "Unleash App: data and Simpro actions"}, {"what": "Quote list (read)", "wf": "Dashboard - Serve Quotes JSON"}]}, {"key": "jobs", "title": "Jobs board", "status": "wired", "min_role": "field", "hub": "Unleash App - Dashboard", "members": 6, "blurb": "Open jobs, checklists and job hours", "routes": [{"what": "Find a job", "wf": "Unleash App: logins, job search, alerts"}, {"what": "Open jobs list (money stripped unless Owner)", "wf": "Dashboard - Serve Jobs JSON"}, {"what": "Job checklists / start dates", "wf": "Unleash App: job checklists"}, {"what": "Job hours ($ Owner only)", "wf": "Unleash App: job hours (and $ for Owner)"}]}, {"key": "pos", "title": "POs", "status": "wired", "min_role": "office", "hub": "Unleash App - POs", "members": 6, "blurb": "Create, send and track purchase orders", "routes": [{"what": "Create Simpro PO", "wf": "Unleash App: data and Simpro actions"}, {"what": "Mark PO sent to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Email PO to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Send PO in background", "wf": "Unleash App: send PO in background"}]}, {"key": "materials", "title": "Materials", "status": "wired", "min_role": "field", "hub": "Unleash App - materials", "members": 4, "blurb": "Quick and photo orders, crew order approvals", "routes": [{"what": "Crew order approvals (Office approves)", "wf": "Unleash App: crew order approvals"}, {"what": "Quick / photo order send", "wf": "Unleash App: background steps (keeps going if the phone locks)"}, {"what": "Catalogue (read)", "wf": "Dashboard - Serve Catalogue JSON"}]}, {"key": "suppliers", "title": "Suppliers", "status": "wired", "min_role": "office_only", "hub": "Unleash App - suppliers", "members": 5, "blurb": "Supplier invoices, receipts and statements", "routes": []}, {"key": "leads", "title": "Leads", "status": "wired", "min_role": "office_only", "hub": "Unleash App - leads", "members": 3, "blurb": "Leads board and lead sources", "routes": [{"what": "Leads board", "wf": "Unleash App: leads & quotes"}]}, {"key": "enquiries", "title": "Enquiries", "status": "coming-soon", "min_role": "office", "hub": "Unleash App - enquiries", "members": 0, "blurb": "New enquiries in one place", "routes": []}, {"key": "social", "title": "Social media", "status": "coming-soon", "min_role": "office_only", "hub": "Unleash App - social media", "members": 0, "blurb": "Facebook and Instagram posts and leads", "routes": []}, {"key": "staff", "title": "Staff", "status": "wired", "min_role": "office", "hub": "Unleash App - Staff", "members": 10, "blurb": "Leave, calendar, Toolbox Talks, team vote", "routes": [{"what": "Leave requests", "wf": "Unleash App: Leave requests (Simpro + Xero)"}, {"what": "Calendar add/remove", "wf": "Unleash App: calendar add/remove (Office)"}, {"what": "Toolbox Talk records", "wf": "Unleash App: Toolbox Talk records"}, {"what": "Team Vote", "wf": "Unleash App: Team Vote (best & worst play)"}, {"what": "One-on-ones (Owner)", "wf": "Unleash App: one-on-one notes (Owner only)"}]}, {"key": "dashboard", "title": "Dashboard", "status": "wired", "min_role": "office", "hub": "Unleash App - Dashboard", "members": 18, "blurb": "Schedules, roof tiling and live Simpro lists", "routes": [{"what": "Schedules / calendar", "wf": "Dashboard - Serve Schedules JSON"}, {"what": "Roof tiling (Owner + tiling subbie)", "wf": "Dashboard - Roof Tiling Snapshot"}, {"what": "Roof tiling page", "wf": "Unleash App: roof tiling dashboard (read-only)"}]}, {"key": "finance", "title": "Finance", "status": "wired", "min_role": "owner", "hub": "Unleash App - Xero/finance", "members": 7, "blurb": "Invoices, retentions, Business $$", "routes": [{"what": "Invoices (read)", "wf": "Dashboard - Serve Invoices JSON"}, {"what": "Retentions", "wf": "Dashboard - Retentions Snapshot"}, {"what": "Expiries + Monday brief", "wf": "Unleash App: expiries + Monday brief (Owner $)"}]}];            /* from section-map.json */
 const SESSION_KEY = "unleash-app-session", NOHINT_KEY = "unleash-app-nohint"; /* separate from /toolbox keys (same site) */
 const GENERIC_FAIL = "Name or PIN not recognised.";
@@ -1333,14 +1338,14 @@ function openPage(key){
   cjOnChange = null;
   const v = p.render ? p.render(p) : {html:`<div class="pg"><p class="note">${esc(p.blurb)}</p></div>`, init(){}};
   $("detail").innerHTML = `<h3>${esc(p.title)}</h3>${gatewayOn() || PREVIEW || p.status === "stub" || p.status === "link" ? "" : `<p class="note"><b>Not switched on yet.</b> You can fill this in; it stays on this phone.</p>`}
-    ${CJ_PAGES.includes(p.key) ? cjBar() : ""}${v.html}<div><button class="ghost" type="button" id="detailx">Close</button></div>`;
+    ${CJ_PAGES.includes(p.key) && v.cj !== false ? cjBar() : ""}${v.html}<div><button class="ghost" type="button" id="detailx">Close</button></div>`;
   const hadFind = !$("find").hidden;
   $("home").hidden = true; $("find").hidden = true; $("detail").hidden = false;   /* a page fills the screen; Close goes back */
   $("detailx").textContent = "Back to the app";
   $("detailx").addEventListener("click", () => { $("detail").hidden = true; $("home").hidden = false; $("find").hidden = !hadFind; window.scrollTo(0, 0); });
   window.scrollTo(0, 0);
   v.init();
-  if (CJ_PAGES.includes(p.key)){ cjInit(); cjForm(); }
+  if (CJ_PAGES.includes(p.key) && v.cj !== false){ cjInit(); cjForm(); }
 }
 
 /* ---------- One job kept open across pages (stored on this phone, per person) ---------- */
@@ -1747,6 +1752,179 @@ function qaHostInit(){
   };
   window.addEventListener("message", window.__qaMsg);
 }
+
+/* ---------- Original Toolbox look (Shane, 5 Dec: "Change all the tiles to this"). Each tile below opens the ORIGINAL Toolbox page
+   (tiles/<name>.html: same layout, wording and maths), shown inside the app. The page has no outside connection of its own (its content
+   rules block every outside request; its old Make addresses were taken out). It asks this page, by message, and this page asks the same
+   n8n routes the app already uses, with the same login, the same Field/Office/Owner rules and the same "off until Shane says yes" list.
+   Anything with no route yet answers "Not connected in the app yet" instead of failing quietly.
+   Tiles that already worked in the app keep that version one tap away ("App version"). ---------- */
+const OT_DIR = "tiles/";
+/* f: page file; lvl: the level the original page itself needs; hooks: what it may ask for; note: shown above the page */
+const OT = {
+  site_diary:   {f:"site-diary", lvl:1, hooks:["auth","gw","sdbg"], reads:{"216510":["signoff"]},
+                 note:"Sending the diary from this screen isn't connected yet. To send today's diary to Simpro, tap App version."},
+  job_signoff:  {f:"job-signoff", lvl:1, hooks:["auth","gw"], db:"signoff", reads:{"216510":["signoff"]},
+                 note:"Sign off & email from this screen isn't connected yet (it writes to Simpro and emails). To send a sign-off today, tap App version."},
+  swms:         {f:"swms", lvl:1, hooks:["auth","gw","swms"], reads:{"216510":["signoff"]}},
+  simpro_link:  {f:"simpro", lvl:1, hooks:[]},
+  mud_map:      {f:"mud-map", lvl:2, hooks:["auth","gw"], reads:{"222846":["roofplan-att"]},
+                 note:"Reading a plan and saving the mud map to Simpro aren't connected on this screen yet. The plan reader (Estimator) is in App version."},
+  roof_guide:   {f:"roofing-field-guide", lvl:1, hooks:[], watch:true},
+  roof_calc:    {f:"roof-calculators", lvl:1, hooks:[], watch:true},
+  toolbox_talk: {f:"toolbox-talk", lvl:1, hooks:["auth","gw","talk"]},
+  one_on_ones:  {f:"one-on-ones", lvl:3, hooks:["oo"]},
+  my_review:    {f:"one-on-ones", lvl:1, hooks:["oo"]},
+  team_score:   {f:"team-score", lvl:2, hooks:["auth","vote"]},
+  roof_tiling:  {f:"roof-tiling", lvl:2, hooks:["auth","ck","gw","tiling"], dbKeys:["tb:board-actions","tb:board-notes"], putLvl:2},
+  quote_desk:   {f:"office-quote-desk", lvl:2, hooks:[], note:"The quote queue and Push to Simpro lived in Claude. They need an n8n route before they work here."},
+  quotes_list:  {f:"quotes", lvl:2, hooks:["auth","ck"]},
+  lead_quotes:  {f:"lead-tracker", lvl:2, hooks:[], note:"The lead list lived in Claude. It needs an n8n route before it shows here."},
+  expiries:     {f:"expiries", lvl:2, hooks:["exp"], note:"The list reads from the Expiries sheet. Adding, renewing or removing an expiry isn't connected yet."},
+  money_dash:   {f:"money-dashboard", lvl:3, hooks:[]},
+  leaves:       {f:"leave", lvl:1, hooks:["leave"]},
+  business_money:{f:"business-money", lvl:3, hooks:["money"], note:"Live Xero and Simpro figures aren't connected yet (the money reader needs Shane's yes)."}
+};
+const OT_OPS = {
+  ck:   {quotes_list:["quotes","followups","get","sync","followfield","followtask","quotestatus"], roof_tiling:["get","put","followups","sync","followfield","followtask","jobnote"]},
+  vote: ["all","hide","pts","rect","result","round","list","nom","vote","fun","names"],
+  talk: ["current","open","sign","sigs","close","save","addmanual"],
+  oo:   ["get","put","selfget","selfput"],
+  swms: ["list","save","del","get"],
+  leave: ["submit","list","decide"]
+};
+const otViewKey = k => "unleash-app-view:" + k + ":" + slug(session && session.name);
+let OT_FORCE_APP = false;   /* the older test suites set this to test the App version of each tile */
+function otView(p){
+  const c = OT[p.key]; if (!c) return "app";
+  if (!p.otAlt) return "orig";
+  if (OT_FORCE_APP) return "app";
+  if (lvl() < c.lvl) return "app";   /* the original page itself is for a higher login: show the version this login can use */
+  return store.get(otViewKey(p.key)) === "app" ? "app" : "orig";
+}
+function otSetView(key, v){ store.set(otViewKey(key), v); openPage(key); }
+let otCur = null;   /* {key, frame} of the original page on screen */
+function otSess(win){
+  try{ if (!otCur || !otCur.frame || win !== otCur.frame.contentWindow || !session) return null; }catch(e){ return null; }
+  return {name:String(session.name || ""), level:+session.level || 1, role:String(session.role || "")};
+}
+window.otSess = otSess;
+function otRender(p){
+  const c = OT[p.key];
+  if (otView(p) === "app"){
+    const v = p.otAlt(p);
+    const can = lvl() >= c.lvl;
+    const bar = `<div class="otbar"><span>App version</span>${can ? `<button type="button" class="ghost" id="otorig">Original look</button>` : `<span class="note">The original page is for ${c.lvl >= 3 ? "the Owner" : "Office and Owner"} logins.</span>`}</div>`;
+    return {html: bar + v.html, cj: true, init(){ if ($("otorig")) $("otorig").addEventListener("click", () => otSetView(p.key, "orig")); v.init && v.init(); }};
+  }
+  const src = OT_DIR + c.f + ".html?b=" + encodeURIComponent(APP_BUILD);
+  const bar = `<div class="otbar"><span>Original Toolbox look</span>${p.otAlt ? `<button type="button" class="ghost" id="otapp">App version</button>` : ""}</div>`;
+  const note = c.note ? `<p class="flag otnote"><b>Not connected yet.</b> ${esc(c.note)}</p>` : "";
+  return {html:`<div class="pg ot" id="ot">${bar}${note}<p class="flag" id="otmsg" role="status" hidden></p><iframe id="otframe" class="otframe" title="${esc(p.title)}" src="${esc(src)}"></iframe>${c.watch ? watchPanel() : ""}</div>`, cj: false,
+    init(){ if ($("otapp")) $("otapp").addEventListener("click", () => otSetView(p.key, "app")); otHostInit(p); if (c.watch) watchInit(); }};
+}
+function otSay(text){ const el = $("otmsg"); if (!el) return; el.hidden = !text; el.textContent = text || ""; }
+function otNo(code, message){ otSay(message); return {ok:false, code, message}; }
+const otNC = what => otNo("not_connected", "Not connected in the app yet: " + what + ".");
+const otTxt = r => (r && typeof r.raw === "string") ? r.raw : JSON.stringify(r == null ? {ok:false} : r);
+const otEnc = v => encodeURIComponent(String(v == null ? "" : v));
+async function otRoute(key, hook, f){
+  const c = OT[key], op = String(f.op || "");
+  if (!c || !c.hooks.includes(hook)) return otNC("this part of the page");
+  const lv = lvl();
+  if (hook === "auth"){
+    if (op === "whoami") return {ok:true};
+    if (op === "names") return await api(AUTH_ROUTE, {op:"names"});
+    return otNC("that");
+  }
+  if (hook === "gw"){
+    if (op === "get"){
+      const st = String(f.store || ""), k = String(f.key || "");
+      if (st === "222845" && k === "open-jobs"){
+        const r = await api(RT.simpJobs, {stage:"in(Pending,Progress)"});
+        if (r && r.ok === false) return otNo("upstream_error", "Simpro didn't answer properly just now. You can still type the job details in.");
+        return {ok:true, key:"open-jobs", data:{json: JSON.stringify(jbStrip(mRowsOf(unwrap(r)))), updated: new Date().toISOString()}};
+      }
+      const okRead = (c.reads && (c.reads[st] || []).includes(k)) || (st === "224077" && ((c.db && new RegExp("^tb:" + c.db + "-[a-z0-9_-]{1,40}$").test(k)) || (c.dbKeys || []).includes(k)));
+      if (!okRead) return otNC("that saved list");
+      return await api(RT.data, {op:"get", store:st, key:k});
+    }
+    if (op === "put"){
+      const k = String(f.key || ""), body = typeof f.body === "string" ? f.body : "";
+      const okPut = (c.db && new RegExp("^tb:" + c.db + "-[a-z0-9_-]{1,40}$").test(k)) || (c.dbKeys || []).includes(k);
+      if (!okPut) return otNC("saving that list");
+      if (lv < (c.putLvl || 1)) return otNo("not_granted", "View only. Ask the office to change this.");
+      if (body.length > 600000) return otNo("quota_exceeded", "That is too big to save.");
+      return await api(RT.data, {op:"put", key:k, body});
+    }
+    if (op === "run" || op === "mail") return otNo("approval_required", "Off until Shane says yes: " + (gateReason(RT.data, op) || "this sends to Simpro or email") + ". Nothing was sent.");
+    return otNC("that");
+  }
+  if (hook === "ck"){
+    const allow = (OT_OPS.ck[key] || []);
+    if (!allow.includes(op)) return otNC("that");
+    const g = gateReason(RT.checklists, op); if (g) return otNo("approval_required", "Off until Shane says yes: " + g + ". Nothing was sent.");
+    if (op === "put" && (lv < 2 || !(c.dbKeys || []).includes(String(f.key || "")))) return otNo("not_granted", "View only.");
+    return await api(RT.checklists, f);
+  }
+  if (hook === "tiling") return await api(RT.tiling, {});
+  if (hook === "vote"){ if (!OT_OPS.vote.includes(op)) return otNC("that"); return await api(RT.vote, f); }
+  if (hook === "talk"){ if (!OT_OPS.talk.includes(op)) return otNC(/^draft/.test(op) ? "saving a talk draft for later" : /^note/.test(op) ? "talk notes" : "that"); return await api(RT.talk, f); }
+  if (hook === "oo"){
+    if (!OT_OPS.oo.includes(op)) return otNC("that");
+    if ((op === "get" || op === "put") && lv < 3) return otNo("not_granted", "One-on-one notes are for the Owner login.");
+    return await api(RT.oneonone, f);
+  }
+  if (hook === "leave"){
+    if (!OT_OPS.leave.includes(op)) return otNC("that");
+    if (op === "decide" && lv < 2) return otNo("not_granted", "Only an Office or Owner login can approve leave.");
+    if (op === "list" && lv < 2 && f.mine !== "1") return otNo("not_granted", "You can see your own leave.");
+    return await api(RT.leave, f);
+  }
+  if (hook === "swms"){ if (!OT_OPS.swms.includes(op)) return otNC("that"); return await api(RT.swms, f); }
+  if (hook === "exp"){
+    if (op !== "list") return otNC("adding, renewing or removing an expiry");
+    const r = await api(RT.brief, {op:"expiries"});
+    if (!r || r.ok === false) return otNo("upstream_error", (r && r.message) || "The Expiries sheet didn't answer. Try again soon.");
+    const rows = (Array.isArray(r.items) ? r.items : []).map(x => [x.row || "", x.what || "", "", x.who || "", "", x.expires || x.expiresText || "", "", x.notes || ""].map(otEnc).join("|"));
+    return {raw: "ok|list|" + rows.length + "|" + rows.join("~")};
+  }
+  if (hook === "money") return otNC("live Xero and Simpro figures (the money reader needs Shane's yes)");
+  if (hook === "sdbg") return otNC("sending the diary from this screen. Tap App version to send it");
+  return otNC("that");
+}
+function otHostInit(p){
+  const fr = $("otframe"); if (!fr) return;
+  otCur = {key:p.key, frame:fr};
+  const fit = () => { if (fr.isConnected) fr.style.height = Math.max(520, window.innerHeight - 6) + "px"; };
+  fit(); window.addEventListener("resize", fit);
+  if (window.__otMsg) window.removeEventListener("message", window.__otMsg);
+  window.__otMsg = async function(e){
+    if (!fr.isConnected){ window.removeEventListener("message", window.__otMsg); if (otCur && otCur.frame === fr) otCur = null; return; }
+    if (e.source !== fr.contentWindow || e.origin !== location.origin) return;
+    const m = e.data; if (!m || m.ot !== 1) return;
+    if (m.nc){ otSay("Not connected in the app yet: " + String(m.what || "that part of the page") + "."); return; }
+    if (!m.id || typeof m.hook !== "string") return;
+    const reply = text => { try{ fr.contentWindow.postMessage({ot:1, id:m.id, text}, location.origin); }catch(x){} };
+    const f = {}; Object.keys(m.fields || {}).slice(0, 40).forEach(k => { if (k !== "t" && /^[A-Za-z0-9_]{1,40}$/.test(k)) f[k] = String(m.fields[k]).slice(0, 14000000); });
+    if (!session) return reply(JSON.stringify({ok:false, code:"not_granted", message:"Sign in to the app again."}));
+    if (!gatewayOn()) return reply(JSON.stringify(otNo("off", "Not switched on yet.")));
+    try{ reply(otTxt(await otRoute(p.key, m.hook, f))); }
+    catch(err){
+      const msg = err instanceof Gated ? "Off until Shane says yes: " + err.message + ". Nothing was sent." : err instanceof Off ? "Not switched on yet. Nothing was sent." : (errText(err) || "Couldn't reach the server. Try again.");
+      reply(JSON.stringify(otNo(err instanceof Gated ? "approval_required" : "upstream_error", msg)));
+    }
+  };
+  window.addEventListener("message", window.__otMsg);
+}
+/* put the original page in front of each tile listed above; keep the app's own page as "App version" where there is one */
+PAGES.forEach(p => {
+  if (!OT[p.key]) return;
+  if (p.render && p.render !== stubPage) p.otAlt = p.render;
+  else if (p.status === "link" && p.href){ const keep = {status:"link", href:p.href, stub:p.stub}; p.otAlt = q => stubPage(Object.assign({}, q, keep)); }
+  if (p.status === "later" || p.status === "stub" || p.status === "link"){ delete p.status; delete p.stub; delete p.href; }
+  p.render = otRender;
+});
 
 /* Tiles that are in the original Toolbox but not built in the app yet: plain words, nothing pretends to work */
 function stubPage(p){

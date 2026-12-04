@@ -1,0 +1,274 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob: data:; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'"><meta name="ot-build" content="2026-12-05-original-tiles"><script>/* Unleash App bridge for an original Toolbox page (build 2026-12-05-original-tiles).
+   This page runs inside the Unleash App. It has NO outside connection: its content rules block every outside request.
+   Its old Make addresses were taken out. Each call it makes goes, by message, to the app page that opened it; the app adds the login,
+   decides what is allowed (same rules as the rest of the app) and asks the n8n route. Anything not connected yet answers with a plain note. */
+(function(){
+  "use strict";
+  var P = window.parent, IN = !!P && P !== window, S = null;
+  window.__OT_ERRS = []; window.addEventListener("error", function(e){ if (window.__OT_ERRS.length < 20) window.__OT_ERRS.push(String(e && e.message || "error")); });
+  try { S = IN && typeof P.otSess === "function" ? P.otSess(window) : null; } catch (e) { S = null; }
+  window.__OT_IN = IN; window.__OT_SESS = S;
+  /* the page's own login check reads its old session key: answer it from the app login (name and level only, no token) */
+  var SK = "unleash-toolbox-session";
+  try {
+    var gi = Storage.prototype.getItem, si = Storage.prototype.setItem, ri = Storage.prototype.removeItem;
+    Storage.prototype.getItem = function(k){ if (k === SK) return S ? JSON.stringify({t:"app", name:S.name, level:S.level, role:S.role || ""}) : null; return gi.call(this, k); };
+    Storage.prototype.setItem = function(k, v){ if (k === SK) return; return si.call(this, k, v); };
+    Storage.prototype.removeItem = function(k){ if (k === SK) return; return ri.call(this, k); };
+  } catch (e) {}
+  var seq = 0, wait = {};
+  window.addEventListener("message", function(e){
+    if (!IN || e.source !== P || e.origin !== location.origin) return;
+    var m = e.data; if (!m || m.ot !== 1 || !m.id || !wait[m.id]) return;
+    var w = wait[m.id]; delete wait[m.id]; w(m);
+  });
+  function ask(hook, fields){
+    return new Promise(function(res){
+      if (!IN) return res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})});
+      var id = "r" + (++seq) + Date.now().toString(36);
+      wait[id] = res;
+      try { P.postMessage({ot:1, id:id, hook:hook, fields:fields}, location.origin); } catch (x) { delete wait[id]; res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})}); }
+    });
+  }
+  function fieldsOf(body){
+    var f = {};
+    try {
+      if (body == null) return f;
+      if (typeof body === "object" && typeof body.forEach === "function" && typeof body.append === "function" && typeof body.getAll === "function" && !(typeof Blob !== "undefined" && body instanceof Blob)) body.forEach(function(v, k){ if (typeof v === "string") f[k] = v; });
+      else if (typeof body === "string") { var s = body.trim(); if (s.charAt(0) === "{") { var o = JSON.parse(s); Object.keys(o).forEach(function(k){ f[k] = typeof o[k] === "string" ? o[k] : JSON.stringify(o[k]); }); } else new URLSearchParams(s).forEach(function(v, k){ f[k] = String(v); }); }
+    } catch (e) {}
+    delete f.t;
+    return f;
+  }
+  var realFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function(input, opt){
+    var u = String(input && input.url || input || "");
+    var m = /^app:([a-z]+)$/.exec(u);
+    if (!m) return Promise.reject(new TypeError("Blocked: this page can't reach outside addresses."));
+    return ask(m[1], fieldsOf(opt && opt.body)).then(function(r){
+      return new Response(typeof r.text === "string" ? r.text : "", {status: r.status || 200, headers: {"Content-Type": "text/plain; charset=utf-8"}});
+    });
+  };
+  if (navigator.sendBeacon) navigator.sendBeacon = function(){ return false; };
+  /* Claude-only helpers: not connected in the app. Pages that need them say so instead of failing quietly. */
+  window.__OT_NC = function(what){ try { P.postMessage({ot:1, nc:1, what:String(what || "").slice(0, 160)}, location.origin); } catch (e) {} };
+  if (!window.claude) window.claude = {
+    use: function(n){ if (n === "user" && S) return Promise.resolve({name:S.name, canEdit:function(){ return Promise.resolve(false); }, isOwner:function(){ return Promise.resolve((S.level || 0) >= 3); }}); return Promise.resolve(null); },
+    complete: function(){ window.__OT_NC("Claude"); return Promise.reject(new Error("Not connected yet in the app.")); }
+  };
+  /* links to other sites open in a new tab (inside the app frame they would be blocked) */
+  document.addEventListener("click", function(e){
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null; if (!a) return;
+    var h = a.getAttribute("href") || "";
+    if (/^https?:\/\//i.test(h) && h.indexOf(location.origin + "/") !== 0){ e.preventDefault(); try { window.open(h, "_blank", "noopener"); } catch (x) {} }
+  }, true);
+})();
+</script><style>#tb-top,#gw-back,#gw-gate a,#tbRefreshBtn{display:none!important}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2f5d6e">
+<title>Quotes – Unleash Team</title>
+<style>
+/* Quotes: every open Simpro quote, with the status dropdown and a follow-up date. Office, Operations and Owner logins. */
+:root{--bg:#eef2f5;--surface:#fff;--fg:#14202b;--muted:#5b6876;--line:#d3dbe2;--field:#f6f9fb;--brand:#1e93c8;--brand-soft:#e3f2fa;--warn:#b4471f;--warn-soft:#fbeae3;
+ --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--body:system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0f161d;--surface:#17212b;--fg:#e7edf2;--muted:#93a1ae;--line:#2a3743;--field:#1d2935;--brand:#3aa8dc;--brand-soft:#142f3f;--warn:#f08a62;--warn-soft:#3a2117;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45}
+.wrap{max-width:1200px;margin:0 auto;padding:16px 14px 90px;display:grid;gap:16px}
+h1{font-family:var(--display);font-weight:700;font-size:2rem;line-height:1;margin:0}
+.sub{margin:4px 0 0;color:var(--muted);font-size:.92rem}
+.off{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:8px 12px;font-weight:600;font-size:.92rem}.off:empty{display:none}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.stat[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft)}
+.stat b{display:block;font-family:var(--display);font-size:1.9rem;line-height:1}.stat span{font-size:.82rem;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:12px;min-width:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+select,input{font:inherit;color:var(--fg)}
+select,input[type=search]{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+input[type=search]{flex:1 1 220px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.item{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:11px 12px;display:grid;gap:4px;min-width:0;align-content:start}
+.item.due{border-color:var(--warn);box-shadow:inset 4px 0 0 var(--warn)}
+.item .no{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.item b{overflow-wrap:anywhere}.item .meta{font-size:.84rem;color:var(--muted)}
+.empty{color:var(--muted);margin:0}
+#gw-gate{position:fixed;inset:0;z-index:9999;background:rgba(15,20,24,.72);display:grid;place-items:center;padding:16px}
+#gw-gate div{background:#fff;color:#1b232b;border-radius:10px;padding:22px;max-width:380px;width:100%;display:grid;gap:12px}
+#gw-gate a{padding:12px;border-radius:6px;background:#1f5c8a;color:#fff;text-align:center;text-decoration:none;font-weight:600}
+@media (max-width:640px){h1{font-size:1.7rem}.stat b{font-size:1.6rem}}
+</style>
+</head><body>
+<style>
+#tb-top{position:sticky;top:0;z-index:9000;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1b232b;color:#fff;
+  padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));
+  font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#tb-top a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px 0 14px;border-radius:12px;background:#2f8fc6;color:#fff;text-decoration:none;font-size:17px;font-weight:700;letter-spacing:.01em}
+#tb-top a:active{transform:scale(.97)}
+#tb-top a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#tb-top svg{width:22px;height:22px;flex:none}
+#tb-top span{font:700 14px/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media print{#tb-top{display:none!important}}
+</style>
+<nav id="tb-top" aria-label="Unleash Team"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Home</a><span>Unleash Team</span></nav>
+<script>
+/* Data refresh: loads when the page opens, then only at 7am, 12pm and 4pm (if the page is still open) or when the Refresh button is tapped. Saves cut Make usage. */
+if (!window.__tbRefresh) { (function(){
+  const fns = new Set(), SLOTS = [7, 12, 16]; let last = Date.now();
+  function run(){ last = Date.now(); fns.forEach(f => { try { f() } catch (e) {} }) }
+  setInterval(() => { if (document.hidden || !fns.size) return; const now = new Date(), prev = new Date(last);
+    for (const h of SLOTS) { const s = new Date(now); s.setHours(h, 0, 0, 0); if (s > prev && s <= now) { run(); break } } }, 60000);
+  function addBtn(){ if (document.getElementById("tbRefreshBtn")) return;
+    const st = document.createElement("style"); st.textContent = "#tbRefreshBtn{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;padding:9px 14px;border-radius:999px;border:0;background:#1d3b5a;color:#fff;font:600 14px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;opacity:.92}#tbRefreshBtn:disabled{opacity:.6}@media print{#tbRefreshBtn{display:none}}"; document.head.appendChild(st);
+    const b = document.createElement("button"); b.id = "tbRefreshBtn"; b.type = "button"; b.textContent = "\u21bb Refresh"; b.title = "Load the latest data";
+    b.addEventListener("click", () => { b.disabled = true; b.textContent = "Refreshing\u2026"; run(); setTimeout(() => { b.disabled = false; b.textContent = "\u21bb Refresh" }, 2500) });
+    document.body.appendChild(b) }
+  window.__tbRefresh = { add(f){ fns.add(f); if (document.body) addBtn(); else document.addEventListener("DOMContentLoaded", addBtn) }, remove(f){ fns.delete(f) }, run };
+})() }
+</script>
+<script>
+/* Simpro status + quote follow-up controls. The same code is on every Toolbox page that lists jobs or quotes.
+   Office, Operations and Owner logins get a status dropdown (changes it in Simpro) and, on quotes, a follow-up date
+   (saved for the whole team and made into a Simpro task for Elissa and Shane). Field logins just see the status. */
+(function(){
+if(window.TBS)return;
+const H="app:ck";
+let S=null;try{S=JSON.parse(localStorage.getItem("unleash-toolbox-session")||"null")}catch(e){}
+const can=!!(S&&S.t&&(S.level||0)>=2);
+const JOB=[[6,"New"],[749,"Need Deposit Invoice"],[108,"Invoiced Deposit"],[109,"Deposit Paid"],[155,"Site Measure Required"],[221,"Materials - NEED TO ORDER"],[156,"Materials Order drafted"],[15,"Materials Ordered"],[551,"Material at Store"],[145,"Materials Delivered"],[188,"Ready for Scheduling"],[142,"Scheduled (Pending)"],[143,"Scheduled (Confirmed)"],[9,"Employee Scheduled"],[518,"Subbie Assigned"],[815,"Work order sent"],[10,"In Progress"],[153,"Invoiced Progress"],[154,"Progress Paid"],[287,"Waiting on Customer"],[848,"January start"],[11,"Stage Complete"],[716,"Needs small tidy up"],[67,"Compliance Needed Also Invoice"],[320,"Rectification"],[485,"Complete to be fully invoiced"],[13,"Fully Invoiced"],[14,"Fully-paid"],[101,"Completed"]];
+const QUOTE=[[3,"To Be Completed"],[105,"To Be Reviewed"],[353,"Ready to send"],[5,"Emailed to Client"],[683,"Emailed out of Claude"],[147,"Followed Up"],[617,"Need Action!"],[386,"$ waiting on approval"],[104,"Scheduled"],[881,"Roof Tile Works"],[103,"Accepted Online"],[146,"Declined"],[106,"Archived"]];
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"\x26amp;","<":"\x26lt;",">":"\x26gt;",'"':"\x26quot;","'":"\x26#39;"}[c]));
+const clean=s=>String(s||"").replace(/^(Job|Quote)\s*[:.]?\s*/i,"").trim();
+const st=document.createElement("style");
+st.textContent=".tbs-sel{font:inherit;font-size:.88rem;max-width:100%;padding:5px 8px;border-radius:8px;border:1px solid #9fb0bf;background:#f6f9fb;color:#14202b}.tbs-sel:disabled{opacity:.6}.tbs-ro{display:inline-block;font-size:.85rem;font-weight:600}.tbs-fu{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;flex-wrap:wrap}.tbs-fu input{font:inherit;font-size:.88rem;padding:4px 7px;border-radius:8px;border:1px solid #9fb0bf;background:#f6f9fb;color:#14202b}.tbs-fu.due{color:#b4471f;font-weight:700}.tbs-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}#tbs-toast{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9800;max-width:min(92vw,520px);padding:11px 16px;border-radius:10px;background:#1b232b;color:#fff;font:600 14px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.3)}#tbs-toast.bad{background:#b4471f}#tbs-toast[hidden]{display:none}@media (prefers-color-scheme:dark){.tbs-sel,.tbs-fu input{background:#1d2935;color:#e7edf2;border-color:#3a4a58}}@media print{.tbs-sel,.tbs-fu input,#tbs-toast{display:none}}";
+document.head.appendChild(st);
+let tt=null;
+function toast(t,bad){let el=document.getElementById("tbs-toast");if(!el){el=document.createElement("div");el.id="tbs-toast";el.setAttribute("role","status");document.body.appendChild(el)}
+  el.textContent=t;el.className=bad?"bad":"";el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{el.hidden=true},bad?7000:4500)}
+async function post(f){const r=await fetch(H,{method:"POST",body:new URLSearchParams(Object.assign({t:(S&&S.t)||""},f))});const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
+  if(!j||!j.ok){const e=new Error(t.trim()==="Accepted"?"denied":"bad");throw e}return j}
+let FU={};const CF={1:4,2:37};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const nice=s=>{const m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return"";return new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})};
+/* follow-up dates live in Simpro (quote custom fields Followed Up 1 and Followed Up 2), so dates typed in Simpro show here too */
+async function loadFU(){if(!can)return;try{const j=await post({op:"followups"});if(!/^2/.test(String(j.code))||!Array.isArray(j.data))return;const m={};
+  j.data.forEach(q=>{const o={};(q.CustomFields||[]).forEach(c=>{const id=c&&c.CustomField&&c.CustomField.ID,v=c&&c.Value;if(v&&(id===4||id===37))o[id===4?1:2]=String(v).slice(0,10)});if(o[1]||o[2])m[String(q.ID)]=o});
+  FU=m;window.dispatchEvent(new Event("tbs-ready"))}catch(e){}}
+function sel(kind,id,curId,curName){const L=kind==="quote"?QUOTE:JOB;curId=Number(curId)||0;const nm=clean(curName);
+  if(!can||!id)return `<span class="tbs-ro">${esc(nm||"No status")}</span>`;
+  const has=L.some(x=>x[0]===curId);
+  return `<select class="tbs-sel" data-tbs="${kind}:${esc(id)}" data-cur="${curId}" aria-label="Change the ${kind} status in Simpro">${has?"":`<option value="" selected>${esc(nm||"No status")}</option>`}${L.map(([i,n])=>`<option value="${i}"${i===curId?" selected":""}>${esc(n)}</option>`).join("")}</select>`}
+function fuGet(id,n){const x=FU[String(id)];return x&&x[n]||""}
+/* the date that matters now: Follow up 2 once it's set, otherwise Follow up 1 */
+function fuDate(id){return fuGet(id,2)||fuGet(id,1)}
+function fuDue(id){const d=fuDate(id);return !!d&&d<=today()}
+function fu(id,name){
+  if(!can){const t=[1,2].filter(n=>fuGet(id,n)).map(n=>`Follow up ${n}: ${esc(nice(fuGet(id,n)))}`).join(" · ");return t?`<span class="tbs-fu">${t}</span>`:""}
+  return [1,2].map(n=>{const d=fuGet(id,n),due=d&&d<=today()&&fuDate(id)===d;return `<label class="tbs-fu${due?" due":""}">Follow up ${n} <input type="date" data-tbf="${esc(id)}" data-n="${n}" data-name="${esc(name||"")}" value="${esc(d)}" aria-label="Follow up ${n} date for quote ${esc(id)}"></label>`}).join("")}
+function ctl(kind,id,curId,curName,name){return `<div class="tbs-ctl">${sel(kind,id,curId,curName)}${kind==="quote"?fu(id,name):""}</div>`}
+document.addEventListener("change",async e=>{
+  const s=e.target.closest&&e.target.closest("[data-tbs]");
+  if(s){e.stopPropagation();const [kind,id]=s.dataset.tbs.split(":"),v=s.value,cur=s.dataset.cur;if(!v){return}
+    const nm=((kind==="quote"?QUOTE:JOB).find(x=>String(x[0])===v)||[])[1]||"";
+    if(!confirm(`Change ${kind} ${id} to "${nm}" in Simpro?`)){s.value=cur&&s.querySelector(`option[value="${cur}"]`)?cur:"";return}
+    s.disabled=true;
+    try{const r=await post({op:kind==="quote"?"quotestatus":"jobstatus",job:id,status:v});
+      if(/^2/.test(String(r.code))){s.dataset.cur=v;toast(`${kind==="quote"?"Quote":"Job"} ${id} is now “${nm}” in Simpro.`);
+        if(kind==="job")post({op:"sync"}).catch(()=>{});
+        try{window.dispatchEvent(new CustomEvent("tbs-changed",{detail:{kind,id,status:Number(v),name:nm}}))}catch(x){}}
+      else{s.value=cur&&s.querySelector(`option[value="${cur}"]`)?cur:"";toast(`Simpro didn't accept that (code ${r.code}).${kind==="quote"?" If the quote is open in Simpro, close it and try again.":""}`,true)}}
+    catch(err){s.value=cur&&s.querySelector(`option[value="${cur}"]`)?cur:"";toast(err.message==="denied"?"That change wasn't accepted. Status changes need an Office, Operations or Owner login – log in again on the Unleash Team app.":"Couldn't reach Simpro. Check your signal and try again.",true)}
+    finally{s.disabled=false}return}
+  const f=e.target.closest&&e.target.closest("[data-tbf]");
+  if(f){e.stopPropagation();const id=String(f.dataset.tbf),n=+f.dataset.n||1,date=f.value,name=f.dataset.name||"";
+    if(f.dataset.busy===date||fuGet(id,n)===date)return;f.dataset.busy=date;f.disabled=true;
+    try{const r=await post({op:"followfield",job:id,field:String(CF[n]),date});
+      if(!/^2/.test(String(r.code))){f.value=fuGet(id,n);toast(`Simpro didn't take that date (code ${r.code}). If the quote is open in Simpro, close it and try again.`,true);return}
+      const o=FU[id]=FU[id]||{};if(date)o[n]=date;else delete o[n];
+      if(!date){toast(`Follow up ${n} taken off quote ${id} in Simpro.`)}
+      else{let made=false;try{const t=await post({op:"followtask",job:id,body:JSON.stringify({Subject:`Follow up quote ${id}${n===2?" (2nd)":""}${name?" – "+name:""}`,AssignedTo:106,Assignees:[106,10],Description:`Follow up ${n} for quote ${id}${name?" ("+name+")":""}. Date set by ${(S&&S.name)||"the office"} on the Unleash Team app.`,StartDate:date,DueDate:date,Priority:"Normal",EmailNotifications:true})});made=/^2/.test(String(t.code))}catch(x){}
+        toast(made?`Follow up ${n} for quote ${id}: ${nice(date)}. Saved in Simpro, with a task for Elissa and Shane.`:`Follow up ${n} saved in Simpro for ${nice(date)}, but the task didn't go in. Add it in Simpro by hand.`,!made)}
+      window.dispatchEvent(new Event("tbs-ready"))}
+    catch(err){f.value=fuGet(id,n);toast(err.message==="denied"?"Your login can't set follow-up dates.":"Couldn't reach Simpro. Check your signal and try again.",true)}
+    finally{f.disabled=false;delete f.dataset.busy}}
+},true);
+window.TBS={can,sel,fu,ctl,fuDate,fuDue,fuGet,toast,clean,reload:loadFU,quoteStatuses:QUOTE,jobStatuses:JOB};
+loadFU();
+if(window.__tbRefresh)window.__tbRefresh.add(loadFU);
+})();
+</script>
+<div class="wrap">
+  <header>
+    <h1>Quotes</h1>
+    <p class="sub" id="upd">Every open quote in Simpro. Change the status or set a follow-up date right here.</p>
+  </header>
+  <div class="off" id="off"></div>
+  <div class="stats">
+    <button class="stat" type="button" data-f="all"><b id="nAll">–</b><span>Open quotes</span></button>
+    <button class="stat" type="button" data-f="due"><b id="nDue">–</b><span>Follow-ups due</span></button>
+    <button class="stat" type="button" data-f="none"><b id="nNone">–</b><span>Sent, no follow-up date</span></button>
+  </div>
+  <section class="card">
+    <div class="row">
+      <input type="search" id="q" placeholder="Search quote no., street or customer" aria-label="Search quotes">
+      <select id="st" aria-label="Show status"><option value="">Every status</option></select>
+    </div>
+    <p class="sub" id="listMsg"></p>
+    <div class="list" id="list"></div>
+  </section>
+  <p class="sub">Follow up 1 and Follow up 2 are the Followed Up 1 and Followed Up 2 dates on the quote in Simpro, so a date typed in either place shows in both. Setting a date also makes a Simpro task for Elissa and Shane, due that day. Quotes that are archived, declined or turned into a job aren't shown.</p>
+</div>
+<script>
+(function(){
+const H="app:ck",AUTH="app:auth",CK="unleash-quotes-v1";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"\x26amp;","<":"\x26lt;",">":"\x26gt;",'"':"\x26quot;","'":"\x26#39;"}[c]));
+let S=null;try{S=JSON.parse(localStorage.getItem("unleash-toolbox-session")||"null")}catch(e){}
+function gate(m){if($("gw-gate"))return;const d=document.createElement("div");d.id="gw-gate";d.innerHTML='<div><b style="font-size:1.2rem">Unleash Team login</b><p style="margin:0"></p><a href="./">Go to the Unleash Team app</a></div>';d.querySelector("p").textContent=m;document.body.appendChild(d)}
+if(!S||!S.t){gate("Log in on the Unleash Team app first, then open this page from there.");return}
+if((S.level||0)<2){gate("This page needs an Office, Operations or Owner login.");return}
+const SENT=/emailed|followed up|waiting on approval|need action/i;
+let Q=[],updated="",filt="all",busy=false;
+const pd=s=>{const m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const T=new Date();T.setHours(0,0,0,0);
+const ago=s=>{const d=pd(s);return d?Math.round((T-d)/864e5):null};
+const agoTxt=n=>n==null?"":n<=0?"today":n===1?"yesterday":n+" days ago";
+const money=n=>"$"+Math.round(Number(n)||0).toLocaleString("en-AU");
+const cust=c=>!c?"":(c.Type==="Company"?c.CompanyName:[c.GivenName,c.FamilyName].filter(Boolean).join(" ")||c.CompanyName||"").replace(/^_,\s*/,"");
+const stN=q=>TBS.clean(q.Status&&q.Status.Name)||"No status";
+function needsDate(q){return SENT.test(stN(q))&&!TBS.fuDate(q.ID)&&(ago(q.DateIssued)||0)>=3}
+function list(){const t=$("q").value.trim().toLowerCase(),sv=$("st").value;
+  return Q.filter(q=>{if(filt==="due"&&!TBS.fuDue(q.ID))return false;if(filt==="none"&&!needsDate(q))return false;
+    if(sv&&stN(q)!==sv)return false;
+    if(t){const hay=`${q.ID} ${q.Name} ${cust(q.Customer)} ${stN(q)}`.toLowerCase();if(!t.split(/\s+/).every(w=>hay.includes(w)))return false}return true})
+   .sort((a,b)=>{const da=TBS.fuDate(a.ID),db=TBS.fuDate(b.ID);if(da&&db&&da!==db)return da<db?-1:1;if(!!da!==!!db)return da?-1:1;return b.ID-a.ID})}
+function render(){
+  $("nAll").textContent=Q.length;$("nDue").textContent=Q.filter(q=>TBS.fuDue(q.ID)).length;$("nNone").textContent=Q.filter(needsDate).length;
+  document.querySelectorAll("[data-f]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.f===filt)));
+  const cur=$("st").value,names=[...new Set(Q.map(stN))].sort();
+  $("st").innerHTML='<option value="">Every status</option>'+names.map(n=>`<option${n===cur?" selected":""}>${esc(n)}</option>`).join("");
+  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#list [data-tbs],#list [data-tbf]"))return;
+  const L=list();
+  $("listMsg").textContent=Q.length?`Showing ${L.length} of ${Q.length} open quotes.`:"";
+  $("list").innerHTML=L.length?L.map(q=>{const a=ago(q.DateIssued),m=ago(String(q.DateModified||"").slice(0,10));
+    return `<article class="item${TBS.fuDue(q.ID)?" due":""}"><span class="no">Quote ${q.ID}${cust(q.Customer)?" · "+esc(cust(q.Customer)):""}</span><b>${esc(q.Name)}</b>
+      <span class="meta">${q.Total?esc(money(q.Total.IncTax))+" inc GST · ":""}started ${esc(agoTxt(a))}${m!=null&&m!==a?" · last change "+esc(agoTxt(m)):""}</span>
+      ${TBS.ctl("quote",q.ID,q.Status&&q.Status.ID,q.Status&&q.Status.Name,q.Name)}</article>`}).join(""):`<p class="empty">${Q.length?"No quotes match.":(busy?"Loading…":"No open quotes.")}</p>`}
+async function load(){if(busy)return;busy=true;
+  try{const r=await fetch(H,{method:"POST",body:new URLSearchParams({t:S.t,op:"quotes"})});const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
+    if(!j||!j.ok){if(t.trim()==="Accepted"){gate("Your login can't open this page, or it has expired. Log in again on the Unleash Team app.");return}throw new Error("bad")}
+    if(!/^2/.test(String(j.code))||!Array.isArray(j.data))throw new Error("bad");
+    Q=j.data;updated=j.updated||new Date().toISOString();try{localStorage.setItem(CK,JSON.stringify({Q,updated}))}catch(e){}$("off").textContent="";
+  }catch(e){$("off").textContent=navigator.onLine?"Couldn't reach Simpro just now. Tap Refresh to try again.":"No signal. Showing what was loaded last time."}
+  finally{busy=false;$("upd").textContent=`${Q.length} open quotes from Simpro${updated?", loaded "+new Date(updated).toLocaleString("en-AU",{weekday:"short",hour:"numeric",minute:"2-digit"}):""}.`;render()}}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-f]");if(b){filt=filt===b.dataset.f&&filt!=="all"?"all":b.dataset.f;render()}});
+$("q").addEventListener("input",render);$("st").addEventListener("change",render);
+window.addEventListener("tbs-ready",render);
+window.addEventListener("tbs-changed",e=>{const d=e.detail||{};if(d.kind!=="quote")return;const q=Q.find(x=>String(x.ID)===String(d.id));if(q){q.Status={ID:d.status,Name:"Quote : "+d.name};render()}});
+try{const c=JSON.parse(localStorage.getItem(CK)||"null");if(c&&Array.isArray(c.Q)){Q=c.Q;updated=c.updated}}catch(e){}
+render();window.__tbRefresh.add(load);load();
+fetch(AUTH,{method:"POST",body:new URLSearchParams({op:"whoami",t:S.t})}).then(r=>r.text()).then(t=>{if(t.trim()==="Accepted"){try{localStorage.removeItem("unleash-toolbox-session")}catch(e){}gate("You've been signed out. Log in again on the Unleash Team app.")}}).catch(()=>{});
+})();
+</script>
+</body></html>

@@ -1,0 +1,518 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob: data:; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'"><meta name="ot-build" content="2026-12-05-original-tiles"><script>/* Unleash App bridge for an original Toolbox page (build 2026-12-05-original-tiles).
+   This page runs inside the Unleash App. It has NO outside connection: its content rules block every outside request.
+   Its old Make addresses were taken out. Each call it makes goes, by message, to the app page that opened it; the app adds the login,
+   decides what is allowed (same rules as the rest of the app) and asks the n8n route. Anything not connected yet answers with a plain note. */
+(function(){
+  "use strict";
+  var P = window.parent, IN = !!P && P !== window, S = null;
+  window.__OT_ERRS = []; window.addEventListener("error", function(e){ if (window.__OT_ERRS.length < 20) window.__OT_ERRS.push(String(e && e.message || "error")); });
+  try { S = IN && typeof P.otSess === "function" ? P.otSess(window) : null; } catch (e) { S = null; }
+  window.__OT_IN = IN; window.__OT_SESS = S;
+  /* the page's own login check reads its old session key: answer it from the app login (name and level only, no token) */
+  var SK = "unleash-toolbox-session";
+  try {
+    var gi = Storage.prototype.getItem, si = Storage.prototype.setItem, ri = Storage.prototype.removeItem;
+    Storage.prototype.getItem = function(k){ if (k === SK) return S ? JSON.stringify({t:"app", name:S.name, level:S.level, role:S.role || ""}) : null; return gi.call(this, k); };
+    Storage.prototype.setItem = function(k, v){ if (k === SK) return; return si.call(this, k, v); };
+    Storage.prototype.removeItem = function(k){ if (k === SK) return; return ri.call(this, k); };
+  } catch (e) {}
+  var seq = 0, wait = {};
+  window.addEventListener("message", function(e){
+    if (!IN || e.source !== P || e.origin !== location.origin) return;
+    var m = e.data; if (!m || m.ot !== 1 || !m.id || !wait[m.id]) return;
+    var w = wait[m.id]; delete wait[m.id]; w(m);
+  });
+  function ask(hook, fields){
+    return new Promise(function(res){
+      if (!IN) return res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})});
+      var id = "r" + (++seq) + Date.now().toString(36);
+      wait[id] = res;
+      try { P.postMessage({ot:1, id:id, hook:hook, fields:fields}, location.origin); } catch (x) { delete wait[id]; res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})}); }
+    });
+  }
+  function fieldsOf(body){
+    var f = {};
+    try {
+      if (body == null) return f;
+      if (typeof body === "object" && typeof body.forEach === "function" && typeof body.append === "function" && typeof body.getAll === "function" && !(typeof Blob !== "undefined" && body instanceof Blob)) body.forEach(function(v, k){ if (typeof v === "string") f[k] = v; });
+      else if (typeof body === "string") { var s = body.trim(); if (s.charAt(0) === "{") { var o = JSON.parse(s); Object.keys(o).forEach(function(k){ f[k] = typeof o[k] === "string" ? o[k] : JSON.stringify(o[k]); }); } else new URLSearchParams(s).forEach(function(v, k){ f[k] = String(v); }); }
+    } catch (e) {}
+    delete f.t;
+    return f;
+  }
+  var realFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function(input, opt){
+    var u = String(input && input.url || input || "");
+    var m = /^app:([a-z]+)$/.exec(u);
+    if (!m) return Promise.reject(new TypeError("Blocked: this page can't reach outside addresses."));
+    return ask(m[1], fieldsOf(opt && opt.body)).then(function(r){
+      return new Response(typeof r.text === "string" ? r.text : "", {status: r.status || 200, headers: {"Content-Type": "text/plain; charset=utf-8"}});
+    });
+  };
+  if (navigator.sendBeacon) navigator.sendBeacon = function(){ return false; };
+  /* Claude-only helpers: not connected in the app. Pages that need them say so instead of failing quietly. */
+  window.__OT_NC = function(what){ try { P.postMessage({ot:1, nc:1, what:String(what || "").slice(0, 160)}, location.origin); } catch (e) {} };
+  if (!window.claude) window.claude = {
+    use: function(n){ if (n === "user" && S) return Promise.resolve({name:S.name, canEdit:function(){ return Promise.resolve(false); }, isOwner:function(){ return Promise.resolve((S.level || 0) >= 3); }}); return Promise.resolve(null); },
+    complete: function(){ window.__OT_NC("Claude"); return Promise.reject(new Error("Not connected yet in the app.")); }
+  };
+  /* links to other sites open in a new tab (inside the app frame they would be blocked) */
+  document.addEventListener("click", function(e){
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null; if (!a) return;
+    var h = a.getAttribute("href") || "";
+    if (/^https?:\/\//i.test(h) && h.indexOf(location.origin + "/") !== 0){ e.preventDefault(); try { window.open(h, "_blank", "noopener"); } catch (x) {} }
+  }, true);
+})();
+</script><style>#tb-top,#gw-back,#gw-gate a,#tbRefreshBtn{display:none!important}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2f5d6e">
+<title>Roof Tiling – Unleash Team</title>
+<style>
+/* Roof tiling dashboard: every open roof tiling job and quote, and a calendar of the tiling work booked in Simpro.
+   Loads when opened or when Refresh is tapped. The last load is kept on the phone so it still opens with no signal. */
+:root{--bg:#eef2f5;--surface:#fff;--fg:#14202b;--muted:#5b6876;--line:#d3dbe2;--field:#f6f9fb;--brand:#b4532a;--brand-ink:#fff;--brand-soft:#fbeee6;--ok:#2f7a4f;--warn:#b4471f;--warn-soft:#fbeae3;--q:#6b4fa0;--q-soft:#efe9f8;
+ --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;--body:system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#0f161d;--surface:#17212b;--fg:#e7edf2;--muted:#93a1ae;--line:#2a3743;--field:#1d2935;--brand:#e07a4c;--brand-ink:#1a0c05;--brand-soft:#3a2117;--ok:#5cc08a;--warn:#f08a62;--warn-soft:#3a2117;--q:#b49ae6;--q-soft:#2a2240;color-scheme:dark}}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45}
+.wrap{max-width:1200px;margin:0 auto;padding:16px 14px 90px;display:grid;gap:16px}
+h1{font-family:var(--display);font-weight:700;font-size:2rem;line-height:1;margin:0}
+.sub{margin:4px 0 0;color:var(--muted);font-size:.92rem}
+.off{background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:8px 12px;font-weight:600;font-size:.92rem}
+.off:empty{display:none}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.stat b{display:block;font-family:var(--display);font-size:1.9rem;line-height:1}
+.stat span{font-size:.82rem;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:12px;min-width:0}
+.card h2{font-family:var(--display);font-weight:700;font-size:1.2rem;letter-spacing:.06em;text-transform:uppercase;margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row.sp{justify-content:space-between}
+button,select,input{font:inherit;color:var(--fg)}
+button{font-weight:600;border-radius:9px;padding:8px 13px;cursor:pointer;border:1px solid var(--line);background:var(--surface)}
+button[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft)}
+button.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}
+button:disabled{opacity:.55}
+select,input[type=search]{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+input[type=search]{flex:1 1 200px}
+.calhead{font-weight:700;min-width:150px;text-align:center}
+/* agenda */
+.day{border-top:1px solid var(--line);padding:8px 0;display:grid;gap:6px}
+.day:first-child{border-top:0}
+.day h3{margin:0;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.day.today h3{color:var(--brand)}
+.day .none{color:var(--muted);font-size:.88rem}
+.ev{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;text-align:left;padding:8px 10px;border-radius:9px;border:1px solid var(--line);border-left:5px solid var(--brand);background:var(--field);font-weight:400;width:100%}
+.ev.quote{border-left-color:var(--q)}
+.ev .t{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ev .n{font-weight:600;overflow-wrap:anywhere}
+.ev .s{grid-column:2;font-size:.82rem;color:var(--muted)}
+/* month */
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.mgrid .dow{font-size:.72rem;font-weight:700;color:var(--muted);text-align:center;padding:2px 0}
+.mc{min-height:74px;background:var(--field);border:1px solid var(--line);border-radius:7px;padding:3px;display:grid;align-content:start;gap:2px;min-width:0}
+.mc.other{opacity:.45}
+.mc.today{border-color:var(--brand);box-shadow:inset 0 0 0 1px var(--brand)}
+.mc .d{font-size:.75rem;font-weight:700}
+.mc .chip{font-size:.68rem;line-height:1.2;padding:1px 4px;border-radius:4px;background:var(--brand);color:var(--brand-ink);border:0;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;cursor:pointer;width:100%}
+.mc .chip.quote{background:var(--q);color:#fff}
+.mc .more{font-size:.68rem;color:var(--muted)}
+/* lists */
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.item{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:11px 12px;display:grid;gap:4px;text-align:left;font-weight:400;min-width:0;width:100%}
+.item .no{font-size:.78rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.item b{overflow-wrap:anywhere}
+.pill{display:inline-block;font-size:.76rem;font-weight:600;border-radius:99px;padding:1px 9px;border:1px solid var(--line);background:var(--surface);justify-self:start}
+.next{font-size:.85rem;color:var(--ok);font-weight:600}
+.next.no{color:var(--muted);font-weight:400}
+.item .nt{font-size:.84rem;color:var(--fg);background:var(--surface);border-left:3px solid var(--q);padding:3px 7px;border-radius:0 5px 5px 0;white-space:pre-line;overflow-wrap:anywhere}
+.notebox{display:grid;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.notebox .txt{white-space:pre-line;overflow-wrap:anywhere;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:9px 11px;font-size:.95rem}
+.notebox .by{font-size:.8rem;color:var(--muted)}
+.notebox textarea{font:inherit;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:96px;width:100%;resize:vertical}
+.notebox .msg{font-size:.85rem;color:var(--muted)}.notebox .msg.bad{color:var(--warn);font-weight:600}
+#sheet .acts{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.acts li{display:flex;gap:9px;align-items:flex-start;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.acts li input{width:20px;height:20px;margin:1px 0 0;flex:none}
+.acts li .t{flex:1;min-width:0;overflow-wrap:anywhere}.acts li small{display:block;color:var(--muted);font-size:.78rem}
+.acts li.done .t{text-decoration:line-through;color:var(--muted)}
+.acts .ty{display:inline-block;font-size:.74rem;font-weight:700;border-radius:99px;padding:0 8px;margin-right:6px;background:var(--surface);border:1px solid var(--line)}
+.acts .due{font-size:.78rem;font-weight:600;color:var(--ok);margin-right:6px}.acts .due.late{color:var(--warn)}
+.acts .adel{font-size:.78rem;padding:3px 8px;flex:none}
+.atypes{display:flex;flex-wrap:wrap;gap:6px}.atypes button{font-size:.8rem;padding:4px 10px}.atypes button[aria-pressed=true]{background:var(--brand);color:#fff;border-color:var(--brand)}
+.notebox input[type=text],.notebox input[type=date]{font:inherit;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+.notebox .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.item .na{font-size:.82rem;font-weight:600;color:var(--warn)}
+details summary{cursor:pointer;font-weight:600;color:var(--muted)}
+details[open] summary{margin-bottom:10px}
+.empty{color:var(--muted);margin:0}
+.legend{display:flex;gap:14px;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--brand);margin-right:5px;vertical-align:-1px}
+.legend i.q{background:var(--q)}
+/* detail sheet */
+#sheet{position:fixed;inset:0;z-index:9500;background:rgba(10,15,20,.55);display:flex;align-items:flex-end;justify-content:center}
+#sheet[hidden]{display:none}
+#sheet .in{background:var(--surface);color:var(--fg);width:min(560px,100%);max-height:85vh;overflow:auto;border-radius:14px 14px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom));display:grid;gap:10px}
+#sheet h3{margin:0 30px 0 0;font-size:1.15rem}
+#sheet .x{position:absolute;right:14px;top:10px;border:0;background:none;font-size:1.6rem;color:var(--muted)}
+#sheet .in{position:relative}
+#sheet dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:.92rem}
+#sheet dt{color:var(--muted)}#sheet dd{margin:0;overflow-wrap:anywhere}
+#sheet a.btn{display:inline-block;text-decoration:none;padding:9px 14px;border-radius:9px;background:var(--brand);color:var(--brand-ink);font-weight:700}
+#sheet a.btn.alt{background:var(--field);color:var(--fg);border:1px solid var(--line)}
+#sheet ul{margin:0;padding-left:18px;font-size:.9rem}
+#gw-gate{position:fixed;inset:0;z-index:9999;background:rgba(15,20,24,.72);display:grid;place-items:center;padding:16px}
+#gw-gate div{background:#fff;color:#1b232b;border-radius:10px;padding:22px;max-width:380px;width:100%;display:grid;gap:12px}
+#gw-gate a{padding:12px;border-radius:6px;background:#1f5c8a;color:#fff;text-align:center;text-decoration:none;font-weight:600}
+@media (max-width:640px){.mc{min-height:54px}.mc .chip{font-size:.6rem;padding:1px 2px}.mc .ct{display:none}h1{font-size:1.7rem}}
+@media print{#sheet,.noprint{display:none!important}}
+</style>
+</head><body>
+<style>
+#tb-top{position:sticky;top:0;z-index:9000;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1b232b;color:#fff;
+  padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));
+  font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#tb-top a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px 0 14px;border-radius:12px;background:#2f8fc6;color:#fff;text-decoration:none;font-size:17px;font-weight:700;letter-spacing:.01em}
+#tb-top a:active{transform:scale(.97)}
+#tb-top a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#tb-top svg{width:22px;height:22px;flex:none}
+#tb-top span{font:700 14px/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media print{#tb-top{display:none!important}}
+</style>
+<nav id="tb-top" aria-label="Unleash Team"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Home</a><span>Unleash Team</span></nav>
+<div class="wrap">
+  <header>
+    <h1>Roof Tiling</h1>
+    <p class="sub" id="upd">Every open roof tiling job and quote, and the tiling work booked in Simpro.</p>
+  </header>
+  <div class="off" id="off"></div>
+  <div class="stats">
+    <button class="stat" type="button" data-go="jobsCard"><b id="nJobs">–</b><span>Active jobs</span></button>
+    <button class="stat" type="button" data-go="quotesCard"><b id="nQuotes">–</b><span>Open quotes</span></button>
+    <button class="stat" type="button" data-go="calCard"><b id="nWeek">–</b><span>Booked next 7 days</span></button>
+  </div>
+
+  <section class="card" id="calCard">
+    <div class="row sp">
+      <h2>Calendar</h2>
+      <label class="row" style="gap:6px;font-size:.9rem">Show <select id="who"><option value="">Everyone</option></select></label>
+    </div>
+    <div class="row sp noprint">
+      <div class="row">
+        <button type="button" data-view="agenda" aria-pressed="true">List</button>
+        <button type="button" data-view="month" aria-pressed="false">Month</button>
+      </div>
+      <div class="row">
+        <button type="button" id="prev" aria-label="Earlier">‹</button>
+        <span class="calhead" id="calTitle"></span>
+        <button type="button" id="next" aria-label="Later">›</button>
+        <button type="button" id="today">Today</button>
+      </div>
+    </div>
+    <div class="legend"><span><i></i>Job</span><span><i class="q"></i>Quote / measure</span></div>
+    <div id="cal"></div>
+  </section>
+
+  <section class="card" id="jobsCard">
+    <div class="row sp"><h2>Roof tiling jobs</h2><input type="search" id="q" placeholder="Search jobs and quotes" aria-label="Search jobs and quotes"></div>
+    <div class="list" id="jobs"></div>
+    <details id="doneWrap" hidden><summary id="doneSum"></summary><div class="list" id="done"></div></details>
+  </section>
+
+  <section class="card" id="quotesCard">
+    <h2>Roof tiling quotes</h2>
+    <div class="list" id="quotes"></div>
+  </section>
+  <p class="sub">Jobs and quotes show here when they have the <b>Roof Tiling Works</b> cost centre or the <b>Quote: Roof Tile Works</b> status in Simpro. Tile to tin work, and quotes that are archived, declined or already turned into a job, are left out.</p>
+</div>
+<div id="sheet" hidden><div class="in" role="dialog" aria-modal="true"><button type="button" class="x" aria-label="Close">×</button><div id="sheetBody"></div></div></div>
+
+<script>
+(function(){
+  /* Data refresh: loads when the page opens, then only at 7am, 12pm and 4pm (if the page is still open) or when the Refresh button is tapped. Saves cut Make usage. */
+  if (!window.__tbRefresh) { (function(){
+    const fns = new Set(), SLOTS = [7, 12, 16]; let last = Date.now();
+    function run(){ last = Date.now(); fns.forEach(f => { try { f() } catch (e) {} }) }
+    setInterval(() => { if (document.hidden || !fns.size) return; const now = new Date(), prev = new Date(last);
+      for (const h of SLOTS) { const s = new Date(now); s.setHours(h, 0, 0, 0); if (s > prev && s <= now) { run(); break } } }, 60000);
+    function addBtn(){ if (document.getElementById("tbRefreshBtn")) return;
+      const st = document.createElement("style"); st.textContent = "#tbRefreshBtn{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;padding:9px 14px;border-radius:999px;border:0;background:#1d3b5a;color:#fff;font:600 14px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;opacity:.92}#tbRefreshBtn:disabled{opacity:.6}@media print{#tbRefreshBtn{display:none}}"; document.head.appendChild(st);
+      const b = document.createElement("button"); b.id = "tbRefreshBtn"; b.type = "button"; b.textContent = "\u21bb Refresh"; b.title = "Load the latest data";
+      b.addEventListener("click", () => { b.disabled = true; b.textContent = "Refreshing\u2026"; run(); setTimeout(() => { b.disabled = false; b.textContent = "\u21bb Refresh" }, 2500) });
+      document.body.appendChild(b) }
+    window.__tbRefresh = { add(f){ fns.add(f); if (document.body) addBtn(); else document.addEventListener("DOMContentLoaded", addBtn) }, remove(f){ fns.delete(f) }, run };
+  })() }
+const HOOK="app:tiling";
+/* Job notes are the same notes as the Jobs Board (shared list tb:board-notes). Office, Operations and Owner logins can add or change them; a saved note is also added to the job in Simpro. */
+const GW="app:gw",CK_HOOK="app:ck",NOTES_KEY="unleash-roof-tiling-notes";
+const AUTH="app:auth";
+const SESSION_KEY="unleash-toolbox-session",CACHE_KEY="unleash-roof-tiling-v2",WHO_KEY="unleash-roof-tiling-who",VIEW_KEY="unleash-roof-tiling-view";
+const TILE_CC=111;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"\x26amp;","<":"\x26lt;",">":"\x26gt;",'"':"\x26quot;","'":"\x26#39;"}[c]));
+let S=null;try{S=JSON.parse(localStorage.getItem(SESSION_KEY)||"null")}catch(e){}
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+function gate(msg){if($("gw-gate"))return;const d=document.createElement("div");d.id="gw-gate";d.innerHTML='<div><b style="font-size:1.2rem">Unleash Team login</b><p style="margin:0"></p><a href="./">Go to the Unleash Team app</a></div>';d.querySelector("p").textContent=msg;document.body.appendChild(d)}
+
+/* ---------- dates ---------- */
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const parse=s=>{const [y,m,d]=String(s).slice(0,10).split("-").map(Number);return new Date(y,m-1,d)};
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const TODAY=ymd(new Date());
+const dayLabel=s=>{const d=parse(s),t=parse(TODAY),diff=Math.round((d-t)/864e5);const base=d.toLocaleDateString("en-AU",{weekday:"long",day:"numeric",month:"short"});return diff===0?"Today · "+base:diff===1?"Tomorrow · "+base:base};
+const shortDate=s=>parse(s).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"});
+const when=iso=>{try{const d=new Date(iso);if(isNaN(d))return"";return d.toLocaleDateString("en-AU",{day:"numeric",month:"short"})+" "+d.toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit"})}catch(e){return""}};
+
+/* ---------- data ---------- */
+let D=null,jobs=[],quotes=[],events=[],view=store.get(VIEW_KEY)==="month"?"month":"agenda",anchor=TODAY,who=store.get(WHO_KEY);
+const arr=x=>Array.isArray(x)?x:[];
+const custName=c=>!c?"":(c.CompanyName&&c.Type==="Company"?c.CompanyName:[c.GivenName,c.FamilyName].filter(Boolean).join(" ")||c.CompanyName||"");
+const isDone=st=>/fully invoiced|fully-paid|job\s*:\s*completed|complete to be fully invoiced/i.test(st||"");
+const isTileToTin=n=>/tile\s*-?\s*to\s*-?\s*tin/i.test(n||"");
+const isDeadQuote=st=>/archived|declined|converted/i.test(st||"")||/^\s*job\b/i.test(st||"");
+const stName=s=>typeof s==="string"?s:(s&&s.Name)||"";
+const clean=s=>String(s||"").replace(/^(Job|Quote)\s*[:.]\s*/i,"").trim();
+
+function build(d){
+  const open={};arr(d.openJobs).forEach(j=>{if(j&&j.ID)open[j.ID]=j});
+  const jm={};
+  arr(d.jobsCc).forEach(r=>{const J=r&&r.Job,cc=r&&r.CostCenter;if(!J||!cc||Number(cc.ID)!==TILE_CC)return;if(J.Name==="Stock")return;
+    const o=open[J.ID]||{};jm[J.ID]={kind:"job",ID:J.ID,Name:J.Name||o.Name||"",Status:stName(J.Status),StatusId:J.Status&&J.Status.ID,Stage:J.Stage||o.Stage||"",Site:o.Site&&o.Site.Name||"",Cust:custName(o.Customer),Contact:o.SiteContact||null,Issued:o.DateIssued||""}});
+  arr(d.j650).forEach(J=>{if(!J||!J.ID||jm[J.ID])return;const o=open[J.ID]||{};
+    jm[J.ID]={kind:"job",ID:J.ID,Name:J.Name||o.Name||"",Status:stName(J.Status),StatusId:J.Status&&J.Status.ID,Stage:J.Stage||o.Stage||"",Site:(J.Site&&J.Site.Name)||(o.Site&&o.Site.Name)||"",Cust:custName(J.Customer||o.Customer),Contact:J.SiteContact||o.SiteContact||null,Issued:J.DateIssued||o.DateIssued||""}});
+  const qm={};
+  arr(d.qcc1).concat(arr(d.qcc2),arr(d.qcc3)).forEach(r=>{const Q=r&&r.Quote,cc=r&&r.CostCenter;if(!Q||!cc||Number(cc.ID)!==TILE_CC)return;
+    qm[Q.ID]=qm[Q.ID]||{kind:"quote",ID:Q.ID,Name:Q.Name||"",Status:stName(Q.Status),StatusId:Q.Status&&Q.Status.ID,Stage:Q.Stage||"",Site:"",Cust:"",Issued:""}});
+  arr(d.q650).forEach(Q=>{if(!Q||!Q.ID)return;const o=qm[Q.ID]||{kind:"quote",ID:Q.ID};
+    qm[Q.ID]=Object.assign(o,{Name:Q.Name||o.Name||"",Status:stName(Q.Status)||o.Status||"",StatusId:(Q.Status&&Q.Status.ID)||o.StatusId,Stage:Q.Stage||o.Stage||"",Site:(Q.Site&&Q.Site.Name)||"",Cust:custName(Q.Customer),Issued:Q.DateIssued||""})});
+  quotes=Object.values(qm).filter(q=>!isDeadQuote(q.Status)&&!isTileToTin(q.Name)).sort((a,b)=>b.ID-a.ID);
+  const allJobs=Object.values(jm).filter(j=>!isTileToTin(j.Name)).sort((a,b)=>b.ID-a.ID);
+  /* calendar: Simpro schedules on these jobs and quotes */
+  const jSet=new Set(allJobs.map(j=>String(j.ID))),qSet=new Set(quotes.map(q=>String(q.ID))),seen=new Set();
+  events=[];
+  arr(d.sched1).concat(arr(d.sched2)).forEach(s=>{if(!s||seen.has(s.ID))return;seen.add(s.ID);
+    const ref=String(s.Reference||"").split("-")[0],type=s.Type;
+    if(!(type==="job"&&jSet.has(ref))&&!(type==="quote"&&qSet.has(ref)))return;
+    const b=arr(s.Blocks),it=(type==="job"?jm:qm)[ref];
+    events.push({id:s.ID,date:String(s.Date).slice(0,10),type,ref,name:it?it.Name:"",staff:(s.Staff&&s.Staff.Name)||"",
+      start:b.length?b[0].StartTime:"",end:b.length?b[b.length-1].EndTime:"",hrs:b.reduce((t,x)=>t+(Number(x.Hrs)||0),0)})});
+  events.sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  jobs=allJobs;
+  const staff=[...new Set(events.map(e=>e.staff).filter(Boolean))].sort();
+  const sel=$("who");sel.innerHTML='<option value="">Everyone</option>'+staff.map(n=>`<option>${esc(n)}</option>`).join("");
+  if(who==null&&S&&S.name){const m=staff.find(n=>n.toLowerCase().split(" ")[0]===String(S.name).toLowerCase().split(" ")[0]);who=m||""}
+  if(who&&!staff.includes(who))who="";
+  sel.value=who||"";
+  jobs.forEach(j=>{j.next=nextFor("job",j.ID)});quotes.forEach(q=>{q.next=nextFor("quote",q.ID)});
+}
+function nextFor(type,id){const e=events.find(e=>e.type===type&&e.ref===String(id)&&e.date>=TODAY&&(!who||e.staff===who))||events.find(e=>e.type===type&&e.ref===String(id)&&e.date>=TODAY);return e||null}
+const myEvents=()=>events.filter(e=>!who||e.staff===who);
+
+/* ---------- render ---------- */
+function evBtn(e){const t=e.start?`${e.start}${e.end?"–"+e.end:""}`:"All day";
+  return `<button type="button" class="ev ${e.type}" data-open="${e.type}:${esc(e.ref)}"><span class="t">${esc(t)}</span><span class="n">${e.type==="quote"?"Quote ":"#"}${esc(e.ref)} · ${esc(e.name||"")}</span><span class="s">${esc(e.staff)}${e.hrs?" · "+e.hrs+" h":""}</span></button>`}
+function renderCal(){
+  document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===view)));
+  const evs=myEvents(),byDay={};evs.forEach(e=>(byDay[e.date]=byDay[e.date]||[]).push(e));
+  if(view==="agenda"){
+    const start=parse(anchor),days=[];for(let i=0;i<14;i++)days.push(ymd(addDays(start,i)));
+    $("calTitle").textContent=shortDate(days[0])+" – "+shortDate(days[13]);
+    $("cal").innerHTML=days.map(d=>{const l=byDay[d]||[];if(!l.length&&d!==TODAY)return"";
+      return `<div class="day${d===TODAY?" today":""}"><h3>${esc(dayLabel(d))}</h3>${l.length?l.map(evBtn).join(""):'<span class="none">Nothing booked</span>'}</div>`}).join("")||'<p class="empty">Nothing booked in these two weeks.</p>';
+  }else{
+    const a=parse(anchor),first=new Date(a.getFullYear(),a.getMonth(),1),off=(first.getDay()+6)%7,start=addDays(first,-off);
+    $("calTitle").textContent=first.toLocaleDateString("en-AU",{month:"long",year:"numeric"});
+    let h=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map(d=>`<div class="dow">${d}</div>`).join("");
+    for(let i=0;i<42;i++){const d=addDays(start,i),k=ymd(d),l=byDay[k]||[];if(i===35&&d.getMonth()!==first.getMonth())break;
+      h+=`<div class="mc${d.getMonth()!==first.getMonth()?" other":""}${k===TODAY?" today":""}"><span class="d">${d.getDate()}</span>${l.slice(0,3).map(e=>`<button type="button" class="chip ${e.type}" data-open="${e.type}:${esc(e.ref)}" title="${esc(e.name)}"><span class="ct">${esc(e.start||"")} </span>${esc(shortName(e.name))}</button>`).join("")}${l.length>3?`<span class="more">+${l.length-3} more</span>`:""}</div>`}
+    $("cal").innerHTML=`<div class="mgrid">${h}</div>`;
+  }
+}
+const shortName=n=>String(n||"").split(" - ")[0].replace(/^\d+[A-Za-z]?\/?\d*\s+/,"").split(",")[0];
+function itemCard(x){const n=x.next;const nx=n?`<span class="next">Next: ${esc(shortDate(n.date))}${n.start?" "+esc(n.start):""} · ${esc(n.staff)}</span>`:'<span class="next no">Not booked yet</span>';
+  return `<button type="button" class="item" data-open="${x.kind}:${x.ID}"><span class="no">${x.kind==="quote"?"Quote ":"Job #"}${x.ID}${x.Cust?" · "+esc(x.Cust):""}</span><b>${esc(x.Name)}</b><span class="pill">${esc(clean(x.Status)||x.Stage)}</span>${nx}${x.kind==="quote"&&window.TBS&&TBS.fuDate(x.ID)?`<span class="${TBS.fuDue(x.ID)?"na":"next no"}">Follow up ${esc(shortDate(TBS.fuDate(x.ID)))}</span>`:""}${noteSnip(x)}${actSnip(x)}</button>`}
+let notes={};try{notes=JSON.parse(store.get(NOTES_KEY)||"{}")||{}}catch(e){notes={}}
+const canNote=()=>!!(S&&S.level>=2);
+const jobNote=x=>x&&x.kind==="job"&&notes[String(x.ID)]&&notes[String(x.ID)].text?notes[String(x.ID)]:null;
+function noteSnip(x){const n=jobNote(x);if(!n)return"";const t=String(n.text);return `<span class="nt">📝 ${esc(t.length>110?t.slice(0,110)+"…":t)}</span>`}
+async function gw(fields){const r=await fetch(GW,{method:"POST",body:new URLSearchParams(Object.assign({t:(S&&S.t)||""},fields))});const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}if(!j||!j.ok)throw new Error(t.trim()==="Accepted"?"denied":"bad");return j}
+async function fetchNotes(){const j=await gw({op:"get",store:"224077",key:"tb:board-notes"});let o={};try{o=j.data&&j.data.json?JSON.parse(j.data.json):{}}catch(e){o={}}return o&&typeof o==="object"?o:{}}
+async function loadNotes(){try{notes=await fetchNotes();store.set(NOTES_KEY,JSON.stringify(notes));render();if(!$("sheet").hidden&&openKey&&!document.activeElement.closest(".notebox"))openItem(openKey)}catch(e){}}
+async function saveNote(id,text){const cur=await fetchNotes();const prev=(cur[id]&&cur[id].text)||"";
+  if(text){cur[id]={job:id,text,by:(S&&S.name)||"",at:new Date().toISOString()}}else delete cur[id];
+  await gw({op:"put",key:"tb:board-notes",body:JSON.stringify(cur)});notes=cur;store.set(NOTES_KEY,JSON.stringify(notes));
+  if(text&&text!==prev){const by=(S&&S.name)||"";const note=esc(text).replace(/\n/g,"<br>")+(by?"<br><br><i>Added by "+esc(by)+" on the Unleash Team app Roof Tiling page</i>":"<br><br><i>Added on the Unleash Team app Roof Tiling page</i>");
+    try{const r=await fetch(CK_HOOK,{method:"POST",body:new URLSearchParams({t:S.t,op:"jobnote",job:id,body:JSON.stringify({Subject:"Roof Tiling note"+(prev?" (updated)":"")+(by?" – "+by:""),Note:note})})});const j=JSON.parse(await r.text());return /^2/.test(String(j&&j.code))?"Saved, and added to job "+id+" in Simpro.":"Saved here, but Simpro didn't take it. Add it in Simpro by hand."}
+    catch(e){return "Saved here, but it couldn't be added to Simpro. Add it in Simpro by hand."}}
+  return text?"Saved.":"Note removed."}
+/* Team actions are the same list as the Jobs Board (tb:board-actions). Office, Operations and Owner logins can add, tick and delete; Field logins see them. */
+const ACTS_KEY="unleash-roof-tiling-actions",ATYPES=['Order','Schedule','Measure','Call customer','Rectify','Small tidy up','Close off','Invoice','On hold','Other'],APEOPLE=['Mark','Shane','Elissa','Nick','Des'];
+let acts={},aType='Order',delArm=null;try{acts=JSON.parse(store.get(ACTS_KEY)||"{}")||{}}catch(e){acts={}}
+const jobActs=x=>x&&x.kind==="job"?Object.entries(acts).map(([id,a])=>Object.assign({id},a)).filter(a=>String(a.job)===String(x.ID)&&(!a.done||(Date.now()-Date.parse(a.doneAt||0))<7*864e5)).sort((a,b)=>(a.done-b.done)||String(a.due||"9999").localeCompare(String(b.due||"9999"))):[];
+function actSnip(x){const n=jobActs(x).filter(a=>!a.done);if(!n.length)return"";const late=n.some(a=>a.due&&a.due<TODAY);return `<span class="na">⚑ ${n.length} open action${n.length>1?"s":""}${late?" · overdue":""}</span>`}
+async function fetchActs(){const j=await gw({op:"get",store:"224077",key:"tb:board-actions"});let o={};try{o=j.data&&j.data.json?JSON.parse(j.data.json):{}}catch(e){o={}}return o&&typeof o==="object"?o:{}}
+async function loadActs(){try{acts=await fetchActs();store.set(ACTS_KEY,JSON.stringify(acts));render();if(!$("sheet").hidden&&openKey&&!document.activeElement.closest(".notebox"))openItem(openKey)}catch(e){}}
+async function saveActs(mut){const cur=await fetchActs();mut(cur);await gw({op:"put",key:"tb:board-actions",body:JSON.stringify(cur)});acts=cur;store.set(ACTS_KEY,JSON.stringify(acts))}
+const dueTxt=d=>{const x=parse(d);return x?x.toLocaleDateString("en-AU",{day:"numeric",month:"short"}):""};
+function actBox(x){const l=jobActs(x),ed=canNote(),id=esc(x.ID);
+  const li=l.map(a=>`<li class="${a.done?"done":""}"><input type="checkbox" ${a.done?"checked":""} data-atick="${esc(a.id)}" aria-label="Done: ${esc(a.type)} ${esc(a.text)}"${ed?"":" disabled"}><span class="t"><span class="ty">${esc(a.type||"Other")}</span>${a.due?`<span class="due${!a.done&&a.due<TODAY?" late":""}">Due ${esc(dueTxt(a.due))}</span>`:""}${esc(a.text)}<small>${esc([a.who&&"For "+a.who,a.by&&"by "+a.by,a.at&&when(a.at),a.done&&a.doneAt?"done "+when(a.doneAt)+(a.doneBy?" by "+a.doneBy:""):""].filter(Boolean).join(" · "))}</small></span>${ed?`<button type="button" class="adel" data-adel="${esc(a.id)}">${delArm===a.id?"Tap again to delete":"Delete"}</button>`:""}</li>`).join("");
+  const list=l.length?`<ul class="acts">${li}</ul>`:'<p class="empty">No open actions on this job.</p>';
+  if(!ed)return `<div class="notebox"><b>Actions</b>${list}</div>`;
+  return `<div class="notebox"><b>Actions</b>${list}<div class="atypes" role="group" aria-label="Type of action">${ATYPES.map(t=>`<button type="button" data-atype="${t}" aria-pressed="${t===aType}">${t}</button>`).join("")}</div>
+   <input type="text" data-atext placeholder="What needs doing, e.g. Order ridge caps" aria-label="What needs doing" autocomplete="off">
+   <div class="two"><input type="text" data-awho list="apeople" placeholder="For who" aria-label="For who" autocomplete="off"><input type="date" data-adue aria-label="Due date"></div><datalist id="apeople">${APEOPLE.map(p=>`<option value="${p}">`).join("")}</datalist>
+   <div class="row"><button type="button" class="primary" data-aadd="${id}">Add action</button><span class="msg" data-amsg></span></div></div>`}
+let openKey=null;
+function match(x){const q=$("q").value.trim().toLowerCase();if(!q)return true;const hay=`${x.ID} ${x.Name} ${x.Cust} ${x.Status} ${x.Site}`.toLowerCase();return q.split(/\s+/).every(w=>hay.includes(w))}
+function render(){
+  const act=jobs.filter(j=>!isDone(j.Status)),done=jobs.filter(j=>isDone(j.Status));
+  $("nJobs").textContent=D?act.length:"–";$("nQuotes").textContent=D?quotes.length:"–";
+  const wk=ymd(addDays(parse(TODAY),7));$("nWeek").textContent=D?new Set(myEvents().filter(e=>e.date>=TODAY&&e.date<wk).map(e=>e.type+e.ref+e.date)).size:"–";
+  renderCal();
+  const a=act.filter(match),dn=done.filter(match),q=quotes.filter(match);
+  $("jobs").innerHTML=a.length?a.map(itemCard).join(""):`<p class="empty">${D?"No active roof tiling jobs.":"Loading…"}</p>`;
+  $("doneWrap").hidden=!dn.length;$("doneSum").textContent=`Finished, waiting on invoice or paid (${dn.length})`;$("done").innerHTML=dn.map(itemCard).join("");
+  $("quotes").innerHTML=q.length?q.map(itemCard).join(""):`<p class="empty">${D?"No open roof tiling quotes.":"Loading…"}</p>`;
+}
+function openItem(key){const [kind,id]=key.split(":");const x=(kind==="job"?jobs:quotes).find(i=>String(i.ID)===id);if(!x)return;
+  const evs=events.filter(e=>e.type===kind&&e.ref===String(id));
+  const addr=x.Site||String(x.Name).split(" - ")[0];const c=x.Contact||{};const cn=[c.GivenName,c.FamilyName].filter(Boolean).join(" ");const ph=c.CellPhone||c.WorkPhone||"";
+  $("sheetBody").innerHTML=`<p class="no" style="margin:0;color:var(--muted)">${kind==="quote"?"Quote ":"Job #"}${x.ID}</p><h3>${esc(x.Name)}</h3>
+   <dl><dt>Status</dt><dd>${window.TBS?TBS.ctl(kind,x.ID,x.StatusId,x.Status||x.Stage,x.Name):esc(clean(x.Status)||x.Stage)}</dd>${x.Cust?`<dt>Customer</dt><dd>${esc(x.Cust)}</dd>`:""}${addr?`<dt>Site</dt><dd>${esc(addr)}</dd>`:""}${cn||ph?`<dt>Site contact</dt><dd>${esc(cn)}${ph?" · "+esc(ph):""}</dd>`:""}</dl>
+   <div class="row">${addr?`<a class="btn" href="https://maps.google.com/?q=${encodeURIComponent(addr)}" target="_blank" rel="noopener">Directions</a>`:""}${ph?`<a class="btn alt" href="tel:${esc(ph.replace(/\s+/g,""))}">Call ${esc(c.GivenName||"contact")}</a>`:""}</div>
+   <b>Booked in Simpro</b>${evs.length?`<ul>${evs.map(e=>`<li>${esc(shortDate(e.date))}${e.start?" "+esc(e.start)+(e.end?"–"+esc(e.end):""):""} · ${esc(e.staff)}</li>`).join("")}</ul>`:'<p class="empty">Nothing booked in the next four months.</p>'}${kind==="job"?noteBox(x)+actBox(x):""}`;
+  openKey=key;$("sheet").hidden=false}
+function noteBox(x){const n=jobNote(x);const id=esc(x.ID);
+  const shown=n?`<div class="txt">${esc(n.text)}</div><span class="by">${[n.by&&"By "+esc(n.by),n.at&&esc(when(n.at))].filter(Boolean).join(" · ")}</span>`:"";
+  if(!canNote())return `<div class="notebox"><b>Job notes</b>${shown||'<p class="empty">No notes on this job.</p>'}</div>`;
+  return `<div class="notebox"><b>Job notes</b><textarea data-ntext="${id}" placeholder="Notes about this job (also shows on the Jobs Board)" aria-label="Job notes">${esc(n?n.text:"")}</textarea>${n?`<span class="by">Last saved ${[n.by&&"by "+esc(n.by),n.at&&esc(when(n.at))].filter(Boolean).join(" · ")}</span>`:""}
+   <div class="row"><button type="button" class="primary" data-nsave="${id}">Save note</button>${n?`<button type="button" data-nrm="${id}">Remove</button>`:""}<span class="msg" data-nmsg></span></div></div>`}
+
+/* ---------- load ---------- */
+function apply(d,fromCache){D=d;build(d);render();
+  const t=when(d.now);$("upd").textContent=`${jobs.length} roof tiling jobs and ${quotes.length} quotes from Simpro${t?", loaded "+t:""}.`;
+  $("off").textContent=fromCache?(navigator.onLine?"Couldn't reach Simpro just now. Showing what was loaded "+t+".":"No signal. Showing what was loaded "+t+"."):""}
+async function load(){
+  if(!S||!S.t){gate("Log in on the Unleash Team app first, then open this page from there.");return}
+  loadNotes();loadActs();
+  try{const r=await fetch(HOOK,{method:"POST",body:new URLSearchParams({t:S.t})});const txt=await r.text();let j=null;try{j=JSON.parse(txt)}catch(e){}
+    if(j&&j.ok===false&&j.err==="login"){try{localStorage.removeItem(SESSION_KEY)}catch(e){}gate("Your login has expired. Log in again on the Unleash Team app.");return}
+    if(!j||!j.ok)throw new Error("bad");
+    apply(j,false);store.set(CACHE_KEY,JSON.stringify(j));
+  }catch(e){const c=store.get(CACHE_KEY);if(c){try{apply(JSON.parse(c),true)}catch(x){}}else{$("off").textContent=navigator.onLine?"Couldn't reach Simpro. Tap Refresh to try again.":"No signal, and nothing saved on this phone yet. Open this page once with signal."}}
+  finally{}}
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+  const o=e.target.closest("[data-open]");if(o){openItem(o.dataset.open);return}
+  const ns=e.target.closest("[data-nsave],[data-nrm]");if(ns){const id=ns.dataset.nsave||ns.dataset.nrm;const rm=!!ns.dataset.nrm;const box=ns.closest(".notebox"),m=box.querySelector("[data-nmsg]");
+    const ta=box.querySelector("textarea");const text=rm?"":(ta?ta.value.trim():"");if(rm&&!confirm("Remove the notes for job "+id+"? They also go from the Jobs Board."))return;
+    box.querySelectorAll("button").forEach(b=>b.disabled=true);m.className="msg";m.textContent="Saving…";
+    saveNote(String(id),text).then(t=>{render();openItem("job:"+id);const mm=document.querySelector("#sheet [data-nmsg]");if(mm)mm.textContent=t})
+      .catch(err=>{box.querySelectorAll("button").forEach(b=>b.disabled=false);m.className="msg bad";m.textContent=err.message==="denied"?"Your login can't change notes.":navigator.onLine?"Couldn't save. Try again.":"No signal. Try again when you have signal."});return}
+  const at=e.target.closest("[data-atype]");if(at){aType=at.dataset.atype;at.parentElement.querySelectorAll("[data-atype]").forEach(b=>b.setAttribute("aria-pressed",String(b===at)));return}
+  const aa=e.target.closest("[data-aadd]");if(aa){const id=String(aa.dataset.aadd),box=aa.closest(".notebox"),m=box.querySelector("[data-amsg]");const text=box.querySelector("[data-atext]").value.trim();
+    if(!text){m.className="msg bad";m.textContent="Type what needs doing first.";return}
+    const x=jobs.find(j=>String(j.ID)===id);const body={job:id,jobName:x?x.Name:"",type:aType,text,who:box.querySelector("[data-awho]").value.trim(),by:(S&&S.name)||"",due:box.querySelector("[data-adue]").value||"",at:new Date().toISOString(),done:false,doneAt:""};
+    const nid=Date.now().toString(36)+Math.random().toString(36).slice(2,10);aa.disabled=true;m.className="msg";m.textContent="Saving…";
+    saveActs(o=>{o[nid]=body}).then(()=>{render();openItem("job:"+id);const mm=document.querySelector("#sheet [data-amsg]");if(mm)mm.textContent="Added. It's on the Jobs Board too."}).catch(err=>{aa.disabled=false;m.className="msg bad";m.textContent=actErr(err)});return}
+  const ad=e.target.closest("[data-adel]");if(ad){const aid=ad.dataset.adel;if(delArm!==aid){delArm=aid;ad.textContent="Tap again to delete";return}
+    ad.disabled=true;delArm=null;saveActs(o=>{delete o[aid]}).then(()=>{render();if(openKey)openItem(openKey)}).catch(err=>{ad.disabled=false;const mm=document.querySelector("#sheet [data-amsg]");if(mm){mm.className="msg bad";mm.textContent=actErr(err)}});return}
+  const v=e.target.closest("[data-view]");if(v){view=v.dataset.view;store.set(VIEW_KEY,view);render();return}
+  const g=e.target.closest("[data-go]");if(g){$(g.dataset.go).scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(e.target.id==="sheet"||e.target.closest("#sheet .x")){$("sheet").hidden=true;openKey=null}});
+const actErr=err=>err&&err.message==="denied"?"Your login can't change actions.":navigator.onLine?"Couldn't save. Try again.":"No signal. Try again when you have signal.";
+document.addEventListener("change",e=>{const t=e.target.closest("[data-atick]");if(!t)return;const aid=t.dataset.atick,on=t.checked;t.disabled=true;
+  saveActs(o=>{if(o[aid])Object.assign(o[aid],on?{done:true,doneAt:new Date().toISOString(),doneBy:(S&&S.name)||""}:{done:false,doneAt:"",doneBy:""})}).then(()=>{render();if(openKey)openItem(openKey)})
+  .catch(err=>{t.disabled=false;t.checked=!on;const mm=document.querySelector("#sheet [data-amsg]");if(mm){mm.className="msg bad";mm.textContent=actErr(err)}})});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")$("sheet").hidden=true});
+$("prev").onclick=()=>{const a=parse(anchor);anchor=ymd(view==="month"?new Date(a.getFullYear(),a.getMonth()-1,1):addDays(a,-14));renderCal()};
+$("next").onclick=()=>{const a=parse(anchor);anchor=ymd(view==="month"?new Date(a.getFullYear(),a.getMonth()+1,1):addDays(a,14));renderCal()};
+$("today").onclick=()=>{anchor=TODAY;renderCal()};
+$("who").onchange=e=>{who=e.target.value;store.set(WHO_KEY,who);if(D){jobs.forEach(j=>j.next=nextFor("job",j.ID));quotes.forEach(q=>q.next=nextFor("quote",q.ID))}render()};
+$("q").oninput=render;
+
+/* show the saved copy straight away, then get the latest */
+const c=store.get(CACHE_KEY);if(c){try{apply(JSON.parse(c),!navigator.onLine)}catch(e){}}else render();
+if(!S||!S.t)gate("Log in on the Unleash Team app first, then open this page from there.");
+else{ window.__tbRefresh.add(load); if(navigator.onLine){load();fetch(AUTH,{method:"POST",body:new URLSearchParams({op:"whoami",t:S.t})}).then(r=>r.text()).then(t=>{if(t.trim()==="Accepted"){try{localStorage.removeItem(SESSION_KEY)}catch(e){}gate("You've been signed out. Log in again on the Unleash Team app.")}}).catch(()=>{})} }
+/* status changed or follow-up set from the sheet: show it straight away */
+window.addEventListener("tbs-changed",e=>{const d=e.detail||{};const x=(d.kind==="job"?jobs:quotes).find(i=>String(i.ID)===String(d.id));if(x){x.Status=(d.kind==="job"?"Job : ":"Quote : ")+d.name;x.StatusId=d.status;render()}});
+window.addEventListener("tbs-ready",()=>render());
+window.addEventListener("online",()=>{if(S&&S.t){$("off").textContent="";load()}});
+})();
+</script>
+<script>
+/* Simpro status + quote follow-up controls. The same code is on every Toolbox page that lists jobs or quotes.
+   Office, Operations and Owner logins get a status dropdown (changes it in Simpro) and, on quotes, a follow-up date
+   (saved for the whole team and made into a Simpro task for Elissa and Shane). Field logins just see the status. */
+(function(){
+if(window.TBS)return;
+const H="app:ck";
+let S=null;try{S=JSON.parse(localStorage.getItem("unleash-toolbox-session")||"null")}catch(e){}
+const can=!!(S&&S.t&&(S.level||0)>=2);
+const JOB=[[6,"New"],[749,"Need Deposit Invoice"],[108,"Invoiced Deposit"],[109,"Deposit Paid"],[155,"Site Measure Required"],[221,"Materials - NEED TO ORDER"],[156,"Materials Order drafted"],[15,"Materials Ordered"],[551,"Material at Store"],[145,"Materials Delivered"],[188,"Ready for Scheduling"],[142,"Scheduled (Pending)"],[143,"Scheduled (Confirmed)"],[9,"Employee Scheduled"],[518,"Subbie Assigned"],[815,"Work order sent"],[10,"In Progress"],[153,"Invoiced Progress"],[154,"Progress Paid"],[287,"Waiting on Customer"],[848,"January start"],[11,"Stage Complete"],[716,"Needs small tidy up"],[67,"Compliance Needed Also Invoice"],[320,"Rectification"],[485,"Complete to be fully invoiced"],[13,"Fully Invoiced"],[14,"Fully-paid"],[101,"Completed"]];
+const QUOTE=[[3,"To Be Completed"],[105,"To Be Reviewed"],[353,"Ready to send"],[5,"Emailed to Client"],[683,"Emailed out of Claude"],[147,"Followed Up"],[617,"Need Action!"],[386,"$ waiting on approval"],[104,"Scheduled"],[881,"Roof Tile Works"],[103,"Accepted Online"],[146,"Declined"],[106,"Archived"]];
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"\x26amp;","<":"\x26lt;",">":"\x26gt;",'"':"\x26quot;","'":"\x26#39;"}[c]));
+const clean=s=>String(s||"").replace(/^(Job|Quote)\s*[:.]?\s*/i,"").trim();
+const st=document.createElement("style");
+st.textContent=".tbs-sel{font:inherit;font-size:.88rem;max-width:100%;padding:5px 8px;border-radius:8px;border:1px solid #9fb0bf;background:#f6f9fb;color:#14202b}.tbs-sel:disabled{opacity:.6}.tbs-ro{display:inline-block;font-size:.85rem;font-weight:600}.tbs-fu{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;flex-wrap:wrap}.tbs-fu input{font:inherit;font-size:.88rem;padding:4px 7px;border-radius:8px;border:1px solid #9fb0bf;background:#f6f9fb;color:#14202b}.tbs-fu.due{color:#b4471f;font-weight:700}.tbs-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:4px}#tbs-toast{position:fixed;left:50%;bottom:calc(64px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9800;max-width:min(92vw,520px);padding:11px 16px;border-radius:10px;background:#1b232b;color:#fff;font:600 14px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.3)}#tbs-toast.bad{background:#b4471f}#tbs-toast[hidden]{display:none}@media (prefers-color-scheme:dark){.tbs-sel,.tbs-fu input{background:#1d2935;color:#e7edf2;border-color:#3a4a58}}@media print{.tbs-sel,.tbs-fu input,#tbs-toast{display:none}}";
+document.head.appendChild(st);
+let tt=null;
+function toast(t,bad){let el=document.getElementById("tbs-toast");if(!el){el=document.createElement("div");el.id="tbs-toast";el.setAttribute("role","status");document.body.appendChild(el)}
+  el.textContent=t;el.className=bad?"bad":"";el.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{el.hidden=true},bad?7000:4500)}
+async function post(f){const r=await fetch(H,{method:"POST",body:new URLSearchParams(Object.assign({t:(S&&S.t)||""},f))});const t=await r.text();let j=null;try{j=JSON.parse(t)}catch(e){}
+  if(!j||!j.ok){const e=new Error(t.trim()==="Accepted"?"denied":"bad");throw e}return j}
+let FU={};const CF={1:4,2:37};
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const nice=s=>{const m=String(s||"").match(/^(\d{4})-(\d{2})-(\d{2})/);if(!m)return"";return new Date(+m[1],m[2]-1,+m[3]).toLocaleDateString("en-AU",{weekday:"short",day:"numeric",month:"short"})};
+/* follow-up dates live in Simpro (quote custom fields Followed Up 1 and Followed Up 2), so dates typed in Simpro show here too */
+async function loadFU(){if(!can)return;try{const j=await post({op:"followups"});if(!/^2/.test(String(j.code))||!Array.isArray(j.data))return;const m={};
+  j.data.forEach(q=>{const o={};(q.CustomFields||[]).forEach(c=>{const id=c&&c.CustomField&&c.CustomField.ID,v=c&&c.Value;if(v&&(id===4||id===37))o[id===4?1:2]=String(v).slice(0,10)});if(o[1]||o[2])m[String(q.ID)]=o});
+  FU=m;window.dispatchEvent(new Event("tbs-ready"))}catch(e){}}
+function sel(kind,id,curId,curName){const L=kind==="quote"?QUOTE:JOB;curId=Number(curId)||0;const nm=clean(curName);
+  if(!can||!id)return `<span class="tbs-ro">${esc(nm||"No status")}</span>`;
+  const has=L.some(x=>x[0]===curId);
+  return `<select class="tbs-sel" data-tbs="${kind}:${esc(id)}" data-cur="${curId}" aria-label="Change the ${kind} status in Simpro">${has?"":`<option value="" selected>${esc(nm||"No status")}</option>`}${L.map(([i,n])=>`<option value="${i}"${i===curId?" selected":""}>${esc(n)}</option>`).join("")}</select>`}
+function fuGet(id,n){const x=FU[String(id)];return x&&x[n]||""}
+/* the date that matters now: Follow up 2 once it's set, otherwise Follow up 1 */
+function fuDate(id){return fuGet(id,2)||fuGet(id,1)}
+function fuDue(id){const d=fuDate(id);return !!d&&d<=today()}
+function fu(id,name){
+  if(!can){const t=[1,2].filter(n=>fuGet(id,n)).map(n=>`Follow up ${n}: ${esc(nice(fuGet(id,n)))}`).join(" · ");return t?`<span class="tbs-fu">${t}</span>`:""}
+  return [1,2].map(n=>{const d=fuGet(id,n),due=d&&d<=today()&&fuDate(id)===d;return `<label class="tbs-fu${due?" due":""}">Follow up ${n} <input type="date" data-tbf="${esc(id)}" data-n="${n}" data-name="${esc(name||"")}" value="${esc(d)}" aria-label="Follow up ${n} date for quote ${esc(id)}"></label>`}).join("")}
+function ctl(kind,id,curId,curName,name){return `<div class="tbs-ctl">${sel(kind,id,curId,curName)}${kind==="quote"?fu(id,name):""}</div>`}
+document.addEventListener("change",async e=>{
+  const s=e.target.closest&&e.target.closest("[data-tbs]");
+  if(s){e.stopPropagation();const [kind,id]=s.dataset.tbs.split(":"),v=s.value,cur=s.dataset.cur;if(!v){return}
+    const nm=((kind==="quote"?QUOTE:JOB).find(x=>String(x[0])===v)||[])[1]||"";
+    if(!confirm(`Change ${kind} ${id} to "${nm}" in Simpro?`)){s.value=cur&&s.querySelector(`option[value="${cur}"]`)?cur:"";return}
+    s.disabled=true;
+    try{const r=await post({op:kind==="quote"?"quotestatus":"jobstatus",job:id,status:v});
+      if(/^2/.test(String(r.code))){s.dataset.cur=v;toast(`${kind==="quote"?"Quote":"Job"} ${id} is now “${nm}” in Simpro.`);
+        if(kind==="job")post({op:"sync"}).catch(()=>{});
+        try{window.dispatchEvent(new CustomEvent("tbs-changed",{detail:{kind,id,status:Number(v),name:nm}}))}catch(x){}}
+      else{s.value=cur&&s.querySelector(`option[value="${cur}"]`)?cur:"";toast(`Simpro didn't accept that (code ${r.code}).${kind==="quote"?" If the quote is open in Simpro, close it and try again.":""}`,true)}}
+    catch(err){s.value=cur&&s.querySelector(`option[value="${cur}"]`)?cur:"";toast(err.message==="denied"?"That change wasn't accepted. Status changes need an Office, Operations or Owner login – log in again on the Unleash Team app.":"Couldn't reach Simpro. Check your signal and try again.",true)}
+    finally{s.disabled=false}return}
+  const f=e.target.closest&&e.target.closest("[data-tbf]");
+  if(f){e.stopPropagation();const id=String(f.dataset.tbf),n=+f.dataset.n||1,date=f.value,name=f.dataset.name||"";
+    if(f.dataset.busy===date||fuGet(id,n)===date)return;f.dataset.busy=date;f.disabled=true;
+    try{const r=await post({op:"followfield",job:id,field:String(CF[n]),date});
+      if(!/^2/.test(String(r.code))){f.value=fuGet(id,n);toast(`Simpro didn't take that date (code ${r.code}). If the quote is open in Simpro, close it and try again.`,true);return}
+      const o=FU[id]=FU[id]||{};if(date)o[n]=date;else delete o[n];
+      if(!date){toast(`Follow up ${n} taken off quote ${id} in Simpro.`)}
+      else{let made=false;try{const t=await post({op:"followtask",job:id,body:JSON.stringify({Subject:`Follow up quote ${id}${n===2?" (2nd)":""}${name?" – "+name:""}`,AssignedTo:106,Assignees:[106,10],Description:`Follow up ${n} for quote ${id}${name?" ("+name+")":""}. Date set by ${(S&&S.name)||"the office"} on the Unleash Team app.`,StartDate:date,DueDate:date,Priority:"Normal",EmailNotifications:true})});made=/^2/.test(String(t.code))}catch(x){}
+        toast(made?`Follow up ${n} for quote ${id}: ${nice(date)}. Saved in Simpro, with a task for Elissa and Shane.`:`Follow up ${n} saved in Simpro for ${nice(date)}, but the task didn't go in. Add it in Simpro by hand.`,!made)}
+      window.dispatchEvent(new Event("tbs-ready"))}
+    catch(err){f.value=fuGet(id,n);toast(err.message==="denied"?"Your login can't set follow-up dates.":"Couldn't reach Simpro. Check your signal and try again.",true)}
+    finally{f.disabled=false;delete f.dataset.busy}}
+},true);
+window.TBS={can,sel,fu,ctl,fuDate,fuDue,fuGet,toast,clean,reload:loadFU,quoteStatuses:QUOTE,jobStatuses:JOB};
+loadFU();
+if(window.__tbRefresh)window.__tbRefresh.add(loadFU);
+})();
+</script>
+</body></html>

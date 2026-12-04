@@ -1,0 +1,1171 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob: data:; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'"><meta name="ot-build" content="2026-12-05-original-tiles"><script>/* Unleash App bridge for an original Toolbox page (build 2026-12-05-original-tiles).
+   This page runs inside the Unleash App. It has NO outside connection: its content rules block every outside request.
+   Its old Make addresses were taken out. Each call it makes goes, by message, to the app page that opened it; the app adds the login,
+   decides what is allowed (same rules as the rest of the app) and asks the n8n route. Anything not connected yet answers with a plain note. */
+(function(){
+  "use strict";
+  var P = window.parent, IN = !!P && P !== window, S = null;
+  window.__OT_ERRS = []; window.addEventListener("error", function(e){ if (window.__OT_ERRS.length < 20) window.__OT_ERRS.push(String(e && e.message || "error")); });
+  try { S = IN && typeof P.otSess === "function" ? P.otSess(window) : null; } catch (e) { S = null; }
+  window.__OT_IN = IN; window.__OT_SESS = S;
+  /* the page's own login check reads its old session key: answer it from the app login (name and level only, no token) */
+  var SK = "unleash-toolbox-session";
+  try {
+    var gi = Storage.prototype.getItem, si = Storage.prototype.setItem, ri = Storage.prototype.removeItem;
+    Storage.prototype.getItem = function(k){ if (k === SK) return S ? JSON.stringify({t:"app", name:S.name, level:S.level, role:S.role || ""}) : null; return gi.call(this, k); };
+    Storage.prototype.setItem = function(k, v){ if (k === SK) return; return si.call(this, k, v); };
+    Storage.prototype.removeItem = function(k){ if (k === SK) return; return ri.call(this, k); };
+  } catch (e) {}
+  var seq = 0, wait = {};
+  window.addEventListener("message", function(e){
+    if (!IN || e.source !== P || e.origin !== location.origin) return;
+    var m = e.data; if (!m || m.ot !== 1 || !m.id || !wait[m.id]) return;
+    var w = wait[m.id]; delete wait[m.id]; w(m);
+  });
+  function ask(hook, fields){
+    return new Promise(function(res){
+      if (!IN) return res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})});
+      var id = "r" + (++seq) + Date.now().toString(36);
+      wait[id] = res;
+      try { P.postMessage({ot:1, id:id, hook:hook, fields:fields}, location.origin); } catch (x) { delete wait[id]; res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})}); }
+    });
+  }
+  function fieldsOf(body){
+    var f = {};
+    try {
+      if (body == null) return f;
+      if (typeof body === "object" && typeof body.forEach === "function" && typeof body.append === "function" && typeof body.getAll === "function" && !(typeof Blob !== "undefined" && body instanceof Blob)) body.forEach(function(v, k){ if (typeof v === "string") f[k] = v; });
+      else if (typeof body === "string") { var s = body.trim(); if (s.charAt(0) === "{") { var o = JSON.parse(s); Object.keys(o).forEach(function(k){ f[k] = typeof o[k] === "string" ? o[k] : JSON.stringify(o[k]); }); } else new URLSearchParams(s).forEach(function(v, k){ f[k] = String(v); }); }
+    } catch (e) {}
+    delete f.t;
+    return f;
+  }
+  var realFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function(input, opt){
+    var u = String(input && input.url || input || "");
+    var m = /^app:([a-z]+)$/.exec(u);
+    if (!m) return Promise.reject(new TypeError("Blocked: this page can't reach outside addresses."));
+    return ask(m[1], fieldsOf(opt && opt.body)).then(function(r){
+      return new Response(typeof r.text === "string" ? r.text : "", {status: r.status || 200, headers: {"Content-Type": "text/plain; charset=utf-8"}});
+    });
+  };
+  if (navigator.sendBeacon) navigator.sendBeacon = function(){ return false; };
+  /* Claude-only helpers: not connected in the app. Pages that need them say so instead of failing quietly. */
+  window.__OT_NC = function(what){ try { P.postMessage({ot:1, nc:1, what:String(what || "").slice(0, 160)}, location.origin); } catch (e) {} };
+  if (!window.claude) window.claude = {
+    use: function(n){ if (n === "user" && S) return Promise.resolve({name:S.name, canEdit:function(){ return Promise.resolve(false); }, isOwner:function(){ return Promise.resolve((S.level || 0) >= 3); }}); return Promise.resolve(null); },
+    complete: function(){ window.__OT_NC("Claude"); return Promise.reject(new Error("Not connected yet in the app.")); }
+  };
+  /* links to other sites open in a new tab (inside the app frame they would be blocked) */
+  document.addEventListener("click", function(e){
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null; if (!a) return;
+    var h = a.getAttribute("href") || "";
+    if (/^https?:\/\//i.test(h) && h.indexOf(location.origin + "/") !== 0){ e.preventDefault(); try { window.open(h, "_blank", "noopener"); } catch (x) {} }
+  }, true);
+})();
+</script><style>#tb-top,#gw-back,#gw-gate a,#tbRefreshBtn{display:none!important}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet"><meta name="referrer" content="no-referrer"><title>One-on-ones – Unleash Team</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<meta name="theme-color" content="#2f5d6e">
+<style>
+:root{--bg:#f3f5f6;--panel:#fff;--ink:#1f2629;--muted:#5d686d;--line:#d3d8db;--accent:#2f5d6e;--soft:#e4edf0;--go:#1f7a4a;--go-soft:#e3f3ea;--no:#b4471b;--no-soft:#fbe9e1;--wait:#8a5a00;--wait-soft:#fff2d6;
+--display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#15191b;--panel:#1e2427;--ink:#e7ecee;--muted:#9aa6ab;--line:#323b3f;--accent:#6fa3b6;--soft:#1f2f35;--go:#5cc28a;--go-soft:#173226;--no:#f08a62;--no-soft:#3a2219;--wait:#f0c060;--wait-soft:#33290f;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);padding-bottom:60px}
+main{max-width:720px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+h1{font:700 clamp(32px,7vw,42px)/1.05 var(--display);text-transform:uppercase;margin:6px 0 2px}
+h2{font:700 22px/1.1 var(--display);text-transform:uppercase;margin:0 0 10px}
+h3{font:700 18px/1.1 var(--display);text-transform:uppercase;letter-spacing:.03em;margin:0 0 6px;color:var(--accent)}
+.hi{color:var(--muted);margin:0 0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 12px}
+label{display:block;font-weight:600;margin:0 0 6px}
+.f{margin:0 0 16px}
+input[type=date],input[type=text],textarea,select{width:100%;font:16px var(--body);padding:11px 12px;border:2px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+textarea{min-height:86px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+.help{color:var(--muted);font-size:14px;margin:4px 0 8px}
+.btn{display:block;width:100%;font:700 20px/1 var(--display);text-transform:uppercase;letter-spacing:.05em;padding:16px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
+.btn:disabled{opacity:.5;cursor:default}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent);font-size:17px;padding:12px}
+.link{background:none;border:0;padding:0;color:var(--accent);font:600 15px var(--body);cursor:pointer;text-decoration:underline}
+.msg{padding:12px 14px;border-radius:8px;margin:0 0 12px;font-weight:600}
+.msg.ok{background:var(--go-soft);color:var(--go)}.msg.err{background:var(--no-soft);color:var(--no)}
+.gate{text-align:center}.gate a{color:var(--accent);font-weight:600}
+.empty{color:var(--muted);text-align:center;padding:20px 8px}
+[hidden]{display:none!important}
+
+/* Team grid */
+.team{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:0 0 14px}
+.who{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px;border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);cursor:pointer;font:inherit}
+.who:active{transform:scale(.98)}
+.who b{font:700 22px/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.who small{color:var(--muted);font-size:13px}
+.pill{display:inline-block;font:600 12px/1 var(--body);padding:5px 8px;border-radius:999px;text-transform:uppercase;letter-spacing:.04em}
+.pill.due{background:var(--wait-soft);color:var(--wait)}.pill.new{background:var(--soft);color:var(--accent)}.pill.okk{background:var(--go-soft);color:var(--go)}
+
+/* Person */
+.ph{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.ph h1{margin:0}
+.back{font:600 15px var(--body);background:var(--soft);color:var(--accent);border:0;border-radius:8px;padding:10px 14px;cursor:pointer;white-space:nowrap}
+.sec{border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.sec:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.qs{margin:0 0 8px;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.qs button{font:14px/1.3 var(--body);text-align:left;padding:7px 10px;border-radius:8px;border:1px dashed var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.qs button:active{background:var(--soft)}
+.goalrow{display:flex;gap:8px;margin:0 0 8px}
+.goalrow input{flex:1}
+.goalrow .x{flex:none;width:44px;border:2px solid var(--line);border-radius:8px;background:var(--panel);color:var(--muted);font-size:20px;cursor:pointer}
+.rev{padding:10px 0;border-bottom:1px solid var(--line)}
+.rev:last-child{border-bottom:0}
+.rev p{margin:0 0 8px;font-weight:600}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:84px;font:600 14px var(--body);padding:9px 6px;border:2px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true][data-v=hit]{background:var(--go);border-color:var(--go);color:#fff}
+.seg button[aria-pressed=true][data-v=part]{background:var(--wait);border-color:var(--wait);color:#fff}
+.seg button[aria-pressed=true][data-v=miss]{background:var(--no);border-color:var(--no);color:#fff}
+.last ul{margin:4px 0 0;padding-left:1.2em}
+.last li{margin:2px 0}
+.tag{font:600 12px var(--body);margin-left:6px;padding:2px 7px;border-radius:999px;vertical-align:1px}
+.tag.hit{background:var(--go-soft);color:var(--go)}.tag.part{background:var(--wait-soft);color:var(--wait)}.tag.miss{background:var(--no-soft);color:var(--no)}
+.bring{background:var(--wait-soft);border-color:transparent}
+.bring h3{color:var(--wait)}
+.note{white-space:pre-wrap;margin:0 0 8px}
+details.mt{border:1px solid var(--line);border-radius:10px;background:var(--panel);margin:0 0 10px}
+details.mt summary{cursor:pointer;padding:14px 16px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:8px}
+details.mt summary::-webkit-details-marker{display:none}
+details.mt summary::after{content:"+";color:var(--muted);font-size:20px;line-height:1}
+details.mt[open] summary::after{content:"–"}
+details.mt .body{padding:0 16px 14px}
+details.mt dt{font:700 15px/1.2 var(--display);text-transform:uppercase;letter-spacing:.03em;color:var(--muted);margin:10px 0 2px}
+details.mt dd{margin:0;white-space:pre-wrap}
+.sticky{position:sticky;bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 30%)}
+.saved{color:var(--muted);font-size:13px;text-align:center;margin:6px 0 0}
+.mng{display:flex;gap:8px}
+.mng input{flex:1}
+.mng button{flex:none;width:auto;padding:0 18px;font-size:17px}
+.rm{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.rm:last-child{border-bottom:0}
+
+/* Icebreaker + fuel tank */
+.dice{background:var(--soft);border-radius:10px;padding:12px;margin:0 0 14px}
+.diceBtn{font:700 18px/1 var(--display);text-transform:uppercase;letter-spacing:.04em;padding:11px 16px;border:0;border-radius:8px;background:var(--accent);color:#fff;cursor:pointer}
+.diceBtn:active{transform:scale(.96)}
+.diceQ{margin:10px 0 0;font-weight:600;font-size:17px}
+.diceQ.roll{animation:pop .35s ease}
+@keyframes pop{0%{opacity:0;transform:translateY(6px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.diceQ.roll{animation:none}}
+.tank{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.tank button{font:700 16px/1 var(--display);padding:12px 0;border:2px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);cursor:pointer;min-width:0}
+.tank button.on{border-color:transparent;color:#fff}
+.tank button.on.lo{background:var(--no)}.tank button.on.mid{background:var(--wait)}.tank button.on.hi{background:var(--go)}
+.tk{display:inline-block;font:700 13px/1 var(--body);padding:3px 7px;border-radius:999px;margin-left:6px;vertical-align:1px;color:#fff}
+.tk.lo{background:var(--no)}.tk.mid{background:var(--wait)}.tk.hi{background:var(--go)}
+
+/* Vibe picker, quick answers, progress */
+.vibes{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.vibes button{display:flex;flex-direction:column;align-items:center;gap:4px;font:600 12px/1.15 var(--body);padding:10px 2px;border:2px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer;min-width:0}
+.vibes button span{font-size:24px;line-height:1}
+.vibes button[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.chips button{font:14px/1.2 var(--body);padding:8px 11px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chips button:active{background:var(--soft)}
+.rate button small{display:block;font-size:17px;margin-top:3px}
+.prog{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin:0 0 6px}
+.prog i{display:block;height:100%;width:0;background:var(--go);transition:width .3s}
+.qhead{font-size:15px;margin:0 0 4px}
+
+/* Tabs */
+.tabs{display:flex;gap:6px;margin:0 0 14px}
+.tabs button{flex:1;font:700 17px/1 var(--display);text-transform:uppercase;letter-spacing:.03em;padding:12px 6px;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* Ratings */
+.scale{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:14px;margin:0}
+.scale b{font:700 16px var(--display);text-align:center;min-width:20px}
+.crit{padding:12px 0;border-bottom:1px solid var(--line)}
+.crit:last-of-type{border-bottom:0}
+.crit .cn{font-weight:600;margin:0}
+.crit .cd{color:var(--muted);font-size:14px;margin:2px 0 8px}
+.rate{display:flex;gap:6px}
+.rate button{flex:1;min-width:0;font:700 18px/1 var(--display);padding:11px 0;border:2px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);cursor:pointer}
+.rate button.na{font-size:13px;font-family:var(--body);font-weight:600}
+.rate button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.rate button[aria-pressed=true][data-v="1"],.rate button[aria-pressed=true][data-v="2"]{background:var(--no);border-color:var(--no)}
+.rate button[aria-pressed=true][data-v="5"]{background:var(--go);border-color:var(--go)}
+.his{display:flex;align-items:center;gap:8px;margin:0 0 6px;font-size:14px;color:var(--muted)}
+.his .sc{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 6px;border-radius:6px;background:var(--soft);color:var(--accent);font:700 16px var(--display)}
+.gap{display:none;font:600 13px var(--body);color:var(--wait);background:var(--wait-soft);border-radius:6px;padding:4px 8px;margin:8px 0 0}
+.crit.gapped .gap{display:block}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 0}
+.stat{background:var(--bg);border-radius:8px;padding:10px;text-align:center}
+.stat b{display:block;font:700 26px/1 var(--display)}
+.stat span{font-size:13px;color:var(--muted)}
+.stat.hit b{color:var(--go)}.stat.part b{color:var(--wait)}.stat.miss b{color:var(--no)}
+.secavg{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}
+.secavg:last-child{border-bottom:0}
+.up{color:var(--go);font-weight:600}.down{color:var(--no);font-weight:600}
+.ans dt{font-weight:600;margin:10px 0 2px}
+.ans dd{margin:0;white-space:pre-wrap;color:var(--ink)}
+.ans dd.none{color:var(--muted);font-style:italic}
+.overall{font:700 40px/1 var(--display);color:var(--accent)}
+@media print{body{background:#fff}.tabs,.back,.sticky,#tabMonthly,#flash2,.noprint{display:none!important}.card,details.mt{break-inside:avoid;border-color:#bbb}}
+</style>
+</head><body>
+<style>
+#tb-top{position:sticky;top:0;z-index:9000;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1b232b;color:#fff;
+  padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));
+  font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#tb-top a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px 0 14px;border-radius:12px;background:#2f8fc6;color:#fff;text-decoration:none;font-size:17px;font-weight:700;letter-spacing:.01em}
+#tb-top a:active{transform:scale(.97)}
+#tb-top a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#tb-top svg{width:22px;height:22px;flex:none}
+#tb-top span{font:700 14px/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media print{#tb-top{display:none!important}}
+</style>
+<nav id="tb-top" aria-label="Unleash Team"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Home</a><span>Unleash Team</span></nav>
+<main>
+<div id="gate" class="card gate" hidden><p>You need to log in first.</p><p><a href="./">Go to the Unleash Team app home and log in</a>, then come back here.</p></div>
+<div id="owner" class="card gate" hidden><p>This page is for the owner only.</p><p><a href="./">Back to the Unleash Team app</a></p></div>
+
+<!-- Team list -->
+<section id="v-team" hidden>
+  <h1>One-on-ones</h1>
+  <p class="hi">Monthly chat with each of the team. Tap a name to see last time's notes and start a new one, or open the Review tab for their yearly review. Only you can see this page.</p>
+  <div id="flash"></div>
+  <div class="team" id="team"><p class="empty">Loading…</p></div>
+  <details class="mt" id="mngBox"><summary>Add or remove people</summary><div class="body">
+    <div class="mng f"><input type="text" id="newName" placeholder="Name, e.g. Tom" maxlength="20"><button class="btn" id="addBtn" type="button">Add</button></div>
+    <div id="rmList"></div>
+  </div></details>
+  <details class="mt"><summary>How to run a good one-on-one</summary><div class="body">
+    <dl>
+      <dt>Keep it regular</dt><dd>20–30 minutes, once a month, same time each month. Off the tools: a coffee or a ute ride works.</dd>
+      <dt>Their meeting, not yours</dt><dd>Let them talk first. Aim for them talking 70% of the time.</dd>
+      <dt>Three parts</dt><dd>1. Them as a person. 2. How work's going and what would help. 3. Goals: check last month's, set 1–2 new ones.</dd>
+      <dt>Follow through</dt><dd>Whatever you say you'll do, do it before next time. That's what builds trust.</dd>
+      <dt>Praise specific things</dt><dd>"That hot water swap was spotless" beats "good job".</dd>
+    </dl>
+  </div></details>
+</section>
+
+<!-- One person -->
+<section id="v-person" hidden>
+  <div class="ph"><h1 id="pName"></h1><button class="back" id="backBtn" type="button">All team</button></div>
+  <div id="flash2"></div>
+  <div id="pLoading" class="empty">Loading…</div>
+  <div id="pBody" hidden>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="t-monthly" aria-selected="true" type="button">Monthly</button>
+      <button role="tab" id="t-review" aria-selected="false" type="button">Review</button>
+    </div>
+  <div id="tabMonthly">
+
+    <div class="card bring" id="bringCard" hidden><h3>Bring up this time</h3><p class="note" id="bringTxt"></p></div>
+
+    <div class="card last" id="lastCard" hidden>
+      <h3 id="lastH">Last time</h3>
+      <div id="lastBody"></div>
+    </div>
+
+    <div class="card">
+      <h3>About <span id="aboutName"></span></h3>
+      <p class="help">Family, partner, kids' names, footy team, hobbies, what drives them, where they want to be in 2 years. Kept across all meetings.</p>
+      <textarea id="about" maxlength="3000"></textarea>
+      <button class="link" id="aboutSave" type="button" style="margin-top:8px">Save about</button>
+    </div>
+
+    <form id="form" class="card" novalidate>
+      <h2>New one-on-one</h2>
+      <div class="f"><label for="mDate">Date</label><input type="date" id="mDate" required></div>
+
+      <div class="sec">
+        <h3 id="h1Sec">1. Off the tools ☕</h3>
+        <p class="help">Start here and keep it easy. Let them talk.</p>
+        <div class="dice">
+          <button type="button" id="diceBtn" class="diceBtn">🎲 Icebreaker</button>
+          <p id="diceQ" class="diceQ">Tap for a random question to kick things off.</p>
+        </div>
+        <label>Fuel tank: how full's their tank right now?</label>
+        <div class="tank" id="tank" role="group" aria-label="Fuel tank 1 to 10"></div>
+        <p class="help" id="tankTxt" style="margin-bottom:12px">1 = running on fumes, 10 = full and firing.</p>
+        <p class="help">Tap a question to drop it into the notes, then jot the answer after the dash.</p>
+        <ul class="qs" data-for="life" id="q-life"></ul>
+        <textarea id="life" maxlength="3000" placeholder="Notes"></textarea>
+      </div>
+
+      <div class="sec">
+        <h3>2. Work 🛠️</h3>
+        <ul class="qs" data-for="wins" id="q-wins"></ul>
+        <label for="wins">🏆 Wins</label>
+        <textarea id="wins" maxlength="3000" placeholder="Wins and good stuff"></textarea>
+        <ul class="qs" data-for="frust" id="q-frust" style="margin-top:12px"></ul>
+        <label for="frust">😤 Frustrations / what would help</label>
+        <textarea id="frust" maxlength="3000" placeholder="Problems, ideas, things they need"></textarea>
+        <label for="feedback" style="margin-top:12px">Feedback I gave</label>
+        <p class="help">Specific praise first, then anything to work on.</p>
+        <textarea id="feedback" maxlength="3000"></textarea>
+      </div>
+
+      <div class="sec">
+        <h3>3. Goals 🎯</h3>
+        <div id="revBox" hidden>
+          <label>Last month's goals: how'd they go?</label>
+          <div id="rev"></div>
+        </div>
+        <ul class="qs" data-for="aspire" id="q-aspire" style="margin-top:10px"></ul>
+        <label for="aspire">🚀 Bigger picture / where they want to go</label>
+        <textarea id="aspire" maxlength="3000" placeholder="Career goals, training, pay path"></textarea>
+        <label style="margin-top:12px">Goals for next month (1–3)</label>
+        <p class="help" id="goalsHelp"></p>
+        <div id="goals"></div>
+        <button class="link" id="addGoal" type="button">+ Add another goal</button>
+      </div>
+
+      <div class="sec">
+        <h3>4. Wrap up 🤝</h3>
+        <label for="mine">What I'll do for them</label>
+        <textarea id="mine" maxlength="2000"></textarea>
+        <label for="next" style="margin-top:12px">Bring up next time</label>
+        <textarea id="next" maxlength="2000" placeholder="Follow-ups and things to ask about"></textarea>
+        <label for="vibe" style="margin-top:12px">How are they going overall?</label>
+        <div class="vibes" id="vibes" role="group" aria-label="How are they going overall"></div><input type="hidden" id="vibe">
+      </div>
+
+      <div class="sticky">
+        <button class="btn" id="saveBtn" type="submit">Save one-on-one</button>
+        <p class="saved" id="draftNote">Notes are kept on this phone as you type until you save.</p>
+      </div>
+    </form>
+
+    <h2 style="margin-top:24px">Past one-on-ones</h2>
+    <div id="hist"></div>
+  </div>
+
+  <!-- Review tab -->
+  <div id="tabReview" hidden>
+    <div class="card">
+      <h3>Their self-review</h3>
+      <p id="selfStatus" class="note"></p>
+      <p class="help noprint">They fill this in on their own login under <b>My Review</b> in the Unleash Team app. Ask them to do it a few days before you sit down.</p>
+    </div>
+
+    <div class="card" id="yearCard">
+      <h3 id="yearH">Since last review</h3>
+      <div id="yearBody"></div>
+    </div>
+
+    <form id="rForm" class="card" novalidate>
+      <h2>Review</h2>
+      <div class="f"><label for="rDate">Date</label><input type="date" id="rDate"></div>
+      <details class="mt noprint" style="margin:0 0 12px"><summary>Rating scale</summary><div class="body"><div class="scale" id="scaleBox"></div></div></details>
+      <div id="rCrit"></div>
+
+      <div class="sec">
+        <h3>Their answers</h3>
+        <dl class="ans" id="rAns"></dl>
+      </div>
+
+      <div class="sec">
+        <h3>Your summary</h3>
+        <label for="rStrengths">What they do really well</label>
+        <textarea id="rStrengths" maxlength="3000" placeholder="Specific examples"></textarea>
+        <label for="rImprove" style="margin-top:12px">What to work on</label>
+        <textarea id="rImprove" maxlength="3000" placeholder="1–3 things, with examples"></textarea>
+        <label for="rPlan" style="margin-top:12px">Training and development plan</label>
+        <p class="help">Tickets, licences, courses, skills to learn, who will mentor them.</p>
+        <textarea id="rPlan" maxlength="3000" placeholder="e.g. Book gas licence course in Feb. Run small jobs solo with Nick checking."></textarea>
+        <label style="margin-top:12px">Goals for the next 3 months</label>
+        <p class="help">These show up in their next monthly one-on-one to check off.</p>
+        <div id="rGoals"></div>
+        <button class="link" id="rAddGoal" type="button">+ Add another goal</button>
+        <label for="rOutcome" style="margin-top:12px">Pay or role outcome</label>
+        <input type="text" id="rOutcome" maxlength="300" placeholder="e.g. Pay review in 3 months if goals hit">
+        <p style="margin:14px 0 0">Your average score: <span class="overall" id="rAvg">–</span></p>
+      </div>
+
+      <div class="sticky">
+        <button class="btn" id="rSave" type="submit">Save review</button>
+        <p class="saved">Kept on this phone as you go until you save.</p>
+      </div>
+    </form>
+
+    <h2 style="margin-top:24px">Past reviews</h2>
+    <div id="rHist"></div>
+  </div>
+  </div>
+</section>
+
+<!-- Staff: my own review -->
+<section id="v-me" hidden>
+  <h1>My Review</h1>
+  <p class="hi" id="meHi"></p>
+  <div id="flash3"></div>
+  <div id="meLoading" class="empty">Loading…</div>
+  <form id="meForm" novalidate hidden>
+    <div class="card">
+      <p style="margin:0 0 8px">Quick one: tap a number for each line, then answer the questions at the bottom. Tap any of the grey answers to fill a box in a hurry, and add your own words if you like. No wrong answers, it's just to get the chat going. <b>Only Shane sees this.</b></p>
+      <p class="help" style="margin:0">Takes about 10 minutes. It saves on your phone as you go, so you can finish it later.</p>
+      <details class="mt" style="margin:0"><summary>What the numbers mean</summary><div class="body"><div class="scale" id="meScale"></div></div></details>
+    </div>
+    <div class="card" id="meCrit"></div>
+    <div class="card" id="meQs"></div>
+    <div class="sticky">
+      <div class="prog" aria-hidden="true"><i id="meBar"></i></div>
+      <p class="saved" id="meProg" style="margin:0 0 6px"></p>
+      <button class="btn" id="meSave" type="submit">Send to Shane 🚀</button>
+      <p class="saved" id="meNote">Kept on this phone as you go until you send it.</p>
+    </div>
+  </form>
+</section>
+</main>
+<script>
+(function () {
+  "use strict";
+  const HOOK = "app:oo";
+  const DEFAULT_TEAM = ["Elissa", "Jason", "Luke", "Nick R", "Nick S", "Riley", "Sebastian", "William", "Lochie", "Cam", "Des"];
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "\x26amp;", "<": "\x26lt;", ">": "\x26gt;", '"': "\x26quot;", "'": "\x26#39;"})[c]);
+  const slug = n => String(n).toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30);
+  const ls = {
+    get(k) { try { return JSON.parse(localStorage.getItem(k) || "null") } catch (e) { return null } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)) } catch (e) {} },
+    del(k) { try { localStorage.removeItem(k) } catch (e) {} }
+  };
+
+  const S = ls.get("unleash-toolbox-session");
+  if (!S || !S.t) { $("gate").hidden = false; return; }
+  const OWNER = (Number(S.level) || 0) >= 3;
+
+  /* ---------- Server ---------- */
+  async function call(fields) {
+    let r, text;
+    try { r = await fetch(HOOK, {method: "POST", body: new URLSearchParams(Object.assign({t: S.t}, fields))}); text = (await r.text()).trim(); }
+    catch (e) { throw new Error("Couldn't reach the server. Check your signal and try again."); }
+    if (r.status === 403 || text === "Accepted") throw new Error("Your login may have expired. Go back to the Unleash Team app home, log in again and retry.");
+    let j; try { j = JSON.parse(text) } catch (e) { throw new Error("The server didn't answer properly. Try again."); }
+    if (!j.ok) throw new Error("That didn't go through. Try again.");
+    return j;
+  }
+  async function load(key) {
+    const j = await call({op: "get", p: key});
+    const raw = j.data && j.data.json;
+    if (raw == null || raw === "") return null;
+    try { return typeof raw === "string" ? JSON.parse(raw) : raw } catch (e) { return null }
+  }
+  const save = (key, obj) => call({op: "put", p: key, body: JSON.stringify(obj)});
+
+  /* ---------- Dates ---------- */
+  const DN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], MN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const iso = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const pd = s => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+  const nice = s => { if (!s) return ""; const d = pd(s); return DN[d.getDay()] + " " + d.getDate() + " " + MN[d.getMonth()] + " " + d.getFullYear(); };
+  const daysAgo = s => Math.round((pd(iso(new Date())) - pd(s)) / 864e5);
+  function ago(s) { const n = daysAgo(s); return n <= 0 ? "today" : n === 1 ? "yesterday" : n < 14 ? n + " days ago" : n < 60 ? Math.round(n / 7) + " weeks ago" : Math.round(n / 30) + " months ago"; }
+
+  function flash(el, kind, text) { $(el).innerHTML = text ? '<div class="msg ' + kind + '">' + esc(text) + "</div>" : ""; }
+
+  /* ---------- Review criteria (shared by staff self-review and owner review) ---------- */
+  /* Question sets: crew (field) and office. Office people get office questions everywhere. */
+  const OFFICE = ["elissa", "des"];
+  const isOffice = s => OFFICE.includes(s);
+  const SCORE_CHIPS = ["10, killed it", "8, pretty good year", "6, up and down", "4, tough year"];
+  const SETS = {
+    field: {
+      sections: [
+        {id: "safety", e: "🦺", name: "Safety", items: [
+          {k: "swms", n: "SWMS and safety", d: "SWMS done in the app before work starts, every day, no chasing. Harness, edge protection and PPE on."},
+          {k: "gear", n: "Van, tools and gear", d: "Van tidy and stocked, tools looked after, broken gear reported."}]},
+        {id: "work", e: "🔨", name: "Workmanship", items: [
+          {k: "know", n: "Job knowledge", d: "Knows the jobs for the role, and knows when to ask."},
+          {k: "quality", n: "Quality of work", d: "Neat, watertight and right the first time. No callbacks."},
+          {k: "paper", n: "Paperwork and photos", d: "Site diary, photos, sign-off and hours in Simpro done the same day."},
+          {k: "resources", n: "Materials and accounts", d: "Smart with materials and offcuts, fuel card and trade accounts. Orders go through the app."}]},
+        {id: "people", e: "🤝", name: "Customers and crew", items: [
+          {k: "service", n: "Customer service", d: "Chats to the customer, explains the work, leaves the site spotless."},
+          {k: "comms", n: "Communication", d: "Answers the phone and keeps the office in the loop."},
+          {k: "conduct", n: "Keeping cool", d: "Stays calm and polite, even when the day goes pear-shaped."},
+          {k: "team", n: "Teamwork", d: "Backs the crew up and pitches in."},
+          {k: "lead", n: "Leadership", d: "Teaches and looks out for apprentices. Senior staff only: tap N/A if that's not you yet.", na: true}]},
+        {id: "reliable", e: "⏱️", name: "Reliability and growth", items: [
+          {k: "attend", n: "Turning up", d: "On site on time, works the agreed hours, gives notice for leave."},
+          {k: "time", n: "Time management", d: "Plans the day and gets jobs done in the quoted hours."},
+          {k: "plan", n: "Thinking ahead", d: "Checks materials and access the day before. Sees problems coming."},
+          {k: "decide", n: "Problem solving", d: "Makes good calls on site and rings when it matters."},
+          {k: "flex", n: "Flexibility", d: "Rolls with it when plans change."},
+          {k: "init", n: "Initiative", d: "Gets on with it without being chased. Finds better ways to do things."}]}
+      ],
+      selfq: [
+        {k: "year", l: "🗓️ Score your last 12 months out of 10. Why that number?", c: SCORE_CHIPS, one: true},
+        {k: "proud", l: "🏆 Best job you did this year?", h: "Suburb or customer name is fine.", c: ["A full reroof", "A tricky gutter job", "A job I ran myself", "A job the customer loved"]},
+        {k: "high", l: "🎉 Highlight of your year, on or off the tools?", c: ["Family stuff", "A holiday", "Getting a ticket", "A big job finished"]},
+        {k: "career", l: "🚀 Where do you want to be in 2 years?", c: ["Running my own jobs", "Leading a crew", "Getting my licence", "More pay", "Learning new skills", "Happy where I am"]},
+        {k: "action", l: "🧗 What are you doing, or keen to do, to get there?", c: ["Doing a course", "Asking more questions", "Taking on harder jobs", "Not sure yet, need help"]},
+        {k: "need", l: "🙋 What do you need from Shane or the business?", c: ["Training", "More responsibility", "Better gear", "Clearer plan each day", "More feedback", "All good"]},
+        {k: "change", l: "👑 Boss for a day: first thing you'd change?", c: ["Better scheduling", "Less paperwork", "Newer gear", "More team stuff", "Nothing, it's good"]},
+        {k: "gear", l: "🧰 Dream tool or bit of gear that'd make life easier?", c: ["Battery tools", "Better ladders", "Van setup", "Roof safety gear"]},
+        {k: "shout", l: "📣 Who on the crew deserves a shout-out, and why?"},
+        {k: "other", l: "💬 Anything else on your mind?", c: ["Nope, all good 👍", "Can we have a private chat?"]}
+      ],
+      ice: [
+        "Best feed you've had this month?",
+        "If you won the lotto tomorrow, what's the first thing you'd buy?",
+        "Worst job you've ever been on, and what made it so bad?",
+        "Dodgiest roof you've seen this year?",
+        "Dream ute if money was no object?",
+        "What's your go-to servo lunch?",
+        "What's playing in the van at the moment?",
+        "If you could have any trade skill overnight, what would it be?",
+        "Best holiday you've ever been on?",
+        "Who's winning the footy tipping, and how bad are you going?",
+        "What did you want to be when you were a kid?",
+        "One thing on your bucket list?",
+        "Best bit of advice an old tradie ever gave you?",
+        "Funniest thing a customer's said to you?",
+        "Free Friday, no work: what are you doing?",
+        "Favourite tool in the van, and why?",
+        "Something you're good at that none of us know about?",
+        "Best thing that's happened outside work lately?",
+        "Hottest day you've ever worked on a roof?",
+        "If you ran the business for a day, first thing you'd do?",
+        "Who on the crew would survive longest on a desert island?",
+        "Pie or sausage roll? Defend your answer.",
+        "Weirdest thing you've found in a gutter?"
+      ],
+      prompts: {
+        life: ["How's the family going?", "What'd you get up to on the weekend?", "Anything big coming up? Holiday, birthday, footy finals?", "What's got your tank at that number?", "Best thing that happened this month, work or not?"],
+        wins: ["Which job are you proudest of this month?", "Best customer moment?", "What did you learn or figure out?", "Who on the crew helped you out? Shout-out time."],
+        frust: ["What's doing your head in at the moment?", "What slowed you down: gear, van, stock, scheduling, the office?", "If you could fix one thing tomorrow, what would it be?", "How are you getting on with the boys?", "Give me one thing I could do better as your boss."],
+        aspire: ["Where do you want to be this time next year?", "Any tickets or licences you're keen on?", "What kind of jobs do you want more of?", "What's one skill you want to nail next?", "What would make you want to stay here for 10 years?"]
+      },
+      aboutPh: "e.g. Partner Jess, baby due March. Collingwood fan. Wants a gas licence next year.",
+      feedbackPh: "e.g. Great feedback from the Lilydale customer. Need job photos uploaded same day.",
+      goalsHelp: "Make them clear and checkable: \"On site by 7:00 every day\", \"Job photos and sheets done same day\", \"Run the Smith job solo\".",
+      minePh: "e.g. Order new press tool. Book gas course.",
+      offTools: "1. Off the tools ☕"
+    },
+    office: {
+      sections: [
+        {id: "systems", e: "💻", name: "Systems and admin", items: [
+          {k: "simpro", n: "Simpro up to date", d: "Job statuses, notes and bookings right, so anyone can look and know where a job's at."},
+          {k: "paper", n: "Paperwork and compliance", d: "Compliance certs, invoices and files sorted on time. Nothing slips through."},
+          {k: "apps", n: "Getting the most from the tools", d: "Uses Simpro, LANA, Xero and the Unleash Team app well, and learns the new bits."}]},
+        {id: "custs", e: "☎️", name: "Customers", items: [
+          {k: "phone", n: "Phones and texts", d: "Answers fast and friendly. Texts and emails replied to the same day."},
+          {k: "follow", n: "Quote follow-ups", d: "Chases quotes on time and keeps every promise made to a customer."},
+          {k: "booking", n: "Booking and scheduling", d: "Books jobs sensibly and rings customers the day before."},
+          {k: "tricky", n: "Tricky customers", d: "Stays calm and kind with upset customers, and knows when to pass it to Shane."}]},
+        {id: "crew", e: "🤝", name: "Office and crew", items: [
+          {k: "loop", n: "Keeping the crew in the loop", d: "The boys know where they're going, what's needed and who to call."},
+          {k: "team", n: "Teamwork", d: "Backs up the office, Nick, Shane and the crew, and pitches in where needed."},
+          {k: "olead", n: "Running the office", d: "Leads the office: shares the work out, helps others learn the systems, keeps things calm when it's busy. Office manager only: tap N/A if that's not you.", na: true},
+          {k: "spirit", n: "Toolbox talks and team vibe", d: "Runs a good toolbox talk and helps keep the team spirit up."}]},
+        {id: "reliable", e: "⏱️", name: "Reliability and growth", items: [
+          {k: "attend", n: "Turning up", d: "On time, works the agreed hours, gives notice for leave."},
+          {k: "juggle", n: "Juggling priorities", d: "Keeps lots of balls in the air and does the important stuff first."},
+          {k: "detail", n: "Eye for detail", d: "Names, addresses, dates and quotes right the first time."},
+          {k: "init", n: "Initiative", d: "Spots what needs doing and does it without being asked. Finds better ways."},
+          {k: "flex", n: "Flexibility", d: "Rolls with it when the day changes."}]}
+      ],
+      selfq: [
+        {k: "year", l: "🗓️ Score your last 12 months out of 10. Why that number?", c: SCORE_CHIPS, one: true},
+        {k: "proud", l: "🏆 Proudest office moment this year?", c: ["Saved a job that was going wrong", "Won over a grumpy customer", "Got a messy system sorted", "Booked a crazy week perfectly"]},
+        {k: "high", l: "🎉 Highlight of your year, at work or outside it?", c: ["Family stuff", "A holiday", "A team day or party", "Learning something new"]},
+        {k: "career", l: "🚀 Where do you want to be in 2 years?", c: ["Growing in my role", "Leading a bigger office team", "Running all the scheduling", "Doing more of the accounts", "Marketing and socials", "More pay", "Happy where I am"]},
+        {k: "action", l: "🧗 What are you doing, or keen to do, to get there?", c: ["Doing a course", "Learning Simpro or Xero deeper", "Taking more on", "Not sure yet, need help"]},
+        {k: "need", l: "🙋 What do you need from Shane or the business?", c: ["Training", "Clearer jobs from Shane", "Fewer interruptions", "Better systems", "More feedback", "All good"]},
+        {k: "change", l: "👑 Boss for a day: first thing you'd change in the office?", c: ["Fewer phone interruptions", "Better job info from the crew", "Less double handling", "More team stuff", "Nothing, it's good"]},
+        {k: "gear", l: "🧰 What app, gadget or shortcut would make your day easier?", c: ["Better phone system", "Second screen", "Text and email templates", "More automations", "A comfier chair"]},
+        {k: "shout", l: "📣 Who deserves a shout-out, and why?"},
+        {k: "other", l: "💬 Anything else on your mind?", c: ["Nope, all good 👍", "Can we have a private chat?"]}
+      ],
+      ice: [
+        "Best coffee in the Yarra Valley? Go.",
+        "Weirdest phone call you've had this month?",
+        "Funniest thing a customer's said to you?",
+        "If the office had a theme song, what would it be?",
+        "Which of the boys is hardest to get hold of? 😂",
+        "Best feed you've had this month?",
+        "If you won the lotto tomorrow, what's the first thing you'd buy?",
+        "What's on your playlist at the moment?",
+        "One thing you'd ban from the office forever?",
+        "Best show you've binged lately?",
+        "If you swapped jobs with anyone in the team for a day, who and why?",
+        "Something you're good at that none of us know about?",
+        "Free Friday, no work: what are you doing?",
+        "One app you couldn't live without?",
+        "What do you say most on the phone in a week?",
+        "What did you want to be when you were a kid?",
+        "One thing on your bucket list?",
+        "Best thing that's happened outside work lately?",
+        "What snack should the office always have?",
+        "Dream holiday if money was no object?",
+        "If you ran the business for a day, first thing you'd do?"
+      ],
+      prompts: {
+        life: ["How's the family going?", "What'd you get up to on the weekend?", "Anything big coming up? Holiday, birthday, a night out?", "What's got your tank at that number?", "How's the work-life balance going?"],
+        wins: ["What are you proudest of this month?", "Best customer call or text?", "Which week did you nail the schedule?", "What did you learn or figure out?", "Who helped you out? Shout-out time."],
+        frust: ["What's doing your head in at the moment?", "Which calls or jobs eat the most time?", "What do you need more of from the crew: photos, notes, timesheets?", "Anything slipping through the cracks in Simpro or LANA?", "If you could fix one office thing tomorrow, what would it be?", "Give me one thing I could do better as your boss."],
+        aspire: ["Where do you want to be this time next year?", "What part of the business do you want to learn more about?", "Any course or skill you're keen on?", "What would you love to take off your plate?", "What would you love to take on?"]
+      },
+      aboutPh: "e.g. Kids' names, partner, what she's into on weekends, favourite coffee order, keen to learn Xero.",
+      feedbackPh: "e.g. Lilydale customer rang to say how helpful you were. Let's get compliance certs out within 2 days.",
+      goalsHelp: "Make them clear and checkable: \"Quote follow-ups done within 2 days\", \"Every booked customer rung the day before\", \"Simpro statuses right by Friday 3pm\".",
+      minePh: "e.g. Set up text templates in LANA. Book Xero training.",
+      offTools: "1. Away from the desk ☕"
+    }
+  };
+  /* Operations manager: the crew set with a few lines changed for running the crews. */
+  const OPS = ["nick-s"];
+  (function () {
+    const f = SETS.field, sw = {
+      swms: {n: "Safety on every site", d: "Makes sure SWMS are done and every crew works safe, not just on his own jobs."},
+      gear: {n: "Vans, tools and gear", d: "Keeps the vans stocked and the gear right across the crews. Gets broken stuff fixed fast."},
+      quality: {n: "Quality checks", d: "Checks jobs before sign-off and catches problems before they turn into callbacks."},
+      resources: {n: "Materials and ordering", d: "Right materials ordered on time, no wasted trips, offcuts used well."},
+      lead: {n: "Leading the crews", d: "Sets the crews up to win, backs them, and pulls them up when needed."},
+      time: {n: "Scheduling", d: "Crews booked in well, and jobs run to the quoted hours."},
+      plan: {n: "Thinking ahead", d: "Next week sorted early: materials, access and crews all lined up."}
+    };
+    SETS.ops = Object.assign({}, f, {
+      sections: f.sections.map(s => Object.assign({}, s, {items: s.items.map(c => sw[c.k] ? Object.assign({}, c, sw[c.k], {na: false}) : c)})),
+      selfq: f.selfq.map(q => q.k === "career" ? Object.assign({}, q, {c: ["Running all of operations", "Growing the crews", "More of the business side", "More pay", "Learning new skills", "Happy where I am"]})
+        : q.k === "need" ? Object.assign({}, q, {c: ["Clearer ops role", "More say in scheduling", "Training", "Better systems", "More feedback", "All good"]})
+        : q.k === "gear" ? Object.assign({}, q, {l: "🧰 What tool, system or gear would make running the crews easier?", c: ["Better scheduling board", "Van setup", "Ordering shortcuts", "Battery tools"]})
+        : q.k === "proud" ? Object.assign({}, q, {l: "🏆 Proudest moment running the crews this year?", c: ["A big job run perfectly", "A crew member who stepped up", "Fixed a problem fast", "A week with zero callbacks"]}) : q),
+      prompts: {
+        life: f.prompts.life,
+        wins: ["Which job or week are you proudest of?", "Who on the crews stepped up this month?", "What did you fix or improve?", "Best customer moment?"],
+        frust: ["What's doing your head in at the moment?", "How are the crews tracking? Anyone need help?", "What's slowing down scheduling or ordering?", "Anything you need from the office?", "If you could fix one thing tomorrow, what would it be?", "Give me one thing I could do better as your boss."],
+        aspire: ["Where do you want ops to be this time next year?", "What do you want to own next?", "Any course or skill you're keen on?", "Who on the crews could step up, and how do we get them there?"]
+      },
+      goalsHelp: "Make them clear and checkable: \"Every job quality-checked before sign-off\", \"Next week's schedule locked in by Thursday\", \"Materials ordered 2 days ahead\".",
+      minePh: "e.g. Give Nick a set time each week to plan the schedule. Book a leadership course."
+    });
+  })();
+  const roleOf = s => isOffice(s) ? "office" : OPS.includes(s) ? "ops" : "field";
+  let SET, SECTIONS, ALLC, SELFQ;
+  function useSet(r) { SET = SETS[r] || SETS.field; SECTIONS = SET.sections; ALLC = SECTIONS.flatMap(s => s.items); SELFQ = SET.selfq; }
+  useSet("field");
+  const ALLQ = {}; [SETS.field, SETS.office, SETS.ops].forEach(st => st.selfq.forEach(q => { if (!ALLQ[q.k]) ALLQ[q.k] = q.l; }));
+  const EMO = {1: "😬", 2: "😕", 3: "🙂", 4: "😎", 5: "🔥"};
+  const SCALE = [[1, "😬 Not there yet: well below what we need"], [2, "😕 Getting there: not consistent yet"], [3, "🙂 Solid: does it right, every time"], [4, "😎 Above and beyond, often"], [5, "🔥 Gun: the standard others follow"]];
+  const secName = s => (s.e ? s.e + " " : "") + s.name;
+  const scaleHTML = () => SCALE.map(([n, t]) => "<b>" + n + "</b><span>" + esc(t) + "</span>").join("");
+  function rateHTML(c, val) {
+    let h = '<div class="rate" data-k="' + c.k + '">';
+    for (let i = 1; i <= 5; i++) h += '<button type="button" data-v="' + i + '" aria-pressed="' + (String(val) === String(i)) + '">' + i + "<small aria-hidden=\"true\">" + EMO[i] + "</small></button>";
+    if (c.na) h += '<button type="button" class="na" data-v="na" aria-pressed="' + (val === "na") + '">N/A</button>';
+    return h + "</div>";
+  }
+  function readRates(box) {
+    const r = {};
+    box.querySelectorAll(".rate").forEach(g => { const b = g.querySelector("[aria-pressed=true]"); if (b) r[g.dataset.k] = b.dataset.v === "na" ? "na" : Number(b.dataset.v); });
+    return r;
+  }
+  function wireRates(box, after) {
+    box.addEventListener("click", e => {
+      const b = e.target.closest(".rate button"); if (!b) return;
+      const on = b.getAttribute("aria-pressed") !== "true";
+      b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", "false"));
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+      if (after) after(b.parentNode);
+    });
+  }
+  function avgOf(r, keys) {
+    const v = (keys || Object.keys(r)).map(k => r[k]).filter(x => typeof x === "number");
+    return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10 : null;
+  }
+
+  /* ---------- Staff: My Review ---------- */
+  if (!OWNER) { startMe(); return; }
+
+  function startMe() {
+    useSet(roleOf(slug(S.name || "")));
+    $("v-me").hidden = false;
+    $("meHi").textContent = "Hi " + (S.name || "") + ". Fill this in before your review with Shane. You can come back and change it any time before then.";
+    $("meScale").innerHTML = scaleHTML();
+    const DK = "tb-myreview-draft";
+    let saved = null;
+
+    function draw(d) {
+      $("meCrit").innerHTML = SECTIONS.map(s =>
+        "<h2>" + esc(secName(s)) + "</h2>" + s.items.map(c => '<div class="crit"><p class="cn">' + esc(c.n) + '</p><p class="cd">' + esc(c.d.replace(/\bhis\b/g, "your").replace(/\bhe\b/g, "you")) + "</p>" + rateHTML(c, d && d.r ? d.r[c.k] : "") + "</div>").join("") +
+        '<label style="margin-top:10px" for="mc-' + s.id + '">Anything to add on ' + esc(s.name.toLowerCase()) + '? (optional)</label><textarea id="mc-' + s.id + '" maxlength="1500">' + esc(d && d.c ? d.c[s.id] || "" : "") + "</textarea>"
+      ).join('<div style="height:18px"></div>');
+      $("meQs").innerHTML = "<h2>Quick-fire 😊</h2><p class=\"help\">Tap an answer to fill the box, tap more than one if you like, or just type. Skip any you don't fancy.</p>" + SELFQ.map(q => '<div class="f"><label for="mq-' + q.k + '">' + esc(q.l) + "</label>" + (q.h ? '<p class="help">' + esc(q.h) + "</p>" : "") +
+        (q.c ? '<div class="chips" data-for="mq-' + q.k + '"' + (q.one ? ' data-one="1"' : "") + '>' + q.c.map(x => '<button type="button">' + esc(x) + "</button>").join("") + "</div>" : "") +
+        '<textarea id="mq-' + q.k + '" maxlength="2000" rows="2" style="min-height:60px">' + esc(d && d.a ? d.a[q.k] || "" : "") + "</textarea></div>").join("");
+      prog();
+    }
+    function collectMe() {
+      const c = {}, a = {};
+      SECTIONS.forEach(s => c[s.id] = $("mc-" + s.id).value.trim());
+      SELFQ.forEach(q => a[q.k] = $("mq-" + q.k).value.trim());
+      return {name: S.name, r: readRates($("meCrit")), c, a};
+    }
+    function prog() {
+      const r = readRates($("meCrit"));
+      const need = ALLC.filter(c => !c.na).length, rated = ALLC.filter(c => !c.na && r[c.k] != null).length;
+      const ans = SELFQ.filter(q => ($("mq-" + q.k) || {}).value).length;
+      const pct = Math.round((rated + ans) / (need + SELFQ.length) * 100);
+      $("meBar").style.width = pct + "%";
+      $("meProg").textContent = rated < need ? "Rated " + rated + " of " + need + " · answered " + ans + " of " + SELFQ.length : "All rated ✓ · answered " + ans + " of " + SELFQ.length + (ans === SELFQ.length ? " 🎉" : "");
+    }
+    const keep = () => { ls.set(DK, collectMe()); prog(); };
+    wireRates($("meCrit"), keep);
+    $("meQs").addEventListener("click", e => {
+      const b = e.target.closest(".chips button"); if (!b) return;
+      const ta = $(b.parentNode.dataset.for); const x = b.textContent.trim();
+      if (ta.value.includes(x)) return;
+      if (b.parentNode.dataset.one) { const old = [...b.parentNode.querySelectorAll("button")].map(y => y.textContent.trim()).find(y => ta.value.startsWith(y)); ta.value = old ? x + ta.value.slice(old.length) : (ta.value.trim() ? x + ". " + ta.value : x); }
+      else ta.value = ta.value.trim() ? ta.value.replace(/[\s,.]+$/, "") + ", " + x : x;
+      ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); keep();
+    });
+    $("meForm").addEventListener("input", keep);
+
+    $("meForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const d = collectMe();
+      const missing = ALLC.filter(c => d.r[c.k] == null && !c.na).length;
+      if (missing) return flash("flash3", "err", "Nearly there! Tap a number on every line first (" + missing + " to go).");
+      d.sent = new Date().toISOString(); d.date = iso(new Date());
+      const btn = $("meSave"); btn.disabled = true; btn.textContent = "Sending…";
+      try {
+        await call({op: "selfput", body: JSON.stringify(d)});
+        ls.del(DK); saved = d;
+        flash("flash3", "ok", "Sent to Shane 🎉 Thanks! You can still change it and send again before your review.");
+        $("meNote").textContent = "Last sent " + nice(d.date) + ".";
+        window.scrollTo({top: 0, behavior: "smooth"});
+      } catch (err) { flash("flash3", "err", err.message + " Your answers are still here."); }
+      btn.disabled = false; btn.textContent = "Send to Shane 🚀";
+    });
+
+    (async () => {
+      try { const j = await call({op: "selfget"}); const raw = j.data && j.data.json; saved = raw ? (typeof raw === "string" ? JSON.parse(raw) : raw) : null; }
+      catch (err) { $("meLoading").textContent = err.message; return; }
+      const draft = ls.get(DK);
+      draw(draft || saved);
+      if (saved && saved.date) $("meNote").textContent = "Last sent " + nice(saved.date) + "." + (draft ? " Unsent changes have been put back." : "");
+      else if (draft) $("meNote").textContent = "Your unsent answers have been put back.";
+      $("meLoading").hidden = true; $("meForm").hidden = false;
+    })();
+  }
+
+  /* ---------- Team view ---------- */
+  let INDEX = null; // {people:[{name,slug}], last:{slug:date}}
+  async function loadIndex() {
+    INDEX = await load("index");
+    if (!INDEX || !Array.isArray(INDEX.people)) INDEX = {people: DEFAULT_TEAM.map(n => ({name: n, slug: slug(n)})), last: {}};
+    INDEX.last = INDEX.last || {};
+  }
+  function drawTeam() {
+    const box = $("team");
+    if (!INDEX.people.length) { box.innerHTML = '<p class="empty">No one added yet.</p>'; return; }
+    const rows = INDEX.people.slice().sort((a, b) => {
+      const da = INDEX.last[a.slug] || "", db = INDEX.last[b.slug] || "";
+      return (da || "0") < (db || "0") ? -1 : (da || "0") > (db || "0") ? 1 : a.name.localeCompare(b.name);
+    });
+    box.innerHTML = rows.map(p => {
+      const d = INDEX.last[p.slug];
+      const st = !d ? '<span class="pill new">Not started</span>' : daysAgo(d) > 31 ? '<span class="pill due">Due</span>' : '<span class="pill okk">Done</span>';
+      return '<button class="who" type="button" data-s="' + esc(p.slug) + '"><b>' + esc(p.name) + "</b><small>" + (d ? "Last: " + esc(ago(d)) : "No one-on-one yet") + "</small>" + st + "</button>";
+    }).join("");
+    $("rmList").innerHTML = INDEX.people.map(p => '<div class="rm"><span>' + esc(p.name) + '</span><button class="link" type="button" data-rm="' + esc(p.slug) + '">Remove</button></div>').join("");
+  }
+  $("team").addEventListener("click", e => { const b = e.target.closest(".who"); if (b) location.hash = "#" + b.dataset.s; });
+  $("addBtn").addEventListener("click", async () => {
+    const n = $("newName").value.trim(); if (!n) return;
+    const s = slug(n);
+    if (!s || s === "index") return flash("flash", "err", "Pick a different name.");
+    if (INDEX.people.some(p => p.slug === s)) return flash("flash", "err", n + " is already on the list.");
+    INDEX.people.push({name: n, slug: s});
+    try { await save("index", INDEX); $("newName").value = ""; drawTeam(); flash("flash", "ok", n + " added."); }
+    catch (err) { INDEX.people.pop(); flash("flash", "err", err.message); }
+  });
+  $("rmList").addEventListener("click", async e => {
+    const b = e.target.closest("[data-rm]"); if (!b) return;
+    const p = INDEX.people.find(x => x.slug === b.dataset.rm);
+    if (!p || !confirm("Take " + p.name + " off the list? Their past notes are kept and come back if you add them again.")) return;
+    const before = INDEX.people.slice();
+    INDEX.people = INDEX.people.filter(x => x.slug !== p.slug);
+    try { await save("index", INDEX); drawTeam(); } catch (err) { INDEX.people = before; flash("flash", "err", err.message); }
+  });
+
+  /* ---------- Person view ---------- */
+  let CUR = null, REC = null; // CUR = {name,slug}; REC = {about, meetings:[]}
+  const FIELDS = ["life", "wins", "frust", "feedback", "aspire", "mine", "next", "vibe"];
+  const draftKey = () => "tb-1on1-draft:" + CUR.slug;
+
+  function goalRow(v, box) {
+    const d = document.createElement("div"); d.className = "goalrow";
+    d.innerHTML = '<input type="text" maxlength="200" placeholder="Goal"><button class="x" type="button" aria-label="Remove goal">×</button>';
+    d.querySelector("input").value = v || "";
+    (box || $("goals")).appendChild(d);
+  }
+  /* Icebreaker dice */
+  let iceLast = -1;
+  $("diceBtn").addEventListener("click", () => {
+    let i; do { i = Math.floor(Math.random() * SET.ice.length); } while (i === iceLast && SET.ice.length > 1);
+    iceLast = i;
+    const q = $("diceQ"); q.textContent = SET.ice[i]; q.classList.remove("roll"); void q.offsetWidth; q.classList.add("roll");
+    q.dataset.q = SET.ice[i]; q.title = "Tap to add to notes";
+  });
+  $("diceQ").addEventListener("click", () => {
+    const q = $("diceQ").dataset.q; if (!q) return;
+    const ta = $("life"); ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, "") + "\n" : "") + q + " – ";
+    ta.focus(); saveDraft();
+  });
+
+  /* Fuel tank 1-10 */
+  let TANK = null;
+  const tankCls = v => v <= 3 ? "lo" : v <= 6 ? "mid" : "hi";
+  const tankTxt = v => v == null ? "1 = running on fumes, 10 = full and firing." : v <= 3 ? v + "/10: running on fumes. Worth digging into." : v <= 6 ? v + "/10: getting by. Ask what would top it up." : v + "/10: full and firing.";
+  const tkHTML = v => v == null ? "" : '<span class="tk ' + tankCls(v) + '">Tank ' + v + "/10</span>";
+  function drawTank() {
+    $("tank").innerHTML = Array.from({length: 10}, (_, k) => k + 1).map(v => '<button type="button" data-v="' + v + '" aria-pressed="' + (TANK === v) + '" class="' + (TANK != null && v <= TANK ? "on " + tankCls(TANK) : "") + '">' + v + "</button>").join("");
+    $("tankTxt").textContent = tankTxt(TANK);
+  }
+  $("tank").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const v = Number(b.dataset.v); TANK = TANK === v ? null : v; drawTank(); saveDraft();
+  });
+
+  // Goals to check off at the next monthly: from the last meeting or a later review
+  function prevGoals() {
+    const m = REC.meetings[0], r = (REC.reviews || [])[0];
+    if (r && r.goals && r.goals.length && (!m || (r.date || "") >= (m.date || ""))) return {from: "review", date: r.date, goals: r.goals};
+    return {from: "meeting", date: m && m.date, goals: m && m.goals ? m.goals : []};
+  }
+  $("goals").addEventListener("click", e => { if (e.target.classList.contains("x")) { e.target.parentNode.remove(); if (!$("goals").children.length) goalRow(""); saveDraft(); } });
+  $("addGoal").addEventListener("click", () => { if ($("goals").children.length < 5) goalRow(""); });
+
+  // Tap a prompt to add it to the notes as a heading line
+  document.querySelectorAll(".qs").forEach(ul => ul.addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    const ta = $(ul.dataset.for); const q = b.textContent.trim();
+    ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/, "") + "\n" : "") + q + " – ";
+    ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); saveDraft();
+  }));
+
+  function reviewItems() {
+    return [...$("rev").querySelectorAll(".rev")].map(r => ({text: r.dataset.t, status: (r.querySelector("[aria-pressed=true]") || {dataset: {}}).dataset.v || ""}));
+  }
+  $("rev").addEventListener("click", e => {
+    const b = e.target.closest(".seg button"); if (!b) return;
+    const on = b.getAttribute("aria-pressed") !== "true";
+    b.parentNode.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", on ? "true" : "false"); saveDraft();
+  });
+
+  function collect() {
+    const m = {date: $("mDate").value, goals: [...$("goals").querySelectorAll("input")].map(i => i.value.trim()).filter(Boolean), review: reviewItems()};
+    FIELDS.forEach(f => m[f] = $(f).value.trim());
+    if (TANK != null) m.tank = TANK;
+    return m;
+  }
+  function saveDraft() { if (CUR) ls.set(draftKey(), collect()); }
+  $("form").addEventListener("input", saveDraft);
+  $("form").addEventListener("change", saveDraft);
+
+  function drawSet() {
+    ["life", "wins", "frust", "aspire"].forEach(k => { $("q-" + k).innerHTML = SET.prompts[k].map(q => '<li><button type="button">' + esc(q) + "</button></li>").join(""); });
+    $("about").placeholder = SET.aboutPh; $("feedback").placeholder = SET.feedbackPh; $("mine").placeholder = SET.minePh;
+    $("goalsHelp").textContent = SET.goalsHelp; $("h1Sec").textContent = SET.offTools;
+  }
+  const VIBES = [["Flying", "🚀"], ["Solid", "👍"], ["A bit flat", "😐"], ["Some concerns", "😟"], ["Needs a plan", "🛠️"]];
+  function drawVibes() {
+    const v = $("vibe").value;
+    $("vibes").innerHTML = VIBES.map(([t, e]) => '<button type="button" data-v="' + esc(t) + '" aria-pressed="' + (v === t) + '"><span aria-hidden="true">' + e + "</span>" + esc(t) + "</button>").join("");
+  }
+  $("vibes").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    $("vibe").value = $("vibe").value === b.dataset.v ? "" : b.dataset.v; drawVibes(); saveDraft();
+  });
+  const vibeTxt = v => { const f = VIBES.find(x => x[0] === v); return f ? f[1] + " " + v : v; };
+
+  function fillForm(d) {
+    $("mDate").value = (d && d.date) || iso(new Date());
+    FIELDS.forEach(f => $(f).value = (d && d[f]) || "");
+    TANK = d && typeof d.tank === "number" ? d.tank : null; drawTank(); drawVibes();
+    $("diceQ").textContent = "Tap for a random question to kick things off."; delete $("diceQ").dataset.q;
+    $("goals").innerHTML = "";
+    ((d && d.goals && d.goals.length) ? d.goals : [""]).forEach(g => goalRow(g));
+    // check off the goals set last time (monthly or review)
+    const lastGoals = prevGoals().goals;
+    $("revBox").hidden = !lastGoals.length;
+    $("rev").innerHTML = lastGoals.map(g => {
+      const prev = d && d.review ? (d.review.find(r => r.text === g) || {}).status : "";
+      return '<div class="rev" data-t="' + esc(g) + '"><p>' + esc(g) + '</p><div class="seg">' +
+        [["hit", "Hit it"], ["part", "Partly"], ["miss", "Not yet"]].map(([v, l]) => '<button type="button" data-v="' + v + '" aria-pressed="' + (prev === v) + '">' + l + "</button>").join("") + "</div></div>";
+    }).join("");
+  }
+
+  const STL = {hit: "Hit it", part: "Partly", miss: "Not yet"};
+  function drawLast() {
+    const last = REC.meetings[0];
+    $("bringCard").hidden = !(last && last.next);
+    $("bringTxt").textContent = last ? last.next || "" : "";
+    if (!last) { $("lastCard").hidden = true; return; }
+    $("lastCard").hidden = false;
+    $("lastH").textContent = "Last time: " + nice(last.date) + " (" + ago(last.date) + ")";
+    let h = "";
+    if (last.goals && last.goals.length) h += "<p><b>Goals set:</b></p><ul>" + last.goals.map(g => "<li>" + esc(g) + "</li>").join("") + "</ul>";
+    if (last.mine) h += '<p style="margin-top:8px"><b>What you said you\'d do:</b></p><p class="note">' + esc(last.mine) + "</p>";
+    if (last.vibe || last.tank != null) h += '<p class="help">' + (last.vibe ? "Overall: " + esc(vibeTxt(last.vibe)) : "") + tkHTML(last.tank) + "</p>";
+    const pg = prevGoals();
+    if (pg.from === "review") h += '<p style="margin-top:8px"><b>3-month goals from the review on ' + esc(nice(pg.date)) + ":</b></p><ul>" + pg.goals.map(g => "<li>" + esc(g) + "</li>").join("") + "</ul>";
+    $("lastBody").innerHTML = h || '<p class="help">No goals recorded last time.</p>';
+  }
+
+  const DL = [["life", "Them as a person"], ["wins", "Wins"], ["frust", "Frustrations / what would help"], ["feedback", "Feedback I gave"], ["aspire", "Bigger picture"], ["mine", "What I'll do for them"], ["next", "Bring up next time"]];
+  function drawHist() {
+    if (!REC.meetings.length) { $("hist").innerHTML = '<p class="empty">None yet. Your first one will show here once saved.</p>'; return; }
+    $("hist").innerHTML = REC.meetings.map((m, i) => {
+      let b = "<dl>";
+      if (m.review && m.review.length) b += "<dt>Last month's goals</dt><dd>" + m.review.map(r => esc(r.text) + (r.status ? '<span class="tag ' + esc(r.status) + '">' + STL[r.status] + "</span>" : "")).join("<br>") + "</dd>";
+      DL.forEach(([k, l]) => { if (m[k]) b += "<dt>" + l + "</dt><dd>" + esc(m[k]) + "</dd>"; });
+      if (m.goals && m.goals.length) b += "<dt>Goals set</dt><dd>" + m.goals.map(esc).join("<br>") + "</dd>";
+      if (m.vibe) b += "<dt>Overall</dt><dd>" + esc(vibeTxt(m.vibe)) + "</dd>";
+      b += '</dl><p style="margin:12px 0 0"><button class="link" type="button" data-del="' + i + '">Delete this one-on-one</button></p>';
+      return '<details class="mt"><summary><span>' + esc(nice(m.date)) + "</span>" + '<small class="help" style="margin:0">' + esc(vibeTxt(m.vibe || "")) + tkHTML(m.tank) + "</small>" + '</summary><div class="body">' + b + "</div></details>";
+    }).join("");
+  }
+  $("hist").addEventListener("click", async e => {
+    const b = e.target.closest("[data-del]"); if (!b) return;
+    const i = Number(b.dataset.del), m = REC.meetings[i];
+    if (!confirm("Delete the one-on-one from " + nice(m.date) + "? This can't be undone.")) return;
+    REC.meetings.splice(i, 1);
+    try { await save(CUR.slug, REC); await bumpIndex(); drawLast(); drawHist(); fillForm(ls.get(draftKey())); flash("flash2", "ok", "Deleted."); }
+    catch (err) { REC.meetings.splice(i, 0, m); flash("flash2", "err", err.message); }
+  });
+
+  async function bumpIndex() {
+    try { const fresh = await load("index"); if (fresh && Array.isArray(fresh.people)) INDEX = fresh; } catch (e) {}
+    INDEX.last = INDEX.last || {};
+    if (!INDEX.people.some(p => p.slug === CUR.slug)) INDEX.people.push({name: CUR.name, slug: CUR.slug});
+    if (REC.meetings[0]) INDEX.last[CUR.slug] = REC.meetings[0].date; else delete INDEX.last[CUR.slug];
+    await save("index", INDEX);
+  }
+
+  $("aboutSave").addEventListener("click", async () => {
+    const b = $("aboutSave"); b.disabled = true; b.textContent = "Saving…";
+    const prev = REC.about; REC.about = $("about").value.trim();
+    try { await save(CUR.slug, REC); b.textContent = "Saved ✓"; setTimeout(() => { b.textContent = "Save about"; }, 2000); }
+    catch (err) { REC.about = prev; flash("flash2", "err", err.message); b.textContent = "Save about"; }
+    b.disabled = false;
+  });
+
+  $("form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const m = collect();
+    if (!m.date) return flash("flash2", "err", "Pick the date.");
+    if (!FIELDS.some(f => m[f]) && !m.goals.length) return flash("flash2", "err", "Add some notes or a goal first.");
+    m.saved = new Date().toISOString();
+    const btn = $("saveBtn"); btn.disabled = true; btn.textContent = "Saving…";
+    REC.about = $("about").value.trim();
+    REC.meetings.unshift(m);
+    REC.meetings.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    try {
+      await save(CUR.slug, REC);
+      ls.del(draftKey());
+      try { await bumpIndex(); } catch (e2) {}
+      drawLast(); drawHist(); fillForm(null);
+      flash("flash2", "ok", "Saved. Next one is due around " + nice(iso(new Date(pd(m.date).getTime() + 30 * 864e5))) + ".");
+      window.scrollTo({top: 0, behavior: "smooth"});
+    } catch (err) {
+      REC.meetings = REC.meetings.filter(x => x !== m);
+      flash("flash2", "err", err.message + " Your notes are still here.");
+    }
+    btn.disabled = false; btn.textContent = "Save one-on-one";
+  });
+
+  /* ---------- Review tab (owner) ---------- */
+  let SELF = null, REVIEW_LOADED = false;
+  const rDraftKey = () => "tb-1on1-rdraft:" + CUR.slug;
+  const STL2 = {hit: "Hit it", part: "Partly", miss: "Not yet"};
+
+  function showTab(t) {
+    $("t-monthly").setAttribute("aria-selected", t === "monthly");
+    $("t-review").setAttribute("aria-selected", t === "review");
+    $("tabMonthly").hidden = t !== "monthly"; $("tabReview").hidden = t !== "review";
+    if (t === "review" && !REVIEW_LOADED) loadReview();
+  }
+  $("t-monthly").addEventListener("click", () => showTab("monthly"));
+  $("t-review").addEventListener("click", () => showTab("review"));
+
+  async function loadReview() {
+    REVIEW_LOADED = true;
+    $("selfStatus").textContent = "Loading…";
+    try { SELF = await load("self-" + CUR.slug); } catch (err) { SELF = null; $("selfStatus").textContent = err.message; }
+    if (SELF && SELF.date) $("selfStatus").textContent = "Sent " + nice(SELF.date) + " (" + ago(SELF.date) + "). Their scores are shown next to each line below.";
+    else if (!$("selfStatus").textContent.startsWith("Couldn't")) $("selfStatus").textContent = "Not filled in yet. You can still do the review: their column will just be blank.";
+    drawYear(); drawReviewForm(ls.get(rDraftKey())); drawRHist();
+  }
+
+  function drawYear() {
+    const lastR = (REC.reviews || [])[0];
+    const since = lastR ? lastR.date : "";
+    const ms = REC.meetings.filter(m => !since || (m.date || "") > since);
+    $("yearH").textContent = lastR ? "Since last review (" + nice(lastR.date) + ")" : "From their one-on-ones so far";
+    if (!ms.length) { $("yearBody").innerHTML = '<p class="help">No monthly one-on-ones ' + (lastR ? "since then" : "yet") + ".</p>"; return; }
+    const t = {hit: 0, part: 0, miss: 0};
+    ms.forEach(m => (m.review || []).forEach(r => { if (t[r.status] != null) t[r.status]++; }));
+    const vibes = ms.filter(m => m.vibe || m.tank != null).slice(0, 6).map(m => "<li>" + esc(nice(m.date)) + ": " + esc(m.vibe || "") + tkHTML(m.tank) + "</li>").join("");
+    const wins = ms.filter(m => m.wins).slice(0, 4).map(m => "<li>" + esc(m.wins.split("\n")[0].slice(0, 140)) + "</li>").join("");
+    $("yearBody").innerHTML = "<p>" + ms.length + " one-on-one" + (ms.length === 1 ? "" : "s") + ". Monthly goals checked:</p>" +
+      '<div class="stats"><div class="stat hit"><b>' + t.hit + '</b><span>Hit</span></div><div class="stat part"><b>' + t.part + '</b><span>Partly</span></div><div class="stat miss"><b>' + t.miss + "</b><span>Not yet</span></div></div>" +
+      (vibes ? '<p style="margin:12px 0 0"><b>How they were going:</b></p><ul style="margin:4px 0 0;padding-left:1.2em">' + vibes + "</ul>" : "") +
+      (wins ? '<p style="margin:12px 0 0"><b>Wins you noted:</b></p><ul style="margin:4px 0 0;padding-left:1.2em">' + wins + "</ul>" : "");
+  }
+
+  function hisScore(k) { return SELF && SELF.r ? SELF.r[k] : undefined; }
+  function markGap(g) {
+    const row = g.closest(".crit"); const k = g.dataset.k;
+    const b = g.querySelector("[aria-pressed=true]"); const m = b && b.dataset.v !== "na" ? Number(b.dataset.v) : null;
+    const e = hisScore(k);
+    row.classList.toggle("gapped", typeof e === "number" && m != null && Math.abs(e - m) >= 2);
+  }
+  function updAvg() { const a = avgOf(readRates($("rCrit"))); $("rAvg").textContent = a == null ? "–" : a.toFixed(1); }
+
+  function drawReviewForm(d) {
+    $("scaleBox").innerHTML = scaleHTML();
+    $("rDate").value = (d && d.date) || iso(new Date());
+    $("rCrit").innerHTML = SECTIONS.map(s => {
+      const hc = SELF && SELF.c && SELF.c[s.id];
+      return '<div class="sec"><h3>' + esc(secName(s)) + "</h3>" + (hc ? '<p class="note help"><b>Their comment:</b> ' + esc(hc) + "</p>" : "") +
+        s.items.map(c => {
+          const e = hisScore(c.k);
+          return '<div class="crit"><p class="cn">' + esc(c.n) + '</p><p class="cd">' + esc(c.d) + '</p><p class="his">Their score <span class="sc">' + (e == null ? "–" : e === "na" ? "N/A" : e) + "</span> · Yours:</p>" +
+            rateHTML(c, d && d.m ? d.m[c.k] : "") + '<p class="gap">Big gap between their score and yours: talk this one through.</p></div>';
+        }).join("") +
+        '<label style="margin-top:10px" for="rn-' + s.id + '">Your notes</label><textarea id="rn-' + s.id + '" maxlength="2000">' + esc(d && d.notes ? d.notes[s.id] || "" : "") + "</textarea></div>";
+    }).join("");
+    $("rCrit").querySelectorAll(".rate").forEach(markGap);
+    $("rAns").innerHTML = SELFQ.map(q => {
+      const a = SELF && SELF.a ? SELF.a[q.k] : "";
+      return "<dt>" + esc(q.l) + "</dt>" + (a ? "<dd>" + esc(a) + "</dd>" : '<dd class="none">No answer</dd>');
+    }).join("");
+    ["rStrengths", "rImprove", "rPlan", "rOutcome"].forEach(id => $(id).value = (d && d[id]) || "");
+    $("rGoals").innerHTML = "";
+    ((d && d.goals && d.goals.length) ? d.goals : [""]).forEach(g => goalRow(g, $("rGoals")));
+    updAvg();
+  }
+  wireRates($("rCrit"), g => { markGap(g); updAvg(); saveRDraft(); });
+  $("rGoals").addEventListener("click", e => { if (e.target.classList.contains("x")) { e.target.parentNode.remove(); if (!$("rGoals").children.length) goalRow("", $("rGoals")); saveRDraft(); } });
+  $("rAddGoal").addEventListener("click", () => { if ($("rGoals").children.length < 5) goalRow("", $("rGoals")); });
+
+  function collectR() {
+    const notes = {}; SECTIONS.forEach(s => notes[s.id] = $("rn-" + s.id).value.trim());
+    const r = {date: $("rDate").value, m: readRates($("rCrit")), notes, goals: [...$("rGoals").querySelectorAll("input")].map(i => i.value.trim()).filter(Boolean)};
+    ["rStrengths", "rImprove", "rPlan", "rOutcome"].forEach(id => r[id] = $(id).value.trim());
+    return r;
+  }
+  function saveRDraft() { if (CUR && REVIEW_LOADED) ls.set(rDraftKey(), collectR()); }
+  $("rForm").addEventListener("input", saveRDraft);
+
+  $("rForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const r = collectR();
+    if (!r.date) return flash("flash2", "err", "Pick the review date.");
+    const missing = ALLC.filter(c => r.m[c.k] == null && !c.na).length;
+    if (missing) return flash("flash2", "err", "Score every line first (" + missing + " to go).");
+    r.avg = avgOf(r.m);
+    if (SELF) { r.e = SELF.r || {}; r.eC = SELF.c || {}; r.eA = SELF.a || {}; r.eDate = SELF.date || ""; }
+    r.saved = new Date().toISOString();
+    const btn = $("rSave"); btn.disabled = true; btn.textContent = "Saving…";
+    REC.reviews = REC.reviews || [];
+    REC.reviews.unshift(r);
+    REC.reviews.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    try {
+      await save(CUR.slug, REC);
+      ls.del(rDraftKey());
+      drawYear(); drawReviewForm(null); drawRHist(); drawLast(); fillForm(ls.get(draftKey()));
+      flash("flash2", "ok", "Review saved. Their 3-month goals will come up in their next monthly one-on-one.");
+      window.scrollTo({top: 0, behavior: "smooth"});
+    } catch (err) {
+      REC.reviews = REC.reviews.filter(x => x !== r);
+      flash("flash2", "err", err.message + " Your scores are still here.");
+    }
+    btn.disabled = false; btn.textContent = "Save review";
+  });
+
+  function drawRHist() {
+    const rv = REC.reviews || [];
+    if (!rv.length) { $("rHist").innerHTML = '<p class="empty">No reviews yet.</p>'; return; }
+    $("rHist").innerHTML = rv.map((r, i) => {
+      const prev = rv[i + 1];
+      const secs = SECTIONS.map(s => {
+        const keys = s.items.map(c => c.k), a = avgOf(r.m || {}, keys), p = prev ? avgOf(prev.m || {}, keys) : null;
+        const ea = r.e ? avgOf(r.e, keys) : null;
+        const tr = a != null && p != null && a !== p ? (a > p ? ' <span class="up">▲ from ' + p.toFixed(1) + "</span>" : ' <span class="down">▼ from ' + p.toFixed(1) + "</span>") : "";
+        return '<div class="secavg"><span>' + esc(s.name) + "</span><span>" + (a == null ? "–" : a.toFixed(1)) + tr + (ea != null ? ' <small class="help">(theirs ' + ea.toFixed(1) + ")</small>" : "") + "</span></div>";
+      }).join("");
+      let b = '<p><b>Average:</b> ' + (r.avg != null ? r.avg.toFixed(1) : "–") + " out of 5</p>" + secs + '<dl style="margin-top:8px">';
+      b += "<dt>Scores (yours / theirs)</dt><dd>" + ALLC.map(c => esc(c.n) + ": " + (r.m && r.m[c.k] != null ? (r.m[c.k] === "na" ? "N/A" : r.m[c.k]) : "–") + " / " + (r.e && r.e[c.k] != null ? (r.e[c.k] === "na" ? "N/A" : r.e[c.k]) : "–")).join("<br>") + "</dd>";
+      SECTIONS.forEach(s => { if (r.notes && r.notes[s.id]) b += "<dt>" + esc(s.name) + " notes</dt><dd>" + esc(r.notes[s.id]) + "</dd>"; });
+      [["rStrengths", "Does really well"], ["rImprove", "To work on"], ["rPlan", "Training and development"], ["rOutcome", "Pay or role outcome"]].forEach(([k, l]) => { if (r[k]) b += "<dt>" + l + "</dt><dd>" + esc(r[k]) + "</dd>"; });
+      if (r.goals && r.goals.length) b += "<dt>3-month goals</dt><dd>" + r.goals.map(esc).join("<br>") + "</dd>";
+      if (r.eA) Object.keys(r.eA).forEach(k => { if (r.eA[k]) b += "<dt>They said: " + esc(ALLQ[k] || k) + "</dt><dd>" + esc(r.eA[k]) + "</dd>"; });
+      b += '</dl><p class="noprint" style="margin:12px 0 0;display:flex;gap:18px"><button class="link" type="button" data-print="' + i + '">Print / save PDF</button><button class="link" type="button" data-rdel="' + i + '">Delete this review</button></p>';
+      return '<details class="mt"><summary><span>' + esc(nice(r.date)) + "</span><small class=\"help\" style=\"margin:0\">" + (r.avg != null ? "Avg " + r.avg.toFixed(1) : "") + '</small></summary><div class="body">' + b + "</div></details>";
+    }).join("");
+  }
+  $("rHist").addEventListener("click", async e => {
+    const p = e.target.closest("[data-print]");
+    if (p) {
+      const d = p.closest("details"); d.open = true;
+      document.body.classList.add("printing");
+      $("rHist").querySelectorAll("details").forEach(x => x.style.display = x === d ? "" : "none");
+      ["yearCard", "rForm"].forEach(id => $(id).style.display = "none");
+      window.print();
+      $("rHist").querySelectorAll("details").forEach(x => x.style.display = "");
+      ["yearCard", "rForm"].forEach(id => $(id).style.display = "");
+      return;
+    }
+    const b = e.target.closest("[data-rdel]"); if (!b) return;
+    const i = Number(b.dataset.rdel), r = REC.reviews[i];
+    if (!confirm("Delete the review from " + nice(r.date) + "? This can't be undone.")) return;
+    REC.reviews.splice(i, 1);
+    try { await save(CUR.slug, REC); drawYear(); drawRHist(); drawLast(); flash("flash2", "ok", "Review deleted."); }
+    catch (err) { REC.reviews.splice(i, 0, r); flash("flash2", "err", err.message); }
+  });
+
+  async function openPerson(s) {
+    CUR = INDEX.people.find(p => p.slug === s) || {name: s.replace(/-/g, " ").replace(/\b\w/g, c => c.toUpperCase()), slug: s};
+    $("v-team").hidden = true; $("v-person").hidden = false;
+    $("pName").textContent = CUR.name; $("aboutName").textContent = CUR.name;
+    useSet(roleOf(CUR.slug)); drawSet();
+    $("pBody").hidden = true; $("pLoading").hidden = false; $("pLoading").textContent = "Loading…"; flash("flash2", "", "");
+    window.scrollTo(0, 0);
+    try { REC = await load(CUR.slug); }
+    catch (err) { $("pLoading").textContent = err.message; return; }
+    if (!REC || typeof REC !== "object") REC = {};
+    REC.name = CUR.name; REC.about = REC.about || ""; REC.meetings = Array.isArray(REC.meetings) ? REC.meetings : [];
+    REC.reviews = Array.isArray(REC.reviews) ? REC.reviews : [];
+    SELF = null; REVIEW_LOADED = false; showTab("monthly");
+    $("about").value = REC.about;
+    drawLast(); drawHist();
+    const d = ls.get(draftKey());
+    fillForm(d);
+    $("draftNote").textContent = d ? "Unsaved notes from last time you were here have been put back." : "Notes are kept on this phone as you type until you save.";
+    $("pLoading").hidden = true; $("pBody").hidden = false;
+  }
+
+  async function route() {
+    const s = decodeURIComponent(location.hash.slice(1));
+    if (s && /^[a-z0-9-]{1,30}$/.test(s) && s !== "index") return openPerson(s);
+    CUR = null; $("v-person").hidden = true; $("v-team").hidden = false;
+    drawTeam();
+  }
+  $("backBtn").addEventListener("click", () => { location.hash = ""; });
+  window.addEventListener("hashchange", route);
+
+  (async () => {
+    $("v-team").hidden = false;
+    try { await loadIndex(); } catch (err) { $("team").innerHTML = '<p class="empty">' + esc(err.message) + "</p>"; return; }
+    route();
+  })();
+})();
+</script>
+</body></html>

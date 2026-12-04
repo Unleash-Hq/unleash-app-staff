@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob: data:; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'"><meta name="ot-build" content="2026-12-05-original-tiles"><script>/* Unleash App bridge for an original Toolbox page (build 2026-12-05-original-tiles).
+   This page runs inside the Unleash App. It has NO outside connection: its content rules block every outside request.
+   Its old Make addresses were taken out. Each call it makes goes, by message, to the app page that opened it; the app adds the login,
+   decides what is allowed (same rules as the rest of the app) and asks the n8n route. Anything not connected yet answers with a plain note. */
+(function(){
+  "use strict";
+  var P = window.parent, IN = !!P && P !== window, S = null;
+  window.__OT_ERRS = []; window.addEventListener("error", function(e){ if (window.__OT_ERRS.length < 20) window.__OT_ERRS.push(String(e && e.message || "error")); });
+  try { S = IN && typeof P.otSess === "function" ? P.otSess(window) : null; } catch (e) { S = null; }
+  window.__OT_IN = IN; window.__OT_SESS = S;
+  /* the page's own login check reads its old session key: answer it from the app login (name and level only, no token) */
+  var SK = "unleash-toolbox-session";
+  try {
+    var gi = Storage.prototype.getItem, si = Storage.prototype.setItem, ri = Storage.prototype.removeItem;
+    Storage.prototype.getItem = function(k){ if (k === SK) return S ? JSON.stringify({t:"app", name:S.name, level:S.level, role:S.role || ""}) : null; return gi.call(this, k); };
+    Storage.prototype.setItem = function(k, v){ if (k === SK) return; return si.call(this, k, v); };
+    Storage.prototype.removeItem = function(k){ if (k === SK) return; return ri.call(this, k); };
+  } catch (e) {}
+  var seq = 0, wait = {};
+  window.addEventListener("message", function(e){
+    if (!IN || e.source !== P || e.origin !== location.origin) return;
+    var m = e.data; if (!m || m.ot !== 1 || !m.id || !wait[m.id]) return;
+    var w = wait[m.id]; delete wait[m.id]; w(m);
+  });
+  function ask(hook, fields){
+    return new Promise(function(res){
+      if (!IN) return res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})});
+      var id = "r" + (++seq) + Date.now().toString(36);
+      wait[id] = res;
+      try { P.postMessage({ot:1, id:id, hook:hook, fields:fields}, location.origin); } catch (x) { delete wait[id]; res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})}); }
+    });
+  }
+  function fieldsOf(body){
+    var f = {};
+    try {
+      if (body == null) return f;
+      if (typeof body === "object" && typeof body.forEach === "function" && typeof body.append === "function" && typeof body.getAll === "function" && !(typeof Blob !== "undefined" && body instanceof Blob)) body.forEach(function(v, k){ if (typeof v === "string") f[k] = v; });
+      else if (typeof body === "string") { var s = body.trim(); if (s.charAt(0) === "{") { var o = JSON.parse(s); Object.keys(o).forEach(function(k){ f[k] = typeof o[k] === "string" ? o[k] : JSON.stringify(o[k]); }); } else new URLSearchParams(s).forEach(function(v, k){ f[k] = String(v); }); }
+    } catch (e) {}
+    delete f.t;
+    return f;
+  }
+  var realFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function(input, opt){
+    var u = String(input && input.url || input || "");
+    var m = /^app:([a-z]+)$/.exec(u);
+    if (!m) return Promise.reject(new TypeError("Blocked: this page can't reach outside addresses."));
+    return ask(m[1], fieldsOf(opt && opt.body)).then(function(r){
+      return new Response(typeof r.text === "string" ? r.text : "", {status: r.status || 200, headers: {"Content-Type": "text/plain; charset=utf-8"}});
+    });
+  };
+  if (navigator.sendBeacon) navigator.sendBeacon = function(){ return false; };
+  /* Claude-only helpers: not connected in the app. Pages that need them say so instead of failing quietly. */
+  window.__OT_NC = function(what){ try { P.postMessage({ot:1, nc:1, what:String(what || "").slice(0, 160)}, location.origin); } catch (e) {} };
+  if (!window.claude) window.claude = {
+    use: function(n){ if (n === "user" && S) return Promise.resolve({name:S.name, canEdit:function(){ return Promise.resolve(false); }, isOwner:function(){ return Promise.resolve((S.level || 0) >= 3); }}); return Promise.resolve(null); },
+    complete: function(){ window.__OT_NC("Claude"); return Promise.reject(new Error("Not connected yet in the app.")); }
+  };
+  /* links to other sites open in a new tab (inside the app frame they would be blocked) */
+  document.addEventListener("click", function(e){
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null; if (!a) return;
+    var h = a.getAttribute("href") || "";
+    if (/^https?:\/\//i.test(h) && h.indexOf(location.origin + "/") !== 0){ e.preventDefault(); try { window.open(h, "_blank", "noopener"); } catch (x) {} }
+  }, true);
+})();
+</script><style>#tb-top,#gw-back,#gw-gate a,#tbRefreshBtn{display:none!important}</style>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roof Calculators</title>
+<style>
+:root{color-scheme:light;--bg:#faf9f5;--card:#fff;--fg:#141413;--muted:#4a4d52;--line:#cfccc4;--accent:#2f8fc6;--accent-ink:#fff;--okc:#1e7a3c;--ok-bg:#e3f3e8;--warn-bg:#fff1d6;--bad:#b3261e;--bad-bg:#fde3e1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:1.4rem;margin:4px 0 2px}
+.sub{color:var(--muted);margin:0 0 14px;font-size:.92rem}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.card h2{font-size:1rem;margin:0 0 10px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{flex:1 1 auto;min-width:90px;min-height:48px;padding:10px 8px;font-size:1rem!important;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:8px;font:600 .92rem inherit;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+label{display:block;font-size:.95rem;font-weight:600;color:var(--fg);margin-bottom:4px}
+input,select{width:100%;min-height:48px;padding:10px 12px;font-size:17px!important;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);font:inherit}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.hint{font-size:.9rem;color:var(--muted);margin-top:4px}
+.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:10px}
+.tile{border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--bg)}
+.tile .v{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}
+.tile .l{font-size:.9rem;color:var(--muted)}
+.tile.key{border-color:var(--accent);background:var(--ok-bg)}
+ul.msgs{list-style:none;padding:0;margin:8px 0 0}
+ul.msgs li{padding:10px 12px;border-radius:8px;margin-bottom:8px;font-size:1rem;border-left:5px solid transparent}
+.chk{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;border-radius:10px;margin-bottom:8px;font-weight:700;font-size:1.05rem}
+.chk.pass{background:var(--ok-bg);color:var(--okc);border:2px solid var(--okc)}
+.chk.fail{background:var(--bad-bg);color:var(--bad);border:2px solid var(--bad)}
+.chk small{display:block;font-weight:400;font-size:.9rem;color:var(--fg)}
+li.ok{background:var(--ok-bg);border-left-color:var(--okc)} li.warn{background:var(--warn-bg);border-left-color:#c98a00} li.bad{background:var(--bad-bg);border-left-color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:1rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line)}
+tr.pick td{font-weight:700}
+td.p{color:var(--okc);font-weight:700}td.f{color:var(--bad);font-weight:700}
+.tw{overflow-x:auto}
+details{margin-top:8px}summary{cursor:pointer;color:var(--muted);font-size:.88rem}
+.hide{display:none}
+.tabs{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:6px;background:var(--bg);padding:8px 0 10px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.tabs button{flex:1 1 30%;min-width:0;min-height:48px;padding:4px 8px;line-height:1.15;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font-family:inherit;font-weight:700;font-size:.98rem;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.usebtn{width:100%;min-height:52px;margin-top:6px;border:0;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-family:inherit;font-weight:700;font-size:1.05rem;cursor:pointer}
+.usebtn:active{transform:scale(.98)}
+footer{font-size:.78rem;color:var(--muted);margin:16px 0 30px}
+</style>
+<meta name="theme-color" content="#2f5d6e">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+</head>
+<body>
+<style>
+#tb-top{position:sticky;top:0;z-index:9000;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1b232b;color:#fff;
+  padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));
+  font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#tb-top a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px 0 14px;border-radius:12px;background:#2f8fc6;color:#fff;text-decoration:none;font-size:17px;font-weight:700;letter-spacing:.01em}
+#tb-top a:active{transform:scale(.97)}
+#tb-top a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#tb-top svg{width:22px;height:22px;flex:none}
+#tb-top span{font:700 14px/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media print{#tb-top{display:none!important}}
+</style>
+<nav id="tb-top" aria-label="Unleash Team"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Home</a><span>Unleash Team</span></nav>
+<main>
+<h1>Roof Calculators</h1>
+<p class="sub">Roof size, pitch and gutter flow in one place. Pick a tab.</p>
+<nav class="tabs" id="tabs" aria-label="Calculators"></nav>
+
+<section class="tab" id="t-roof" hidden>
+<div class="card" id="roofCard">
+  <h2>Roof size</h2>
+  <div class="seg" id="rShape">
+    <button type="button" data-r="gable" aria-pressed="true">Gable</button>
+    <button type="button" data-r="skillion" aria-pressed="false">Skillion</button>
+    <button type="button" data-r="hip" aria-pressed="false">Hip</button>
+  </div>
+  <div class="grid" style="margin-top:10px">
+    <div><label for="rLen">Length along the gutter (m)</label><input id="rLen" type="number" inputmode="decimal" value="12"><div class="hint">Include the overhangs.</div></div>
+    <div><label for="rWid">Width, gutter to gutter (m)</label><input id="rWid" type="number" inputmode="decimal" value="8"><div class="hint">For a skillion: high side to gutter.</div></div>
+    <div><label for="rPitch">Pitch (°)</label><input id="rPitch" type="number" inputmode="decimal" value="22.5"><div class="hint">Use the Roof pitch tab if you don't know it.</div></div>
+    <div><label for="rCover">Sheet profile</label><select id="rCover">
+      <option value="0.762">Corrugated 762</option><option value="0.68">Lokdek 680</option><option value="0.7">Lokdek 700</option><option value="0.7">Hi-DEK / MultiClad 700</option></select></div>
+  </div>
+  <div class="big" id="rTiles" style="margin-top:10px"></div>
+  <ul class="msgs" id="rMsgs"></ul>
+  <button type="button" id="rToFlow" class="usebtn">Send one gutter's share to the flow calculator</button>
+</div>
+<footer>Roof area = plan area × slope factor (1 ÷ cos pitch). Sheet length is the rafter run on the slope with no allowance for laps, turn-ups or overhang past the gutter line. Hip roofs: total area is right, but sheet lengths vary, so take the cut list from the plan.</footer>
+</section>
+
+<section class="tab" id="t-pitch" hidden>
+<div class="card" id="pitchCard">
+  <h2>Work out the pitch</h2>
+  <div class="seg" id="pMode">
+    <button type="button" data-p="rr" aria-pressed="true">Rise & run</button>
+    <button type="button" data-p="span" aria-pressed="false">Span & height</button>
+    <button type="button" data-p="sheet" aria-pressed="false">Run & sheet length</button>
+    <button type="button" data-p="deg" aria-pressed="false">From degrees</button>
+  </div>
+  <div class="grid" style="margin-top:10px">
+    <div class="pm pm-rr"><label for="pRise">Rise (mm)</label><input id="pRise" type="number" inputmode="decimal" value="200"><div class="hint">Measure up from a level over the run.</div></div>
+    <div class="pm pm-rr"><label for="pRun">Run, level (mm)</label><input id="pRun" type="number" inputmode="decimal" value="1000"></div>
+    <div class="pm pm-span hide"><label for="pSpan">Span, wall to wall (m)</label><input id="pSpan" type="number" inputmode="decimal" value="8"><div class="hint">Gable roof: the run is half the span.</div></div>
+    <div class="pm pm-span hide"><label for="pHeight">Ridge height above the wall plate (m)</label><input id="pHeight" type="number" inputmode="decimal" value="1.65"></div>
+    <div class="pm pm-sheet hide"><label for="pHrun">Level run, eave to ridge (m)</label><input id="pHrun" type="number" inputmode="decimal" value="4"></div>
+    <div class="pm pm-sheet hide"><label for="pSlen">Sheet length on the slope (m)</label><input id="pSlen" type="number" inputmode="decimal" value="4.33"></div>
+    <div class="pm pm-deg hide"><label for="pDeg">Pitch (°)</label><input id="pDeg" type="number" inputmode="decimal" value="22.5"></div>
+    <div class="pm pm-deg hide"><label for="pDrun">Level run (m), optional</label><input id="pDrun" type="number" inputmode="decimal" value="4"></div>
+  </div>
+  <div class="big" id="pTiles" style="margin-top:10px"></div>
+  <ul class="msgs" id="pMsgs"></ul>
+  <button type="button" id="usePitch" class="usebtn">Use this pitch in the roof and flow calculators</button>
+</div>
+
+<footer>Pitch = tan⁻¹(rise ÷ run). Minimum pitches from Steeline's Corrugated 762 and Lokdek brochures; pan turn-down under 10° and cut-in valleys only over 12.5° from HB 39 and the Victorian code notes.</footer>
+</section>
+
+<section class="tab" id="t-flow" hidden>
+<p class="sub">Pick the gutter and enter the roof going into it. It works out downpipes, sumps or rainheads, and the box gutter depth to AS/NZS 3500.3.</p>
+<div class="card">
+  <h2>1. Gutter</h2>
+  <div class="seg" id="kind">
+    <button type="button" data-k="eaves" aria-pressed="true">Eaves gutter</button>
+    <button type="button" data-k="box" aria-pressed="false">Box gutter</button>
+  </div>
+  <div class="grid" style="margin-top:10px">
+    <div id="wrapProfile"><label for="profile">Profile</label><select id="profile"></select></div>
+    <div id="wrapArea" class="hide"><label for="customArea">Effective area (mm²)</label><input id="customArea" type="number" inputmode="numeric" value="6000"></div>
+    <div id="wrapWidth" class="hide"><label for="bgWidth">Box gutter width (sole)</label><select id="bgWidth">
+      <option value="200">200 mm (houses only)</option><option value="300" selected>300 mm</option><option value="375">375 mm</option><option value="450">450 mm</option><option value="525">525 mm</option><option value="600">600 mm</option></select></div>
+    <div><label for="fall" id="fallLbl">Fall</label><select id="fall"></select></div>
+    <div id="wrapOutlet" class="hide"><label for="outlet">Outlet</label><select id="outlet">
+      <option value="rh">Rainhead at the end</option><option value="hc">Sump, high-capacity overflow</option><option value="so">Sump, side overflow</option></select></div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>2. Roof going into it</h2>
+  <div class="seg" id="areaMode">
+    <button type="button" data-m="m2" aria-pressed="true">Square metres</button>
+    <button type="button" data-m="sheets" aria-pressed="false">Sheets</button>
+  </div>
+  <div class="grid" style="margin-top:10px">
+    <div id="wrapM2"><label for="m2">Roof area (m², measured on the slope)</label><input id="m2" type="number" inputmode="decimal" value="80"></div>
+    <div class="sheetsF hide"><label for="nSheets">Number of sheets</label><input id="nSheets" type="number" inputmode="numeric" value="14"></div>
+    <div class="sheetsF hide"><label for="sheetLen">Sheet length (m)</label><input id="sheetLen" type="number" inputmode="decimal" value="7.5"></div>
+    <div class="sheetsF hide"><label for="cover">Sheet profile</label><select id="cover">
+      <option value="0.762">Corrugated 762</option><option value="0.68">Lokdek 680</option><option value="0.7">Lokdek 700</option><option value="0.7">Hi-DEK / MultiClad 700</option></select></div>
+    <div><label for="pitch">Roof pitch (°)</label><input id="pitch" type="number" inputmode="decimal" value="22.5"></div>
+    <div><label for="gLen">Gutter run length (m)</label><input id="gLen" type="number" inputmode="decimal" value="12"><div class="hint">Optional. Used for the 12 m rule and the fall.</div></div>
+    <div id="wrapWall" class="hide"><label for="wall">Wall above the box gutter (m²)</label><input id="wall" type="number" inputmode="decimal" value="0"><div class="hint">Parapet or wall face rain can blow onto. Half is added.</div></div>
+  </div>
+  <div class="grid" style="margin-top:10px">
+    <div><label for="town">Rain area</label><select id="town"></select></div>
+    <div><label for="iE">Eaves storm, 5% AEP (mm/h)</label><input id="iE" type="number" inputmode="numeric"></div>
+    <div><label for="iB">Box gutter storm, 1% AEP (mm/h)</label><input id="iB" type="number" inputmode="numeric"></div>
+  </div>
+  <p class="hint">Hills suburbs (Mount Evelyn, Dandenongs) are wetter than Melbourne City. For an exact figure, look up the address in the BOM design rainfall (IFD) tool, 5-minute duration, and type it in.</p>
+</div>
+
+<div class="card">
+  <h2>3. Check what you're putting in (optional)</h2>
+  <div class="grid">
+    <div><label for="myDp">Your downpipe</label><select id="myDp"><option value="">Not chosen</option></select></div>
+    <div class="boxOnly hide"><label for="myDepth">Your box gutter depth, high end (mm)</label><input id="myDepth" type="number" inputmode="numeric" placeholder="e.g. 120"></div>
+    <div class="boxOnly hide"><label for="mySump" id="mySumpLbl">Your sump depth (mm)</label><input id="mySump" type="number" inputmode="numeric" placeholder="e.g. 150"></div>
+  </div>
+  <p class="hint">Green means it works, red means it doesn't.</p>
+</div>
+
+<div class="card" aria-live="polite">
+  <h2>Result</h2>
+  <div id="checks"></div>
+  <div class="big" id="tiles"></div>
+  <ul class="msgs" id="msgs"></ul>
+  <div id="dpTable"></div>
+  <details><summary>Working</summary><div id="work" style="font-size:.85rem;margin-top:6px"></div></details>
+</div>
+
+<footer>Eaves gutters: AS/NZS 3500.3 Figure 3.5.5 and Table 3.5.2 (Victoria uses AS/NZS 3500.3, not the NCC housing tables), with the 12 m per downpipe rule from NCC Housing Provisions 7.4.5 as our standard. Box gutters: Clause 3.7 and Appendix H (Figures H.1 to H.4) read from formulas matched to the Standard's published examples (within about 2 mm). Gutter areas: Lysaght Victoria rainwater guide and Metroll. Check any job near a limit with the full Standard or the designer.</footer>
+</section>
+</main>
+
+<script>
+(function(){
+var GUTTERS=[
+ {n:"Quad hi-front 115, slotted",a:5225,dp:"Ø90 or 100×50"},
+ {n:"Quad hi-front 115, unslotted",a:5809,dp:"Ø90 or 100×50"},
+ {n:"Quad hi-front 150, slotted",a:5852,dp:"Ø85 or 100×50"},
+ {n:"OG (ogee)",a:5242,dp:"100×50"},
+ {n:"Square-line (Trimline), slotted",a:6244,dp:"Ø90 or 100×50"},
+ {n:"Square-line (Trimline), unslotted",a:7800,dp:"Ø100 or 100×75"},
+ {n:"Half round 150",a:9200,dp:"100×75"},
+ {n:"Other (type the area)",a:0,dp:""}];
+var TOWNS=[["Melbourne",132,187],["Ballarat",134,192],["Geelong",103,143],["Benalla",146,194],["Horsham",121,173],["Lakes Entrance",145,199],["Mildura",142,219],["Stawell",130,187],["Hastings",112,145],["Sorrento",106,140],["Other (type it in)",0,0]];
+// downpipes: name, flow area m², max dimension mm
+var DPS=[["100×50",0.005,100],["Ø90",0.00636,90],["100×75",0.0075,100],["Ø100",0.00785,100],["100×100",0.01,100],["Ø125",0.01227,125],["150×100",0.015,150],["125×125",0.015625,125],["Ø140",0.01539,140],["Ø150",0.01767,150],["150×150",0.0225,150]];
+// all downpipes for the eaves check: name, area mm², round?
+var ALLDP=[["Ø75",4418,1],["100×50",5000,0],["Ø85",5675,1],["Ø90",6362,1],["100×75",7500,0],["Ø100",7854,1],["100×100",10000,0],["Ø125",12272,1],["150×100",15000,0],["125×125",15625,0],["Ø140",15394,1],["Ø150",17671,1],["150×150",22500,0]];
+ALLDP.forEach(function(d){var o=document.createElement("option");o.value=d[0];o.textContent=d[0];document.getElementById("myDp").appendChild(o)});
+function chk(ok,t,sub){return '<div class="chk '+(ok?"pass":"fail")+'"><div>'+t+(sub?"<small>"+sub+"</small>":"")+'</div><div>'+(ok?"✔ OK":"✘ NO")+'</div></div>'}
+var $=function(i){return document.getElementById(i)};
+var kind="eaves",mode="m2";
+GUTTERS.forEach(function(g,i){var o=document.createElement("option");o.value=i;o.textContent=g.n+(g.a?" ("+g.a+" mm²)":"");$("profile").appendChild(o)});
+TOWNS.forEach(function(t,i){var o=document.createElement("option");o.value=i;o.textContent=t[0];$("town").appendChild(o)});
+function setTown(){var t=TOWNS[+$("town").value];if(t[1]){$("iE").value=t[1];$("iB").value=t[2]}}
+function setFalls(){var f=$("fall");f.innerHTML="";
+ var list=kind==="eaves"?[["500","1:500 or steeper"],["flat","Flatter than 1:500"]]:[["200","1:200 (5 mm/m)"],["150","1:150"],["100","1:100 (10 mm/m)"],["40","1:40 (25 mm/m)"]];
+ list.forEach(function(x){var o=document.createElement("option");o.value=x[0];o.textContent=x[1];f.appendChild(o)})}
+function seg(id,attr,cb){$(id).addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;
+ [].forEach.call($(id).querySelectorAll("button"),function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});cb(b.getAttribute(attr));calc()})}
+seg("kind","data-k",function(k){kind=k;setFalls();layout()});
+seg("areaMode","data-m",function(m){mode=m;layout()});
+function layout(){var box=kind==="box";
+ $("wrapProfile").classList.toggle("hide",box);$("wrapArea").classList.toggle("hide",box||+$("profile").value!==GUTTERS.length-1);
+ $("wrapWidth").classList.toggle("hide",!box);$("wrapOutlet").classList.toggle("hide",!box);$("wrapWall").classList.toggle("hide",!box);
+ [].forEach.call(document.querySelectorAll(".boxOnly"),function(e){e.classList.toggle("hide",!box)});$("mySumpLbl").textContent=$("outlet").value==="rh"?"Your rainhead depth (mm)":"Your sump depth (mm)";
+ $("wrapM2").classList.toggle("hide",mode!=="m2");[].forEach.call(document.querySelectorAll(".sheetsF"),function(e){e.classList.toggle("hide",mode!=="sheets")})}
+function num(id){var v=parseFloat($(id).value);return isFinite(v)?v:0}
+function up5(x){return Math.ceil(x/5)*5}
+function r1(x){return Math.round(x*10)/10}
+function tile(v,l,key){return '<div class="tile'+(key?' key':'')+'"><div class="v">'+v+'</div><div class="l">'+l+'</div></div>'}
+function msg(c,t){return '<li class="'+c+'">'+t+'</li>'}
+// Figure H.1: free-flow depth incl. 30 mm freeboard, then gradient adjustment
+function boxDepth(W,Q,fall){var q=Q/1000/(W/1000);var yc=Math.pow(q*q/9.81,1/3)*1000;
+ var d0=65.8+1.365*Math.pow(yc,1.1);var h200=0.771*d0+14.4;var f={"200":1,"150":0.972,"100":0.95,"40":0.885}[fall];return Math.max(75,h200*f)}
+function calc(){
+ var pitch=Math.min(Math.max(num("pitch"),0),60),rad=pitch*Math.PI/180;
+ var slopeA=mode==="m2"?num("m2"):num("nSheets")*num("sheetLen")*parseFloat($("cover").value);
+ var plan=slopeA*Math.cos(rad);var F=1+0.5*Math.tan(rad);var Ac=plan*F;
+ var tiles="",m="",tbl="",w="",chks="";
+ w+="Roof on the slope "+r1(slopeA)+" m² → plan area "+r1(plan)+" m² (× cos "+pitch+"°).<br>Catchment Ac = plan × (1 + ½ tan pitch) = "+r1(plan)+" × "+F.toFixed(3)+" = <b>"+r1(Ac)+" m²</b> (AS/NZS 3500.3 Cl 3.4).<br>";
+ var L=num("gLen");
+ if(kind==="eaves"){
+  var I=num("iE");var g=GUTTERS[+$("profile").value];var Ae=g.a||num("customArea");var flat=$("fall").value==="flat";
+  if(!I||!Ae||!Ac){$("checks").innerHTML="";$("tiles").innerHTML="";$("msgs").innerHTML=msg("warn","Enter the roof, gutter area and rainfall.");$("dpTable").innerHTML="";$("work").innerHTML=w;return}
+  var Qcap=Ae*2.70e-4/(flat?1.33:1);var AcMax=Qcap*3600/I;var Q=Ac*I/3600;
+  var nArea=Math.ceil(Ac/AcMax-1e-9);var n12=L>0?Math.ceil(L/12-1e-9):0;var n=Math.max(nArea,n12,1);
+  tiles+=tile(n,"downpipes needed",true)+tile(Math.floor(AcMax)+" m²","most catchment one downpipe takes")+tile(r1(Q)+" L/s","total flow")+tile(r1(Q/n)+" L/s","flow per downpipe");
+  if(L>0)tiles+=tile(r1(L/n)+" m","gutter per downpipe");
+  m+=msg(nArea>=n12?"ok":"warn",nArea>=n12?"Roof area sets the number: "+r1(Ac)+" m² ÷ "+Math.floor(AcMax)+" m² per downpipe = "+n+".":"The 12 m rule sets it: "+L+" m of gutter needs "+n12+" downpipes (roof area alone needs "+nArea+").");
+  m+=msg("ok","Keep each downpipe's share of roof under "+Math.floor(AcMax)+" m² and no more than 12 m of gutter per downpipe, as close as you can to valleys. Brackets at 1.2 m max.");
+  var minR=Ae*(flat?0.8:1),minQ=Ae*(flat?0.65:0.8);
+  var rN=ALLDP.filter(function(d){return d[2]&&d[1]>=minR})[0],qN=ALLDP.filter(function(d){return !d[2]&&d[1]>=minQ})[0];
+  var minTxt=g.dp||((rN?rN[0]:"")+(rN&&qN?" or ":"")+(qN?qN[0]:""));
+  tiles+=tile(minTxt,"minimum downpipe size",true);
+  m+=msg("ok","Minimum downpipe for this gutter: <b>"+minTxt+"</b>.");
+  var my=$("myDp").value;if(my){var d=ALLDP.filter(function(x){return x[0]===my})[0];
+   var ok=g.dp?(g.dp.split(" or ").some(function(n){var r=ALLDP.filter(function(x){return x[0]===n})[0];return r&&r[2]===d[2]&&d[1]>=r[1]})):(d[1]>=(d[2]?minR:minQ));
+   if(g.dp&&!g.dp.split(" or ").some(function(n){var r=ALLDP.filter(function(x){return x[0]===n})[0];return r&&r[2]===d[2]}))ok=d[1]>=(d[2]?minR:minQ);
+   chks+=chk(ok,"Downpipe "+my,ok?"Big enough for this gutter.":"Too small. Use at least "+minTxt+".")}
+  if(flat)m+=msg("warn","Flatter than 1:500 cuts what each downpipe can take. Try to get 1:500 (2 mm per metre).");
+  m+=msg("warn","Overflow: the gutter still needs overflow measures (slotted front, spacers, end weirs or rainheads) for the 1% storm, "+num("iB")+" mm/h.");
+  w+="Design storm 5% AEP, 5 min: "+I+" mm/h. Flow Q = Ac × I ÷ 3600 = "+r1(Q)+" L/s.<br>Gutter effective area "+Ae+" mm² carries about "+Qcap.toFixed(2)+" L/s per downpipe (Figure 3.5.5"+(flat?", reduced a third for flatter than 1:500":"")+") → "+Math.floor(AcMax)+" m² per downpipe at "+I+" mm/h.";
+ }else{
+  var I=num("iB"),W=+$("bgWidth").value,fall=$("fall").value,out=$("outlet").value;
+  Ac+=0.5*num("wall");
+  if(!I||!Ac){$("checks").innerHTML="";$("tiles").innerHTML="";$("msgs").innerHTML=msg("warn","Enter the roof and rainfall.");$("dpTable").innerHTML="";$("work").innerHTML=w;return}
+  if(num("wall"))w+="Plus half the wall: "+r1(num("wall"))+" ÷ 2 → Ac = <b>"+r1(Ac)+" m²</b>.<br>";
+  var Q=Ac*I/3600;var Qmax=W===200?10:(W===300?15.9:16);var n=Math.max(1,Math.ceil(Q/Qmax-1e-9));var Qo=Q/n;var Qd=Math.max(Qo,3);
+  var ha=boxDepth(W,Qd,fall);var depth=up5(ha+0.5);var AcMax=Qmax*3600/I;
+  var outName=out==="rh"?"rainheads":"sumps";
+  tiles+=tile(n,outName+" / downpipes needed",true)+tile(depth+" mm","min box gutter depth at the high end",true)+tile(r1(Q)+" L/s","total flow")+tile(r1(Qo)+" L/s","flow per outlet")+tile(Math.floor(AcMax)+" m²","most catchment one outlet takes");
+  if(L>0){var drop=L/n/(+fall);tiles+=tile(up5(ha+drop+0.5)+" mm","depth at the outlet ("+r1(L/n)+" m run)")}
+  m+=msg("ok","Box gutter "+W+" wide at 1:"+fall+": at least <b>"+depth+" mm deep at the high end</b> (includes 30 mm freeboard), getting deeper toward the outlet with the fall.");
+  if(n>1)m+=msg("ok","Split the roof so each outlet takes no more than "+Math.floor(AcMax)+" m² ("+r1(Qmax)+" L/s). With "+n+" outlets each takes about "+r1(Ac/n)+" m².");
+  if(Qo<3)m+=msg("ok","Flow is under 3 L/s, so it's sized at the code's 3 L/s minimum.");
+  if(W===200)m+=msg("warn","200 mm is houses only, blocks more easily and tops out at about 10 L/s. Give it extra height if you can.");
+  var dpRows=DPS.map(function(d){var v=Qo/1000/d[1];var hr=Math.max(245*v*v,1.25*d[2]);var hs=Math.max(275*v*v,150);return {n:d[0],hr:up5(hr),hs:up5(hs)}});
+  var pick;
+  if(out==="rh"){
+   pick=dpRows.filter(function(r){return r.n!=="100×50"&&r.hr<=Math.max(250,depth+100)})[0]||dpRows.reduce(function(a,b){return b.hr<a.hr?b:a});
+   m+=msg("ok","Rainhead: <b>"+W+" wide, about "+pick.hr+" mm deep</b> on a <b>"+pick.n+"</b> downpipe. Overflow weir across the front, 25 mm below the gutter sole.");
+   m+=msg("ok","A rainhead keeps the gutter at the depth above. It's the simplest overflow.");
+  }else{
+   pick=dpRows.filter(function(r){return r.n!=="100×50"&&r.hs<=200})[0]||dpRows.reduce(function(a,b){return b.hs<a.hs?b:a});
+   if(out==="hc"){m+=msg("ok","Sump with high-capacity overflow: <b>600 mm long, "+W+" wide, at least "+pick.hs+" mm deep</b> on a <b>"+pick.n+"</b> downpipe (never less than 150 mm), plus the overflow sump and its own downpipe.");
+    m+=msg("warn","The weirs need a little extra gutter height on low flows. Allow about 5 mm more than the depth above, or check Figure H.8.");}
+   else{m+=msg("ok","Sump with side overflow: <b>at least 400 mm long, "+W+" wide, about "+pick.hs+" mm deep</b> on a <b>"+pick.n+"</b> downpipe.");
+    m+=msg("bad","A side overflow makes the gutter deeper than shown, often 40 to 60 mm more, because water rises when the downpipe blocks. Size the channel with Figure H.6, or use a rainhead or high-capacity overflow.");}
+   if(W===200)m+=msg("bad","The Standard's sump overflow charts start at 300 mm wide. A 200 mm box gutter should run to a rainhead.");
+   m+=msg("warn","No 100×50 downpipes off a sump, and no pipe through the sole as the overflow.");
+  }
+  if(Q>16*n-1e-6)m+=msg("bad","Over 16 L/s at one outlet: add outlets.");
+  tiles+=tile(out==="rh"?"Ø90 / 100×50":"Ø90 / 100×75",out==="rh"?"minimum downpipe":"minimum downpipe (no 100×50 off a sump)",true);
+  var my=$("myDp").value,myRow=null;
+  if(my){var allowed=DPS.filter(function(x){return x[0]===my})[0];
+   if(!allowed||(my==="100×50"&&out!=="rh")){chks+=chk(false,"Downpipe "+my,out==="rh"?"Too small for a box gutter. Minimum Ø90 or 100×50.":"Not allowed off a sump. Use Ø90 or 100×75 at least.")}
+   else{myRow=dpRows.filter(function(r){return r.n===my})[0];var need=out==="rh"?myRow.hr:myRow.hs;
+    chks+=chk(true,"Downpipe "+my,"Allowed. With it the "+(out==="rh"?"rainhead":"sump")+" needs to be at least "+need+" mm deep.")}}
+  var myD=num("myDepth");if(myD)chks+=chk(myD>=depth,"Box gutter "+myD+" mm deep",myD>=depth?"Deep enough (needs "+depth+" mm)."+(out==="so"?" Side overflow needs more: check it.":""):"Too shallow. Needs at least "+depth+" mm at the high end.");
+  var myS=num("mySump");if(myS){var useRow=myRow||pick;var needS=out==="rh"?useRow.hr:useRow.hs;
+   chks+=chk(myS>=needS,(out==="rh"?"Rainhead ":"Sump ")+myS+" mm deep",(myS>=needS?"Deep enough":"Too shallow")+": needs at least "+needS+" mm on a "+useRow.n+" downpipe"+(out!=="rh"?" (never under 150 mm)":"")+".")}
+  if(L>0&&L/n>6)m+=msg("warn","Fixed points more than 6 m apart need a 25 mm expansion joint. Colorbond/Zincalume 0.55 runs 20 m max between joints.");
+  m+=msg("ok","Keep it straight with no change of direction, constant fall between 1:200 and 1:40, discharging at the downstream end. Brackets 750 mm max.");
+  tbl='<div class="tw"><table><thead><tr><th>Downpipe</th><th>'+(out==="rh"?"Rainhead depth":"Sump depth")+'</th></tr></thead><tbody>'+
+   dpRows.filter(function(r){return out==="rh"||r.n!=="100×50"}).map(function(r){var dv=out==="rh"?r.hr:r.hs,ms=num("mySump");return '<tr'+(r===pick?' class="pick"':'')+'><td>'+r.n+(r===pick?' (suggested)':'')+'</td><td'+(ms?(ms>=dv?' class="p"':' class="f"'):'')+'>'+dv+' mm'+(ms?(ms>=dv?' ✔':' ✘'):'')+'</td></tr>'}).join("")+'</tbody></table></div><p class="hint">Green/red compares with your depth above. For '+r1(Qo)+' L/s per outlet. The ticked one is the smallest downpipe that keeps it a sensible depth.</p>';
+  w+="Design storm 1% AEP, 5 min: "+I+" mm/h. Q = Ac × I ÷ 3600 = "+r1(Q)+" L/s. Max per outlet "+r1(Qmax)+" L/s → "+n+" outlet(s), "+r1(Qo)+" L/s each.<br>Depth from Figure H.1 for "+r1(Qd)+" L/s, "+W+" mm, 1:"+fall+": "+r1(ha)+" mm → "+depth+" mm.";
+ }
+ $("checks").innerHTML=chks;$("tiles").innerHTML=tiles;$("msgs").innerHTML=m;$("dpTable").innerHTML=tbl;$("work").innerHTML=w;
+}
+$("town").addEventListener("change",function(){setTown();calc()});
+$("profile").addEventListener("change",function(){layout();calc()});
+$("outlet").addEventListener("change",function(){layout();calc()});
+document.addEventListener("input",function(e){if(e.target.matches("input,select"))calc()});
+setTown();setFalls();layout();calc();
+// ---- roof pitch calculator
+var pmode="rr",pDegNow=0;
+seg("pMode","data-p",function(m){pmode=m;[].forEach.call(document.querySelectorAll(".pm"),function(e){e.classList.toggle("hide",!e.classList.contains("pm-"+m))})});
+function pcalc(){var deg=NaN,run=NaN,t="";
+ if(pmode==="rr"){var r=num("pRise"),u=num("pRun");if(r>0&&u>0){deg=Math.atan(r/u)*180/Math.PI}}
+ else if(pmode==="span"){var sp=num("pSpan"),h=num("pHeight");if(sp>0&&h>0){run=sp/2;deg=Math.atan(h/run)*180/Math.PI}}
+ else if(pmode==="sheet"){var hr=num("pHrun"),sl=num("pSlen");if(hr>0&&sl>hr){run=hr;deg=Math.acos(hr/sl)*180/Math.PI}else if(hr>0&&sl>0){t="Sheet length must be longer than the level run."}}
+ else{var d=num("pDeg");if(d>0&&d<90){deg=d;var dr=num("pDrun");if(dr>0)run=dr}}
+ if(!(deg>0)){$("pTiles").innerHTML="";$("pMsgs").innerHTML=msg("warn",t||"Enter the measurements.");pDegNow=0;$("usePitch").disabled=true;return}
+ pDegNow=Math.round(deg*10)/10;$("usePitch").disabled=false;
+ var tan=Math.tan(deg*Math.PI/180),cos=Math.cos(deg*Math.PI/180);
+ var tiles=tile(pDegNow+"°","roof pitch",true)+tile(Math.round(tan*1000)+" mm","rise per metre")+tile("1 in "+(1/tan).toFixed(1),"ratio")+tile((1/cos).toFixed(3),"slope factor (plan × this = sheet area)");
+ if(run>0){tiles+=tile((run/cos).toFixed(2)+" m","rafter / sheet run (no overhang)");tiles+=tile((run*tan).toFixed(2)+" m","rise over that run")}
+ $("pTiles").innerHTML=tiles;
+ var m="";
+ if(deg<1)m+=msg("bad","Under 1°: too flat for any sheet roof. Treat it as a box gutter or membrane.");
+ else if(deg<2)m+=msg("warn","Under 2°: only Lokdek 680 0.48 (1° min) and Lokdek 700 0.48 (1° min). Not corrugated.");
+ else if(deg<5)m+=msg("warn","Under 5°: Lokdek (2° min for 0.42). Corrugated needs 5° or more.");
+ else m+=msg("ok","5° or more: fine for corrugated and Lokdek.");
+ if(deg<10)m+=msg("warn","Under 10°: turn the pans down at the gutter.");
+ if(deg<12.5)m+=msg("warn","Under 12.5°: a valley here has to be a designed box gutter, not a valley gutter.");
+ if(deg>35)m+=msg("warn","Over 35°: steep roof. Check edge protection and the SWMS for roof work.");
+ $("pMsgs").innerHTML=m;
+}
+$("usePitch").addEventListener("click",function(){if(!pDegNow)return;$("pitch").value=pDegNow;$("rPitch").value=pDegNow;calc();rcalc();var b=$("usePitch"),o=b.textContent;b.textContent="✔ Pitch "+pDegNow+"° added to Roof calculator and Flow rate";setTimeout(function(){b.textContent=o},2500)});
+document.addEventListener("input",function(e){if(e.target.closest&&e.target.closest("#pitchCard"))pcalc()});
+document.getElementById("pMode").addEventListener("click",pcalc);
+// ---- tabs (add a calculator: add a <section class="tab" id="t-xxx"> and a line here)
+var TABS=[["roof","Roof calculator"],["pitch","Roof pitch"],["flow","Flow rate"]];
+var tbTop=document.getElementById("tb-top");if(tbTop)$("tabs").style.top=tbTop.offsetHeight+"px";
+function showTab(id){TABS.forEach(function(t){var on=t[0]===id;$("t-"+t[0]).hidden=!on;var b=$("tab-"+t[0]);b.setAttribute("aria-selected",on?"true":"false")});
+ try{localStorage.setItem("roofcalc-tab",id)}catch(e){} if(location.hash!=="#"+id)history.replaceState(null,"","#"+id)}
+TABS.forEach(function(t){var b=document.createElement("button");b.type="button";b.id="tab-"+t[0];b.setAttribute("role","tab");b.textContent=t[1];b.onclick=function(){showTab(t[0]);window.scrollTo({top:0})};$("tabs").appendChild(b)});
+var startTab=(location.hash||"").slice(1);if(!TABS.some(function(t){return t[0]===startTab})){try{startTab=localStorage.getItem("roofcalc-tab")}catch(e){startTab=null}}
+showTab(TABS.some(function(t){return t[0]===startTab})?startTab:"roof");
+
+// ---- roof calculator
+var rshape="gable",rShare=0;
+seg("rShape","data-r",function(v){rshape=v});
+function rcalc(){var Lr=num("rLen"),W=num("rWid"),pd=num("rPitch");
+ if(!(Lr>0&&W>0&&pd>=0&&pd<80)){$("rTiles").innerHTML="";$("rMsgs").innerHTML=msg("warn","Enter the length, width and pitch.");return}
+ var c=Math.cos(pd*Math.PI/180),cov=parseFloat($("rCover").value);var plan=Lr*W,area=plan/c;
+ var runs=rshape==="skillion"?1:2;var sheetLen=(rshape==="skillion"?W:W/2)/c;var perSide=Math.ceil(Lr/cov-1e-9);
+ var gut=rshape==="skillion"?Lr:(rshape==="gable"?2*Lr:2*(Lr+W));
+ rShare=rshape==="skillion"?area:(rshape==="gable"?area/2:area*Lr/(2*(Lr+W)));
+ var t=tile(r1(area)+" m²","roof area (on the slope)",true)+tile(r1(plan)+" m²","plan area")+tile((1/c).toFixed(3),"slope factor");
+ if(rshape!=="hip"){t+=tile(sheetLen.toFixed(2)+" m","sheet length",true)+tile(perSide*runs,"sheets ("+perSide+" per side)")+tile(r1(perSide*runs*sheetLen)+" m","total sheet metres")}
+ t+=tile(r1(gut)+" m","gutter length")+tile(r1(rShare)+" m²","roof to each "+(rshape==="hip"?"long gutter":"gutter"));
+ $("rTiles").innerHTML=t;
+ var m="";if(rshape==="hip")m+=msg("warn","Hip roof: sheet lengths change across each hip, so take the cut list from the plan. Area and gutter length are right.");
+ m+=msg("ok","Sheets: length rounded to the run with no lap or overhang allowance. Add your usual overhang into the gutter.");
+ $("rMsgs").innerHTML=m}
+$("rToFlow").addEventListener("click",function(){if(!rShare)return;$("m2").value=Math.round(rShare*10)/10;$("pitch").value=num("rPitch");
+ if(mode!=="m2")$("areaMode").querySelector('[data-m="m2"]').click();
+ if(rshape!=="hip")$("gLen").value=num("rLen");calc();showTab("flow");window.scrollTo({top:0})});
+document.addEventListener("input",function(e){if(e.target.closest&&e.target.closest("#roofCard"))rcalc()});
+$("rShape").addEventListener("click",rcalc);rcalc();
+
+pcalc();
+
+})();
+</script>
+</body>
+</html>

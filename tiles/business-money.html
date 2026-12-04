@@ -1,0 +1,720 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob: data:; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'"><meta name="ot-build" content="2026-12-05-original-tiles"><script>/* Unleash App bridge for an original Toolbox page (build 2026-12-05-original-tiles).
+   This page runs inside the Unleash App. It has NO outside connection: its content rules block every outside request.
+   Its old Make addresses were taken out. Each call it makes goes, by message, to the app page that opened it; the app adds the login,
+   decides what is allowed (same rules as the rest of the app) and asks the n8n route. Anything not connected yet answers with a plain note. */
+(function(){
+  "use strict";
+  var P = window.parent, IN = !!P && P !== window, S = null;
+  window.__OT_ERRS = []; window.addEventListener("error", function(e){ if (window.__OT_ERRS.length < 20) window.__OT_ERRS.push(String(e && e.message || "error")); });
+  try { S = IN && typeof P.otSess === "function" ? P.otSess(window) : null; } catch (e) { S = null; }
+  window.__OT_IN = IN; window.__OT_SESS = S;
+  /* the page's own login check reads its old session key: answer it from the app login (name and level only, no token) */
+  var SK = "unleash-toolbox-session";
+  try {
+    var gi = Storage.prototype.getItem, si = Storage.prototype.setItem, ri = Storage.prototype.removeItem;
+    Storage.prototype.getItem = function(k){ if (k === SK) return S ? JSON.stringify({t:"app", name:S.name, level:S.level, role:S.role || ""}) : null; return gi.call(this, k); };
+    Storage.prototype.setItem = function(k, v){ if (k === SK) return; return si.call(this, k, v); };
+    Storage.prototype.removeItem = function(k){ if (k === SK) return; return ri.call(this, k); };
+  } catch (e) {}
+  var seq = 0, wait = {};
+  window.addEventListener("message", function(e){
+    if (!IN || e.source !== P || e.origin !== location.origin) return;
+    var m = e.data; if (!m || m.ot !== 1 || !m.id || !wait[m.id]) return;
+    var w = wait[m.id]; delete wait[m.id]; w(m);
+  });
+  function ask(hook, fields){
+    return new Promise(function(res){
+      if (!IN) return res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})});
+      var id = "r" + (++seq) + Date.now().toString(36);
+      wait[id] = res;
+      try { P.postMessage({ot:1, id:id, hook:hook, fields:fields}, location.origin); } catch (x) { delete wait[id]; res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})}); }
+    });
+  }
+  function fieldsOf(body){
+    var f = {};
+    try {
+      if (body == null) return f;
+      if (typeof body === "object" && typeof body.forEach === "function" && typeof body.append === "function" && typeof body.getAll === "function" && !(typeof Blob !== "undefined" && body instanceof Blob)) body.forEach(function(v, k){ if (typeof v === "string") f[k] = v; });
+      else if (typeof body === "string") { var s = body.trim(); if (s.charAt(0) === "{") { var o = JSON.parse(s); Object.keys(o).forEach(function(k){ f[k] = typeof o[k] === "string" ? o[k] : JSON.stringify(o[k]); }); } else new URLSearchParams(s).forEach(function(v, k){ f[k] = String(v); }); }
+    } catch (e) {}
+    delete f.t;
+    return f;
+  }
+  var realFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function(input, opt){
+    var u = String(input && input.url || input || "");
+    var m = /^app:([a-z]+)$/.exec(u);
+    if (!m) return Promise.reject(new TypeError("Blocked: this page can't reach outside addresses."));
+    return ask(m[1], fieldsOf(opt && opt.body)).then(function(r){
+      return new Response(typeof r.text === "string" ? r.text : "", {status: r.status || 200, headers: {"Content-Type": "text/plain; charset=utf-8"}});
+    });
+  };
+  if (navigator.sendBeacon) navigator.sendBeacon = function(){ return false; };
+  /* Claude-only helpers: not connected in the app. Pages that need them say so instead of failing quietly. */
+  window.__OT_NC = function(what){ try { P.postMessage({ot:1, nc:1, what:String(what || "").slice(0, 160)}, location.origin); } catch (e) {} };
+  if (!window.claude) window.claude = {
+    use: function(n){ if (n === "user" && S) return Promise.resolve({name:S.name, canEdit:function(){ return Promise.resolve(false); }, isOwner:function(){ return Promise.resolve((S.level || 0) >= 3); }}); return Promise.resolve(null); },
+    complete: function(){ window.__OT_NC("Claude"); return Promise.reject(new Error("Not connected yet in the app.")); }
+  };
+  /* links to other sites open in a new tab (inside the app frame they would be blocked) */
+  document.addEventListener("click", function(e){
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null; if (!a) return;
+    var h = a.getAttribute("href") || "";
+    if (/^https?:\/\//i.test(h) && h.indexOf(location.origin + "/") !== 0){ e.preventDefault(); try { window.open(h, "_blank", "noopener"); } catch (x) {} }
+  }, true);
+})();
+</script><style>#tb-top,#gw-back,#gw-gate a,#tbRefreshBtn{display:none!important}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet"><meta name="referrer" content="no-referrer"><title>Business $$ – Unleash Toolbox</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<meta name="theme-color" content="#2f5d6e">
+<style>
+:root{--bg:#f3f5f6;--panel:#fff;--ink:#1f2629;--muted:#5d686d;--faint:#8a969f;--line:#d3d8db;--track:#e3e8ec;--accent:#2f5d6e;--soft:#e4edf0;--accent-soft:#a9c2d4;--hivis:#d9861c;
+--s1:#1f6aa3;--s2:#c06c0c;--go:#1f7a4a;--go-soft:#e3f3ea;--no:#b4471b;--no-soft:#fbe9e1;--wait:#8a5a00;--wait-soft:#fff2d6;
+--display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;--num:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#15191b;--panel:#1e2427;--ink:#e7ecee;--muted:#9aa6ab;--faint:#6d7b85;--line:#323b3f;--track:#263138;--accent:#6fa3b6;--soft:#1f2f35;--accent-soft:#3c5d73;--hivis:#e9a03f;
+--s1:#4a94cc;--s2:#cc7f22;--go:#5cc28a;--go-soft:#173226;--no:#f08a62;--no-soft:#3a2219;--wait:#f0c060;--wait-soft:#33290f;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);padding-bottom:60px}
+main{max-width:1000px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+h1{font:700 clamp(32px,7vw,42px)/1.05 var(--display);text-transform:uppercase;margin:6px 0 2px}
+h2{font:700 22px/1.1 var(--display);text-transform:uppercase;margin:0 0 4px}
+.hi{color:var(--muted);margin:0 0 14px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 12px;min-width:0}
+.tabs{display:flex;gap:6px;margin:0 0 12px}
+.tabs button{flex:1;font:700 16px/1 var(--display);text-transform:uppercase;letter-spacing:.03em;padding:12px 4px;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+.bar{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 0 12px}
+.upd{color:var(--muted);font-size:13px}
+.btn{font:600 15px var(--body);padding:9px 14px;border-radius:8px;border:2px solid var(--accent);background:var(--accent);color:#fff;cursor:pointer}
+.btn:disabled{opacity:.55}
+.btn2{font:600 14px var(--body);padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn2[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:0 0 12px}
+@media (min-width:700px){.tiles{grid-template-columns:repeat(4,1fr)}}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0}
+.tile span{display:block;font-size:13px;color:var(--muted)}
+.tile b{display:block;font:700 30px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.tile small{display:block;font-size:13px;color:var(--muted)}
+.tile.bad{border-top:3px solid var(--no)}.tile.bad b{color:var(--no)}
+.tile.good{border-top:3px solid var(--go)}.tile.warn{border-top:3px solid var(--wait)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:0 12px}
+@media (min-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.span2{grid-column:1/-1}}
+.chart{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.chart svg{display:block}
+svg text{fill:var(--muted);font-family:var(--body);font-size:11px}
+svg .v{fill:var(--ink);font-family:var(--num);font-size:11px}
+svg .tgt{fill:var(--go);font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);margin:4px 0}
+.legend i{display:inline-block;width:12px;height:10px;margin-right:5px;vertical-align:-1px;border-radius:2px}
+.legend i.dash{background:none!important;border-top:2px dashed var(--go);height:0;vertical-align:3px}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--panel);font-size:12px;line-height:1.45;padding:7px 10px;border-radius:6px;white-space:nowrap;z-index:5;font-variant-numeric:tabular-nums}
+.phead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font:600 12px var(--body);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-bottom:1px solid var(--line);padding:6px 8px;white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums;vertical-align:top}
+td.r,th.r{text-align:right}
+td small{display:block;color:var(--muted);font-size:12px}
+@media (max-width:640px){#t-jobs table{min-width:0!important}#t-jobs thead{display:none}#t-jobs tbody tr{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--line);padding:6px 0}
+#t-jobs tbody td{border:0;padding:3px 6px;text-align:left}#t-jobs tbody td:first-child{grid-column:1/-1}#t-jobs tbody td.empty{grid-column:1/-1;text-align:center}
+#t-jobs tbody td[data-l]::before{content:attr(data-l);display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}}
+@media (max-width:480px){#ar table{font-size:13px}#ar td,#ar th{padding:6px 4px}}
+@media (max-width:480px){#s-tbl,#s-cost{font-size:13px}#s-tbl td,#s-tbl th,#s-cost td,#s-cost th{padding:6px 4px}}
+.neg{color:var(--no)}.pos{color:var(--go)}
+.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.aging{display:flex;height:20px;border-radius:4px;overflow:hidden;gap:2px;margin:6px 0}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:0 8px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.gauge{position:relative;height:26px;background:var(--track);border-radius:4px;margin:8px 0}
+.gauge .fill{position:absolute;inset:0 auto 0 0;background:var(--accent-soft);border-radius:4px}
+.gauge .mark{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--no)}
+.gauge .mark.g{background:var(--go)}
+.gl{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);gap:8px;flex-wrap:wrap}
+.bud{display:grid;gap:12px;margin:4px 0 10px}
+.bud .row{display:grid;gap:4px}
+.bud .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}
+.bud .top b{font-variant-numeric:tabular-nums}
+.bar2{position:relative;height:14px;background:var(--track);border-radius:7px;overflow:hidden}
+.bar2 i{position:absolute;inset:0 auto 0 0;border-radius:7px}
+.bar2 em{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--ink);opacity:.6}
+.act{border-left:4px solid var(--hivis);padding:2px 0 2px 12px;margin:0 0 10px}
+.act b{display:block}.act span{color:var(--muted);font-size:14px}
+.fld{display:grid;gap:3px}
+.fld label{font:600 12px var(--body);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.fld select,.fld input{font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-width:0}
+.fld input[type=number]{width:5em}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.why{color:var(--no);font-size:12.5px}
+tr.flag td:first-child{box-shadow:inset 4px 0 0 var(--no)}
+.msg{padding:12px 14px;border-radius:8px;margin:0 0 12px;font-weight:600;background:var(--no-soft);color:var(--no)}
+.info{padding:10px 14px;border-radius:8px;margin:0 0 12px;background:var(--soft);font-size:14px}
+.empty{color:var(--muted);text-align:center;padding:16px 8px;margin:0}
+.gate{text-align:center}.gate a{color:var(--accent);font-weight:600}
+.note{color:var(--muted);font-size:13px;margin:8px 0 0}
+details summary{cursor:pointer;font:700 17px var(--display);text-transform:uppercase;color:var(--accent)}
+[hidden]{display:none!important}
+@media print{.tabs,.bar .btn,#tb-top{display:none}}
+</style>
+</head><body>
+<style>
+#tb-top{position:sticky;top:0;z-index:9000;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1b232b;color:#fff;
+  padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));
+  font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#tb-top a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px 0 14px;border-radius:12px;background:#2f8fc6;color:#fff;text-decoration:none;font-size:17px;font-weight:700;letter-spacing:.01em}
+#tb-top a:active{transform:scale(.97)}
+#tb-top a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#tb-top svg{width:22px;height:22px;flex:none}
+#tb-top span{font:700 14px/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media print{#tb-top{display:none!important}}
+</style>
+<nav id="tb-top" aria-label="Toolbox"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Toolbox home</a><span>Unleash Toolbox</span></nav>
+<main>
+<h1>Business $$</h1>
+<p class="hi">Live from Xero and Simpro every time you open it. Targets 40% gross, 20% net.</p>
+
+<div id="gate" class="card gate" hidden><p id="gateMsg">You need to log in first.</p><p><a href="./">Go to the Toolbox home</a></p></div>
+
+<div id="app" hidden>
+<div class="tabs" role="group" aria-label="View">
+  <button type="button" data-tab="dash" aria-pressed="true">Dashboard</button>
+  <button type="button" data-tab="jobs" aria-pressed="false">Job profit</button>
+  <button type="button" data-tab="svx" aria-pressed="false">Simpro v Xero</button>
+</div>
+
+<!-- DASHBOARD -->
+<section id="t-dash">
+  <div class="bar"><span class="upd" id="d-upd">Loading from Xero…</span><button type="button" class="btn" id="d-ref">Refresh</button></div>
+  <div id="d-msg"></div>
+  <div class="tiles" id="d-tiles"></div>
+  <div class="grid">
+    <div class="card span2" id="bud-card">
+      <h2>Budget targets</h2><p class="sub" id="bud-sub"></p>
+      <div id="bud"></div>
+    </div>
+    <div class="card span2">
+      <div class="phead"><div><h2>Gross margin vs 40%</h2><p class="sub">Single months swing because bills often land the month after the invoice. The 3-month view shows the real level.</p></div>
+        <div><button type="button" class="btn2" id="gm-roll" aria-pressed="true">3-month</button> <button type="button" class="btn2" id="gm-mon" aria-pressed="false">Each month</button></div></div>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Gross margin</span><span><i class="dash"></i>40% target</span><span><i style="background:var(--no-soft);outline:1px solid var(--no)"></i>Gap</span></div>
+      <div class="chart" id="gmchart"></div>
+      <div class="legend"><span><i style="background:var(--accent-soft)"></i>Sales each month (this month so far is hatched)</span><span><i style="background:var(--go);height:3px;vertical-align:3px"></i>Budget</span></div>
+      <div class="chart" id="revchart"></div>
+    </div>
+    <div class="card span2">
+      <div class="phead"><div><h2>Same month last year</h2><p class="sub" id="yoy-sub"></p></div>
+        <div class="fld"><label for="yoy-pick">Month</label><select id="yoy-pick"></select></div></div>
+      <div class="tiles" id="yoy-cards" style="margin:8px 0"></div>
+      <div class="legend"><span><i style="background:var(--s1)"></i>This year</span><span><i style="background:var(--s2)"></i>Last year</span><span>Tap a month to compare it</span></div>
+      <div class="chart" id="yoychart"></div>
+      <p class="note" id="yoy-12"></p>
+    </div>
+    <div class="card">
+      <h2>Net margin vs 20%</h2><p class="sub">3-month rolling. The gap between the lines is the Workcover rebate.</p>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Net margin</span><span><i style="background:var(--s2)"></i>Without rebate</span><span><i class="dash"></i>20%</span></div>
+      <div class="chart" id="npchart"></div>
+    </div>
+    <div class="card">
+      <h2>Fall protection, % of sales</h2><p class="sub">Scaffold and edge protection each month</p>
+      <div class="chart" id="fpchart"></div>
+      <p class="note" id="fp-note"></p>
+    </div>
+    <div class="card">
+      <h2>Break-even</h2><p class="sub">Average monthly sales, last 12 full months, against what covers overheads</p>
+      <div id="be"></div>
+    </div>
+    <div class="card">
+      <h2>What 40% is worth</h2><p class="sub" id="worth-sub"></p>
+      <div id="worth"></div>
+    </div>
+    <div class="card span2">
+      <h2>Owed to you</h2><p class="sub" id="ar-sub"></p>
+      <div id="ar"></div>
+    </div>
+    <div class="card span2">
+      <h2>Cash in the bank</h2>
+      <div id="bank"></div>
+    </div>
+    <div class="card span2">
+      <h2>What to act on</h2>
+      <div id="acts"></div>
+    </div>
+    <div class="card span2">
+      <details><summary>Monthly figures table</summary>
+        <div class="tablewrap" style="margin-top:10px"><table id="mtable"><thead><tr><th>Month</th><th class="r">Sales</th><th class="r">Budget</th><th class="r">Last year</th><th class="r">Gross profit</th><th class="r">Gross %</th><th class="r">Net profit</th><th class="r">Net %</th><th class="r">Rebate</th><th class="r">Fall prot.</th><th class="r">Materials</th></tr></thead><tbody></tbody></table></div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<!-- JOB PROFIT -->
+<section id="t-jobs" hidden>
+  <div class="card">
+    <div class="tools">
+      <div class="fld"><label for="j-range">Jobs completed</label><select id="j-range">
+        <option value="7">Last 7 days</option><option value="14">Last 2 weeks</option><option value="30" selected>Last 30 days</option><option value="month">This month</option><option value="lastmonth">Last month</option><option value="90">Last 3 months</option><option value="fy">This financial year</option></select></div>
+      <div class="fld"><label for="j-gp">Gross %</label><input id="j-gp" type="number" inputmode="decimal" value="40"></div>
+      <div class="fld"><label for="j-np">Net %</label><input id="j-np" type="number" inputmode="decimal" value="20"></div>
+      <button type="button" class="btn" id="j-ref">Refresh</button>
+    </div>
+    <p class="upd" id="j-upd" style="margin:8px 0 0"></p>
+  </div>
+  <div id="j-msg"></div>
+  <div class="tiles" id="j-tiles"></div>
+  <div class="card">
+    <h2 id="j-title">Jobs</h2>
+    <p class="sub">Flagged when gross or net margin is under target, with the reason underneath. Tap a heading to sort.</p>
+    <div class="tablewrap"><table style="min-width:760px"><thead><tr>
+      <th data-k="job">Job</th><th class="r" data-k="inv">Invoiced</th><th class="r" data-k="gm">Gross %<small>actual / quoted</small></th><th class="r" data-k="nm">Net %<small>actual / quoted</small></th><th class="r" data-k="hrs">Hours<small>actual / quoted</small></th><th class="r" data-k="mat">Materials<small>actual / quoted</small></th><th class="r" data-k="np">Net profit<small>actual / quoted</small></th>
+    </tr></thead><tbody id="j-rows"><tr><td colspan="7" class="empty">Loading from Simpro…</td></tr></tbody></table></div>
+  </div>
+</section>
+
+<!-- SIMPRO V XERO -->
+<section id="t-svx" hidden>
+  <div class="card">
+    <div class="tools">
+      <div class="fld"><label for="s-range">Period</label><select id="s-range">
+        <option value="fy" selected>This financial year</option><option value="month">This month</option><option value="lastmonth">Last month</option><option value="q">Last 3 full months</option></select></div>
+      <button type="button" class="btn" id="s-ref">Refresh</button>
+    </div>
+    <p class="upd" id="s-upd" style="margin:8px 0 0"></p>
+  </div>
+  <div id="s-msg"></div>
+  <div class="card">
+    <h2>Profit: Simpro jobs v Xero books</h2>
+    <p class="sub" id="s-sub"></p>
+    <div class="tablewrap"><table id="s-tbl"><tbody><tr><td class="empty">Loading…</td></tr></tbody></table></div>
+    <p class="note">Simpro side: jobs completed in the period, from each job's actual costs. Its overhead is the set rate Simpro adds per labour hour, not what you really spent. Xero side: accrual Profit & Loss for the same dates; overheads are operating expenses less other income (Workcover rebate). A big gap on a line points to a fix below.</p>
+  </div>
+  <div class="card">
+    <h2>Direct costs by type</h2>
+    <div class="tablewrap"><table id="s-cost"><tbody></tbody></table></div>
+  </div>
+  <div class="card">
+    <h2>Things to check</h2>
+    <div id="s-acts"></div>
+  </div>
+</section>
+</div>
+</main>
+<script>
+(function () {
+  const HOOK = "app:money";
+  let S = null; try { S = JSON.parse(localStorage.getItem("unleash-toolbox-session") || "null") } catch (e) {}
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&": "\x26amp;", "<": "\x26lt;", ">": "\x26gt;", '"': "\x26quot;", "'": "\x26#39;"})[c]);
+  if (!S || !S.t) { $("gate").hidden = false; return; }
+  if ((Number(S.level) || 1) < 3) { $("gateMsg").textContent = "This page is for the owner login only."; $("gate").hidden = false; return; }
+  $("app").hidden = false;
+
+  async function call(fields) {
+    let text;
+    try { const r = await fetch(HOOK, {method: "POST", body: new URLSearchParams(Object.assign({t: S.t}, fields))}); text = (await r.text()).trim(); }
+    catch (e) { throw new Error("Couldn't reach the server. Check your signal and try again."); }
+    if (text === "login") throw new Error("Your login has expired. Go back to the Toolbox home, log in again and retry.");
+    if (text === "Accepted") throw new Error("Xero or Simpro didn't answer. Try again in a minute. If it keeps happening, Make's Xero connection needs reconnecting.");
+    if (text.slice(0, 3) !== "ok|") throw new Error("Xero or Simpro didn't answer properly. Try again in a minute.");
+    try { return JSON.parse(text.slice(3)); } catch (e) { throw new Error("The answer came back incomplete. Try again."); }
+  }
+
+  /* ---------- helpers ---------- */
+  const MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const MF = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const pad = n => String(n).padStart(2, "0");
+  const iso = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+  const addM = (d, m) => { const x = new Date(d.getFullYear(), d.getMonth() + m, 1); const last = new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate(); x.setDate(Math.min(d.getDate(), last)); return x; };
+  const eom = d => new Date(d.getFullYear(), d.getMonth() + 1, 0);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const fyStart = d => new Date(d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1, 6, 1);
+  const money = n => (n < 0 ? "−$" : "$") + Math.abs(Math.round(n)).toLocaleString("en-AU");
+  const k = n => { const a = Math.abs(n); return (n < 0 ? "−" : "") + "$" + (a >= 1e6 ? (a / 1e6).toFixed(2) + "M" : a >= 1e4 ? Math.round(a / 1e3) + "k" : a >= 1e3 ? (a / 1e3).toFixed(1) + "k" : Math.round(a)); };
+  const pct = v => v == null || !isFinite(v) ? "–" : (v < 0 ? "−" : "") + Math.abs(v).toFixed(1) + "%";
+  const N = x => { const n = parseFloat(String(x == null ? "" : x).replace(/,/g, "")); return isNaN(n) ? 0 : n; };
+  const stamp = () => "Updated " + new Date().toLocaleTimeString("en-AU", {hour: "numeric", minute: "2-digit"}) + " " + new Date().toLocaleDateString("en-AU", {day: "numeric", month: "short"});
+  const showMsg = (id, t) => { $(id).innerHTML = t ? '<div class="msg">' + esc(t) + "</div>" : ""; };
+
+  /* ---------- Xero report parsing ---------- */
+  function rows(rep) {
+    const r = rep && rep.Reports && rep.Reports[0]; if (!r) return null;
+    const out = [];
+    (function walk(list, sec) { (list || []).forEach(x => {
+      if (x.RowType === "Section") walk(x.Rows, x.Title || sec);
+      else if ((x.RowType === "Row" || x.RowType === "SummaryRow") && x.Cells) out.push({sum: x.RowType === "SummaryRow", sec: sec || "", name: String(x.Cells[0] && x.Cells[0].Value || "").trim(), v: x.Cells.slice(1).map(c => N(c.Value))});
+    }); })(r.Rows, "");
+    return out;
+  }
+  function pick(rs, col) {
+    const f = (test) => { const x = rs.find(test); return x ? (x.v[col] || 0) : 0; };
+    const lc = s => s.toLowerCase();
+    const inc = f(x => /^total (trading )?income$/i.test(x.name)) || f(x => /^total income$/i.test(x.name));
+    const cos = f(x => /^total cost of sales$/i.test(x.name));
+    const gp = rs.some(x => /^gross profit$/i.test(x.name)) ? f(x => /^gross profit$/i.test(x.name)) : inc - cos;
+    const np = f(x => /^net profit$/i.test(x.name));
+    const oth = f(x => /^total other income$/i.test(x.name));
+    const opx = f(x => /^total operating expenses$/i.test(x.name));
+    const acct = re => rs.filter(x => x.sec && !/^total/i.test(x.name) && re.test(x.name)).reduce((a, x) => a + (x.v[col] || 0), 0);
+    return {rev: inc, cos, gp, np, oth, opx,
+      reb: acct(/workcover rebate/i), fp: acct(/fall protection/i), mat: acct(/^cogs - material/i),
+      wages: acct(/^cogs - (wages|superannuation|labour hire|long service)/i), subs: acct(/^cogs - subcontract/i),
+      othcos: cos - acct(/fall protection/i) - acct(/^cogs - material/i) - acct(/^cogs - (wages|superannuation|labour hire|long service)/i) - acct(/^cogs - subcontract/i)};
+  }
+
+  /* ---------- dates sent to Make ---------- */
+  function dashDates() {
+    const lm = addM(new Date(today.getFullYear(), today.getMonth(), 1), -1);
+    const a1 = lm, a2 = eom(lm);
+    const b1 = new Date(a1.getFullYear() - 1, a1.getMonth(), 1), b2 = eom(b1);
+    const c1 = new Date(today.getFullYear(), today.getMonth(), 1), c2 = today;
+    const d1 = new Date(c1.getFullYear() - 1, c1.getMonth(), 1), d2 = new Date(c1.getFullYear() - 1, c1.getMonth(), Math.min(today.getDate(), eom(d1).getDate()));
+    return {a1, a2, b1, b2, c1, c2, d1, d2};
+  }
+  function xeroFields(r1, r2) {
+    const d = dashDates(); const f = {w: "xero"};
+    Object.keys(d).forEach(key => f[key] = iso(d[key]));
+    f.r1 = iso(r1 || fyStart(today)); f.r2 = iso(r2 || today);
+    return f;
+  }
+
+  /* ---------- DASHBOARD ---------- */
+  let D = [], X = null, gmMode = "roll", yoyIdx = 0;
+  function build(x) {
+    const dd = dashDates();
+    const P = rows(x.pl), PY = rows(x.ply), M = rows(x.mtd), MY = rows(x.lymtd);
+    if (!P || !M) throw new Error("Xero didn't send the Profit & Loss. Try again.");
+    const out = [];
+    for (let j = 11; j >= 0; j--) {
+      const m = addM(dd.a1, -j), cur = pick(P, j), ly = PY ? pick(PY, j) : {rev: 0, gp: 0, np: 0};
+      out.push(Object.assign({}, cur, {d: m, m: MN[m.getMonth()] + " " + String(m.getFullYear()).slice(2), lyRev: ly.rev, lyGp: ly.gp, lyNp: ly.np}));
+    }
+    const cur = pick(M, 0), ly = MY ? pick(MY, 0) : {rev: 0, gp: 0, np: 0};
+    out.push(Object.assign({}, cur, {d: dd.c1, m: MN[dd.c1.getMonth()] + " " + String(dd.c1.getFullYear()).slice(2), partial: today.getDate(), lyRev: ly.rev, lyGp: ly.gp, lyNp: ly.np}));
+    return out;
+  }
+  const roll = (i, key) => { if (i < 2) return null; let a = 0, b = 0; for (let j = i - 2; j <= i; j++) { a += key(D[j]); b += D[j].rev; } return b ? a / b * 100 : null; };
+  const NS = "http://www.w3.org/2000/svg";
+  function el(t, a, txt) { const e = document.createElementNS(NS, t); for (const kk in a) e.setAttribute(kk, a[kk]); if (txt != null) e.textContent = txt; return e; }
+  function tipFor(box) { const t = document.createElement("div"); t.className = "tip"; t.hidden = true; box.append(t); return t; }
+  function showTip(t, box, x, html) { t.innerHTML = html; t.hidden = false; const bw = box.clientWidth, tw = t.offsetWidth; let left = x - box.scrollLeft - tw / 2; left = Math.max(4, Math.min(left, bw - tw - 4)); t.style.left = (left + box.scrollLeft) + "px"; t.style.top = "4px"; }
+  const lbl = d => d.m.slice(0, 3) + (d.d.getMonth() === 0 || d === D[0] ? " '" + d.m.slice(-2) : "") + (d.partial ? "*" : "");
+  const niceMax = v => { const s = [50000, 100000, 150000, 200000, 250000, 300000, 400000, 500000, 750000, 1000000]; return s.find(x => x >= v) || Math.ceil(v / 250000) * 250000; };
+
+  function lineChart(id, o) {
+    const box = $(id); box.innerHTML = "";
+    const W = 760, H = o.H || 250, L = 44, R = 46, T = 14, B = 30, n = D.length, gw = (W - L - R) / n;
+    const x = i => L + gw * i + gw / 2, y = v => T + (o.max - v) / (o.max - o.min) * (H - T - B), cl = v => Math.max(o.min, Math.min(o.max, v));
+    const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, width: "100%", style: "min-width:560px", role: "img", "aria-label": o.label});
+    for (let v = o.min; v <= o.max; v += o.step) { svg.append(el("line", {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--line)", "stroke-width": v === 0 ? 1.5 : 1})); svg.append(el("text", {x: L - 6, y: y(v) + 4, "text-anchor": "end"}, v + "%")); }
+    const s0 = o.series[0];
+    D.forEach((d, i) => { const v = s0.val(i); if (v == null || v >= o.target) return; svg.append(el("rect", {x: x(i) - gw / 2 + 3, y: y(o.target), width: gw - 6, height: Math.max(0, y(cl(v)) - y(o.target)), fill: "var(--no-soft)"})); });
+    svg.append(el("line", {x1: L, x2: W - R, y1: y(o.target), y2: y(o.target), stroke: "var(--go)", "stroke-width": 2, "stroke-dasharray": "6 4"}));
+    svg.append(el("text", {class: "tgt", x: W - R + 4, y: y(o.target) + 4}, o.target + "%"));
+    o.series.forEach(s => {
+      let p = "", on = false;
+      D.forEach((d, i) => { const v = s.val(i); if (v == null) { on = false; return; } p += (on ? "L" : "M") + x(i) + "," + y(cl(v)); on = true; });
+      svg.append(el("path", {d: p, fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round"}));
+      D.forEach((d, i) => { const v = s.val(i); if (v == null) return; svg.append(el("circle", {cx: x(i), cy: y(cl(v)), r: i === n - 1 ? 5 : 3.5, fill: s.color, stroke: "var(--panel)", "stroke-width": 2})); });
+      const lv = s.val(n - 1); if (lv != null) svg.append(el("text", {class: "v", x: x(n - 1) + 9, y: y(cl(lv)) + (s.dy || 4)}, pct(lv)));
+    });
+    D.forEach((d, i) => svg.append(el("text", {x: x(i), y: H - 10, "text-anchor": "middle"}, lbl(d))));
+    const tip = tipFor(box), guide = el("line", {y1: T, y2: H - B, stroke: "var(--faint)", "stroke-width": 1, visibility: "hidden"}); svg.append(guide);
+    D.forEach((d, i) => { const r = el("rect", {x: x(i) - gw / 2, y: T, width: gw, height: H - T - B, fill: "transparent"});
+      r.addEventListener("pointerenter", () => { guide.setAttribute("x1", x(i)); guide.setAttribute("x2", x(i)); guide.setAttribute("visibility", "visible"); showTip(tip, box, x(i) / W * svg.getBoundingClientRect().width, o.tip(i)); });
+      r.addEventListener("pointerleave", () => { guide.setAttribute("visibility", "hidden"); tip.hidden = true; }); svg.append(r); });
+    box.append(svg);
+  }
+  const mname = d => d.m + (d.partial ? " (to the " + d.partial + "th)" : "");
+  function drawGM() {
+    const val = i => gmMode === "roll" ? roll(i, d => d.gp) : (D[i].rev ? D[i].gp / D[i].rev * 100 : null);
+    lineChart("gmchart", {series: [{val, color: "var(--s1)"}], target: 40, min: 0, max: 60, step: 10, label: "Gross margin by month against 40%",
+      tip: i => { const d = D[i]; return `<b>${mname(d)}</b><br>This month ${pct(d.rev ? d.gp / d.rev * 100 : null)}<br>3-month ${pct(roll(i, x => x.gp))}<br>Gross profit ${money(d.gp)}`; }});
+  }
+  function bars(id, o) {
+    const box = $(id); box.innerHTML = "";
+    const W = o.W || 760, H = o.H || 150, L = 44, R = o.R == null ? 46 : o.R, T = 18, B = 24, n = D.length, gw = (W - L - R) / n;
+    const max = o.max, min = o.min || 0, x = i => L + gw * i + gw / 2, y = v => T + (max - v) / (max - min) * (H - T - B);
+    const svg = el("svg", {viewBox: `0 0 ${W} ${H}`, width: "100%", style: "min-width:" + (o.minW || 560) + "px", role: "img", "aria-label": o.label});
+    const defs = el("defs", {}), p = el("pattern", {id: id + "h", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)"});
+    p.append(el("rect", {width: 6, height: 6, fill: "var(--accent-soft)"})); p.append(el("line", {x1: 0, y1: 0, x2: 0, y2: 6, stroke: "var(--panel)", "stroke-width": 2})); defs.append(p); svg.append(defs);
+    o.ticks.forEach(v => { svg.append(el("line", {x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "var(--line)", "stroke-width": v === 0 ? 1.5 : 1})); svg.append(el("text", {x: L - 6, y: y(v) + 4, "text-anchor": "end"}, o.tick(v))); });
+    const tip = tipFor(box);
+    D.forEach((d, i) => {
+      o.vals(d, i).forEach((b, bi, all) => { const bw = Math.min(o.bw || 30, (gw - 8) / all.length), X0 = x(i) - bw * all.length / 2 + bw * bi, v = Math.max(b.v, 0), top = y(v), bot = y(0);
+        if (v > 0) svg.append(el("rect", {x: X0 + 1, y: top, width: bw - 2, height: bot - top, rx: 3, fill: b.fill === "hatch" ? `url(#${id}h)` : b.fill})); if (b.label) svg.append(el("text", {class: "v", x: x(i), y: top - 5, "text-anchor": "middle"}, b.label)); });
+      const tg = o.target && o.target(d); if (tg) svg.append(el("line", {x1: x(i) - gw / 2 + 4, x2: x(i) + gw / 2 - 4, y1: y(tg), y2: y(tg), stroke: "var(--go)", "stroke-width": 3, "stroke-linecap": "round"}));
+      const hit = el("rect", {x: x(i) - gw / 2, y: T, width: gw, height: H - T - B, fill: "transparent", style: o.click ? "cursor:pointer" : ""});
+      hit.addEventListener("pointerenter", () => showTip(tip, box, x(i) / W * svg.getBoundingClientRect().width, o.tip(d, i)));
+      hit.addEventListener("pointerleave", () => tip.hidden = true); if (o.click) hit.addEventListener("click", () => o.click(i)); svg.append(hit);
+    });
+    D.forEach((d, i) => { if (!o.every || i % 2 === 0 || i === n - 1) svg.append(el("text", {x: x(i), y: H - 6, "text-anchor": "middle"}, d.m.slice(0, 3))); });
+    box.append(svg);
+  }
+  function card(label, now, was, diff, up) { return `<div class="tile"><span>${label}</span><b>${now}</b><small><span class="${up ? "pos" : "neg"}">${diff}</span> · last year ${was}</small></div>`; }
+  const chg = (a, b) => !b ? "–" : ((a / b - 1) >= 0 ? "+" : "−") + Math.abs((a / b - 1) * 100).toFixed(0) + "%";
+  function drawYoy() {
+    const d = D[yoyIdx]; $("yoy-pick").value = yoyIdx;
+    $("yoy-sub").textContent = d.partial ? `${MF[d.d.getMonth()]} ${d.d.getFullYear()} to the ${d.partial}th, against the same days last year` : `${MF[d.d.getMonth()]} ${d.d.getFullYear()} against ${MF[d.d.getMonth()]} ${d.d.getFullYear() - 1}`;
+    const gm = d.rev ? d.gp / d.rev * 100 : 0, lgm = d.lyRev ? d.lyGp / d.lyRev * 100 : 0, dp = gm - lgm;
+    $("yoy-cards").innerHTML = card("Sales", k(d.rev), k(d.lyRev), chg(d.rev, d.lyRev), d.rev >= d.lyRev) +
+      card("Gross profit", k(d.gp), k(d.lyGp), (d.gp >= d.lyGp ? "+" : "−") + k(Math.abs(d.gp - d.lyGp)), d.gp >= d.lyGp) +
+      card("Gross margin", pct(gm), pct(lgm), (dp >= 0 ? "+" : "−") + Math.abs(dp).toFixed(1) + " pts", dp >= 0) +
+      card("Net profit", k(d.np), k(d.lyNp), (d.np >= d.lyNp ? "+" : "−") + k(Math.abs(d.np - d.lyNp)), d.np >= d.lyNp);
+  }
+  function recvOf(X) {
+    const inv = (X.inv && X.inv.Invoices) || [];
+    const dueOf = v => { const s = v.DueDateString || ""; const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/); if (m) return new Date(+m[1], m[2] - 1, +m[3]); const t = String(v.DueDate || "").match(/\d{10,}/); return t ? new Date(+t[0]) : null; };
+    let notDue = 0, u30 = 0, o30 = 0, credits = 0; const late = [];
+    inv.forEach(v => { const amt = N(v.AmountDue); if (amt <= 0) { credits += amt; return; } const dd = dueOf(v); const days = dd ? Math.round((today - dd) / 864e5) : 0;
+      if (days <= 0) notDue += amt; else if (days < 30) u30 += amt; else o30 += amt; if (days > 0) late.push({name: v.Contact && v.Contact.Name || "", no: v.InvoiceNumber || "", ref: v.Reference || "", due: dd, days, amt}); });
+    const owed = notDue + u30 + o30, overdue = u30 + o30;
+    late.sort((a, b) => b.amt - a.amt);
+    return {inv, notDue, u30, o30, credits, late, owed, overdue};
+  }
+  function renderAR(r) {
+    const {inv, notDue, u30, o30, credits, late, owed} = r;
+    $("ar-sub").textContent = `${k(owed)} across ${inv.filter(v => N(v.AmountDue) > 0).length} invoices`;
+    const W = v => owed ? (v / owed * 100).toFixed(1) + "%" : "0";
+    $("ar").innerHTML = (owed ? `<div class="aging" role="img" aria-label="Not yet due ${k(notDue)}, under 30 days overdue ${k(u30)}, 30 days or more ${k(o30)}"><div style="width:${W(notDue)};background:var(--accent-soft)"></div><div style="width:${W(u30)};background:var(--wait)"></div><div style="width:${W(o30)};background:var(--no)"></div></div>` : "") +
+      `<div class="legend"><span><i style="background:var(--accent-soft)"></i>Not due ${k(notDue)}</span><span><i style="background:var(--wait)"></i>Under 30 days late ${k(u30)}</span><span><i style="background:var(--no)"></i>30+ days late ${k(o30)}</span>${credits ? `<span>Credits ${k(credits)}</span>` : ""}</div>` +
+      (late.length ? `<div class="tablewrap"><table><thead><tr><th>Chase first</th><th>Invoice</th><th>Due</th><th class="r">Owed</th></tr></thead><tbody>${late.slice(0, 10).map(l => `<tr><td>${esc(l.name)}${l.ref ? `<small>${esc(l.ref)}</small>` : ""}</td><td>${esc(l.no)}</td><td>${l.due ? l.due.getDate() + " " + MN[l.due.getMonth()] : ""}<small><span class="pill" style="color:var(--${l.days >= 30 ? "no" : "wait"})">${l.days} days late</span></small></td><td class="r">${money(l.amt)}</td></tr>`).join("")}</tbody></table></div>` : `<p class="empty">Nothing overdue.</p>`) +
+      (inv.length >= 100 ? `<p class="note">Showing the first 100 open invoices from Xero.</p>` : "");
+  }
+  /* FY27 budget (Xero Budget Manager, restated 20 Nov 2026). inc, gp, oth, ovh, np, cash = forecast bank balance at month end */
+  const BUD = {};
+  [["2026-11",181773,76983,9425,68628,17781,272660],["2026-12",181773,76983,9425,68628,17781,314740],["2027-01",181773,76983,9425,68628,17781,356820],
+   ["2027-02",251307,104797,9425,68628,45594,374096],["2027-03",251307,104797,9425,68628,45594,450986],["2027-04",251307,104797,9425,68628,45594,452713],
+   ["2027-05",310365,128420,9425,68628,69218,562282],["2027-06",310365,128420,9425,68628,69218,668738]].forEach(r => BUD[r[0]] = {inc: r[1], gp: r[2], oth: r[3], ovh: r[4], np: r[5], cash: r[6]});
+  const ym = d => d.getFullYear() + "-" + pad(d.getMonth() + 1);
+  const budOf = d => BUD[ym(d)] || null;
+  function bar(label, actual, target, pace, fmt) {
+    const max = Math.max(target, actual, 1) * 1.08, w = v => Math.max(0, Math.min(100, v / max * 100)).toFixed(1) + "%";
+    const ok = actual >= pace, col = ok ? "var(--go)" : actual >= pace * 0.9 ? "var(--wait)" : "var(--no)";
+    return `<div class="row"><div class="top"><span>${label}</span><b style="color:${col}">${fmt(actual)} <span style="color:var(--muted);font-weight:400">of ${fmt(target)}</span></b></div>
+      <div class="bar2" role="img" aria-label="${label}: ${fmt(actual)} of ${fmt(target)}"><i style="width:${w(actual)};background:${col}"></i>${pace < target ? `<em style="left:${w(pace)}" title="Where you should be by today"></em>` : ""}</div>
+      <small style="color:var(--muted)">${pace < target ? (ok ? "Ahead of pace (" + fmt(pace) + " by today)" : "Behind pace: should be " + fmt(pace) + " by today, " + fmt(pace - actual) + " short") : (actual >= target ? "Target hit" : fmt(target - actual) + " short of target")}</small></div>`;
+  }
+  function renderBudget(cur, cashTot) {
+    const b = budOf(cur.d), dim = eom(cur.d).getDate(), frac = Math.min(1, cur.partial / dim);
+    if (!b) { $("bud-card").hidden = true; return; }
+    $("bud-card").hidden = false;
+    $("bud-sub").textContent = `${MF[cur.d.getMonth()]} ${cur.d.getFullYear()}, day ${cur.partial} of ${dim}. The tick shows where you should be by today.`;
+    let h = '<div class="bud">' + bar("Sales", cur.rev, b.inc, b.inc * frac, k) + bar("Gross profit", cur.gp, b.gp, b.gp * frac, k) + bar("Net profit", cur.np, b.np, b.np * frac, k) + "</div>";
+    const gmA = cur.rev ? cur.gp / cur.rev * 100 : 0, nmA = cur.rev ? cur.np / cur.rev * 100 : 0;
+    h += `<table><thead><tr><th></th><th class="r">So far</th><th class="r">Budget</th><th class="r">Target</th></tr></thead><tbody>
+      <tr><td>Gross margin</td><td class="r ${gmA >= 40 ? "pos" : "neg"}">${pct(gmA)}</td><td class="r">${pct(b.gp / b.inc * 100)}</td><td class="r">40%</td></tr>
+      <tr><td>Net margin</td><td class="r ${nmA >= 20 ? "pos" : "neg"}">${pct(nmA)}</td><td class="r">${pct(b.np / b.inc * 100)}</td><td class="r">20%</td></tr>
+      <tr><td>Cash at month end</td><td class="r">${k(cashTot)} <small>today</small></td><td class="r">${k(b.cash)}</td><td class="r"></td></tr></tbody></table>`;
+    /* budget to date: full months since Nov 2026 plus this month pro rata */
+    const done = D.filter(d => !d.partial && budOf(d.d));
+    if (done.length) {
+      const all = done.concat([cur]), bs = all.reduce((a, d) => { const x = budOf(d.d), f = d.partial ? frac : 1; a.inc += x.inc * f; a.gp += x.gp * f; a.np += x.np * f; return a; }, {inc: 0, gp: 0, np: 0});
+      const as = all.reduce((a, d) => { a.inc += d.rev; a.gp += d.gp; a.np += d.np; return a; }, {inc: 0, gp: 0, np: 0});
+      h += `<h2 style="font-size:18px;margin:14px 0 4px">Budget to date (from Nov 2026)</h2><div class="bud">` + bar("Sales", as.inc, bs.inc, bs.inc, k) + bar("Gross profit", as.gp, bs.gp, bs.gp, k) + bar("Net profit", as.np, bs.np, bs.np, k) + "</div>";
+    }
+    h += `<p class="note">FY27 budget: ${k(BUD["2026-11"].inc)}/month to Jan, ${k(BUD["2027-02"].inc)} Feb–Apr, ${k(BUD["2027-05"].inc)} May–Jun. Ex GST, from your Xero budget.</p>`;
+    $("bud").innerHTML = h;
+  }
+  function renderDash() {
+    const n = D.length, full = D.slice(0, 12), cur = D[n - 1];
+    const sum = (arr, f) => arr.reduce((a, d) => a + f(d), 0);
+    const R12 = sum(full, d => d.rev), GP12 = sum(full, d => d.gp), NP12 = sum(full, d => d.np), REB12 = sum(full, d => d.reb), OPX12 = sum(full, d => d.opx);
+    const LR12 = sum(full, d => d.lyRev), LG12 = sum(full, d => d.lyGp);
+    const gm12 = R12 ? GP12 / R12 * 100 : 0, gm3 = roll(11, d => d.gp), nm12 = R12 ? NP12 / R12 * 100 : 0;
+    const avg = R12 / 12, over = OPX12 / 12, be = gm12 > 0 ? over / (gm12 / 100) : 0, be40 = over / 0.4;
+    const {inv, notDue, u30, o30, credits, late, owed, overdue} = recvOf(X);
+    /* bank */
+    const BR = rows(X.bank) || []; const accts = BR.filter(r => !r.sum && r.name && !/^total/i.test(r.name));
+    const cash = BR.find(r => r.sum || /^total/i.test(r.name)); const cashTot = cash ? cash.v[cash.v.length - 1] : accts.reduce((a, r) => a + r.v[r.v.length - 1], 0);
+
+    const t = (label, val, note, cls) => `<div class="tile ${cls || ""}"><span>${label}</span><b>${val}</b><small>${note}</small></div>`;
+    const curGm = cur.rev ? cur.gp / cur.rev * 100 : 0;
+    $("d-tiles").innerHTML =
+      t(MF[cur.d.getMonth()] + " sales so far", k(cur.rev), (cur.lyRev ? chg(cur.rev, cur.lyRev) + " on the same days last year" : "") + ` · ${pct(curGm)} gross`, cur.rev >= cur.lyRev ? "good" : "warn") +
+      t("Gross margin, last 3 months", pct(gm3), gm3 >= 40 ? "On target" : (40 - gm3).toFixed(1) + " pts under 40%", gm3 >= 40 ? "good" : "bad") +
+      t("Net margin, 12 months", pct(nm12), "Net profit " + k(NP12) + " · target 20%", nm12 >= 20 ? "good" : "bad") +
+      t("Profit without rebate", k(NP12 - REB12), "12 months · rebate " + k(REB12), NP12 - REB12 > 0 ? "warn" : "bad") +
+      t("Monthly break-even", k(be), "Average sales " + k(avg) + (avg > be ? " · " + k(avg - be) + " headroom" : " · no headroom"), avg > be * 1.1 ? "good" : "warn") +
+      t("Owed to you", k(owed), k(overdue) + " overdue", o30 > 0 ? "bad" : overdue > 0 ? "warn" : "good") +
+      t("Cash in the bank", k(cashTot), accts.length + " account" + (accts.length === 1 ? "" : "s"), "") +
+      t("Sales, 12 months", k(R12), LR12 ? chg(R12, LR12) + " on the year before" : "", R12 >= LR12 ? "good" : "warn");
+
+    renderBudget(cur, cashTot);
+    drawGM();
+    const rmax = niceMax(Math.max(...D.map(d => Math.max(d.rev, budOf(d.d) ? budOf(d.d).inc : 0)), 1));
+    bars("revchart", {max: rmax, ticks: [0, rmax / 2, rmax], tick: k, label: "Sales by month", vals: (d) => [{v: d.rev, fill: d.partial ? "hatch" : "var(--accent-soft)", label: d.partial || d.rev === Math.max(...D.map(z => z.rev)) ? k(d.rev) : ""}],
+      target: d => budOf(d.d) ? budOf(d.d).inc : null,
+      tip: d => `<b>${mname(d)}</b><br>Sales ${money(d.rev)}${budOf(d.d) ? "<br>Budget " + money(budOf(d.d).inc) : ""}<br>Materials ${money(d.mat)}`});
+    const ymax = niceMax(Math.max(...D.map(d => Math.max(d.rev, d.lyRev)), 1));
+    bars("yoychart", {max: ymax, ticks: [0, ymax / 2, ymax], tick: k, R: 10, bw: 16, label: "Sales this year beside last year", click: i => { yoyIdx = i; drawYoy(); },
+      vals: d => [{v: d.rev, fill: "var(--s1)"}, {v: d.lyRev, fill: "var(--s2)"}], tip: d => `<b>${mname(d)}</b><br>This year ${money(d.rev)}<br>Last year ${money(d.lyRev)}<br>Change ${chg(d.rev, d.lyRev)}`});
+    const sel = $("yoy-pick"); sel.innerHTML = D.map((d, i) => `<option value="${i}">${esc(MF[d.d.getMonth()] + " " + d.d.getFullYear() + (d.partial ? " (so far)" : ""))}</option>`).join("");
+    yoyIdx = n - 1; drawYoy();
+    $("yoy-12").textContent = LR12 ? `Last 12 full months: ${k(R12)} sales vs ${k(LR12)} the year before (${chg(R12, LR12)}), at ${pct(gm12)} gross vs ${pct(LR12 ? LG12 / LR12 * 100 : 0)}.` : "";
+    lineChart("npchart", {series: [{val: i => roll(i, d => d.np), color: "var(--s1)", dy: -2}, {val: i => roll(i, d => d.np - d.reb), color: "var(--s2)", dy: 10}],
+      target: 20, min: -10, max: 30, step: 10, H: 230, label: "3-month net margin with and without rebate",
+      tip: i => { const d = D[i]; return `<b>${mname(d)}</b><br>Net margin ${pct(roll(i, x => x.np))}<br>Without rebate ${pct(roll(i, x => x.np - x.reb))}<br>Net profit this month ${money(d.np)}`; }});
+    const fpv = d => d.rev ? d.fp / d.rev * 100 : 0, fmax = Math.max(10, Math.ceil(Math.max(...D.map(fpv)) / 5) * 5);
+    bars("fpchart", {W: 520, H: 200, R: 10, max: fmax, ticks: [0, fmax / 2, fmax], tick: v => v + "%", minW: 380, every: true, bw: 24, label: "Fall protection as a share of sales",
+      vals: d => [{v: fpv(d), fill: fpv(d) > 5 ? "var(--hivis)" : "var(--accent-soft)", label: fpv(d) >= 5 ? fpv(d).toFixed(0) + "%" : ""}], tip: d => `<b>${mname(d)}</b><br>Fall protection ${money(d.fp)}<br>${pct(fpv(d))} of sales`});
+    const fp12 = sum(full, d => d.fp), fp3 = sum(D.slice(9, 12), d => d.fp), r3 = sum(D.slice(9, 12), d => d.rev);
+    $("fp-note").innerHTML = `Last 3 months: <b>${pct(r3 ? fp3 / r3 * 100 : 0)}</b> of sales (${k(fp3)}). 12 months: ${pct(R12 ? fp12 / R12 * 100 : 0)} (${k(fp12)}). If it isn't on the quote, it comes straight off margin.`;
+    const gmax = Math.max(avg, be, be40) * 1.15, P = v => (v / gmax * 100).toFixed(1) + "%";
+    $("be").innerHTML = `<div class="gauge" role="img" aria-label="Average sales ${k(avg)}, break-even ${k(be)} today and ${k(be40)} at 40%"><div class="fill" style="width:${P(avg)}"></div><div class="mark" style="left:${P(be)}"></div><div class="mark g" style="left:${P(be40)}"></div></div>
+      <div class="gl"><span>Average ${k(avg)}</span><span style="color:var(--go);font-weight:600">At 40%: ${k(be40)}</span><span style="color:var(--no);font-weight:600">Today: ${k(be)}</span></div>
+      <table style="margin-top:8px"><tbody><tr><td>Overheads (operating expenses)</td><td class="r">${k(over)} / mo</td></tr><tr><td>Gross margin, 12 months</td><td class="r">${pct(gm12)}</td></tr><tr><td>Workcover rebate</td><td class="r">${k(REB12 / 12)} / mo avg</td></tr></tbody></table>`;
+    const extra = R12 * 0.4 - GP12;
+    $("worth-sub").textContent = `Last 12 full months: ${k(R12)} sales at ${pct(gm12)} gross`;
+    $("worth").innerHTML = `<div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:0"><div class="tile"><span>Extra gross profit a year at 40%</span><b>${extra > 0 ? "+" + k(extra) : "On target"}</b></div><div class="tile"><span>Every 1 point of margin</span><b>+${k(R12 / 100)}</b><small>a year</small></div><div class="tile"><span>Break-even at 40%</span><b>${k(be40)}</b><small>a month, vs ${k(be)} now</small></div></div>`;
+    renderAR({inv, notDue, u30, o30, credits, late, owed});
+    $("bank").innerHTML = accts.length ? `<table><tbody>${accts.map(a => `<tr><td>${esc(a.name)}</td><td class="r ${a.v[a.v.length - 1] < 0 ? "neg" : ""}">${money(a.v[a.v.length - 1])}</td></tr>`).join("")}<tr><td><b>Total</b></td><td class="r"><b>${money(cashTot)}</b></td></tr></tbody></table><p class="note">Closing balances in Xero, as reconciled.</p>` : `<p class="empty">No bank accounts came back from Xero.</p>`;
+    /* actions, worked out from the numbers */
+    const acts = [];
+    if (r3 && fp3 / r3 > 0.05) acts.push(["Put fall protection on every quote", `It's ${pct(fp3 / r3 * 100)} of sales over the last 3 months (${k(fp3)}). Price it as a line with a hire period and charge extensions.`]);
+    if (gm3 != null && gm3 < 40) acts.push(["Lift margin before volume", `Gross is ${pct(gm3)} over 3 months. Each point is worth about ${k(R12 / 100)} a year; 40% would add about ${k(Math.max(0, extra))}.`]);
+    if (REB12 > 0 && NP12 - REB12 < R12 * 0.1) acts.push(["Don't lean on the rebate", `Without the Workcover rebate the last 12 months made ${k(NP12 - REB12)}. Treat it as a bonus, not profit.`]);
+    if (late.length) { const top = late.slice(0, 2); acts.push(["Chase " + top.map(l => l.name.split(/[ ,]/)[0]).join(" and "), `${k(top.reduce((a, l) => a + l.amt, 0))} between them, ${top.map(l => l.days + " days").join(" and ")} late.`]); }
+    if (avg < be) acts.push(["Sales are under break-even", `Average ${k(avg)} a month against ${k(be)} needed at today's margin.`]);
+    $("acts").innerHTML = acts.length ? acts.map(a => `<div class="act"><b>${esc(a[0])}</b><span>${esc(a[1])}</span></div>`).join("") : `<p class="empty">Nothing urgent. Margins and debtors look on track.</p>`;
+    $("mtable").querySelector("tbody").innerHTML = D.map(d => { const g = d.rev ? d.gp / d.rev * 100 : 0, m = d.rev ? d.np / d.rev * 100 : 0;
+      return `<tr><td>${esc(mname(d))}</td><td class="r">${money(d.rev)}</td><td class="r">${budOf(d.d) ? money(budOf(d.d).inc) : "–"}</td><td class="r">${money(d.lyRev)}<small class="${d.rev >= d.lyRev ? "pos" : "neg"}">${chg(d.rev, d.lyRev)}</small></td><td class="r">${money(d.gp)}</td><td class="r ${g >= 40 ? "pos" : g < 25 ? "neg" : ""}">${pct(g)}</td><td class="r ${d.np < 0 ? "neg" : ""}">${money(d.np)}</td><td class="r ${m >= 20 ? "pos" : m < 0 ? "neg" : ""}">${pct(m)}</td><td class="r">${money(d.reb)}</td><td class="r">${money(d.fp)}</td><td class="r">${money(d.mat)}</td></tr>`; }).join("");
+  }
+  let dashBusy = false;
+  async function loadDash() {
+    if (dashBusy) return; dashBusy = true; $("d-ref").disabled = true; $("d-upd").textContent = "Getting the latest from Xero…"; showMsg("d-msg", "");
+    try { X = await call(xeroFields());
+      const noRep = !rows(X.pl) || !rows(X.mtd);
+      document.querySelectorAll("#t-dash .grid > .card").forEach(c => c.hidden = noRep && !c.contains($("ar")));
+      $("d-tiles").hidden = noRep;
+      if (noRep) {
+        if (!X.inv) throw new Error("Xero didn't answer. Try again in a minute.");
+        showMsg("d-msg", "Xero isn't letting Make read reports yet, so sales, margins and cash can't load. Reconnect Xero in Make and tick reports access. Debtors below are live.");
+        renderAR(recvOf(X)); $("d-upd").textContent = stamp() + " · debtors only";
+      } else { D = build(X); renderDash(); $("d-upd").textContent = stamp() + " · from Xero"; } }
+    catch (e) { showMsg("d-msg", e.message); $("d-upd").textContent = ""; }
+    finally { dashBusy = false; $("d-ref").disabled = false; }
+  }
+  $("d-ref").onclick = loadDash;
+  $("gm-roll").onclick = () => { gmMode = "roll"; $("gm-roll").setAttribute("aria-pressed", "true"); $("gm-mon").setAttribute("aria-pressed", "false"); if (D.length) drawGM(); };
+  $("gm-mon").onclick = () => { gmMode = "mon"; $("gm-mon").setAttribute("aria-pressed", "true"); $("gm-roll").setAttribute("aria-pressed", "false"); if (D.length) drawGM(); };
+  $("yoy-pick").onchange = () => { yoyIdx = +$("yoy-pick").value; drawYoy(); };
+
+  /* ---------- JOB PROFIT ---------- */
+  const T = j => j.Totals || {};
+  const g = (o, p) => p.split(".").reduce((a, b) => a == null ? a : a[b], o);
+  function job(j) {
+    const t = T(j), c = j.Customer || {};
+    return {id: j.ID, name: j.Name || "", done: j.CompletedDate || "", cust: c.CompanyName || [c.GivenName, c.FamilyName].filter(Boolean).join(" "),
+      inv: N(t.InvoicedValue), invPct: N(t.InvoicePercentage), matA: N(g(t, "MaterialsCost.Actual")), matE: N(g(t, "MaterialsCost.Estimate")),
+      labA: N(g(t, "ResourcesCost.Labor.Actual")), labE: N(g(t, "ResourcesCost.Labor.Estimate")), hrsA: N(g(t, "ResourcesCost.LaborHours.Actual")), hrsE: N(g(t, "ResourcesCost.LaborHours.Estimate")),
+      ohA: N(g(t, "ResourcesCost.Overhead.Actual")), gpA: N(g(t, "GrossProfitLoss.Actual")), gpE: N(g(t, "GrossProfitLoss.Estimate")), gmA: N(g(t, "GrossMargin.Actual")), gmE: N(g(t, "GrossMargin.Estimate")),
+      npA: N(g(t, "NettProfitLoss.Actual")), npE: N(g(t, "NettProfitLoss.Estimate")), nmA: N(g(t, "NettMargin.Actual")), nmE: N(g(t, "NettMargin.Estimate"))};
+  }
+  async function getJobs(from, to) {
+    const r = await call({w: "jobs", f: iso(from), t2: iso(to)});
+    const list = Array.isArray(r) ? r : (r && Array.isArray(r.data) ? r.data : []);
+    return list.map(job);
+  }
+  let J = [], sortK = "nm", sortDir = 1, jLabel = "";
+  function jRange() { const v = $("j-range").value; let from, to = today;
+    if (v === "month") from = new Date(today.getFullYear(), today.getMonth(), 1);
+    else if (v === "lastmonth") { from = new Date(today.getFullYear(), today.getMonth() - 1, 1); to = eom(from); }
+    else if (v === "fy") from = fyStart(today);
+    else from = new Date(today.getTime() - (+v) * 864e5);
+    jLabel = $("j-range").selectedOptions[0].textContent; return [from, to]; }
+  function reasons(j, gpT) { const r = [];
+    if (!j.matA && !j.labA) r.push("No costs recorded in Simpro");
+    else { if (j.hrsE > 0 && j.hrsA > j.hrsE * 1.1) r.push(`Labour ${Math.round((j.hrsA / j.hrsE - 1) * 100)}% over (${Math.round(j.hrsA)} hrs v ${Math.round(j.hrsE)})`);
+      if (j.matE > 0 && j.matA > j.matE * 1.1) r.push(`Materials ${money(j.matA - j.matE)} over`);
+      if (j.matE === 0 && j.matA > 0) r.push("Materials not in the quote");
+      if (j.hrsE === 0 && j.hrsA > 0) r.push(`Labour not in the quote (${Math.round(j.hrsA * 10) / 10} hrs)`); }
+    if (!j.inv) r.push("Not invoiced yet");
+    if (j.invPct > 0 && j.invPct < 100) r.push(`Only ${Math.round(j.invPct)}% invoiced`);
+    if (!r.length && j.gmE < gpT) r.push("Quoted under target");
+    return r; }
+  function renderJobs() {
+    const gpT = +$("j-gp").value || 0, npT = +$("j-np").value || 0;
+    try { localStorage.setItem("unleash-profit-targets", JSON.stringify({gp: gpT, np: npT})); } catch (e) {}
+    const real = J.filter(j => j.matA || j.labA), under = J.filter(j => j.gmA < gpT || j.nmA < npT);
+    const val = j => j.gmA ? j.gpA * 100 / j.gmA : j.inv;
+    const sv = real.reduce((a, j) => a + val(j), 0), sgp = real.reduce((a, j) => a + j.gpA, 0), snp = real.reduce((a, j) => a + j.npA, 0);
+    const gm = sv ? sgp / sv * 100 : 0, nm = sv ? snp / sv * 100 : 0;
+    const tl = (b, s, bad) => `<div class="tile ${bad ? "bad" : ""}"><span>${esc(s)}</span><b>${esc(b)}</b></div>`;
+    $("j-tiles").innerHTML = J.length ? tl(J.length, "Jobs completed") + tl(k(J.reduce((a, j) => a + j.inv, 0)), "Invoiced") +
+      tl(real.length ? pct(gm) : "–", "Gross margin (target " + gpT + "%)", real.length && gm < gpT) + tl(real.length ? pct(nm) : "–", "Net margin (target " + npT + "%)", real.length && nm < npT) : "";
+    const key = {job: j => +j.id, inv: j => j.inv, gm: j => j.gmA, nm: j => j.nmA, hrs: j => j.hrsE ? j.hrsA / j.hrsE : 0, mat: j => j.matA - j.matE, np: j => j.npA}[sortK];
+    const list = J.slice().sort((a, b) => (key(a) - key(b)) * sortDir);
+    $("j-title").textContent = J.length ? `${jLabel}: ${under.length} of ${J.length} under target` : "Jobs";
+    const dn = s => { const m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})/); return m ? +m[3] + " " + MN[m[2] - 1] : ""; };
+    $("j-rows").innerHTML = list.length ? list.map(j => { const bad = j.gmA < gpT || j.nmA < npT, why = bad ? reasons(j, gpT) : [];
+      return `<tr class="${bad ? "flag" : ""}"><td><b>${esc(j.id)} · ${esc(j.name)}</b><small>${esc(j.cust)}${j.done ? " · done " + dn(j.done) : ""}</small>${why.length ? `<div class="why">${why.map(esc).join(" · ")}</div>` : ""}</td>
+       <td class="r" data-l="Invoiced">${money(j.inv)}${j.invPct && j.invPct < 100 ? `<small>${Math.round(j.invPct)}%</small>` : ""}</td>
+       <td class="r" data-l="Gross % (quoted)"><span class="${j.gmA < gpT ? "neg" : "pos"}">${pct(j.gmA)}</span><small>${pct(j.gmE)}</small></td>
+       <td class="r" data-l="Net % (quoted)"><span class="${j.nmA < npT ? "neg" : "pos"}">${pct(j.nmA)}</span><small>${pct(j.nmE)}</small></td>
+       <td class="r" data-l="Hours (quoted)">${Math.round(j.hrsA * 10) / 10}<small>${Math.round(j.hrsE * 10) / 10}</small></td>
+       <td class="r" data-l="Materials (quoted)">${money(j.matA)}<small>${money(j.matE)}</small></td>
+       <td class="r" data-l="Net profit (quoted)">${money(j.npA)}<small>${money(j.npE)}</small></td></tr>`; }).join("") : `<tr><td colspan="7" class="empty">No jobs completed in that range.</td></tr>`;
+  }
+  let jobsBusy = false, jobsLoaded = false;
+  async function loadJobs() {
+    if (jobsBusy) return; jobsBusy = true; $("j-ref").disabled = true; $("j-upd").textContent = "Getting completed jobs from Simpro…"; showMsg("j-msg", "");
+    try { const [f, t] = jRange(); J = await getJobs(f, t); jobsLoaded = true; renderJobs(); $("j-upd").textContent = stamp() + " · from Simpro" + (J.length >= 250 ? " · first 250 jobs only, pick a shorter range" : ""); }
+    catch (e) { showMsg("j-msg", e.message); $("j-upd").textContent = ""; }
+    finally { jobsBusy = false; $("j-ref").disabled = false; }
+  }
+  try { const tg = JSON.parse(localStorage.getItem("unleash-profit-targets") || "null"); if (tg) { $("j-gp").value = tg.gp; $("j-np").value = tg.np; } } catch (e) {}
+  $("j-ref").onclick = loadJobs; $("j-range").onchange = loadJobs;
+  ["j-gp", "j-np"].forEach(id => $(id).addEventListener("input", () => { if (J.length) renderJobs(); }));
+  document.querySelector("#t-jobs thead").addEventListener("click", e => { const th = e.target.closest("th[data-k]"); if (!th) return; if (sortK === th.dataset.k) sortDir = -sortDir; else { sortK = th.dataset.k; sortDir = sortK === "job" ? -1 : 1; } renderJobs(); });
+
+  /* ---------- SIMPRO V XERO ---------- */
+  function sRange() { const v = $("s-range").value, c1 = new Date(today.getFullYear(), today.getMonth(), 1);
+    if (v === "month") return [c1, today];
+    if (v === "lastmonth") { const f = addM(c1, -1); return [f, eom(f)]; }
+    if (v === "q") { const f = addM(c1, -3); return [f, eom(addM(c1, -1))]; }
+    return [fyStart(today), today]; }
+  let svxBusy = false, svxLoaded = false;
+  async function loadSvx() {
+    if (svxBusy) return; svxBusy = true; $("s-ref").disabled = true; $("s-upd").textContent = "Getting Simpro jobs and the Xero P&L…"; showMsg("s-msg", "");
+    try {
+      const [f, t] = sRange();
+      const [x, jobs] = await Promise.all([call(xeroFields(f, t)), getJobs(f, t)]);
+      const R = rows(x.rng); if (!R) throw new Error("Xero isn't letting Make read the Profit & Loss yet. Reconnect Xero in Make and tick reports access, then refresh.");
+      const xr = pick(R, 0);
+      const s = jobs.reduce((a, j) => { a.inc += j.inv; a.mat += j.matA; a.lab += j.labA; a.oh += j.ohA; a.np += j.npA; return a; }, {inc: 0, mat: 0, lab: 0, oh: 0, np: 0});
+      s.cos = s.mat + s.lab; s.gp = s.inc - s.cos;
+      const xo = xr.opx - xr.oth;
+      const line = (name, a, b, bold) => { const d = a - b; return `<tr><td>${bold ? "<b>" + name + "</b>" : name}</td><td class="r">${bold ? "<b>" : ""}${money(a)}${bold ? "</b>" : ""}</td><td class="r">${bold ? "<b>" : ""}${money(b)}${bold ? "</b>" : ""}</td><td class="r ${Math.abs(d) > Math.max(1000, Math.abs(b) * 0.05) ? "neg" : ""}">${d >= 0 ? "+" : "−"}${money(Math.abs(d)).replace("−", "")}</td></tr>`; };
+      const mg = (p, r) => r ? " (" + pct(p / r * 100) + ")" : "";
+      $("s-tbl").innerHTML = `<thead><tr><th>AUD ex GST</th><th class="r">Simpro</th><th class="r">Xero</th><th class="r">Gap</th></tr></thead><tbody>` +
+        line("Income", s.inc, xr.rev) + line("Direct costs", s.cos, xr.cos) + line("Gross profit", s.gp, xr.gp, true) +
+        `<tr><td></td><td class="r"><small>${mg(s.gp, s.inc)}</small></td><td class="r"><small>${mg(xr.gp, xr.rev)}</small></td><td></td></tr>` +
+        line("Overheads", s.oh, xo) + line("Net profit", s.np, xr.np, true) +
+        `<tr><td></td><td class="r"><small>${mg(s.np, s.inc)}</small></td><td class="r"><small>${mg(xr.np, xr.rev)}</small></td><td></td></tr></tbody>`;
+      $("s-sub").textContent = `${f.getDate()} ${MN[f.getMonth()]} ${f.getFullYear()} – ${t.getDate()} ${MN[t.getMonth()]} ${t.getFullYear()} · ${jobs.length} Simpro jobs completed`;
+      $("s-cost").innerHTML = `<thead><tr><th>Cost</th><th class="r">Simpro</th><th class="r">Xero</th><th class="r">Gap</th></tr></thead><tbody>` +
+        line("Labour<small>Xero: COGS wages + super</small>", s.lab, xr.wages) + line("Materials + contractors<small>Xero: materials, subbies, fall protection</small>", s.mat, xr.mat + xr.subs + xr.fp + xr.othcos) +
+        `<tr><td colspan="4"><small>Xero split: materials ${money(xr.mat)} · subbies ${money(xr.subs)} · fall protection ${money(xr.fp)} · other ${money(xr.othcos)}</small></td></tr></tbody>`;
+      const acts = [];
+      const nojob = jobs.filter(j => j.inv > 0 && !j.matA && !j.labA);
+      if (s.inc - xr.rev > 2000) acts.push(["Simpro shows " + k(s.inc - xr.rev) + " more income", "Jobs invoiced in Simpro that haven't reached Xero, or invoices dated in a different period. It can also be income on jobs completed in this period but invoiced earlier."]);
+      if (xr.rev - s.inc > 2000) acts.push(["Xero shows " + k(xr.rev - s.inc) + " more income", "Invoices entered straight into Xero, or progress invoices on jobs that aren't completed yet in Simpro."]);
+      if (s.lab - xr.wages > 2000) acts.push(["Simpro labour is " + k(s.lab - xr.wages) + " higher than wages paid", "Staff cost rates in Simpro may be above real wages, or some timesheet hours are being paid as office wages in Xero."]);
+      if (xr.wages - s.lab > 2000) acts.push(["Xero wages are " + k(xr.wages - s.lab) + " higher than Simpro labour", "Hours worked but not put on job timesheets, or cost rates in Simpro set too low."]);
+      if (xr.mat + xr.subs + xr.fp + xr.othcos - s.mat > 2000) acts.push(["Xero has " + k(xr.mat + xr.subs + xr.fp + xr.othcos - s.mat) + " more materials and contractors", "Supplier or scaffold bills entered in Xero but not on a Simpro job, so those jobs look more profitable than they are."]);
+      if (nojob.length) acts.push([nojob.length + " invoiced job" + (nojob.length === 1 ? " has" : "s have") + " no costs in Simpro", nojob.slice(0, 6).map(j => j.id + " " + j.name).join(", ") + (nojob.length > 6 ? "…" : "")]);
+      if (Math.abs(s.oh - xo) > Math.max(5000, xo * 0.1)) acts.push(["Simpro overhead rate is " + (s.oh > xo ? "above" : "below") + " real overheads", `Simpro added ${k(s.oh)}; real overheads were ${k(xo)}. Adjust the overhead rate per hour so job net profit matches the books.`]);
+      $("s-acts").innerHTML = acts.length ? acts.map(a => `<div class="act"><b>${esc(a[0])}</b><span>${esc(a[1])}</span></div>`).join("") : `<p class="empty">Simpro and Xero line up within a few thousand dollars.</p>`;
+      svxLoaded = true; $("s-upd").textContent = stamp() + " · from Simpro and Xero";
+    } catch (e) { showMsg("s-msg", e.message); $("s-upd").textContent = ""; }
+    finally { svxBusy = false; $("s-ref").disabled = false; }
+  }
+  $("s-ref").onclick = loadSvx; $("s-range").onchange = loadSvx;
+
+  /* ---------- tabs ---------- */
+  document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+    document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false"));
+    ["dash", "jobs", "svx"].forEach(t => $("t-" + t).hidden = t !== b.dataset.tab);
+    if (b.dataset.tab === "jobs" && !jobsLoaded) loadJobs();
+    if (b.dataset.tab === "svx" && !svxLoaded) loadSvx();
+  });
+  loadDash();
+})();
+</script>
+</body></html>

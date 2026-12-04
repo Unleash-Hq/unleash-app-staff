@@ -140,6 +140,17 @@ section h3 span{font:500 12px/1 var(--mono);color:var(--muted);letter-spacing:.0
 .rocrew .acts{margin:10px 0}
 .pg h4{font:700 16px/1.1 var(--display);text-transform:uppercase;letter-spacing:.04em;margin:6px 0 0}
 .tile.blocked em{color:var(--warn)}
+.pg .rlbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pg .rlbar input{flex:1 1 220px}
+.pg .rlseg{display:flex;gap:6px}
+.pg .rlseg .ghost{min-height:42px;padding:9px 14px}
+.pg .rlseg .ghost[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pg .rlentry{display:grid;gap:2px}
+.pg .rlentry p{margin:2px 0}
+.pg .rlhead{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pg .rlbadge.ver{background:var(--t-field)}
+.pg #rl_list{display:grid;gap:8px}
+.pg details summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--accent)}
 .pv-hint{font-size:12px;color:var(--muted)}
 .pg textarea{width:100%;min-height:120px;font:13px/1.3 var(--mono);padding:8px;border:1.5px solid var(--line);border-radius:6px;box-sizing:border-box;resize:vertical}
 .pvhead{display:flex;flex-direction:column;gap:2px;font-size:14px}.pvhead b{font:700 17px/1.2 var(--display)}.pvhead span{color:var(--muted)}
@@ -868,6 +879,7 @@ const linkTo = (u, label) => safeUrl(u) ? `<a href="${esc(safeUrl(u))}" target="
 function watchPanel(){
   return `<div class="flag" style="border-color:var(--line);background:var(--bg)" id="cwatch"><b style="color:var(--ink)">Compliance watch</b>
     <p class="note">Victorian rules we watch: BPC, VBA and the NCC / Plumbing Code of Australia. Kept up to date by the Regs Safety bot. Report only: it does not change how we work until the office says so.</p>
+    <p style="margin:6px 0"><button type="button" class="ghost" id="cwopen">Search this list and ask Regs Safety</button></p>
     <div id="cwbody"><p class="note">None flagged yet.</p></div></div>`;
 }
 function watchRows(items){
@@ -886,34 +898,89 @@ function watchRows(items){
 async function watchInit(){
   if (!$("cwbody")) return;
   watchRows(COMPLIANCE_WATCH);
+  if ($("cwopen")) $("cwopen").addEventListener("click", () => openPage("ask_regs"));
   if (!gatewayOn()) return;
-  try{ const r = await api(RT.regs, {op:"watch"}); if (r && Array.isArray(r.items) && r.items.length) watchRows(r.items); }catch(e){ /* keep the page list */ }
+  try{ const r = await api(RT.regs, {op:"watch"}); if (r && Array.isArray(r.items) && r.items.length){ REGS_WATCH = r.items; if ($("cwbody")) watchRows(r.items); } }catch(e){ /* keep the page list */ }
+}
+/* ---------- Regs lookup (searchable Compliance watch) + Ask Regs Safety ---------- */
+let REGS_WATCH = null;   /* null = use the list built into the page; the server list replaces it once the app is switched on */
+const regsList = () => Array.isArray(REGS_WATCH) && REGS_WATCH.length ? REGS_WATCH : (typeof COMPLIANCE_WATCH !== "undefined" ? COMPLIANCE_WATCH : []);
+function regsIsUnverified(x){
+  const st = String(x.status || ""), uv = String(x.unverified || "").toLowerCase();
+  if (uv === "yes" || /unverified/i.test(st)) return true;
+  return !((uv === "no" || /verified/i.test(st)) && safeUrl(x.source_url));
+}
+function regsHay(x){ return [x.title, x.code, x.clause, x.changed, x.effective, x.status, x.checked].map(v => String(v || "")).join(" ").toLowerCase(); }
+function regsFilter(items, q, f){
+  const terms = String(q || "").toLowerCase().split(/\s+/).filter(Boolean);
+  return (Array.isArray(items) ? items : []).filter(x => x && typeof x === "object" && (x.title || x.code || x.clause || x.changed))
+    .filter(x => f === "verified" ? !regsIsUnverified(x) : f === "unverified" ? regsIsUnverified(x) : true)
+    .filter(x => { const h = regsHay(x); return terms.every(t => h.includes(t)); });
+}
+function regsEntry(x){
+  const uv = regsIsUnverified(x), full = String(x.changed || ""), long = full.length > 260;
+  const short = long ? full.slice(0, 260).replace(/\s+\S*$/, "") + "…" : full;
+  const code = [x.code, x.clause].filter(Boolean).join(" ");
+  return `<div class="flag rlentry" style="border-color:var(--line);background:var(--bg)">
+    <div class="rlhead"><b>${esc(x.title || x.code || "Item")}</b> <span class="pill rlbadge ${uv ? "unv" : "ver"}" style="${uv ? "background:var(--warn);color:#fff" : ""}">${uv ? "Unverified" : "Verified"}</span></div>
+    ${code ? `<p class="note">${esc(code)}</p>` : ""}
+    ${full ? `<p class="rlsum" style="margin:6px 0">${esc(short)}</p>${long ? `<details><summary>Read the full note</summary><p style="margin:6px 0;white-space:pre-line">${esc(full)}</p></details>` : ""}` : ""}
+    <p class="note"><b>Effective:</b> ${esc(x.effective || "not stated")} · <b>Last checked:</b> ${esc(x.checked || "not stated")}</p>
+    <p class="note" style="margin-top:4px">${linkTo(x.source_url, "Open the official source") || "No source link"}${x.status && !/^verified$/i.test(String(x.status).trim()) ? ` · ${esc(x.status)}` : ""}</p></div>`;
+}
+function regsDraw(){
+  const q = $("rl_q") ? $("rl_q").value : "", f = (document.querySelector(".rlf[aria-pressed=true]") || {dataset:{}}).dataset.f || "all";
+  const all = regsList(), rows = regsFilter(all, q, f);
+  $("rl_count").textContent = rows.length === all.length ? `Showing all ${all.length} items.` : `Showing ${rows.length} of ${all.length} items.`;
+  $("rl_list").innerHTML = rows.length ? rows.map(regsEntry).join("") : `<p class="note">${all.length ? "Nothing matches. Try fewer or different words, or ask Regs Safety below." : "None flagged yet."}</p>`;
+}
+function qaSources(q){
+  const seen = [], add = u => { const s = safeUrl(u); if (s && !seen.includes(s)) seen.push(s); };
+  add(q.source_url); String(q.sources || "").split(/[\s,]+/).forEach(add);
+  return seen.slice(0, 6);
 }
 function qaCard(q){
   const done = q.status === "answered";
-  const verified = done && q.verified === "yes" && !!safeUrl(q.source_url);
+  const srcs = qaSources(q);
+  const verified = done && q.verified === "yes" && srcs.length > 0;
   const ref = safeUrl(q.reference);
-  return `<div class="flag" style="border-color:var(--line);background:var(--bg)"><p class="meta">${esc((q.asked || "").slice(0, 10))} · ${esc(q.who || "")} · ${esc(q.task || "")}</p>
+  return `<div class="flag qacard" style="border-color:var(--line);background:var(--bg)"><p class="meta">${esc((q.asked || "").slice(0, 10))} · ${esc(q.who || "")} · ${esc(q.task || "")}</p>
     <p><b>${esc(q.question || "")}</b></p>
-    ${done ? `<p><span class="pill ${verified ? "field" : "owner"}" style="${verified ? "" : "background:var(--warn);color:#fff"}">${verified ? "Verified" : "Unverified"}</span></p>
+    ${done ? `<p><span class="pill ${verified ? "field" : "owner"}" style="${verified ? "" : "background:var(--warn);color:#fff"}">${verified ? "Verified" : "Unverified"}</span> <span class="note">Answered${q.answered_at ? " " + esc(String(q.answered_at).slice(0, 10)) : ""}${q.reviewed_by ? " · reviewed by " + esc(q.reviewed_by) : ""}</span></p>
+      ${q.answer ? `<p style="white-space:pre-line"><b>Answer:</b> ${esc(q.answer)}</p>` : ""}
       <p><b>Code cited:</b> ${q.code || q.clause ? esc((q.code || "") + " " + (q.clause || "")) : "none given"}</p>
-      <p><b>Source:</b> ${linkTo(q.source_url) || "no official source"}</p>
+      ${q.effective ? `<p><b>Effective:</b> ${esc(q.effective)}</p>` : ""}
+      <p><b>Source:</b> ${srcs.length ? srcs.map((u, i) => linkTo(u, i === 0 ? "Open the official source" : "Source " + (i + 1))).join(" · ") : "no official source"}</p>
       <p><b>Why we do it this way:</b> ${esc(q.why || "not given")}</p>
       ${ref ? `<p><b>Compliance reference:</b> ${linkTo(ref, "Open reference")}${/\.(png|jpe?g|webp)(\?|$)/i.test(ref) ? `<br><img src="${esc(ref)}" alt="Compliance reference" style="max-width:100%;border:1px solid var(--line);border-radius:4px" referrerpolicy="no-referrer">` : ""}</p>` : (q.reference ? `<p><b>Compliance reference:</b> ${esc(q.reference)}</p>` : "")}
       ${verified ? "" : `<p class="note">No official source has been confirmed for this answer. Check the code itself before relying on it.</p>`}`
-    : `<p><b>Waiting for Regs Safety</b></p>`}</div>`;
+    : `<p><span class="pill owner" style="background:var(--muted);color:#fff">Waiting</span> <b>Waiting for Regs Safety</b></p>`}</div>`;
 }
 function regsPage(p){
   const fs = [{id:"who", label:"Your name", val: session.name || ""}, {id:"task", label:"Job or task", ph:"e.g. Re-sheeting a roof at 12 Smith St"}, {id:"question", label:"Your regulation question", type:"area", ph:"Ask it plainly, e.g. Do I need edge protection on a 22.5° pitch?"}];
-  return {html:`<div class="pg"><p class="note">Ask about a Victorian plumbing or building rule (BPC, VBA, NCC / Plumbing Code of Australia). Regs Safety answers with the code and clause and a link to the official source. If there is no official source, the answer says <b>Unverified</b>. Nothing is ever guessed.</p>
+  return {html:`<div class="pg"><p class="note">Look up the Victorian plumbing and building rules we watch (BPC, VBA, NCC / Plumbing Code of Australia), or ask Regs Safety a question. Answers give the code, the clause and a link to the official source. With no official source an answer says <b>Unverified</b>. Nothing is ever guessed.</p>
+    <h4>Look up a rule</h4>
+    <div class="rlbar"><input id="rl_q" type="search" placeholder="Search, e.g. lead free, certificate, ladder" aria-label="Search the rules we watch" autocomplete="off">
+      <div class="rlseg" role="group" aria-label="Show"><button type="button" class="ghost rlf" data-f="all" aria-pressed="true">All</button><button type="button" class="ghost rlf" data-f="verified" aria-pressed="false">Verified</button><button type="button" class="ghost rlf" data-f="unverified" aria-pressed="false">Unverified</button></div></div>
+    <p class="note" id="rl_count" role="status"></p>
+    <div id="rl_list"></div>
+    <h4>Ask Regs Safety</h4>
+    ${gatewayOn() ? "" : `<p class="flag" id="rg_off"><b>Not switched on yet.</b> You can type your question now. It is kept on this phone and nothing is sent until Ask Regs Safety is switched on.</p>`}
     <div class="row2"><label>Your name<input id="f_who" value="${esc(session.name || "")}" readonly></label></div>
     <div class="row2">${fld(fs[1])}</div>${fld(fs[2])}
     <div class="acts"><button class="ghost" type="button" id="pgdraft">Save on this phone</button><button class="primary" type="button" id="pgsend">Ask Regs Safety</button><button class="ghost" type="button" id="qaload">Refresh past Q&A</button></div>
     <p class="ok" id="pgmsg" role="status"></p>
-    <h4>Past questions and answers</h4><div id="qalist"><p class="note">Press Refresh to load past Q&A.</p></div></div>`,
+    <h4>Past questions and answers</h4><div id="qalist"><p class="note">${gatewayOn() ? "Loading…" : "Past answers will show here once Ask Regs Safety is switched on."}</p></div></div>`,
   init(){
     fillForm(fs, store.get(dkey(p.key)));
+    let t = null;
+    $("rl_q").addEventListener("input", () => { clearTimeout(t); t = setTimeout(regsDraw, 120); });
+    document.querySelectorAll(".rlf").forEach(b => b.addEventListener("click", () => {
+      document.querySelectorAll(".rlf").forEach(x => x.setAttribute("aria-pressed", x === b ? "true" : "false")); regsDraw(); }));
+    regsDraw();
+    if (gatewayOn()) api(RT.regs, {op:"watch"}).then(r => { if (r && Array.isArray(r.items) && r.items.length){ REGS_WATCH = r.items; regsDraw(); } }).catch(() => {});
     const load = async () => {
+      if (!gatewayOn()){ $("qalist").innerHTML = `<p class="note">Past answers will show here once Ask Regs Safety is switched on.</p>`; return; }
       try{ const r = await api(RT.regs, {op:"list"}); const items = r && Array.isArray(r.items) ? r.items : [];
         $("qalist").innerHTML = items.length ? items.map(qaCard).join("") : `<p class="note">No questions yet.</p>`; }
       catch(e){ $("qalist").innerHTML = `<p class="note">${esc(errText(e) || "Couldn't load.")}</p>`; }
@@ -926,9 +993,9 @@ function regsPage(p){
       if (!task || question.length < 5){ say("pgmsg", "Add the job or task and your question."); return; }
       say("pgmsg", "Sending…");
       try{ const r = await api(RT.regs, {op:"ask", task, question});
-        if (r && r.ok){ store.del(dkey(p.key)); $("f_task").value = ""; $("f_question").value = ""; say("pgmsg", "Sent. Waiting for Regs Safety."); load(); }
-        else say("pgmsg", "Couldn't send. Check the job and question and try again."); }
-      catch(e){ say("pgmsg", errText(e)); }
+        if (r && r.ok){ store.del(dkey(p.key)); $("f_task").value = ""; $("f_question").value = ""; say("pgmsg", "Sent. Waiting for Regs Safety. The answer will show under Past questions and answers on this page."); load(); }
+        else say("pgmsg", "Couldn't send. Your question is still here. Check the job and question and try again."); }
+      catch(e){ say("pgmsg", (e instanceof Off) ? "Not switched on yet. Your question is saved on this phone and nothing was sent. Try again once Ask Regs Safety is switched on." : errText(e)); }
     });
     if (gatewayOn()) load();
   }};
@@ -961,7 +1028,7 @@ const PAGES = [
   {key:"material_order", title:"Roof Materials Order", group:"orders", min_role:"office", blurb:"Full roof take-off. One Simpro PO per supplier, emailed with the PDF", render: materialOrderPage},
   {key:"roof_guide", title:"Victorian Roofing Field Guide", group:"guides", min_role:"field", blurb:"How we measure and draw roofs", render: guidePage},
   {key:"roof_calc", title:"Roof Calculators", group:"guides", min_role:"field", blurb:"Sheet lengths, sheets, hips and area", render: calcPage},
-  {key:"ask_regs", title:"Ask Regs Safety", group:"guides", min_role:"field", blurb:"Ask a BPC, VBA or NCC question; see past answers", render: regsPage},
+  {key:"ask_regs", title:"Regs lookup and Ask Regs Safety", group:"guides", min_role:"field", blurb:"Search the BPC, VBA and NCC rules we watch, ask a question, see past answers", render: regsPage},
   {key:"leaves", title:"Leave", group:"team", min_role:"field", blurb:"Ask for leave and see your requests", gate:RT.leave, render: leavePage},
   {key:"toolbox_talk", title:"Toolbox Talk", group:"team", min_role:"field", blurb:"Sign on to this week's talk", render: talkPage},
   {key:"my_review", title:"My Review", group:"team", min_role:"field", blurb:"Your own notes before a one-on-one", render: p => reviewPage(p, true)},

@@ -2,7 +2,7 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-04-quote-assistant">
+<meta name="app-build" content="2026-12-05-quote-assistant-tabs">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="googlebot" content="noindex, nofollow">
@@ -268,57 +268,8 @@ tr.pvunc td{background:#fdf2e9}
 @media print{.pvtabs3 td,.pvtabs3 th{padding:2px 6px}.pvv11 .pvsvg.pvbig{height:120mm}.pvtots td{font-size:11pt}.pvtots th{font-size:8pt}.pvcount{padding:4px 8px;margin:2px 0}}
 @media print{.pvplan h4{break-after:avoid}.pvplan table{break-inside:auto}.pvplan tr{break-inside:avoid}}
 @media print{body{padding:0}header,.userbar,#find,#home,#foot,.install,.banner,.acts,#detailx{display:none!important}.panel{border:0}}
-/* Quote Assistant (draft layer, test mode) */
-.qa{gap:12px;padding-bottom:86px}
-.qa .qatop{position:sticky;top:0;z-index:6;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 10px;display:grid;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.08)}
-.qa .qatl{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13px;color:var(--muted);min-width:0}
-.qa .qatl b{color:var(--ink);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-.qa .qatt{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.qa .qatt .qtot{font:700 20px/1 var(--mono)}
-.qa .qjump{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;scrollbar-width:none}
-.qa .qjump::-webkit-scrollbar{display:none}
-.qa .qjump button{flex:none;min-height:36px;padding:6px 10px;font-size:13px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:18px;white-space:nowrap}
-.qa .qjump button.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
-.qa .qsec{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:0 10px 10px;scroll-margin-top:calc(var(--qa-top,120px) + 8px)}
-.qa .qah{position:sticky;top:var(--qa-top,120px);z-index:4;background:var(--panel);margin:0 -10px 8px;padding:10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:8px;font:700 16px/1.1 var(--display);text-transform:uppercase;letter-spacing:.04em;border-radius:6px 6px 0 0}
-.qa .qah small{font:500 12px/1 var(--mono);text-transform:none;letter-spacing:0;color:var(--muted)}
-.qa .chip{display:inline-block;font:600 11px/1 var(--mono);padding:4px 6px;border-radius:3px;background:var(--bg);border:1px solid var(--line);color:var(--ink);white-space:nowrap}
-.qa .g-green{background:#2e7d4f;color:#fff;border-color:#2e7d4f}
-.qa .g-amber{background:#c8862b;color:#fff;border-color:#c8862b}
-.qa .g-red{background:#b4471b;color:#fff;border-color:#b4471b}
-.qa .dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
-.qa .dot.g-green{background:#2e7d4f}.qa .dot.g-amber{background:#c8862b}.qa .dot.g-red{background:#b4471b}
-.qa .qgrp{border-top:1px solid var(--line);margin-top:6px}
-.qa .qgh{position:sticky;top:calc(var(--qa-top,120px) + 40px);z-index:3;background:color-mix(in srgb,var(--accent) 10%,var(--panel));display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 6px;font-weight:700;font-size:14px;scroll-margin-top:calc(var(--qa-top,120px) + 44px)}
-.qa .qline{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 4px;min-height:48px;color:var(--ink);font:500 14px/1.3 var(--body)}
-.qa .qline .qd{overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.qa .qline .qn{font:600 13px/1.2 var(--mono);text-align:right;white-space:nowrap}
-.qa .qline small{display:block;color:var(--muted);font:500 12px/1.3 var(--mono)}
-.qa .qedit{display:grid;gap:8px;padding:10px 4px 12px;border-bottom:2px solid var(--accent)}
-.qa .qedit .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.qa .qedit .why{font-size:13px}
-.qa .qorig{font:500 12px/1.4 var(--mono);color:var(--muted);background:var(--bg);border-radius:4px;padding:6px 8px}
-.qa .qbar{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--panel);border-top:2px solid var(--accent);padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;gap:8px;align-items:center;justify-content:space-between;box-shadow:0 -2px 10px rgba(0,0,0,.12)}
-.qa .qbar .qbt{display:grid;gap:2px;min-width:0}
-.qa .qbar .qbt b{font:700 18px/1 var(--mono)}
-.qa .qbar .qbt small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.qa .qbar button{min-height:44px}
-.qa .qinc{position:fixed;left:8px;right:8px;bottom:70px;z-index:9;max-height:60vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;box-shadow:0 6px 24px rgba(0,0,0,.25)}
-.qa .qinc button{width:100%;display:flex;justify-content:space-between;gap:8px;min-height:44px;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);font:500 14px/1.2 var(--body);text-align:left;padding:8px 4px}
-.qa .qres{display:grid;gap:6px;max-height:320px;overflow:auto}
-.qa .qres button{display:flex;justify-content:space-between;gap:8px;text-align:left;min-height:44px;padding:8px 10px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font:500 14px/1.25 var(--body);border-radius:6px}
-.qa .qwarn{display:grid;gap:6px}
-.qa .qwarn p{margin:0;padding:8px 10px;border-radius:4px;font-size:14px}
-.qa .qwarn p.g-amber{background:color-mix(in srgb,#c8862b 16%,var(--panel));color:var(--ink);border-left:4px solid #c8862b}
-.qa .qwarn p.g-red{background:color-mix(in srgb,#b4471b 14%,var(--panel));color:var(--ink);border-left:4px solid #b4471b}
-.qa .qwarn p.g-green{background:color-mix(in srgb,#2e7d4f 12%,var(--panel));color:var(--ink);border-left:4px solid #2e7d4f}
-.qa .qtest{background:#fff4d6;color:#5a3d00;border:1px solid #e3c06a;border-radius:4px;padding:8px 10px;font-size:13px;margin:0}
-.qa details>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
-.qa .qdl{display:grid;gap:8px}
-.qa .qdl button.qdi{display:grid;grid-template-columns:1fr auto;gap:4px 10px;text-align:left;min-height:52px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;color:var(--ink);font:500 14px/1.3 var(--body)}
-.qa .qdl button.qdi small{grid-column:1/-1;color:var(--muted);font-size:12px}
-.qa input[inputmode=decimal]{font-family:var(--mono)}
-@media (max-width:560px){.qa .qedit .row3{grid-template-columns:repeat(2,minmax(0,1fr))}.qa .pg .acts button{min-height:44px}}
+.pg.qa{padding:0}
+.qaframe{display:block;width:100%;border:0;background:#E9EDF0;border-radius:6px}
 </style>
 </head>
 <body class="signin">
@@ -419,7 +370,7 @@ const AUTH_ROUTE = "Unleash App: logins, job search, alerts";
 /* Workflows that are switched on in n8n (checked by API 4 Dec 2026). Only used to word a failed call: add a route here when its workflow goes live. */
 const LIVE_ROUTES = ["Unleash App: send PO in background", "Unleash App: on-site writes", "Unleash App: Leave requests (Simpro + Xero)", "Unleash App: logins, job search, alerts", "Unleash App: ask Regs Safety", "Dashboard - Serve Jobs JSON", "Dashboard - Serve Schedules JSON", "Dashboard - Roof Tiling Snapshot", "Dashboard - Serve Catalogue JSON",
   "Unleash App: crew order approvals", "Unleash App: job hours (and $ for Owner)", "Unleash App: job checklists", "Unleash App: data and Simpro actions", "Unleash App: SWMS data (cost centres, scope, crew)", "Unleash App: SWMS prepared by the office", "Unleash App: one-on-one notes (Owner only)", "Unleash App: Team Vote (best & worst play)", "Unleash App: Toolbox Talk records", "Unleash - Weekly Check page (read + checklist)", "Unleash App: expiries + Monday brief (reads only)", "Unleash App: plan reading (Estimator)", "Unleash App: plan reading status", "Unleash App: quote drafts (test mode)"];
-const APP_BUILD = "2026-12-04-quote-assistant";
+const APP_BUILD = "2026-12-05-quote-assistant-tabs";
 const SECTIONS = [{"key": "quotes", "title": "Quotes", "status": "wired", "min_role": "office_only", "hub": "Unleash App - quoting", "members": 21, "blurb": "Quote Assistant, quote desk, photos, send and sign links", "routes": [{"what": "Search Simpro quotes", "wf": "Unleash App: data and Simpro actions"}, {"what": "Add quote to Simpro (validation gate runs first)", "wf": "Unleash App: data and Simpro actions"}, {"what": "Aerial photo", "wf": "Unleash App: data and Simpro actions"}, {"what": "Simpro quote photo folder", "wf": "Unleash App: data and Simpro actions"}, {"what": "Quote list (read)", "wf": "Dashboard - Serve Quotes JSON"}]}, {"key": "jobs", "title": "Jobs board", "status": "wired", "min_role": "field", "hub": "Unleash App - Dashboard", "members": 6, "blurb": "Open jobs, checklists and job hours", "routes": [{"what": "Find a job", "wf": "Unleash App: logins, job search, alerts"}, {"what": "Open jobs list (money stripped unless Owner)", "wf": "Dashboard - Serve Jobs JSON"}, {"what": "Job checklists / start dates", "wf": "Unleash App: job checklists"}, {"what": "Job hours ($ Owner only)", "wf": "Unleash App: job hours (and $ for Owner)"}]}, {"key": "pos", "title": "POs", "status": "wired", "min_role": "office", "hub": "Unleash App - POs", "members": 6, "blurb": "Create, send and track purchase orders", "routes": [{"what": "Create Simpro PO", "wf": "Unleash App: data and Simpro actions"}, {"what": "Mark PO sent to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Email PO to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Send PO in background", "wf": "Unleash App: send PO in background"}]}, {"key": "materials", "title": "Materials", "status": "wired", "min_role": "field", "hub": "Unleash App - materials", "members": 4, "blurb": "Quick and photo orders, crew order approvals", "routes": [{"what": "Crew order approvals (Office approves)", "wf": "Unleash App: crew order approvals"}, {"what": "Quick / photo order send", "wf": "Unleash App: background steps (keeps going if the phone locks)"}, {"what": "Catalogue (read)", "wf": "Dashboard - Serve Catalogue JSON"}]}, {"key": "suppliers", "title": "Suppliers", "status": "wired", "min_role": "office_only", "hub": "Unleash App - suppliers", "members": 5, "blurb": "Supplier invoices, receipts and statements", "routes": []}, {"key": "leads", "title": "Leads", "status": "wired", "min_role": "office_only", "hub": "Unleash App - leads", "members": 3, "blurb": "Leads board and lead sources", "routes": [{"what": "Leads board", "wf": "Unleash App: leads & quotes"}]}, {"key": "enquiries", "title": "Enquiries", "status": "coming-soon", "min_role": "office", "hub": "Unleash App - enquiries", "members": 0, "blurb": "New enquiries in one place", "routes": []}, {"key": "social", "title": "Social media", "status": "coming-soon", "min_role": "office_only", "hub": "Unleash App - social media", "members": 0, "blurb": "Facebook and Instagram posts and leads", "routes": []}, {"key": "staff", "title": "Staff", "status": "wired", "min_role": "office", "hub": "Unleash App - Staff", "members": 10, "blurb": "Leave, calendar, Toolbox Talks, team vote", "routes": [{"what": "Leave requests", "wf": "Unleash App: Leave requests (Simpro + Xero)"}, {"what": "Calendar add/remove", "wf": "Unleash App: calendar add/remove (Office)"}, {"what": "Toolbox Talk records", "wf": "Unleash App: Toolbox Talk records"}, {"what": "Team Vote", "wf": "Unleash App: Team Vote (best & worst play)"}, {"what": "One-on-ones (Owner)", "wf": "Unleash App: one-on-one notes (Owner only)"}]}, {"key": "dashboard", "title": "Dashboard", "status": "wired", "min_role": "office", "hub": "Unleash App - Dashboard", "members": 18, "blurb": "Schedules, roof tiling and live Simpro lists", "routes": [{"what": "Schedules / calendar", "wf": "Dashboard - Serve Schedules JSON"}, {"what": "Roof tiling (Owner + tiling subbie)", "wf": "Dashboard - Roof Tiling Snapshot"}, {"what": "Roof tiling page", "wf": "Unleash App: roof tiling dashboard (read-only)"}]}, {"key": "finance", "title": "Finance", "status": "wired", "min_role": "owner", "hub": "Unleash App - Xero/finance", "members": 7, "blurb": "Invoices, retentions, Business $$", "routes": [{"what": "Invoices (read)", "wf": "Dashboard - Serve Invoices JSON"}, {"what": "Retentions", "wf": "Dashboard - Retentions Snapshot"}, {"what": "Expiries + Monday brief", "wf": "Unleash App: expiries + Monday brief (Owner $)"}]}];            /* from section-map.json */
 const SESSION_KEY = "unleash-app-session", NOHINT_KEY = "unleash-app-nohint"; /* separate from /toolbox keys (same site) */
 const GENERIC_FAIL = "Name or PIN not recognised.";
@@ -1724,454 +1675,41 @@ function roofTilingPage(p){
     $("rtout").addEventListener("click", e => { const b = e.target.closest("[data-rtj]"); if (b){ setCurJob({no:b.dataset.rtj, name:b.dataset.rtn}); b.textContent = "Your job now"; b.disabled = true; } });
   }};
 }
-/* QCALC v1 (shared by the app page and the n8n quote drafts workflow). Works out line totals, the inline check per line,
-   quote totals, GP and the warnings. Never invents a price: a line with no rate stays "needs price". */
-function qcalc(d){
-  const R = v => Math.round((Number(v) || 0) * 100) / 100;
-  const S = d && d.settings || {};
-  const gst = 0.1, minJob = Number(S.minJob) > 0 ? Number(S.minJob) : 2000, gpHr = Number(S.gpPerHour) > 0 ? Number(S.gpPerHour) : 68;
-  const lines = (d && Array.isArray(d.lines) ? d.lines : []).map(l => {
-    const qty = Number(l.qty), rate = l.rate === "" || l.rate == null ? NaN : Number(l.rate);
-    const worked = isFinite(qty) && isFinite(rate) ? R(qty * rate) : NaN;
-    const ov = l.price === "" || l.price == null ? NaN : Number(l.price);
-    const total = isFinite(ov) ? R(ov) : (isFinite(worked) ? worked : 0);
-    let gate = "green", why = "";
-    if (!isFinite(qty) || qty <= 0){ gate = "red"; why = "Quantity missing"; }
-    else if (!isFinite(rate) && !isFinite(ov)){ gate = "red"; why = "Needs price"; }
-    else if (isFinite(ov) && isFinite(worked) && Math.abs(ov - worked) > 0.011){ gate = "amber"; why = "Price typed over: " + (ov - worked >= 0 ? "+" : "-") + "$" + Math.abs(R(ov - worked)).toFixed(2) + " vs worked out $" + worked.toFixed(2); }
-    else if (isFinite(ov) && isFinite(worked) && Math.abs(ov - worked) > 0.001){ gate = "amber"; why = "1 cent rounding"; }
-    else if (isFinite(rate) && l.sheetRate != null && l.sheetRate !== "" && Math.abs(rate - Number(l.sheetRate)) > 0.001){ gate = "amber"; why = "Rate changed from the sheet $" + Number(l.sheetRate).toFixed(2); }
-    const cost = isFinite(qty) ? R(qty * (Number(l.cost) || 0)) : 0;
-    const hours = isFinite(qty) ? (l.kind === "labour" ? qty : qty * (Number(l.mins) || 0) / 60) : 0;
-    return {id: l.id, total, worked: isFinite(worked) ? worked : null, gate, why, cost, hours: Math.round(hours * 100) / 100};
-  });
-  const ex = R(lines.reduce((a, l) => a + l.total, 0));
-  const inc = R(ex * (1 + gst));
-  const ovInc = S.finalInc === "" || S.finalInc == null ? NaN : Number(S.finalInc);
-  const finalInc = isFinite(ovInc) && ovInc > 0 ? R(ovInc) : inc;
-  const finalEx = R(finalInc / (1 + gst));
-  const cost = R(lines.reduce((a, l) => a + l.cost, 0));
-  const hours = Math.round(lines.reduce((a, l) => a + l.hours, 0) * 100) / 100;
-  const gp = R(finalEx - cost);
-  const gpPct = finalEx > 0 ? Math.round(gp / finalEx * 1000) / 10 : 0;
-  const perHr = hours > 0 ? R(gp / hours) : null;
-  const sections = {};
-  (d && d.lines || []).forEach((l, i) => { const k = String(l.section || "Other"); sections[k] = sections[k] || {name: k, count: 0, ex: 0}; sections[k].count++; sections[k].ex = R(sections[k].ex + lines[i].total); });
-  const warn = [];
-  if (lines.some(l => l.gate === "red")) warn.push({gate: "red", text: lines.filter(l => l.gate === "red").length + " line(s) need a price or quantity"});
-  if (finalInc > 0 && finalInc < minJob) warn.push({gate: "amber", text: "Under the $" + minJob.toLocaleString("en-AU") + " minimum job value (warning only). Start from $" + minJob.toLocaleString("en-AU") + " and come down if you choose."});
-  if (perHr != null && perHr < gpHr) warn.push({gate: "amber", text: "GP is $" + perHr.toFixed(2) + " per labour hour, under the $" + gpHr + "/hr basis"});
-  if (isFinite(ovInc) && ovInc > 0 && Math.abs(ovInc - inc) > 0.001) warn.push({gate: "amber", text: "Final price typed over: " + (ovInc - inc >= 0 ? "+" : "-") + "$" + Math.abs(R(ovInc - inc)).toFixed(2) + " vs lines $" + inc.toFixed(2) + " inc GST"});
-  return {lines, ex, inc, finalInc, finalEx, gst: R(finalInc - finalEx), cost, hours, gp, gpPct, perHr, sections: Object.values(sections), warn,
-    gate: warn.some(w => w.gate === "red") ? "red" : (warn.length || lines.some(l => l.gate === "amber") ? "amber" : "green")};
-}
-
-/* ---------- Quote Assistant: editable draft layer (built 4 Dec 2026, Shane's yes). TEST MODE: nothing goes to a customer or to Simpro ----------
-   Phone first: sticky top line (customer, site, total, check), jump bar, sticky section headers, a running "what's included" list and a sticky total bar.
-   Every line, qty, rate, price and wording is editable; totals work themselves out (QCALC, same maths as the server). Edits are stamped on the server
-   (field, old, new, who, when) in quote_draft_edits; drafts in quote_drafts. Office and Owner only: Field never sees a dollar figure. */
-const QA_JOBTYPES = ["Re-roof", "Re-gutter", "Maintenance", "Small jobs", "Repairs", "Builder"];
-const QA_RATES = [200, 250, 300, 350];     /* job-type hourly rates, from Eden, NOT verified (Shane: yes, go live in the new tool, 4 Dec) */
-const QA_DEFAULTS = {tier:"standard", repairsPct:55, buildersPct:40, hourly:250, waste:5, pitch:22.5, minJob:2000, gpPerHour:68, finalInc:""};
-const QA_SOLAR_KEY = false;   /* Google Solar roof area stays off until Shane supplies his own key */
-const QA_LABOUR_COST_EX = 118.18, QA_LABOUR_SELL_EX = 159.55;
-const qaMoney = v => "$" + (Number(v) || 0).toLocaleString("en-AU", {minimumFractionDigits:2, maximumFractionDigits:2});
-const qaR2 = v => Math.round((Number(v) || 0) * 100) / 100;
-const qaNum = v => { if (v === "" || v == null) return ""; const n = Number(String(v).replace(/[$,\s]/g, "")); return isFinite(n) ? n : ""; };
-const qaLocalKey = () => "unleash-app-qd:" + slug(session && session.name);
+/* ---------- Quote Assistant tile: the old Quote Assistant page (same screens and wording) shown inside the app, split into tabs.
+   It runs in a frame that has NO outside connection (its own content rules block every request). It can only ask this page, by message, for six
+   things: pricing sheet, customer match, list / open / save drafts, and a test copy to Shane. This page asks the n8n quote drafts route, which checks
+   the login, refuses Field logins, and stays in TEST MODE on the server (nothing to customers, nothing written to Simpro). Office and Owner only. ---------- */
+const QA_FRAME = "quote-assistant.html";
+const QA_OPS = {prices:1, match:1, list:1, get:1, save:1, testsend:1};
 function qaCanMoney(){ return !!session && (+session.level || 0) >= 2 && !/subbie/i.test(session.role || ""); }
-function qaNewKey(){ const r = () => Math.random().toString(36).slice(2, 8); return ("qd" + Date.now().toString(36) + r() + r()).replace(/[^a-z0-9]/g, "").slice(0, 30); }
-function qaBlank(){ return {status:"draft", customer:{name:"", email:"", phone:"", simproId:"", type:"", createNew:false}, site:"", jobType:"Re-roof", source:"app", simproQuoteId:"", notes:"",
-  settings:Object.assign({}, QA_DEFAULTS), roof:{footprint:"", pitch:22.5, waste:5, area:"", method:"manual", rects:[]}, assumptions:[], lines:[]}; }
-function qaTierPct(st){ return st.tier === "repairs" ? Number(st.repairsPct) || 55 : st.tier === "builders" ? Number(st.buildersPct) || 40 : null; }
-/* sheet formula (Settings tab): sell ex = (material x (1 + material markup) + labour x (1 + labour markup)) / 1.1 */
-function qaSheetRate(it, st){
-  const pct = qaTierPct(st);
-  if (pct == null || it.mat == null || it.lab == null) return it.sell != null ? qaR2(it.sell) : "";
-  const lm = it.lm != null ? it.lm : 0.35;
-  return qaR2((Number(it.mat) * (1 + pct / 100) + Number(it.lab) * (1 + lm)) / 1.1);
-}
-function qaLocalAll(){ return store.get(qaLocalKey()) || {}; }
-function qaLocalPut(S){ const all = qaLocalAll(); all[S.key] = {key:S.key, version:S.version, draft:S.draft, pending:S.pending, at:Date.now()}; const ks = Object.keys(all).sort((a, b) => all[b].at - all[a].at); ks.slice(25).forEach(k => delete all[k]); store.set(qaLocalKey(), all); }
-function qaParseText(text, items){
-  /* "45 m2 custom orb re roof, 20m gutter, 3 downpipes" -> lines matched to the pricing sheet by words and unit. Unmatched = "needs price" (never a made-up figure) */
-  const STOP = new Set(["the","and","with","for","new","of","to","a","an","on","in","x","per","m","m2","lm","ea","sqm","metres","meters","metre","each","roof","colorbond"]);
-  const unitOf = u => /^(m2|m²|sqm|sq|square)/i.test(u) ? "m2" : /^(m|lm|metre|meter|lin)/i.test(u) ? "m" : /^(ea|x|each|no|pcs?)?$/i.test(u) ? "ea" : "";
-  const out = [];
-  String(text || "").split(/[\n,;]+|\band\b/i).map(s => s.trim()).filter(Boolean).slice(0, 40).forEach(part => {
-    const m = part.match(/^(\d+(?:\.\d+)?)\s*(m2|m²|sqm|sq\s*m|square\s*metres?|lm|lin(?:ear)?\s*m|metres?|meters?|m|ea|each|x|no\.?|pcs?)?\s+(.+)$/i) || part.match(/^(.+?)\s+(\d+(?:\.\d+)?)\s*(m2|m²|sqm|lm|metres?|meters?|m|ea|each)?$/i);
-    let qty, unit, words;
-    if (!m){ out.push({desc:part, qty:"", unit:"", match:null}); return; }
-    if (/^\d/.test(m[1])){ qty = Number(m[1]); unit = unitOf(String(m[2] || "").replace(/\s+/g, "")); words = m[3]; }
-    else { qty = Number(m[2]); unit = unitOf(String(m[3] || "")); words = m[1]; }
-    const ws = words.toLowerCase().replace(/[^a-z0-9. ]/g, " ").split(/\s+/).filter(w => w.length > 2 && !STOP.has(w)).map(w => w.replace(/s$/, ""));
-    let best = null, bestScore = 0;
-    (items || []).forEach(it => {
-      const name = String(it.item || "").toLowerCase();
-      if (unit && it.unit && unitOf(it.unit) && unitOf(it.unit) !== unit) return;
-      const sc = ws.filter(w => name.includes(w)).length;
-      if (sc > bestScore || (sc === bestScore && sc > 0 && best && name.length < String(best.item).length)){ best = it; bestScore = sc; }
-    });
-    out.push({desc:part, qty, unit: unit || (best && best.unit) || "", match: bestScore >= 1 && bestScore >= Math.min(2, ws.length) ? best : null, words:ws});
-  });
-  return out;
-}
 function qaPage(p){
   if (!qaCanMoney()) return {html:`<div class="pg"><p class="note"><b>The Quote Assistant is for Office and Owner logins.</b></p></div>`, init(){}};
-  const html = `<div class="pg qa" id="qa">
-  <div class="qatop" id="qatop" hidden>
-    <div class="qatl" id="qatl"></div>
-    <div class="qatt"><span class="qtot" id="qatot">$0.00</span><span class="chip" id="qagp"></span><span class="chip" id="qagate"></span><span class="chip" id="qasave"></span></div>
-    <nav class="qjump" id="qajump" aria-label="Jump to"></nav>
-  </div>
-  <p class="qtest"><b>Test mode is on.</b> Drafts save and the checks work. Nothing goes to a customer and nothing is written to Simpro. "Send" emails one copy to shane@unleashplumbing.com.au only.</p>
-  <div id="qahome">
-    <div class="acts"><button class="primary" type="button" id="qanew">New quote draft</button><button class="ghost" type="button" id="qarefresh">Refresh my drafts</button></div>
-    <h4>My drafts</h4><p class="note" id="qadlmsg"></p><div class="qdl" id="qadl"></div>
-  </div>
-  <div id="qaed" hidden>
-    <section class="qsec" id="qs-cust"><div class="qah">Customer <small id="qacusts"></small></div>
-      <div class="row2"><label>Customer email<input id="qa_email" type="email" autocomplete="off"></label><label>Phone<input id="qa_phone" type="tel" inputmode="tel" autocomplete="off"></label><label>Simpro customer no.<input id="qa_cid" inputmode="numeric" autocomplete="off"></label></div>
-      <div class="acts"><button class="ghost" type="button" id="qamatch">Find in Simpro</button><span class="note" id="qamatchmsg"></span></div>
-      <div class="qres" id="qamatchres"></div>
-      <div class="row2"><label>Customer name<input id="qa_name" autocomplete="off"></label><label>Site address<input id="qa_site" autocomplete="off"></label>
-        <label>Job type<select id="qa_jobtype">${QA_JOBTYPES.map(t => `<option>${esc(t)}</option>`).join("")}</select></label></div>
-    </section>
-    <section class="qsec" id="qs-roof"><div class="qah">Roof area <small id="qaroofs"></small></div>
-      <div class="acts"><button class="ghost" type="button" id="qasolar" disabled>Roof area from Google (Solar)</button><span class="note">Off until Shane adds the Google Solar key. Enter the area below, or measure it on the Mud map.</span></div>
-      <div class="row2"><label>Footprint m² (plan area)<input id="qa_fp" inputmode="decimal"></label><label>Pitch °<input id="qa_pitch" inputmode="decimal"></label><label>Waste %<input id="qa_waste" inputmode="decimal"></label></div>
-      <details><summary>Add it up from rectangles (length × width)</summary><div class="qdl" id="qarects"></div><div class="acts"><button class="ghost" type="button" id="qarectadd">Add a rectangle</button><button class="ghost" type="button" id="qamud">Open Mud map</button></div></details>
-      <p class="out" id="qaroofout"></p>
-      <div class="row2"><label>Roof item (pricing sheet)<select id="qa_roofitem"></select></label></div>
-      <div class="acts"><button class="ghost" type="button" id="qaroofadd">Add roof line</button></div>
-    </section>
-    <section class="qsec" id="qs-text"><div class="qah">Type it, get lines</div>
-      <label>What's needed (one item per line or comma)<textarea id="qa_text" placeholder="e.g. 120 m2 custom orb re roof, 24 m gutter, 3 downpipes"></textarea></label>
-      <div class="acts"><button class="ghost" type="button" id="qatextgo">Make lines</button><span class="note">Prices come only from the pricing sheet. Anything it can't match is added as "needs price". Comparing with past jobs comes later.</span></div>
-    </section>
-    <section class="qsec" id="qs-lines"><div class="qah">Lines <small id="qalinest"></small></div>
-      <div class="row2"><label>Find in the pricing sheet<input id="qa_find" autocomplete="off" placeholder="e.g. gutter, ridge, downpipe"></label><label>Add to section<input id="qa_sect" list="qa_sects" value="Roof" autocomplete="off"></label></div>
-      <datalist id="qa_sects"></datalist>
-      <div class="qres" id="qafindres"></div>
-      <div class="acts"><button class="ghost" type="button" id="qaaddlab">Add labour hours</button><button class="ghost" type="button" id="qaaddone">Add a one-off line</button><span class="note" id="qapricemsg"></span></div>
-      <div id="qalines"></div>
-    </section>
-    <section class="qsec" id="qs-set"><div class="qah">Rates and settings</div>
-      <div class="row2"><label>Markup<select id="qa_tier"><option value="standard">Standard (pricing sheet)</option><option value="repairs">Repairs</option><option value="builders">Builders</option></select></label>
-        <label>Repairs markup % (50 to 60)<input id="qa_rpct" inputmode="decimal"></label><label>Builders markup %<input id="qa_bpct" inputmode="decimal"></label>
-        <label>Labour rate $/hr (ex GST)<select id="qa_hourly">${QA_RATES.map(r => `<option value="${r}">$${r}</option>`).join("")}<option value="${QA_LABOUR_SELL_EX}">$${QA_LABOUR_SELL_EX} (Simpro labour)</option></select></label>
-        <label>Final price inc GST (type over)<input id="qa_final" inputmode="decimal" placeholder="leave blank to use the lines"></label></div>
-      <p class="note">Repairs default is 55% (Shane said 50 to 60%; change it here). Builders 40%. Job-type rates $200, $250, $300 and $350 are from Eden and not verified yet; treated as ex GST. GP basis $68 per labour hour. Minimum job $2,000 is a warning only. Waste 5%, pitch 22.5° unless measured. Prices: Drive pricing sheet (the master).</p>
-      <label>Notes for the office<textarea id="qa_notes"></textarea></label>
-    </section>
-    <section class="qsec" id="qs-check"><div class="qah">Checks <small id="qachecks"></small></div>
-      <div class="qwarn" id="qawarn"></div>
-      <table><tbody id="qatotals"></tbody></table>
-    </section>
-    <section class="qsec" id="qs-send"><div class="qah">Save and send</div>
-      <div class="acts"><button class="primary" type="button" id="qasavebtn">Save draft</button><button class="ghost" type="button" id="qatestsend">Send (test: copy to Shane)</button><button class="ghost" type="button" id="qaclose">Back to my drafts</button></div>
-      <p class="note" id="qasendmsg"></p>
-      <div class="acts"><button class="ghost" type="button" disabled>Add to Simpro</button><button class="ghost" type="button" disabled>Email the customer</button><button class="ghost" type="button" disabled>Sign link / text</button></div>
-      <p class="note">Off until Shane says go: test mode keeps customer emails, texts, sign links and Simpro writes switched off.</p>
-      <details><summary>Changes on this draft</summary><div class="qdl" id="qaedits"></div></details>
-    </section>
-  </div>
-  <div class="qinc" id="qainc" hidden></div>
-  <div class="qbar" id="qabar" hidden><div class="qbt"><b id="qabtot">$0.00</b><small id="qabsub">No lines yet</small></div><button class="ghost" type="button" id="qaincbtn" aria-expanded="false">What's included</button><button class="primary" type="button" id="qabsave">Save</button></div>
-</div>`;
-  return {html, init: qaInit};
+  return {html:`<div class="pg qa" id="qa"><iframe id="qaframe" class="qaframe" title="Quote Assistant" src="${QA_FRAME}?b=${encodeURIComponent(APP_BUILD)}"></iframe></div>`, init: qaHostInit};
 }
-function qaInit(){
-  const S = {key:"", version:0, draft:null, pending:[], prices:null, original:null, edits:[], open:{}, timer:0, saving:false, state:"", calc:null};
-  window.__qa = S;
-  const el = id => $(id);
-  const setMsg = (id, t) => { const e = el(id); if (e) e.textContent = t || ""; };
-  const D = () => S.draft;
-  /* ---- edits: field, old, new (who and when are stamped by the server from the login) ---- */
-  function note(field, oldV, newV){
-    const o = oldV == null ? "" : String(oldV), n = newV == null ? "" : String(newV);
-    if (o === n) return;
-    const last = S.pending[S.pending.length - 1];
-    if (last && last.field === field && Date.now() - (last.t || 0) < 4000) last.new = n; else S.pending.push({field, old:o, new:n, t:Date.now()});
-    if (S.pending.length > 180) S.pending = S.pending.slice(-180);
-    changed();
-  }
-  function changed(){
-    S.state = "unsaved"; qaLocalPut(S); paintTop(); paintChecks();
-    clearTimeout(S.timer); if (gatewayOn()) S.timer = setTimeout(() => save(false), 2500);
-  }
-  /* ---- prices from the Drive pricing sheet (server, Office/Owner only); kept in memory only ---- */
-  async function loadPrices(){
-    if (S.prices) return S.prices;
-    setMsg("qapricemsg", "Loading the pricing sheet…");
-    try{ const r = await api(RT.qd, {op:"prices"}); if (r && r.ok){ S.prices = r; setMsg("qapricemsg", r.items.length + " items from the pricing sheet."); fillRoofItems(); return r; } setMsg("qapricemsg", (r && r.message) || "Couldn't load the pricing sheet."); }
-    catch(e){ setMsg("qapricemsg", errText(e) || "Couldn't load the pricing sheet."); }
-    return null;
-  }
-  function fillRoofItems(){
-    const sel = el("qa_roofitem"); if (!sel) return;
-    const its = (S.prices && S.prices.items || []).filter(i => /^m2$/i.test(i.unit));
-    sel.innerHTML = its.length ? its.map((i, n) => `<option value="${n}">${esc(i.item)} (${qaMoney(qaSheetRate(i, D().settings))}/m²)</option>`).join("") : `<option value="">Pricing sheet not loaded</option>`;
-    const pref = its.findIndex(i => /re ?roof/i.test(i.item) && /custom orb/i.test(i.item) && !/tiles/i.test(i.item)); if (pref >= 0) sel.value = String(pref);
-  }
-  const roofItems = () => (S.prices && S.prices.items || []).filter(i => /^m2$/i.test(i.unit));
-  function lineFromItem(it, qty, section, from){
-    const st = D().settings, rate = qaSheetRate(it, st);
-    return {id:"l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), section:section || "Other", kind:it.tab === "Prebuilds" ? "prebuild" : it.tab === "Flashings" ? "flashing" : "material",
-      sid:it.id || "", desc:it.item, unit:it.unit || "", qty:qty == null ? 1 : qty, rate, price:"", cost:it.cost != null ? it.cost : "", mins:it.mins != null ? it.mins : "", sheetRate:rate, mat:it.mat != null ? it.mat : "", lab:it.lab != null ? it.lab : "", edited:false, needsCheck:false, from:from || "sheet"};
-  }
-  function addLines(ls, why){
-    ls.forEach(l => { D().lines.push(l); note("line " + l.id + " added", "", (l.desc || "") + " x " + l.qty + (l.rate === "" ? " (needs price)" : " @ " + l.rate)); });
-    paintLines(); if (why) setMsg("qapricemsg", why);
-  }
-  /* ---- paint ---- */
-  function paintTop(){
-    const d = D(); if (!d) return;
-    S.calc = qcalc(d);
-    const c = S.calc;
-    el("qatl").innerHTML = `<b>${esc(d.customer.name || "No customer yet")}</b><span>${esc(d.site || "no site")}</span><span>${esc(d.jobType || "")}</span>`;
-    el("qatot").textContent = qaMoney(c.finalInc) + " inc";
-    const gp = el("qagp"); gp.textContent = "GP " + c.gpPct + "%" + (c.perHr != null ? " · " + qaMoney(c.perHr) + "/hr" : ""); gp.className = "chip " + (c.perHr == null ? "" : c.perHr >= (Number(d.settings.gpPerHour) || 68) ? "g-green" : "g-amber");
-    const g = el("qagate"); g.textContent = c.gate === "green" ? "Checks OK" : c.gate === "amber" ? "Check" : "Needs fixing"; g.className = "chip g-" + c.gate;
-    el("qasave").textContent = S.state === "saving" ? "Saving…" : S.state === "saved" ? "Saved v" + S.version : S.state === "local" ? "On this phone" : S.state === "conflict" ? "Not saved" : S.state === "unsaved" ? "Unsaved" : "";
-    el("qabtot").textContent = qaMoney(c.finalInc) + " inc GST";
-    el("qabsub").textContent = d.lines.length ? d.lines.length + " lines · " + c.sections.length + " sections" + (c.gate === "red" ? " · needs fixing" : "") : "No lines yet";
-    el("qacusts").textContent = d.customer.simproId ? "Simpro " + d.customer.simproId : d.customer.createNew ? "new customer" : "";
-    el("qalinest").textContent = d.lines.length + " · " + qaMoney(c.ex) + " ex";
-    paintJump(); paintIncluded();
-    const top = el("qatop"); if (top) el("qa").style.setProperty("--qa-top", (top.offsetHeight + 4) + "px");
-  }
-  function paintJump(){
-    const c = S.calc, secs = c ? c.sections : [];
-    const items = [["qs-cust", "Customer"], ["qs-roof", "Roof"], ["qs-text", "Type it"], ["qs-lines", "Lines"]].concat(secs.map((s, i) => ["qg-" + i, s.name + " " + qaMoney(s.ex)])).concat([["qs-set", "Rates"], ["qs-check", "Checks"], ["qs-send", "Save & send"]]);
-    el("qajump").innerHTML = items.map(([id, t]) => `<button type="button" data-j="${esc(id)}">${esc(t)}</button>`).join("");
-  }
-  function paintIncluded(){
-    const c = S.calc, d = D(); if (!c) return;
-    el("qainc").innerHTML = `<h4>What's included</h4>` + (c.sections.length ? c.sections.map((s, i) => `<button type="button" data-j="qg-${i}"><span>${esc(s.name)} <small>(${s.count})</small></span><span class="num">${qaMoney(s.ex)}</span></button>`).join("") : `<p class="note">No lines yet.</p>`)
-      + `<p class="note">Total ${qaMoney(c.finalEx)} ex GST · ${qaMoney(c.finalInc)} inc GST${c.lines.some(l => l.gate === "red") ? " · " + c.lines.filter(l => l.gate === "red").length + " line(s) need a price" : ""}</p>`;
-  }
-  function lineRow(l, i){
-    const c = S.calc.lines[i];
-    return `<button type="button" class="qline" data-l="${esc(l.id)}" aria-expanded="${S.open[l.id] ? "true" : "false"}"><span class="dot g-${c.gate}" title="${esc(c.why || "OK")}"></span><span class="qd">${esc(l.desc || "(no wording)")}${l.edited ? ' <span class="chip">edited</span>' : ""}<small>${esc(String(l.qty))} ${esc(l.unit || "")} × ${l.rate === "" ? "needs price" : qaMoney(l.rate)}${l.price !== "" ? " · price typed over" : ""}</small></span><span class="qn">${qaMoney(c.total)}</span></button>` + (S.open[l.id] ? lineEditor(l, i) : "");
-  }
-  function lineEditor(l, i){
-    const c = S.calc.lines[i];
-    const o = S.original && (S.original.lines || []).find(x => x.id === l.id);
-    return `<div class="qedit" data-e="${esc(l.id)}">
-      <label>Wording<textarea data-f="desc" rows="2">${esc(l.desc || "")}</textarea></label>
-      <div class="row3"><label>Qty<input data-f="qty" inputmode="decimal" value="${esc(String(l.qty))}"></label><label>Unit<input data-f="unit" value="${esc(l.unit || "")}"></label><label>Rate ex GST<input data-f="rate" inputmode="decimal" value="${esc(String(l.rate))}" placeholder="needs price"></label>
-        <label>Line price (type over)<input data-f="price" inputmode="decimal" value="${esc(String(l.price))}" placeholder="${c.worked != null ? qaMoney(c.worked) : ""}"></label><label>Section<input data-f="section" list="qa_sects" value="${esc(l.section || "")}"></label><label>Cost/unit ex<input data-f="cost" inputmode="decimal" value="${esc(String(l.cost))}"></label></div>
-      <p class="why"><span class="chip g-${c.gate}">${c.gate === "green" ? "OK" : c.gate === "amber" ? "Check" : "Fix"}</span> ${esc(c.why || "Line adds up.")}${l.sheetRate !== "" && l.sheetRate != null ? " Sheet rate " + qaMoney(l.sheetRate) + "." : ""}</p>
-      ${o ? `<p class="qorig">Original: ${esc(o.desc || "")} · ${esc(String(o.qty))} ${esc(o.unit || "")} × ${o.rate === "" ? "needs price" : qaMoney(o.rate)}${o.price !== "" && o.price != null ? " · price " + qaMoney(o.price) : ""}</p>` : ""}
-      <div class="acts"><button class="ghost" type="button" data-a="done">Done</button><button class="ghost" type="button" data-a="dup">Copy line</button><button class="ghost" type="button" data-a="del">Remove line</button></div></div>`;
-  }
-  function paintLines(){
-    const d = D(); S.calc = qcalc(d);
-    const groups = {}; const order = [];
-    d.lines.forEach((l, i) => { const k = l.section || "Other"; if (!groups[k]){ groups[k] = []; order.push(k); } groups[k].push([l, i]); });
-    el("qalines").innerHTML = order.length ? order.map((k, gi) => { const s = S.calc.sections.find(x => x.name === k) || {count:0, ex:0};
-      return `<div class="qgrp" id="qg-${gi}"><div class="qgh"><span>${esc(k)} <small>(${s.count})</small></span><span class="num">${qaMoney(s.ex)}</span></div>${groups[k].map(([l, i]) => lineRow(l, i)).join("")}</div>`; }).join("") : `<p class="note">No lines yet. Add from the pricing sheet, the roof area, "Type it", labour or a one-off line.</p>`;
-    el("qa_sects").innerHTML = order.map(k => `<option value="${esc(k)}">`).join("") + ["Roof","Gutters","Downpipes","Flashings","Fascia","Labour","Other"].filter(k => !order.includes(k)).map(k => `<option value="${k}">`).join("");
-    paintTop(); paintChecks();
-  }
-  function paintChecks(){
-    const c = S.calc || qcalc(D());
-    const w = c.warn.length ? c.warn : [{gate:"green", text:"All lines have a price and the totals add up."}];
-    el("qawarn").innerHTML = w.map(x => `<p class="g-${x.gate}">${esc(x.text)}</p>`).join("");
-    el("qachecks").textContent = c.gate === "green" ? "all OK" : c.warn.length + " to look at";
-    el("qatotals").innerHTML = [["Lines ex GST", qaMoney(c.ex)], ["Final ex GST", qaMoney(c.finalEx)], ["GST", qaMoney(c.gst)], ["Total inc GST", qaMoney(c.finalInc)], ["Cost ex GST", qaMoney(c.cost)], ["GP", qaMoney(c.gp) + " (" + c.gpPct + "%)"], ["Labour hours", String(c.hours)], ["GP per labour hour", c.perHr == null ? "no labour" : qaMoney(c.perHr) + " (basis $" + (D().settings.gpPerHour || 68) + ")"]]
-      .map(([a, b]) => `<tr><th>${esc(a)}</th><td class="num">${esc(b)}</td></tr>`).join("");
-  }
-  function paintRoof(){
-    const r = D().roof; const fp = Number(r.footprint) || 0, pitch = r.pitch === "" ? 22.5 : Number(r.pitch), waste = r.waste === "" ? 5 : Number(r.waste);
-    const factor = 1 / Math.cos(pitch * Math.PI / 180);
-    const area = fp > 0 ? Math.round(fp * factor * (1 + waste / 100) * 10) / 10 : "";
-    r.area = area;
-    el("qaroofout").textContent = fp > 0 ? `${fp} m² × pitch factor ${factor.toFixed(3)} (${pitch}°) × waste ${waste}% = ${area} m² to price` : "Enter the footprint (plan area) to work out the roof area.";
-    el("qaroofs").textContent = area ? area + " m²" : "";
-    el("qarects").innerHTML = (r.rects || []).map((x, i) => `<div class="row3"><label>Length m<input data-r="${i}" data-k="l" inputmode="decimal" value="${esc(String(x.l))}"></label><label>Width m<input data-r="${i}" data-k="w" inputmode="decimal" value="${esc(String(x.w))}"></label><label>Area<input disabled value="${qaR2((Number(x.l) || 0) * (Number(x.w) || 0))}"></label></div>`).join("");
-  }
-  function paintForm(){
-    const d = D();
-    el("qa_email").value = d.customer.email || ""; el("qa_phone").value = d.customer.phone || ""; el("qa_cid").value = d.customer.simproId || "";
-    el("qa_name").value = d.customer.name || ""; el("qa_site").value = d.site || ""; el("qa_jobtype").value = QA_JOBTYPES.includes(d.jobType) ? d.jobType : "Re-roof";
-    el("qa_fp").value = d.roof.footprint; el("qa_pitch").value = d.roof.pitch; el("qa_waste").value = d.roof.waste;
-    el("qa_tier").value = d.settings.tier; el("qa_rpct").value = d.settings.repairsPct; el("qa_bpct").value = d.settings.buildersPct; el("qa_hourly").value = String(d.settings.hourly); el("qa_final").value = d.settings.finalInc;
-    el("qa_notes").value = d.notes || "";
-    paintRoof(); paintLines(); paintEdits();
-  }
-  function paintEdits(){
-    const loc = S.pending.map(e => ({field:e.field, old:e.old, new:e.new, who:"you (not saved yet)", at:""}));
-    const all = loc.concat(S.edits || []);
-    el("qaedits").innerHTML = all.length ? all.slice(0, 120).map(e => `<div class="qorig"><b>${esc(e.field)}</b>: ${esc(e.old || "(blank)")} → ${esc(e.new || "(blank)")}<br>${esc(e.who || "")}${e.at ? " · " + esc(new Date(e.at).toLocaleString("en-AU", {dateStyle:"medium", timeStyle:"short"})) : ""}</div>`).join("") : `<p class="note">No changes yet.</p>`;
-  }
-  /* ---- open / new / list ---- */
-  function openDraft(key, draft, version, original, edits, pending){
-    S.key = key; S.version = version || 0; S.draft = draft; S.original = original || null; S.edits = edits || []; S.pending = pending || []; S.open = {}; S.state = version ? "saved" : "local";
-    D().settings = Object.assign({}, QA_DEFAULTS, D().settings || {}); D().roof = Object.assign({footprint:"", pitch:22.5, waste:5, area:"", method:"manual", rects:[]}, D().roof || {});
-    D().customer = Object.assign({name:"", email:"", phone:"", simproId:"", type:"", createNew:false}, D().customer || {}); D().lines = D().lines || [];
-    el("qahome").hidden = true; el("qaed").hidden = false; el("qatop").hidden = false; el("qabar").hidden = false;
-    paintForm(); window.scrollTo(0, 0); loadPrices();
-  }
-  async function listDrafts(){
-    const loc = qaLocalAll();
-    let rows = [];
-    setMsg("qadlmsg", gatewayOn() ? "Loading…" : "Not switched on yet: drafts are kept on this phone.");
-    if (gatewayOn()){
-      try{ const r = await api(RT.qd, {op:"list"}); if (r && r.ok){ rows = r.drafts || []; setMsg("qadlmsg", rows.length ? "" : "No saved drafts yet."); } else setMsg("qadlmsg", (r && r.message) || "Couldn't load the drafts."); }
-      catch(e){ setMsg("qadlmsg", errText(e) || "Couldn't load the drafts."); }
-    }
-    const seen = new Set(rows.map(r => r.key));
-    const locRows = Object.values(loc).filter(x => x && x.draft && (!seen.has(x.key) || (x.pending && x.pending.length))).map(x => ({key:x.key, local:true, customer:x.draft.customer && x.draft.customer.name, site:x.draft.site, totalInc:qcalc(x.draft).finalInc, savedAt:new Date(x.at).toISOString(), version:x.version}));
-    const all = locRows.concat(rows.filter(r => !locRows.some(l => l.key === r.key)));
-    el("qadl").innerHTML = all.map(r => `<button type="button" class="qdi" data-k="${esc(r.key)}"><b>${esc(r.customer || "No customer")}</b><span class="num">${qaMoney(r.totalInc)}</span><small>${esc(r.site || "no site")} · ${r.local ? "on this phone, not saved" : "v" + esc(String(r.version)) + " saved by " + esc(r.savedBy || "") + (r.mine ? " (you)" : "")} · ${esc(r.savedAt ? new Date(r.savedAt).toLocaleString("en-AU", {dateStyle:"medium", timeStyle:"short"}) : "")}${r.needsCheck ? " · needs a check" : ""}</small></button>`).join("");
-  }
-  async function reopen(key){
-    const loc = qaLocalAll()[key];
-    if (gatewayOn()){
-      try{ const r = await api(RT.qd, {op:"get", payload:JSON.stringify({key})});
-        if (r && r.ok){
-          if (loc && loc.pending && loc.pending.length && loc.version === r.draft.version){ openDraft(key, loc.draft, r.draft.version, r.original, r.edits, loc.pending); setMsg("qasendmsg", "Your unsaved changes from this phone are back."); return; }
-          const d = Object.assign({}, r.draft); ["key","version","savedAt","savedBy","createdBy","createdAt","test"].forEach(k => delete d[k]);
-          openDraft(key, d, r.draft.version, r.original, r.edits, []); return; }
-        if (!loc){ setMsg("qadlmsg", (r && r.message) || "Couldn't open that draft."); return; }
-      }catch(e){ if (!loc){ setMsg("qadlmsg", errText(e) || "Couldn't open that draft."); return; } }
-    }
-    if (loc) openDraft(key, loc.draft, loc.version, null, [], loc.pending || []);
-  }
-  async function save(manual){
-    const d = D(); if (!d || S.saving) return;
-    clearTimeout(S.timer);
-    qaLocalPut(S);
-    if (!gatewayOn()){ S.state = "local"; paintTop(); if (manual) setMsg("qasendmsg", "Saved on this phone. It saves to the office once the app is switched on."); return; }
-    S.saving = true; S.state = "saving"; paintTop();
-    const sent = S.pending.slice();
+function qaHostInit(){
+  const fr = $("qaframe"); if (!fr) return;
+  const fit = () => { fr.style.height = Math.max(520, window.innerHeight - 6) + "px"; };
+  fit(); window.addEventListener("resize", fit);
+  try{ fr.scrollIntoView({block:"start"}); }catch(e){}
+  if (window.__qaMsg) window.removeEventListener("message", window.__qaMsg);
+  window.__qaMsg = async function(e){
+    if (!fr.isConnected){ window.removeEventListener("message", window.__qaMsg); return; }
+    if (e.source !== fr.contentWindow || e.origin !== location.origin) return;
+    const m = e.data; if (!m || m.qa !== 1 || typeof m.op !== "string" || !QA_OPS[m.op] || !m.id) return;
+    const reply = (r, err) => { try{ fr.contentWindow.postMessage({qa:1, id:m.id, reply:r, error:err || ""}, location.origin); }catch(x){} };
+    if (!qaCanMoney()) return reply({ok:false, err:"role", message:"The Quote Assistant is for Office and Owner logins."});
+    if (!gatewayOn()) return reply({ok:false, err:"off", message:"Not switched on yet."});
+    const pl = m.payload && typeof m.payload === "object" ? m.payload : {};
+    let payload = {};
+    if (m.op === "match") payload = {email:String(pl.email || "").slice(0, 200), phone:String(pl.phone || "").slice(0, 40), id:String(pl.id || "").replace(/\D/g, "").slice(0, 12)};
+    else if (m.op === "get" || m.op === "testsend") payload = {key:String(pl.key || "").slice(0, 40)};
+    else if (m.op === "save") payload = {key:String(pl.key || "").slice(0, 40), version:Number(pl.version) || 0, draft:pl.draft, edits:(Array.isArray(pl.edits) ? pl.edits : []).slice(0, 180).map(x => ({field:String(x && x.field || "").slice(0, 120), old:String(x && x.old == null ? "" : x.old).slice(0, 600), new:String(x && x.new == null ? "" : x.new).slice(0, 600)}))};
     try{
-      const r = await api(RT.qd, {op:"save", payload:JSON.stringify({key:S.key, version:S.version, draft:d, edits:sent.map(e => ({field:e.field, old:e.old, new:e.new}))})});
-      if (r && r.ok){ S.version = r.version; S.pending = S.pending.slice(sent.length); S.edits = sent.map(e => ({field:e.field, old:e.old, new:e.new, who:r.savedBy, at:r.savedAt})).reverse().concat(S.edits || []);
-        if (!S.original) S.original = {lines:JSON.parse(JSON.stringify(d.lines))};
-        S.state = S.pending.length ? "unsaved" : "saved"; qaLocalPut(S); if (manual) setMsg("qasendmsg", "Saved (version " + r.version + ") at " + new Date(r.savedAt).toLocaleTimeString("en-AU", {timeStyle:"short"}) + ".");
-        if (S.pending.length) S.timer = setTimeout(() => save(false), 1500); }
-      else if (r && r.err === "conflict"){ S.state = "conflict"; setMsg("qasendmsg", r.message + " Your copy stays on this phone."); }
-      else { S.state = "local"; setMsg("qasendmsg", ((r && r.message) || "Couldn't save just now.") + " It's kept on this phone."); }
-    }catch(e){ S.state = "local"; setMsg("qasendmsg", errText(e) || "Couldn't save just now. It's kept on this phone."); }
-    finally{ S.saving = false; paintTop(); paintEdits(); }
-  }
-  /* ---- events ---- */
-  const root = el("qa");
-  el("qanew").addEventListener("click", () => { openDraft(qaNewKey(), qaBlank(), 0, null, [], []); S.pending.push({field:"draft", old:"", new:"new draft", t:Date.now()}); qaLocalPut(S); });
-  el("qarefresh").addEventListener("click", listDrafts);
-  el("qadl").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (b) reopen(b.dataset.k); });
-  el("qaclose").addEventListener("click", async () => { if (S.pending.length) await save(false); el("qaed").hidden = true; el("qatop").hidden = true; el("qabar").hidden = true; el("qainc").hidden = true; el("qahome").hidden = false; S.draft = null; listDrafts(); window.scrollTo(0, 0); });
-  root.addEventListener("click", e => { const j = e.target.closest("[data-j]"); if (!j) return; const t = $(j.dataset.j); if (t){ el("qainc").hidden = true; el("qaincbtn").setAttribute("aria-expanded", "false"); t.scrollIntoView({behavior:"smooth", block:"start"}); } });
-  el("qaincbtn").addEventListener("click", () => { const p = el("qainc"); p.hidden = !p.hidden; el("qaincbtn").setAttribute("aria-expanded", p.hidden ? "false" : "true"); });
-  el("qabsave").addEventListener("click", () => save(true));
-  el("qasavebtn").addEventListener("click", () => save(true));
-  const bindTxt = (id, get, set, label) => el(id).addEventListener("change", e => { const o = get(); const v = e.target.value.trim(); set(v); note(label, o, v); paintTop(); });
-  bindTxt("qa_name", () => D().customer.name, v => D().customer.name = v, "customer name");
-  bindTxt("qa_site", () => D().site, v => D().site = v, "site address");
-  bindTxt("qa_email", () => D().customer.email, v => D().customer.email = v, "customer email");
-  bindTxt("qa_phone", () => D().customer.phone, v => D().customer.phone = v, "customer phone");
-  bindTxt("qa_cid", () => D().customer.simproId, v => D().customer.simproId = v.replace(/[^0-9]/g, ""), "Simpro customer no.");
-  bindTxt("qa_notes", () => D().notes, v => D().notes = v, "notes");
-  el("qa_jobtype").addEventListener("change", e => { const o = D().jobType; D().jobType = e.target.value; note("job type", o, D().jobType); paintTop(); });
-  /* customer match: exact on email, phone or Simpro customer no.; nothing found -> "Create new?" */
-  el("qamatch").addEventListener("click", async () => {
-    const q = {email:el("qa_email").value.trim(), phone:el("qa_phone").value.trim(), id:el("qa_cid").value.trim()};
-    if (!q.email && !q.phone && !q.id){ setMsg("qamatchmsg", "Type an email, phone or Simpro customer number."); return; }
-    setMsg("qamatchmsg", "Looking in Simpro…"); el("qamatchres").innerHTML = "";
-    try{ const r = await api(RT.qd, {op:"match", payload:JSON.stringify(q)});
-      if (!r || !r.ok){ setMsg("qamatchmsg", (r && r.message) || "Couldn't search Simpro."); return; }
-      if (!r.matches.length){ setMsg("qamatchmsg", "No match in Simpro."); el("qamatchres").innerHTML = `<button type="button" data-new="1"><span><b>Create new?</b> Use this as a new customer</span><span>New</span></button>`; return; }
-      setMsg("qamatchmsg", r.matches.length + " found. Tap the right one.");
-      S.matches = r.matches;
-      el("qamatchres").innerHTML = r.matches.map((m, i) => `<button type="button" data-m="${i}"><span><b>${esc(m.name)}</b><small> ${esc(m.type)} ${esc(m.id)} · ${esc(m.email || "")} ${esc(m.phone || "")}</small></span><span>Use</span></button>`).join("") + `<button type="button" data-new="1"><span>None of these: create new?</span><span>New</span></button>`;
-    }catch(e){ setMsg("qamatchmsg", errText(e) || "Couldn't search Simpro."); }
-  });
-  el("qamatchres").addEventListener("click", e => {
-    const b = e.target.closest("button"); if (!b) return; const c = D().customer, before = JSON.stringify(c);
-    if (b.dataset.new){ c.createNew = true; c.simproId = ""; c.type = ""; if (!c.name) c.name = el("qa_name").value.trim(); setMsg("qamatchmsg", "New customer. In test mode nothing is created in Simpro."); }
-    else { const m = S.matches[+b.dataset.m]; Object.assign(c, {name:m.name, email:m.email || c.email, phone:m.phone ? m.phone.split(" / ")[0] : c.phone, simproId:m.id, type:m.type, createNew:false}); setMsg("qamatchmsg", "Using Simpro customer " + m.id + "."); }
-    el("qamatchres").innerHTML = ""; note("customer", before, JSON.stringify(c)); paintForm();
-  });
-  /* roof */
-  const roofSet = (k, id, label) => el(id).addEventListener("change", e => { const o = D().roof[k]; D().roof[k] = qaNum(e.target.value); note("roof " + label, o, D().roof[k]); paintRoof(); });
-  roofSet("footprint", "qa_fp", "footprint m2"); roofSet("pitch", "qa_pitch", "pitch"); roofSet("waste", "qa_waste", "waste %");
-  el("qarectadd").addEventListener("click", () => { D().roof.rects.push({l:"", w:""}); paintRoof(); });
-  el("qarects").addEventListener("change", e => { const t = e.target.closest("[data-r]"); if (!t) return; const r = D().roof; r.rects[+t.dataset.r][t.dataset.k] = qaNum(t.value);
-    const sum = qaR2(r.rects.reduce((a, x) => a + (Number(x.l) || 0) * (Number(x.w) || 0), 0)); const o = r.footprint; r.footprint = sum; r.method = "rects"; el("qa_fp").value = sum; note("roof footprint m2 (rectangles)", o, sum); paintRoof(); });
-  el("qamud").addEventListener("click", () => { save(false); openPage("mud_map"); });
-  el("qaroofadd").addEventListener("click", async () => {
-    await loadPrices(); const r = D().roof; if (!(Number(r.area) > 0)){ setMsg("qapricemsg", "Enter the footprint first."); el("qa_fp").focus(); return; }
-    const it = roofItems()[+el("qa_roofitem").value];
-    const l = it ? lineFromItem(it, r.area, "Roof", "roof") : {id:"l" + Date.now().toString(36), section:"Roof", kind:"roof", sid:"", desc:"Roof sheeting", unit:"m2", qty:r.area, rate:"", price:"", cost:"", mins:"", sheetRate:"", mat:"", lab:"", edited:false, needsCheck:true, from:"roof"};
-    D().assumptions = [`Roof ${r.footprint} m² footprint, pitch ${r.pitch === "" ? 22.5 : r.pitch}°, waste ${r.waste === "" ? 5 : r.waste}% = ${r.area} m²`];
-    addLines([l], it ? "Roof line added." : "Roof line added as needs price (pricing sheet not loaded).");
-  });
-  /* type it, get lines */
-  el("qatextgo").addEventListener("click", async () => {
-    const t = el("qa_text").value; if (!t.trim()) return;
-    const pr = await loadPrices(); const parsed = qaParseText(t, pr && pr.items || []);
-    const sect = el("qa_sect").value.trim() || "Other";
-    const ls = parsed.map(x => x.match ? lineFromItem(x.match, x.qty === "" ? 1 : x.qty, sect, "text") : {id:"l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), section:sect, kind:"text", sid:"", desc:x.desc, unit:x.unit, qty:x.qty === "" ? "" : x.qty, rate:"", price:"", cost:"", mins:"", sheetRate:"", mat:"", lab:"", edited:false, needsCheck:true, from:"text"});
-    addLines(ls, `${parsed.filter(x => x.match).length} matched to the pricing sheet, ${parsed.filter(x => !x.match).length} need a price.`);
-  });
-  /* find in sheet */
-  el("qa_find").addEventListener("input", async e => {
-    const q = e.target.value.trim().toLowerCase(); if (q.length < 2){ el("qafindres").innerHTML = ""; return; }
-    const pr = await loadPrices(); if (!pr){ el("qafindres").innerHTML = ""; return; }
-    const ws = q.split(/\s+/);
-    const hits = pr.items.filter(i => ws.every(w => (i.item + " " + i.id + " " + i.tab).toLowerCase().includes(w))).slice(0, 25);
-    S.hits = hits;
-    el("qafindres").innerHTML = hits.length ? hits.map((i, n) => `<button type="button" data-h="${n}"><span>${esc(i.item)}<small> · ${esc(i.tab)} · ${esc(i.unit)}</small></span><span class="num">${qaMoney(qaSheetRate(i, D().settings))}</span></button>`).join("") : `<p class="note">Nothing in the pricing sheet matches.</p>`;
-  });
-  el("qafindres").addEventListener("click", e => { const b = e.target.closest("[data-h]"); if (!b) return; const it = S.hits[+b.dataset.h]; addLines([lineFromItem(it, 1, el("qa_sect").value.trim() || "Other", "sheet")], "Added " + it.item + ". Tap it to change the quantity."); });
-  el("qaaddlab").addEventListener("click", () => { const st = D().settings; addLines([{id:"l" + Date.now().toString(36), section:"Labour", kind:"labour", sid:"", desc:"Labour (" + D().jobType + " rate)", unit:"hr", qty:1, rate:Number(st.hourly) || 250, price:"", cost:QA_LABOUR_COST_EX, mins:"", sheetRate:"", mat:"", lab:"", edited:false, needsCheck:false, from:"labour"}], "Labour added at " + qaMoney(st.hourly) + "/hr ex GST (rate not verified yet)."); });
-  el("qaaddone").addEventListener("click", () => { const l = {id:"l" + Date.now().toString(36), section:el("qa_sect").value.trim() || "Other", kind:"oneoff", sid:"", desc:"", unit:"ea", qty:1, rate:"", price:"", cost:"", mins:"", sheetRate:"", mat:"", lab:"", edited:false, needsCheck:true, from:"oneoff"}; S.open[l.id] = true; addLines([l], "One-off line added: type the wording and price."); });
-  /* lines: tap to open, edit in place (scroll position is kept: only the lines block repaints) */
-  el("qalines").addEventListener("click", e => {
-    const row = e.target.closest(".qline"); if (row){ S.open[row.dataset.l] = !S.open[row.dataset.l]; const y = window.scrollY; paintLines(); window.scrollTo(0, y); return; }
-    const a = e.target.closest("[data-a]"); if (!a) return; const id = a.closest("[data-e]").dataset.e; const i = D().lines.findIndex(l => l.id === id); if (i < 0) return;
-    const y = window.scrollY;
-    if (a.dataset.a === "done") S.open[id] = false;
-    if (a.dataset.a === "del"){ const l = D().lines[i]; if (!confirm("Remove this line?")) return; D().lines.splice(i, 1); note("line " + id + " removed", (l.desc || "") + " x " + l.qty, ""); }
-    if (a.dataset.a === "dup"){ const l = Object.assign({}, D().lines[i], {id:"l" + Date.now().toString(36)}); D().lines.splice(i + 1, 0, l); note("line " + l.id + " added", "", "copy of " + id); S.open[l.id] = true; S.open[id] = false; }
-    paintLines(); window.scrollTo(0, y);
-  });
-  el("qalines").addEventListener("change", e => {
-    const f = e.target.dataset.f; if (!f) return; const id = e.target.closest("[data-e]").dataset.e; const l = D().lines.find(x => x.id === id); if (!l) return;
-    const old = l[f]; let v = e.target.value; if (["qty","rate","price","cost"].includes(f)) v = qaNum(v); else v = String(v).slice(0, f === "desc" ? 800 : 60);
-    if (String(old) === String(v)) return;
-    l[f] = v; l.edited = true; note("line " + id + " " + f, old, v);
-    const y = window.scrollY; paintLines(); window.scrollTo(0, y);
-  });
-  /* settings: tier / repairs % / builders % re-price the sheet lines whose rate wasn't changed by hand */
-  function reprice(){
-    const st = D().settings; let n = 0;
-    D().lines.forEach(l => { if (!l.sid || l.mat === "" || l.lab === "" || l.kind === "labour") return; if (l.sheetRate !== "" && Number(l.rate) !== Number(l.sheetRate)) return;
-      const it = {mat:l.mat, lab:l.lab, lm:0.35, sell:l.sheetRate}; const it0 = S.prices && S.prices.items.find(x => x.id === l.sid); const nr = qaSheetRate(it0 || it, st);
-      if (nr !== "" && nr !== l.rate){ note("line " + l.id + " rate (markup)", l.rate, nr); l.rate = nr; l.sheetRate = nr; n++; } });
-    return n;
-  }
-  const setNum = (id, k, label, after) => el(id).addEventListener("change", e => { const st = D().settings; const o = st[k]; st[k] = qaNum(e.target.value); note(label, o, st[k]); if (after) after(); paintLines(); });
-  el("qa_tier").addEventListener("change", e => { const st = D().settings; const o = st.tier; st.tier = e.target.value; note("markup tier", o, st.tier); const n = reprice(); fillRoofItems(); paintLines(); setMsg("qapricemsg", n ? n + " sheet line(s) re-priced for the " + st.tier + " markup." : ""); });
-  setNum("qa_rpct", "repairsPct", "repairs markup %", () => { if (D().settings.tier === "repairs") reprice(); fillRoofItems(); });
-  setNum("qa_bpct", "buildersPct", "builders markup %", () => { if (D().settings.tier === "builders") reprice(); fillRoofItems(); });
-  setNum("qa_final", "finalInc", "final price inc GST");
-  el("qa_hourly").addEventListener("change", e => { const st = D().settings; const o = st.hourly; st.hourly = Number(e.target.value); note("labour rate $/hr", o, st.hourly);
-    D().lines.forEach(l => { if (l.kind === "labour" && Number(l.rate) === Number(o)){ note("line " + l.id + " rate", l.rate, st.hourly); l.rate = st.hourly; } }); paintLines(); });
-  /* test send: saves first, then the server emails ONE copy of the saved draft to shane@ only */
-  el("qatestsend").addEventListener("click", async () => {
-    if (!gatewayOn()){ setMsg("qasendmsg", "Not switched on yet."); return; }
-    await save(false); if (S.state !== "saved"){ setMsg("qasendmsg", "Save the draft first (" + (S.state || "not saved") + ")."); return; }
-    setMsg("qasendmsg", "Sending the test copy…");
-    try{ const r = await api(RT.qd, {op:"testsend", payload:JSON.stringify({key:S.key})});
-      setMsg("qasendmsg", r && r.ok ? "Test copy sent to " + r.sentTo + " only. A real send would go to " + r.wouldGoTo + ". Nothing went to the customer or Simpro." : ((r && r.message) || "Couldn't send the test copy."));
-    }catch(e){ setMsg("qasendmsg", errText(e) || "Couldn't send the test copy."); }
-  });
-  window.addEventListener("resize", () => { const top = el("qatop"); if (top && el("qa")) el("qa").style.setProperty("--qa-top", (top.offsetHeight + 4) + "px"); });
-  listDrafts();
+      const f = m.op === "prices" || m.op === "list" ? {op:m.op} : {op:m.op, payload:JSON.stringify(payload)};
+      reply(await api(RT.qd, f));
+    }catch(err){ reply(null, errText(err) || "The server didn't answer. Try again."); }
+  };
+  window.addEventListener("message", window.__qaMsg);
 }
 
 /* Tiles that are in the original Toolbox but not built in the app yet: plain words, nothing pretends to work */

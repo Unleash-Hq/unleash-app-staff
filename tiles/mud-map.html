@@ -1,0 +1,749 @@
+<!doctype html><html><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob: data:; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'"><meta name="ot-build" content="2026-12-05-original-tiles"><script>/* Unleash App bridge for an original Toolbox page (build 2026-12-05-original-tiles).
+   This page runs inside the Unleash App. It has NO outside connection: its content rules block every outside request.
+   Its old Make addresses were taken out. Each call it makes goes, by message, to the app page that opened it; the app adds the login,
+   decides what is allowed (same rules as the rest of the app) and asks the n8n route. Anything not connected yet answers with a plain note. */
+(function(){
+  "use strict";
+  var P = window.parent, IN = !!P && P !== window, S = null;
+  window.__OT_ERRS = []; window.addEventListener("error", function(e){ if (window.__OT_ERRS.length < 20) window.__OT_ERRS.push(String(e && e.message || "error")); });
+  try { S = IN && typeof P.otSess === "function" ? P.otSess(window) : null; } catch (e) { S = null; }
+  window.__OT_IN = IN; window.__OT_SESS = S;
+  /* the page's own login check reads its old session key: answer it from the app login (name and level only, no token) */
+  var SK = "unleash-toolbox-session";
+  try {
+    var gi = Storage.prototype.getItem, si = Storage.prototype.setItem, ri = Storage.prototype.removeItem;
+    Storage.prototype.getItem = function(k){ if (k === SK) return S ? JSON.stringify({t:"app", name:S.name, level:S.level, role:S.role || ""}) : null; return gi.call(this, k); };
+    Storage.prototype.setItem = function(k, v){ if (k === SK) return; return si.call(this, k, v); };
+    Storage.prototype.removeItem = function(k){ if (k === SK) return; return ri.call(this, k); };
+  } catch (e) {}
+  var seq = 0, wait = {};
+  window.addEventListener("message", function(e){
+    if (!IN || e.source !== P || e.origin !== location.origin) return;
+    var m = e.data; if (!m || m.ot !== 1 || !m.id || !wait[m.id]) return;
+    var w = wait[m.id]; delete wait[m.id]; w(m);
+  });
+  function ask(hook, fields){
+    return new Promise(function(res){
+      if (!IN) return res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})});
+      var id = "r" + (++seq) + Date.now().toString(36);
+      wait[id] = res;
+      try { P.postMessage({ot:1, id:id, hook:hook, fields:fields}, location.origin); } catch (x) { delete wait[id]; res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})}); }
+    });
+  }
+  function fieldsOf(body){
+    var f = {};
+    try {
+      if (body == null) return f;
+      if (typeof body === "object" && typeof body.forEach === "function" && typeof body.append === "function" && typeof body.getAll === "function" && !(typeof Blob !== "undefined" && body instanceof Blob)) body.forEach(function(v, k){ if (typeof v === "string") f[k] = v; });
+      else if (typeof body === "string") { var s = body.trim(); if (s.charAt(0) === "{") { var o = JSON.parse(s); Object.keys(o).forEach(function(k){ f[k] = typeof o[k] === "string" ? o[k] : JSON.stringify(o[k]); }); } else new URLSearchParams(s).forEach(function(v, k){ f[k] = String(v); }); }
+    } catch (e) {}
+    delete f.t;
+    return f;
+  }
+  var realFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function(input, opt){
+    var u = String(input && input.url || input || "");
+    var m = /^app:([a-z]+)$/.exec(u);
+    if (!m) return Promise.reject(new TypeError("Blocked: this page can't reach outside addresses."));
+    return ask(m[1], fieldsOf(opt && opt.body)).then(function(r){
+      return new Response(typeof r.text === "string" ? r.text : "", {status: r.status || 200, headers: {"Content-Type": "text/plain; charset=utf-8"}});
+    });
+  };
+  if (navigator.sendBeacon) navigator.sendBeacon = function(){ return false; };
+  /* Claude-only helpers: not connected in the app. Pages that need them say so instead of failing quietly. */
+  window.__OT_NC = function(what){ try { P.postMessage({ot:1, nc:1, what:String(what || "").slice(0, 160)}, location.origin); } catch (e) {} };
+  if (!window.claude) window.claude = {
+    use: function(n){ if (n === "user" && S) return Promise.resolve({name:S.name, canEdit:function(){ return Promise.resolve(false); }, isOwner:function(){ return Promise.resolve((S.level || 0) >= 3); }}); return Promise.resolve(null); },
+    complete: function(){ window.__OT_NC("Claude"); return Promise.reject(new Error("Not connected yet in the app.")); }
+  };
+  /* links to other sites open in a new tab (inside the app frame they would be blocked) */
+  document.addEventListener("click", function(e){
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null; if (!a) return;
+    var h = a.getAttribute("href") || "";
+    if (/^https?:\/\//i.test(h) && h.indexOf(location.origin + "/") !== 0){ e.preventDefault(); try { window.open(h, "_blank", "noopener"); } catch (x) {} }
+  }, true);
+})();
+</script><style>#tb-top,#gw-back,#gw-gate a,#tbRefreshBtn{display:none!important}</style><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<style>
+#tb-top{position:sticky;top:0;z-index:9000;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1b232b;color:#fff;
+  padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));
+  font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#tb-top a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px 0 14px;border-radius:12px;background:#2f8fc6;color:#fff;text-decoration:none;font-size:17px;font-weight:700;letter-spacing:.01em}
+#tb-top a:active{transform:scale(.97)}
+#tb-top a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#tb-top svg{width:22px;height:22px;flex:none}
+#tb-top span{font:700 14px/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media print{#tb-top{display:none!important}}
+</style>
+<nav id="tb-top" aria-label="Unleash Team"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Home</a><span>Unleash Team</span></nav>
+
+<script>window.GW_CFG={"level": "office", "storeKeys": {"222845": ["open-jobs"], "222846": ["roofplan-att"]}}</script>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2f5d6e">
+<style>
+#gw-gate{position:fixed;inset:0;z-index:9999;background:rgba(15,20,24,.72);display:grid;place-items:center;padding:16px}
+#gw-gate form{background:#fff;color:#1b232b;border-radius:10px;padding:22px;max-width:380px;width:100%;display:grid;gap:12px;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+#gw-gate h2{margin:0;font:700 22px/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;text-transform:uppercase}
+#gw-gate p{margin:0;color:#5d6b77}
+#gw-gate .m{color:#1b232b}
+#gw-gate input{font:500 17px ui-monospace,Menlo,Consolas,monospace;padding:11px;border:2px solid #d3dade;border-radius:6px;width:100%;box-sizing:border-box}
+#gw-gate button{font:600 16px system-ui,sans-serif;padding:12px;border:0;border-radius:6px;background:#1f5c8a;color:#fff;cursor:pointer}
+#gw-gate .err{color:#b4471b;font-weight:600;min-height:1.4em}
+#gw-back{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:50;font:600 13px system-ui,sans-serif;background:#1b232b;color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px;opacity:.85}
+@media print{#gw-back,#gw-gate{display:none!important}}
+</style>
+<script>
+/* Website version: this page reaches Simpro, email and the team's shared lists through the Unleash toolbox gateway in Make,
+   using the person's Unleash Team login (name + PIN), instead of the viewer's Claude connectors. */
+(function () {
+  const CFG = window.GW_CFG || {};
+  const GW = "app:gw";
+  const AUTH = "app:auth";
+  const SESSION_KEY = "unleash-toolbox-session";
+  let S = null; try { S = JSON.parse(localStorage.getItem(SESSION_KEY) || "null") } catch (e) {}
+  const OFFICE = CFG.level === "office";
+  /* View-only for lower levels (e.g. Field staff on the Jobs Board): editing controls are hidden and saves are refused. */
+  const RO = !!CFG.readOnlyBelow && ((S && S.level) || 0) < CFG.readOnlyBelow;
+  if (RO) {
+    document.documentElement.classList.add("tb-ro");
+    const st = document.createElement("style");
+    st.textContent = (CFG.roHide || "") + "{display:none!important}.tb-ro input[type=checkbox],.tb-ro select{pointer-events:none}#tb-ro-note{background:#fff4e5;color:#4a3410;border-bottom:1px solid #e8b36a;padding:8px 14px;font:600 14px system-ui,sans-serif;text-align:center}";
+    document.head.appendChild(st);
+    document.addEventListener("DOMContentLoaded", () => { const n = document.createElement("div"); n.id = "tb-ro-note"; n.textContent = "View only. Ask the office to change actions, notes or who's assigned."; const top = document.getElementById("tb-top"); if (top) top.after(n); else document.body.prepend(n); });
+  }
+  const RUNNABLE = {8021858: 1, 8026102: 1, 8036148: 1, 8145816: 1, 8041491: 1, 8042144: 1, 8057732: 1, 7968742: 1};
+  async function post(fields) {
+    let res, text;
+    try { res = await fetch(GW, {method: "POST", body: new URLSearchParams(Object.assign({t: (S && S.t) || ""}, fields))}); text = await res.text() }
+    catch (e) { throw {code: "upstream_error", retryable: true, message: "Couldn't reach the server. Check your signal and try again."} }
+    let j = null; try { j = JSON.parse(text) } catch (e) {}
+    if (!j || !j.ok) {
+      if (text.trim() === "Accepted") throw {code: "not_granted", message: "Your login can't do that, or it has expired. Go back to the Unleash Team app and log in again."};
+      throw {code: (j && j.code) || "upstream_error", retryable: !j, message: (j && j.message) || "The server didn't answer properly. Try again."};
+    }
+    return j;
+  }
+  async function getRecord(store, key) {
+    const j = await post({op: "get", store: String(store), key: String(key)});
+    const d = j.data || {};
+    if (d.json == null && d.status == null && d.detail == null) return undefined;
+    return {key: j.key, data: d};
+  }
+  window.gwRecord = getRecord;
+  const STORE_KEYS = CFG.storeKeys || {};
+  const mcp = {
+    async callTool(server, tool, args) {
+      args = args || {};
+      if (tool === "scenarios_run") {
+        if (!RUNNABLE[args.scenarioId]) return {payload: {skipped: true}}; // list refreshes run on their own schedule in Make
+        await post({op: "run", sc: String(args.scenarioId), payload: (args.data && args.data.payload) || ""});
+        return {payload: {ok: true, result: {status: 1}}};
+      }
+      if (tool === "data-store-records_list") {
+        const keys = STORE_KEYS[args.dataStoreId] || [];
+        const recs = [];
+        for (const k of keys) { try { const r = await getRecord(args.dataStoreId, k); if (r) recs.push(r) } catch (e) { if (e.code === "not_granted") throw e } }
+        return {payload: recs};
+      }
+      if (tool === "send_message") {
+        const esc = s => String(s || "").replace(/[&<>]/g, c => ({"&": "\x26amp;", "<": "\x26lt;", ">": "\x26gt;"}[c]));
+        const html = args.htmlBody || ('<div style="font-family:Arial,sans-serif;font-size:10pt">' + esc(args.body).split("\n").join("<br>") + "</div>");
+        const att = (args.attachments || []).map(a => ({filename: a.filename, content: a.content}));
+        await post({op: "mail", to: (args.to || [])[0] || "", subject: args.subject || "", html, natt: String(att.length), att: JSON.stringify(att)});
+        return {payload: {ok: true}};
+      }
+      throw {code: "not_in_manifest", message: "That isn't available on the website version."};
+    },
+    async watchTool() { return () => {} }
+  };
+  /* Shared lists: each collection is kept as one record in Make; reads poll every 20 seconds. */
+  /* Data refresh: loads when the page opens, then only at 7am, 12pm and 4pm (if the page is still open) or when the Refresh button is tapped. Saves cut Make usage. */
+  if (!window.__tbRefresh) { (function(){
+    const fns = new Set(), SLOTS = [7, 12, 16]; let last = Date.now();
+    function run(){ last = Date.now(); fns.forEach(f => { try { f() } catch (e) {} }) }
+    setInterval(() => { if (document.hidden || !fns.size) return; const now = new Date(), prev = new Date(last);
+      for (const h of SLOTS) { const s = new Date(now); s.setHours(h, 0, 0, 0); if (s > prev && s <= now) { run(); break } } }, 60000);
+    function addBtn(){ if (document.getElementById("tbRefreshBtn")) return;
+      const st = document.createElement("style"); st.textContent = "#tbRefreshBtn{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;padding:9px 14px;border-radius:999px;border:0;background:#1d3b5a;color:#fff;font:600 14px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;opacity:.92}#tbRefreshBtn:disabled{opacity:.6}@media print{#tbRefreshBtn{display:none}}"; document.head.appendChild(st);
+      const b = document.createElement("button"); b.id = "tbRefreshBtn"; b.type = "button"; b.textContent = "\u21bb Refresh"; b.title = "Load the latest data";
+      b.addEventListener("click", () => { b.disabled = true; b.textContent = "Refreshing\u2026"; run(); setTimeout(() => { b.disabled = false; b.textContent = "\u21bb Refresh" }, 2500) });
+      document.body.appendChild(b) }
+    window.__tbRefresh = { add(f){ fns.add(f); if (document.body) addBtn(); else document.addEventListener("DOMContentLoaded", addBtn) }, remove(f){ fns.delete(f) }, run };
+  })() }
+  function makeDb(prefix) {
+    const cache = {}, subs = {};
+    const keyOf = c => "tb:" + prefix + "-" + c;
+    async function load(c) {
+      const r = await getRecord(224077, keyOf(c));
+      let obj = {}; try { obj = r && r.data && r.data.json ? JSON.parse(r.data.json) : {} } catch (e) { obj = {} }
+      cache[c] = obj && typeof obj === "object" ? obj : {}; return cache[c];
+    }
+    async function save(c, mutate) {
+      if (RO) throw {code: "not_granted", message: "View only."};
+      const cur = await load(c); mutate(cur);
+      await post({op: "put", key: keyOf(c), body: JSON.stringify(cur)});
+      cache[c] = cur; notify(c);
+    }
+    function snap(c, q) {
+      let docs = Object.entries(cache[c] || {}).map(([id, v]) => ({id, data: () => v, exists: true}));
+      if (q.order) { const [f, dir] = q.order; docs.sort((a, b) => { const x = a.data()[f], y = b.data()[f]; return (x > y ? 1 : x < y ? -1 : 0) * (dir === "desc" ? -1 : 1) }) }
+      if (q.limit) docs = docs.slice(0, q.limit);
+      return {docs, size: docs.length, empty: !docs.length, forEach: fn => docs.forEach(fn)};
+    }
+    function notify(c) { (subs[c] || []).forEach(s => { try { s.cb(snap(c, s.q)) } catch (e) {} }) }
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    function coll(c, q) {
+      q = q || {};
+      return {
+        doc: id => { id = id || uid(); return {
+          id,
+          set: v => save(c, o => { o[id] = JSON.parse(JSON.stringify(v)) }),
+          update: v => save(c, o => { o[id] = Object.assign({}, o[id] || {}, JSON.parse(JSON.stringify(v))) }),
+          delete: () => save(c, o => { delete o[id] }),
+          get: async () => { const o = await load(c); return {id, exists: id in o, data: () => o[id]} },
+          onSnapshot: (cb, err) => coll(c).onSnapshot(s => { const d = s.docs.find(x => x.id === id); cb(d || {id, exists: false, data: () => undefined}) }, err)
+        } },
+        add: async v => { const id = uid(); await save(c, o => { o[id] = JSON.parse(JSON.stringify(v)) }); return {id} },
+        orderBy: (f, dir) => coll(c, Object.assign({}, q, {order: [f, dir]})),
+        where: () => coll(c, q),
+        limit: n => coll(c, Object.assign({}, q, {limit: n})),
+        get: async () => { await load(c); return snap(c, q) },
+        onSnapshot: (cb, err) => {
+          const s = {cb, q}; (subs[c] = subs[c] || []).push(s);
+          let stop = false;
+          const tick = async () => { if (stop) return; try { await load(c); notify(c) } catch (e) { if (err) try { err(e) } catch (x) {} } };
+          tick(); window.__tbRefresh.add(tick);
+          return () => { stop = true; window.__tbRefresh.remove(tick); subs[c] = (subs[c] || []).filter(x => x !== s) };
+        }
+      };
+    }
+    return {collection: c => coll(c), doc: path => { const [c, id] = String(path).split("/"); return coll(c).doc(id) }};
+  }
+  const db = CFG.dbPrefix ? makeDb(CFG.dbPrefix) : null;
+  const downloads = {
+    async save({filename, data}) {
+      let blob = data instanceof Blob ? data : data instanceof ArrayBuffer || ArrayBuffer.isView(data) ? new Blob([data]) : null, href;
+      if (!blob && typeof data === "string") { if (data.startsWith("data:")) href = data; else blob = new Blob([data], {type: /\.html?$/i.test(filename || "") ? "text/html" : "text/plain"}) }
+      if (!href) href = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = href; a.download = filename || "download"; document.body.appendChild(a); a.click(); a.remove();
+      if (blob) setTimeout(() => URL.revokeObjectURL(href), 4000);
+    }
+  };
+  window.claude = {use: async name => !(S && S.t) ? null : name === "mcp" ? mcp : name === "db" ? db : name === "downloads" ? downloads : null};
+
+  function showGate(msg) {
+    if (document.getElementById("gw-gate")) { document.querySelector("#gw-gate p.m").textContent = msg; return }
+    const d = document.createElement("div"); d.id = "gw-gate";
+    d.innerHTML = '<form><h2>Unleash Team login</h2><p class="m"></p><a href="./" style="font:600 16px system-ui,sans-serif;padding:12px;border-radius:6px;background:#1f5c8a;color:#fff;text-align:center;text-decoration:none">Go to the Unleash Team app</a></form>';
+    document.body.appendChild(d); d.querySelector("p.m").textContent = msg;
+  }
+  window.gwShowGate = showGate;
+  const Q = new URLSearchParams(location.search).get("q");
+  if (Q && CFG.searchInput) {
+    const fill = () => { const el = document.querySelector(CFG.searchInput); if (el && el.value !== Q) { el.value = Q; el.dispatchEvent(new Event("input", {bubbles: true})); } };
+    document.addEventListener("DOMContentLoaded", () => { fill(); [800, 2000, 4000, 7000].forEach(t => setTimeout(fill, t)); });
+  }
+  const NEED = OFFICE ? 2 : 1;
+  const check = async () => {
+    if (!S || !S.t) { showGate("Log in on the Unleash Team app first, then open this page from there."); return }
+    if ((S.level || 0) < NEED) { showGate("This page needs an Office or Owner login. You're logged in as " + (S.name || "Field") + "."); return }
+    if (!navigator.onLine) return;
+    try {
+      const r = await fetch(AUTH, {method: "POST", body: new URLSearchParams({op: "whoami", t: S.t})});
+      const t = await r.text();
+      if (t.trim() === "Accepted") { try { localStorage.removeItem(SESSION_KEY) } catch (e) {} showGate("You've been signed out. Log in again on the Unleash Team app.") }
+    } catch (e) {}
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", check); else check();
+})();
+</script>
+
+<title>Mud Map</title>
+<style>
+/* Mud Map: drop in a set of plans, check the roof, get an A3 mud map with every gutter, fascia, ridge, hip and valley length and sheet estimates. */
+:root{--bg:#E9EDF0;--surface:#fff;--sunken:#F4F6F8;--ink:#1B2126;--muted:#56626B;--line:#CDD4D9;--accent:#1F5C79;--accent-ink:#fff;--warn:#8A4F06;--warn-soft:#FBEBD0;--ok:#2B6A37;--ok-soft:#DCEFE0}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:1100px;margin:0 auto;padding:14px 14px 110px;display:flex;flex-direction:column;gap:14px}
+h1{font:700 26px/1.1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;margin:4px 0 0;text-transform:uppercase;letter-spacing:.02em}
+h2{font:700 19px/1.1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;margin:0;text-transform:uppercase;letter-spacing:.03em}
+.sub{color:var(--muted);margin:0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.step{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;font:700 14px system-ui;margin-right:8px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:600;color:var(--muted);min-width:0}
+input[type=text],input[type=number],select,textarea{font:inherit;color:var(--ink);background:var(--sunken);border:1.5px solid var(--line);border-radius:6px;padding:10px;min-height:44px;width:100%;min-width:0}
+textarea{min-height:60px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+button{font:600 16px system-ui,sans-serif;border-radius:8px;padding:10px 14px;min-height:46px;cursor:pointer;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{font-size:15px;color:var(--muted);min-height:1.2em}
+.msg.bad{color:#b3261e;font-weight:600}.msg.good{color:var(--ok);font-weight:600}
+.jobs{display:flex;flex-direction:column;gap:6px;max-height:260px;overflow:auto}
+.jobs button{text-align:left;font-weight:500;min-height:0;padding:8px 10px}
+.jobs button b{font-family:ui-monospace,Menlo,monospace}
+.chosen{background:var(--ok-soft);border:1px solid #9cc9a6;border-radius:8px;padding:8px 10px;display:flex;gap:8px;align-items:center;justify-content:space-between}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;background:var(--sunken);cursor:pointer}
+.drop.over{border-color:var(--accent);background:#d9e8ef}
+#check{width:100%;height:min(70vh,620px);background:#fff;border:1px solid var(--line);border-radius:8px;touch-action:none;display:block}
+#check .face{cursor:pointer}
+#check .edge{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:26px;height:0;border-top:4px solid}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(0,0,0,.18);padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:none}
+#sheet.on{display:block}
+#sheet .in{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+#sheet .types{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+#sheet .types button.sel{outline:3px solid var(--accent)}
+#preview{width:100%;border:1px solid var(--line);border-radius:6px;background:#fff;display:block}
+details summary{cursor:pointer;font-weight:600}
+.note{background:var(--warn-soft);border:1px solid #e8b36a;border-radius:8px;padding:8px 10px;font-size:14px}
+.hide{display:none!important}
+</style>
+<main>
+  <div><h1>Mud Map</h1><p class="sub">Drop in the plans. Check the roof. Get a mud map for the crew with every gutter, fascia, ridge, hip and valley length, then save it to the Simpro job.</p></div>
+
+  <section class="card">
+    <h2><span class="step">1</span>Job</h2>
+    <div id="jobChosen" class="chosen hide"></div>
+    <div id="jobPick">
+      <label class="f">Find the Simpro job (job no., street or customer)<input type="text" id="jq" placeholder="e.g. 2 Johnson St or 4521" autocomplete="off"></label>
+      <div class="msg" id="jmsg"></div>
+      <div class="jobs" id="jres"></div>
+    </div>
+    <div class="grid">
+      <label class="f">Site address (prints on the map)<input type="text" id="addr" placeholder="Street, suburb"></label>
+      <label class="f">What we're doing on this one<select id="jtype">
+        <option value="rfg">Roof, fascia & gutter</option>
+        <option value="tfg">Tiled roof, fascia & gutter (no sheets)</option>
+        <option value="fg">Fascia & gutter only</option>
+        <option value="g">Gutter only</option>
+        <option value="rg">Roof & gutter (keep fascia)</option>
+        <option value="r">Roof only</option>
+        <option value="custom">Something else (type it)</option>
+      </select></label>
+    </div>
+    <label class="f" id="customWrap">Wording for the top of the map<input type="text" id="jtext" placeholder="e.g. Roof, fascia & gutter — house only, shed by others"></label>
+  </section>
+
+  <section class="card">
+    <h2><span class="step">2</span>Plans</h2>
+    <div class="drop" id="drop"><b>Tap to pick the plans PDF</b><br><span class="sub">or drag it here. CAD plans from the builder or designer work best.</span><input type="file" id="file" accept="application/pdf,.pdf" hidden></div>
+    <div class="grid" id="planOpts" style="display:none">
+      <label class="f">Page with the roof plan<select id="pageSel"></select></label>
+      <label class="f">Plan scale 1 :<input type="number" id="scale" min="1" step="1" value="100"></label>
+      <label class="f">Paper size<select id="paper"><option value="auto">As drawn (PDF size)</option><option value="A3">Printed A3</option><option value="A1">Printed A1</option></select></label>
+      <label class="f">Roof pitch (°)<input type="number" id="pitch" min="0" max="60" step="0.5" value="22.5"></label>
+    </div>
+    <div class="msg" id="pmsg"></div>
+  </section>
+
+  <section class="card" id="checkCard" style="display:none">
+    <h2><span class="step">3</span>Check the roof</h2>
+    <p class="sub">Shaded = included. <b>Tap a roof face</b> to leave it out (e.g. "shed by others") or change its pitch. <b>Tap a line</b> to change what it is.</p>
+    <div class="legend" id="legend1"></div>
+    <svg id="check"></svg>
+    <div class="row"><button id="zoomFit" type="button">Fit</button><button id="allIn" type="button">Include every face</button><span class="msg" id="cmsg"></span></div>
+  </section>
+
+  <section class="card" id="outCard" style="display:none">
+    <h2><span class="step">4</span>Mud map</h2>
+    <div class="note">Lengths are scaled off the plan. Check the scale and pitch above match the plans, and check on site before ordering.</div>
+    <svg id="preview" viewBox="0 0 420 297"></svg>
+    <div class="row">
+      <button class="primary" id="saveSimpro" type="button">Save to Simpro job</button>
+      <button id="dlPdf" type="button">Download PDF</button>
+      <button id="copyList" type="button">Copy order list</button>
+    </div>
+    <div class="msg" id="omsg"></div>
+  </section>
+
+  <section class="card">
+    <details><summary>Rules (allowances, max length, rounding)</summary>
+      <div class="grid" style="margin-top:10px" id="rules"></div>
+      <p class="sub" style="margin-top:8px">Every length is rounded up to the next <span id="rr">100</span> mm. Any length over the max is split into equal lengths (fewest pieces that fit), then the allowance is added to each piece.</p>
+      <div class="row"><button type="button" id="rulesReset">Back to standard rules</button></div>
+    </details>
+  </section>
+</main>
+
+<div id="sheet"><div class="in" id="sheetIn"></div></div>
+
+<script>
+(function(){
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'\x26amp;','<':'\x26lt;','>':'\x26gt;','"':'\x26quot;'}[c]));
+let MCP=null;
+(async()=>{try{MCP=window.claude&&await window.claude.use('mcp')}catch(e){}})();
+
+/* ---------- rules (Shane, 30 Nov 2026) ---------- */
+const STD={gutterAdd:300,fasciaAdd:100,ridgeAdd:0,hipAdd:0,valleyAdd:0,bargeAdd:0,maxLen:8200,round:100,cover:762,overhang:50};
+const RULE_LABELS={gutterAdd:'Add to every gutter length (mm)',fasciaAdd:'Add to every fascia length (mm)',ridgeAdd:'Add to every ridge length (mm)',hipAdd:'Add to every hip length (mm)',valleyAdd:'Add to every valley length (mm)',bargeAdd:'Add to every barge length (mm)',maxLen:'Max length before splitting (mm)',round:'Round up to the next (mm)',cover:'Roof sheet cover width (mm)',overhang:'Sheet overhang into gutter (mm)'};
+let R=Object.assign({},STD);
+try{const s=JSON.parse(localStorage.getItem('mudmap-rules')||'null');if(s&&s.v===1)R=Object.assign({},STD,s.r)}catch(e){}
+function drawRules(){$('rules').innerHTML=Object.keys(STD).map(k=>`<label class="f">${RULE_LABELS[k]}<input type="number" data-rule="${k}" value="${R[k]}"></label>`).join('');$('rr').textContent=R.round}
+drawRules();
+$('rules').addEventListener('input',e=>{const k=e.target.dataset.rule;if(!k)return;const v=parseFloat(e.target.value);if(!isFinite(v))return;R[k]=v;$('rr').textContent=R.round;try{localStorage.setItem('mudmap-rules',JSON.stringify({v:1,r:R}))}catch(x){}rebuild()});
+$('rulesReset').onclick=()=>{R=Object.assign({},STD);try{localStorage.removeItem('mudmap-rules')}catch(x){}drawRules();rebuild()};
+
+const up=(v,s)=>Math.ceil(v/s-1e-9)*s;
+function split(L,add){const step=R.round||100;let n=1;while(n<50&&up(L/n+add,step)>R.maxLen)n++;return {n,len:up(L/n+add,step)}}
+const fmt=o=>o.n+'@'+o.len;
+function grouped(list){const m=new Map();list.forEach(o=>m.set(o.len,(m.get(o.len)||0)+o.n));return [...m.entries()].sort((a,b)=>b[0]-a[0]).map(([l,n])=>n+'@'+l)}
+
+/* ---------- job types ---------- */
+const TYPES={rfg:{t:'ROOF, FASCIA & GUTTER',roof:1,gutter:1,fascia:1,sheets:1},tfg:{t:'TILED ROOF, FASCIA & GUTTER',roof:1,gutter:1,fascia:1,sheets:0},fg:{t:'FASCIA & GUTTER ONLY',roof:0,gutter:1,fascia:1},g:{t:'GUTTER ONLY',roof:0,gutter:1,fascia:0},rg:{t:'ROOF & GUTTER (KEEP FASCIA)',roof:1,gutter:1,fascia:0,sheets:1},r:{t:'ROOF ONLY',roof:1,gutter:0,fascia:0,sheets:1},custom:{t:'',roof:1,gutter:1,fascia:1,sheets:1}};
+function jobType(){const k=$('jtype').value;const T=Object.assign({},TYPES[k]);if(k==='custom')T.t=($('jtext').value||'').toUpperCase();else if($('jtext').value.trim())T.t=$('jtext').value.trim().toUpperCase();return T}
+function syncType(){$('customWrap').querySelector('input').placeholder=$('jtype').value==='custom'?'Type what we are doing on this job':'Optional: add wording, e.g. house only, shed by others';rebuild()}
+$('jtype').onchange=syncType;$('jtext').oninput=rebuild;$('addr').oninput=rebuild;
+
+/* ---------- Simpro job search (open jobs list kept in Make) ---------- */
+let JOBS=null,JOB=null;
+const custOf=j=>j&&j.Customer?(j.Customer.CompanyName||[j.Customer.GivenName,j.Customer.FamilyName].filter(Boolean).join(' ')):'';
+async function loadJobs(){if(JOBS)return JOBS;if(!MCP){try{MCP=window.claude&&await window.claude.use('mcp')}catch(e){}}
+  if(!MCP){$('jmsg').textContent='Log in on the Unleash Team app to search Simpro jobs. You can still type the address.';return null}
+  $('jmsg').textContent='Loading open Simpro jobs…';
+  try{const r=await MCP.callTool('Make','data-store-records_list',{dataStoreId:222845,limit:100},{cache:false});const p=r&&(r.payload||r);const recs=Array.isArray(p)?p:[];
+    const rec=recs.find(x=>x&&x.key==='open-jobs');const list=rec&&rec.data&&rec.data.json?JSON.parse(rec.data.json):[];JOBS=Array.isArray(list)?list:[];
+    $('jmsg').textContent=JOBS.length+' open jobs. Type a job no., street or customer.';return JOBS}
+  catch(e){$('jmsg').textContent=(e&&e.message)||'Couldn’t load the jobs list. Type the address instead.';return null}}
+$('jq').addEventListener('focus',loadJobs);
+$('jq').addEventListener('input',async()=>{const q=$('jq').value.trim().toLowerCase();const L=await loadJobs();if(!L)return;if(!q){$('jres').innerHTML='';return}
+  const w=q.split(/\s+/);const hits=L.filter(j=>{const h=`${j.ID} ${j.Name||''} ${j.Site?j.Site.Name:''} ${custOf(j)}`.toLowerCase();return w.every(x=>h.includes(x))}).slice(0,12);
+  $('jres').innerHTML=hits.map((j,i)=>`<button type="button" data-i="${L.indexOf(j)}"><b>#${esc(j.ID)}</b> ${esc(j.Site&&j.Site.Name||'')} <span class="sub">${esc(j.Name||'')}${custOf(j)?' · '+esc(custOf(j)):''}</span></button>`).join('')||'<div class="sub">No open job matches.</div>'});
+$('jres').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;pickJob(JOBS[+b.dataset.i])});
+function pickJob(j){JOB=j;$('jres').innerHTML='';$('jq').value='';$('jobPick').classList.add('hide');const c=$('jobChosen');c.classList.remove('hide');
+  c.innerHTML=`<span><b>Job #${esc(j.ID)}</b> · ${esc(j.Site&&j.Site.Name||'')} <span class="sub">${esc(j.Name||'')}</span></span><button type="button" id="jobClear">Change</button>`;
+  $('jobClear').onclick=()=>{JOB=null;c.classList.add('hide');$('jobPick').classList.remove('hide');rebuild()};
+  if(!$('addr').value.trim()&&j.Site&&j.Site.Name)$('addr').value=j.Site.Name;rebuild()}
+
+/* ---------- PDF reading ---------- */
+let pdfLib=null,PDF=null,FILE=null,PAGE=null;
+async function lib(){if(pdfLib)return pdfLib;await new Promise((res,rej)=>{const s=document.createElement('script');s.src='lib/pdf.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+  pdfLib=window.pdfjsLib;pdfLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';return pdfLib}
+const drop=$('drop');drop.onclick=()=>$('file').click();
+drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)openPdf(f)});
+$('file').onchange=e=>{const f=e.target.files[0];if(f)openPdf(f)};
+const pmsg=(t,c)=>{$('pmsg').textContent=t;$('pmsg').className='msg'+(c?' '+c:'')};
+
+async function openPdf(f){FILE=f;pmsg('Reading the plans…');drop.querySelector('b').textContent=f.name;
+  try{const L=await lib();PDF=await L.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise}catch(e){pmsg('Couldn’t open that file. Is it a PDF?','bad');return}
+  const sel=$('pageSel');sel.innerHTML='';let best=1,bestScore=-1;
+  for(let n=1;n<=PDF.numPages;n++){const pg=await PDF.getPage(n);const tc=await pg.getTextContent();const txt=tc.items.map(i=>i.str).join(' ').toUpperCase();
+    const isRoof=/ROOF\s*PLAN/.test(txt)&&!/FLOOR\s*PLAN|SITE\s*PLAN|ELEVATION|SECTION\s+[A-Z]\b/.test(txt.replace(/ROOF\s*PLAN/g,''))?2:(/ROOF\s*PLAN/.test(txt)?1:0);
+    let title=(txt.match(/SHEET TITLE:?\s*([A-Z0-9 &\-\/]{3,40})/)||[])[1]||'';
+    const o=document.createElement('option');o.value=n;o.textContent='Page '+n+(isRoof?' – roof plan':'');sel.appendChild(o);
+    if(isRoof>bestScore){bestScore=isRoof;best=n}}
+  sel.value=best;$('planOpts').style.display='';await loadPage(best)}
+$('pageSel').onchange=()=>loadPage(+$('pageSel').value);
+['scale','paper','pitch'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='pitch'){FACES.forEach(f=>{if(!f.pitchSet)f.pitch=+$('pitch').value||0})}rebuild();drawCheck()}));
+
+function mmPerPt(){const sc=+$('scale').value||100;let k=25.4/72*sc;const p=$('paper').value;
+  if(p!=='auto'&&PAGE){const W=Math.max(PAGE.w,PAGE.h);const want=p==='A3'?420:841;k=k*(want/(W*25.4/72))}return k}
+
+let FACES=[],DPS=[],BG=null;
+async function loadPage(n){pmsg('Finding the roof on page '+n+'…');const pg=await PDF.getPage(n);const vp=pg.getViewport({scale:1});PAGE={n,w:vp.width,h:vp.height};
+  const tc=await pg.getTextContent();
+  /* scale from the title block, e.g. "1 : 100" */
+  const sc={};tc.items.forEach(i=>{const m=String(i.str).match(/^\s*1\s*:\s*(\d{2,4})\s*$/);if(m)sc[m[1]]=(sc[m[1]]||0)+1});
+  const top=Object.entries(sc).sort((a,b)=>b[1]-a[1])[0];if(top)$('scale').value=top[0];
+  DPS=[];tc.items.forEach(i=>{if(/^\s*(NEW\s+)?DP\s*$/i.test(i.str)){const t=pdfLib.Util.transform(vp.transform,i.transform);DPS.push([t[4],t[5]])}});
+  const raw=await extractPolys(pg,vp);
+  const k=mmPerPt();
+  const cands=[],small=[];raw.forEach(P=>{const A=Math.abs(area(P))*k*k/1e6;if(A<0.3||A>2000)return;if(Math.abs(area(P))>0.4*vp.width*vp.height)return;
+    if(cands.concat(small).some(c=>Math.abs(Math.abs(area(c.pts))-Math.abs(area(P)))<1&&dist(centroid(c.pts),centroid(P))<1))return;(A<2?small:cands).push({pts:P})});
+  /* small faces (narrow hip ends etc.) count only when they share a whole edge with a bigger face, so text boxes and symbols are ignored */
+  const shareEdge=(a,b)=>{let n=0;a.forEach(p=>{if(b.some(q=>dist(p,q)<1.3))n++});return n>=2};
+  let grew=true;while(grew){grew=false;for(let i=small.length-1;i>=0;i--){if(cands.some(c=>shareEdge(small[i].pts,c.pts))){cands.push(small.splice(i,1)[0]);grew=true}}}
+  FACES=cands.map((c,i)=>({id:i,pts:c.pts,inc:true,pitch:+$('pitch').value||22.5}));
+  /* background picture of the page for checking */
+  const cv=document.createElement('canvas');const s2=Math.min(2.5,3000/Math.max(vp.width,vp.height));const v2=pg.getViewport({scale:s2});cv.width=v2.width;cv.height=v2.height;
+  await pg.render({canvasContext:cv.getContext('2d'),viewport:v2}).promise;BG=cv.toDataURL('image/jpeg',.8);
+  OVR={};
+  if(!FACES.length){pmsg('Couldn’t find roof faces on this page. Pick the roof plan page above. Scanned or photographed plans can’t be read: ask the office to do this one.','bad');$('checkCard').style.display='none';$('outCard').style.display='none';return}
+  pmsg(`Found ${FACES.length} roof face${FACES.length===1?'':'s'} on page ${n}. Scale 1:${$('scale').value}${top?' (from the plans)':' – check it'}.`,'good');
+  $('checkCard').style.display='';$('outCard').style.display='';VIEW=null;rebuild();drawCheck()}
+
+async function extractPolys(page,vp){const ops=await page.getOperatorList();const O=pdfLib.OPS;
+  const mul=(m,n)=>[m[0]*n[0]+m[2]*n[1],m[1]*n[0]+m[3]*n[1],m[0]*n[2]+m[2]*n[3],m[1]*n[2]+m[3]*n[3],m[0]*n[4]+m[2]*n[5]+m[4],m[1]*n[4]+m[3]*n[5]+m[5]];
+  const ap=(m,x,y)=>[m[0]*x+m[2]*y+m[4],m[1]*x+m[3]*y+m[5]];
+  let ctm=[1,0,0,1,0,0];const st=[];let subs=[],cur=null;const out=[];
+  const FILL=new Set([O.fill,O.eoFill,O.fillStroke,O.eoFillStroke,O.closeFillStroke,O.closeEOFillStroke]);
+  const END=new Set([O.stroke,O.closeStroke,O.endPath]);
+  const P=(x,y)=>{const a=ap(ctm,x,y);return ap(vp.transform,a[0],a[1])};
+  for(let i=0;i<ops.fnArray.length;i++){const fn=ops.fnArray[i],a=ops.argsArray[i];
+    if(fn===O.save)st.push(ctm.slice());else if(fn===O.restore)ctm=st.pop()||ctm;else if(fn===O.transform)ctm=mul(ctm,a);
+    else if(fn===O.paintFormXObjectBegin){st.push(ctm.slice());if(a&&a[0])ctm=mul(ctm,a[0])}else if(fn===O.paintFormXObjectEnd)ctm=st.pop()||ctm;
+    else if(fn===O.constructPath){const so=a[0],co=a[1];let j=0;
+      for(const op of so){if(op===O.moveTo){cur={p:[P(co[j],co[j+1])],curve:false};subs.push(cur);j+=2}
+        else if(op===O.lineTo){if(!cur){cur={p:[],curve:false};subs.push(cur)}cur.p.push(P(co[j],co[j+1]));j+=2}
+        else if(op===O.curveTo){if(cur)cur.curve=true;j+=6}else if(op===O.curveTo2||op===O.curveTo3){if(cur)cur.curve=true;j+=4}
+        else if(op===O.closePath){cur=null}
+        else if(op===O.rectangle){const x=co[j],y=co[j+1],w=co[j+2],h=co[j+3];subs.push({p:[P(x,y),P(x+w,y),P(x+w,y+h),P(x,y+h)],curve:false});cur=null;j+=4}}}
+    else if(FILL.has(fn)){for(const s of subs){if(s.curve)continue;let p=s.p.filter((q,ix,arr)=>!ix||dist(q,arr[ix-1])>0.05);if(p.length>2&&dist(p[0],p[p.length-1])<0.05)p.pop();if(p.length>=3)out.push(p)}subs=[];cur=null}
+    else if(END.has(fn)){subs=[];cur=null}}
+  return out}
+
+/* ---------- geometry helpers ---------- */
+function dist(a,b){return Math.hypot(a[0]-b[0],a[1]-b[1])}
+function area(p){let s=0;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-b[0]*a[1]}return s/2}
+function centroid(p){let x=0,y=0;p.forEach(q=>{x+=q[0];y+=q[1]});return [x/p.length,y/p.length]}
+function inside(pt,poly){let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>pt[1])!==(b[1]>pt[1])&&pt[0]<(b[0]-a[0])*(pt[1]-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
+function segDist(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1];const L2=dx*dx+dy*dy;let t=L2?((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L2:0;t=Math.max(0,Math.min(1,t));return {d:Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy),t}}
+function lineDist(p,a,dir){return Math.abs((p[0]-a[0])*dir[1]-(p[1]-a[1])*dir[0])}
+function unit(a,b){const L=dist(a,b)||1;return [(b[0]-a[0])/L,(b[1]-a[1])/L]}
+function interior(poly){/* a point well inside the face for its label */
+  const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);let best=centroid(poly),bd=-1;
+  for(let i=1;i<20;i++)for(let j=1;j<20;j++){const p=[x0+(x1-x0)*i/20,y0+(y1-y0)*j/20];if(!inside(p,poly))continue;let d=1e9;for(let k=0;k<poly.length;k++)d=Math.min(d,segDist(p,poly[k],poly[(k+1)%poly.length]).d);if(d>bd){bd=d;best=p}}return best}
+
+/* ---------- roof model ---------- */
+let OVR={},MODEL=null;
+const TYPE_INFO={gutter:{name:'Gutter + fascia',c:'#111111'},fascia:{name:'Fascia only',c:'#8e24aa'},barge:{name:'Barge',c:'#6d4c41'},ridge:{name:'Ridge',c:'#d32f2f'},hip:{name:'Hip',c:'#ef6c00'},valley:{name:'Valley',c:'#2e7d32'},wall:{name:'Wall / none',c:'#9e9e9e'}};
+const ekey=(a,b)=>{const s=[a,b].map(p=>Math.round(p[0])+','+Math.round(p[1])).sort();return s.join('|')};
+
+function buildModel(){const k=mmPerPt();const faces=FACES.filter(f=>f.inc);if(!faces.length)return null;
+  const tol=1.3;const V=[];const vid=p=>{for(let i=0;i<V.length;i++)if(dist(V[i],p)<tol)return i;V.push(p.slice());return V.length-1};
+  faces.forEach(f=>{f.vi=f.pts.map(vid).filter((v,i,a)=>v!==a[(i+a.length-1)%a.length]);f.poly=f.vi.map(i=>V[i])});
+  const E=new Map();
+  faces.forEach(f=>{const n=f.vi.length;for(let i=0;i<n;i++){const a=f.vi[i],b=f.vi[(i+1)%n];const A=V[a],B=V[b];
+    const on=[];V.forEach((p,j)=>{if(j===a||j===b)return;const r=segDist(p,A,B);if(r.d<tol&&r.t>0.001&&r.t<0.999)on.push([r.t,j])});on.sort((x,y)=>x[0]-y[0]);
+    const chain=[a,...on.map(x=>x[1]),b];for(let s=0;s<chain.length-1;s++){const u=chain[s],v=chain[s+1];if(u===v)continue;const key=u<v?u+'-'+v:v+'-'+u;
+      if(!E.has(key))E.set(key,{a:Math.min(u,v),b:Math.max(u,v),faces:[]});const e=E.get(key);if(!e.faces.includes(f))e.faces.push(f)}}});
+  const edges=[...E.values()];edges.forEach(e=>{e.A=V[e.a];e.B=V[e.b];e.len=dist(e.A,e.B)});
+  /* each face: which way water runs (off its longest outside edge) */
+  faces.forEach(f=>{const bd=edges.filter(e=>e.faces.length===1&&e.faces[0]===f);
+    const lines=mergeCollinear(bd);let best=null;lines.forEach(L=>{if(!best||L.len>best.len)best=L});
+    if(!best){f.dir=[1,0];f.eaveP=f.poly[0];f.down=[0,1];f.h=()=>0;return}
+    f.dir=unit(best.A,best.B);f.eaveP=best.A;const n=[-f.dir[1],f.dir[0]];const mid=[(best.A[0]+best.B[0])/2,(best.A[1]+best.B[1])/2];
+    f.down=inside([mid[0]+n[0]*2,mid[1]+n[1]*2],f.poly)?[-n[0],-n[1]]:n;
+    f.h=p=>lineDist(p,f.eaveP,f.dir)*Math.tan((f.pitch||0)*Math.PI/180)});
+  /* what each line is */
+  edges.forEach(e=>{const d=unit(e.A,e.B);
+    if(e.faces.length===1){const f=e.faces[0];const par=Math.abs(d[0]*f.dir[0]+d[1]*f.dir[1])>0.94;
+      e.auto=par?'gutter':(e.len*k>=1000?'barge':'fascia')}
+    else{const votes=e.faces.slice(0,2).map(f=>{const n=[-d[1],d[0]];const mid=[(e.A[0]+e.B[0])/2,(e.A[1]+e.B[1])/2];const nn=inside([mid[0]+n[0]*2,mid[1]+n[1]*2],f.poly)?n:[-n[0],-n[1]];
+        const u=[-f.down[0],-f.down[1]];const s=u[0]*nn[0]+u[1]*nn[1];const par=Math.abs(d[0]*f.dir[0]+d[1]*f.dir[1])>0.97;return s<-0.1?(par?'ridge':'hip'):s>0.1?'valley':'hip'});
+      e.auto=votes[0]===votes[1]?votes[0]:(votes.includes('valley')&&votes.includes('ridge')?'hip':votes[0]);e.unsure=votes[0]!==votes[1]}
+    e.key=ekey(e.A,e.B);e.type=OVR[e.key]||e.auto});
+  /* an outside edge tucked against another roof (e.g. a porch under the house gutter) is a wall, not a gutter: the flatter / smaller roof gets the wall */
+  const bnd=edges.filter(e=>e.faces.length===1);const areaOf=f=>Math.abs(area(f.poly));
+  bnd.forEach(e=>{if(OVR[e.key])return;const d=unit(e.A,e.B),f=e.faces[0];
+    for(const o of bnd){if(o===e||o.faces[0]===f)continue;const dd=unit(o.A,o.B);if(Math.abs(d[0]*dd[0]+d[1]*dd[1])<0.995)continue;if(lineDist(o.A,e.A,d)*k>350)continue;
+      const t=p=>(p[0]-e.A[0])*d[0]+(p[1]-e.A[1])*d[1];const lo=Math.max(0,Math.min(t(o.A),t(o.B))),hi=Math.min(e.len,Math.max(t(o.A),t(o.B)));if(hi-lo<0.5*e.len)continue;
+      const g=o.faces[0];if((f.pitch||0)<(g.pitch||0)-0.01||(Math.abs((f.pitch||0)-(g.pitch||0))<0.01&&areaOf(f)<areaOf(g))){e.type='wall';break}}});
+  /* short fascia pieces in line with a gutter become gutter */
+  edges.filter(e=>e.type==='fascia'&&!OVR[e.key]).forEach(e=>{const d=unit(e.A,e.B);if(edges.some(g=>g.type==='gutter'&&(g.a===e.a||g.a===e.b||g.b===e.a||g.b===e.b)&&Math.abs(d[0]*unit(g.A,g.B)[0]+d[1]*unit(g.A,g.B)[1])>0.99))e.type='gutter'});
+  /* true (sloped) length of a line from the heights at each end */
+  edges.forEach(e=>{const fs=e.faces;const h=p=>fs.reduce((s,f)=>s+f.h(p),0)/fs.length;e.dh=Math.abs(h(e.A)-h(e.B));e.tlen=Math.hypot(e.len,e.dh)});
+  /* runs: straight lines of the same type */
+  const runs={};Object.keys(TYPE_INFO).forEach(t=>{runs[t]=mergeCollinear(edges.filter(e=>e.type===t)).filter(r=>(t==='gutter'||t==='fascia'?r.len:r.tlen)*k>=200)});
+  return {V,edges,faces,runs,k}}
+
+function mergeCollinear(list){const used=new Set();const out=[];
+  list.forEach(e=>{if(used.has(e))return;used.add(e);const grp=[e];let grew=true;const d=unit(e.A,e.B);
+    while(grew){grew=false;for(const g of list){if(used.has(g))continue;const dg=unit(g.A,g.B);if(Math.abs(d[0]*dg[0]+d[1]*dg[1])<0.999)continue;
+      if(grp.some(x=>x.a===g.a||x.a===g.b||x.b===g.a||x.b===g.b)&&lineDist(g.A,e.A,d)<1.5){grp.push(g);used.add(g);grew=true}}}
+    const ts=[];grp.forEach(x=>{[x.A,x.B].forEach(p=>ts.push([(p[0]-e.A[0])*d[0]+(p[1]-e.A[1])*d[1],p]))});ts.sort((a,b)=>a[0]-b[0]);
+    out.push({A:ts[0][1],B:ts[ts.length-1][1],len:grp.reduce((s,x)=>s+x.len,0),tlen:grp.reduce((s,x)=>s+(x.tlen||x.len),0),edges:grp,faces:[...new Set(grp.flatMap(x=>x.faces||[]))],unsure:grp.some(x=>x.unsure)})});
+  return out}
+
+/* sheets for one face: strips across the eave, longest run in each strip, gutter to top */
+function sheetsFor(f,k){const d=f.dir,dn=f.down;const P=f.poly.map(p=>[p[0]*d[0]+p[1]*d[1],p[0]*dn[0]+p[1]*dn[1]]);
+  const us=P.map(p=>p[0]);const u0=Math.min(...us),u1=Math.max(...us);const w=R.cover/k;const out=[];const cos=Math.cos((f.pitch||0)*Math.PI/180)||1;
+  for(let s=u0;s<u1-0.3;s+=w){let poly=clip(P,0,s,1);poly=clip(poly,0,s+w,-1);if(poly.length<3)continue;const vs=poly.map(p=>p[1]);const ext=(Math.max(...vs)-Math.min(...vs))*k;if(ext<50)continue;
+    out.push(up(ext/cos+R.overhang,R.round||100))}
+  const m=new Map();out.forEach(l=>m.set(l,(m.get(l)||0)+1));return {list:[...m.entries()].sort((a,b)=>b[0]-a[0]),max:Math.max(0,...out),n:out.length,lm:out.reduce((a,b)=>a+b,0)}}
+function clip(poly,axis,v,sign){const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];const ia=(a[axis]-v)*sign>=0,ib=(b[axis]-v)*sign>=0;
+  if(ia)out.push(a);if(ia!==ib){const t=(v-a[axis])/(b[axis]-a[axis]);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return out}
+
+/* ---------- numbers for the map ---------- */
+let OUT=null;
+function compute(){MODEL=buildModel();if(!MODEL)return null;const M=MODEL,k=M.k,T=jobType();
+  let cx0=0,cy0=0,nn=0;M.faces.forEach(f=>f.poly.forEach(p=>{cx0+=p[0];cy0+=p[1];nn++}));cx0/=nn;cy0/=nn;
+  /* number runs clockwise from the top left corner */
+  const ang=r=>{const m=[(r.A[0]+r.B[0])/2,(r.A[1]+r.B[1])/2];let a=Math.atan2(m[1]-cy0,m[0]-cx0)+Math.PI*0.75;while(a<0)a+=2*Math.PI;while(a>=2*Math.PI)a-=2*Math.PI;return a};
+  const sortRuns=rs=>rs.sort((a,b)=>ang(a)-ang(b));
+  const mk=(t,pfx,add)=>sortRuns(M.runs[t]).map((r,i)=>{const L=(t==='gutter'||t==='fascia')?r.len*k:r.tlen*k;return Object.assign(r,{id:pfx+(i+1),type:t,mm:Math.round(L),order:split(L,add)})});
+  const G=mk('gutter','G',R.gutterAdd);G.forEach(r=>{r.fascia=split(r.len*k,R.fasciaAdd)});
+  const F=mk('fascia','F',R.fasciaAdd),RI=mk('ridge','R',R.ridgeAdd),H=mk('hip','H',R.hipAdd),VA=mk('valley','V',R.valleyAdd),B=mk('barge','B',R.bargeAdd);
+  const band=p=>Math.round(p[1]/(3000/k))*1e6+p[0];
+  const faces=M.faces.slice().sort((a,b)=>band(interior(a.poly))-band(interior(b.poly)));
+  faces.forEach((f,i)=>{f.name=String.fromCharCode(65+(i%26))+(i>=26?Math.floor(i/26):'');f.sheets=sheetsFor(f,k)});
+  const bb=[1e9,1e9,-1e9,-1e9];M.faces.forEach(f=>f.poly.forEach(p=>{bb[0]=Math.min(bb[0],p[0]);bb[1]=Math.min(bb[1],p[1]);bb[2]=Math.max(bb[2],p[0]);bb[3]=Math.max(bb[3],p[1])}));
+  const dps=DPS.filter(p=>p[0]>bb[0]-25&&p[0]<bb[2]+25&&p[1]>bb[1]-25&&p[1]<bb[3]+25);
+  OUT={T,G,F,RI,H,VA,B,faces,bb,dps,k};return OUT}
+
+/* ---------- the A3 mud map (SVG, mm units) ---------- */
+const C={gutter:'#111111',fascia:'#8e24aa',ridge:'#d32f2f',hip:'#ef6c00',valley:'#2e7d32',barge:'#6d4c41',sheet:'#1565c0',wall:'#9e9e9e'};
+function mapSvg(){const O=OUT;if(!O)return '';const T=O.T;const addr=$('addr').value.trim()||'Site address';const jobNo=JOB?String(JOB.ID):'';
+  const PX0=10,PY0=40,PW=400,PH=150;const bw=O.bb[2]-O.bb[0],bh=O.bb[3]-O.bb[1];const s=Math.min((PW-50)/bw,(PH-34)/bh);
+  const ox=PX0+(PW-bw*s)/2-O.bb[0]*s,oy=PY0+(PH-bh*s)/2-O.bb[1]*s;const X=p=>[ox+p[0]*s,oy+p[1]*s];
+  const g=[];const boxes=[];const line=(a,b,c,w,dash)=>`<line x1="${X(a)[0].toFixed(2)}" y1="${X(a)[1].toFixed(2)}" x2="${X(b)[0].toFixed(2)}" y2="${X(b)[1].toFixed(2)}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"${dash?` stroke-dasharray="${dash}"`:''}/>`;
+  const font='Arial,Helvetica,sans-serif',mono='"Courier New",Courier,monospace';
+  /* faces */
+  O.faces.forEach(f=>g.push(`<polygon points="${f.poly.map(p=>X(p).map(v=>v.toFixed(2)).join(',')).join(' ')}" fill="#f4f6f7" stroke="#b8c0c6" stroke-width=".25"/>`));
+  const polysPaper=O.faces.map(f=>f.poly.map(X));
+  const inRoof=pt=>polysPaper.some(P=>inside(pt,P));
+  /* lines */
+  if(T.roof){O.VA.forEach(r=>g.push(line(r.A,r.B,C.valley,.9,'2.2 1.1')));O.H.forEach(r=>g.push(line(r.A,r.B,C.hip,.9)));O.RI.forEach(r=>g.push(line(r.A,r.B,C.ridge,1.1)))}
+  else{[...O.VA,...O.H,...O.RI].forEach(r=>g.push(line(r.A,r.B,'#9aa3aa',.35)))}
+  O.B.forEach(r=>g.push(line(r.A,r.B,C.barge,1.1)));
+  O.F.forEach(r=>g.push(line(r.A,r.B,C.fascia,1.1)));
+  O.G.forEach(r=>{/* gutter outside (black), fascia just inside (purple) */
+    const d=unit(r.A,r.B);const f=r.faces[0];let n=[-d[1],d[0]];const mid=[(r.A[0]+r.B[0])/2,(r.A[1]+r.B[1])/2];if(f&&inside([mid[0]+n[0]*2,mid[1]+n[1]*2],f.poly))n=[-n[0],-n[1]];r.out=n;
+    const off=0.9/s;if(T.gutter)g.push(line([r.A[0]+n[0]*off,r.A[1]+n[1]*off],[r.B[0]+n[0]*off,r.B[1]+n[1]*off],C.gutter,1.3));
+    if(T.fascia)g.push(line(r.A,r.B,C.fascia,.7));if(!T.gutter&&!T.fascia)g.push(line(r.A,r.B,'#555',.6))});
+  /* downpipes */
+  O.dps.forEach(p=>{const q=X(p);g.push(`<circle cx="${q[0].toFixed(2)}" cy="${q[1].toFixed(2)}" r="1.4" fill="#fff" stroke="#111" stroke-width=".35"/>`)});
+  /* labels */
+  const overlap=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+  function place(w,h,cands,preferOut){let best=null,bs=1e9;cands.forEach((c,ix)=>{const b=[c[0]-w/2,c[1]-h/2,c[0]+w/2,c[1]+h/2];let sc=ix*0.4;boxes.forEach(o=>sc+=overlap(b,o)*5);
+      if(b[0]<PX0-6||b[2]>PX0+PW+6||b[1]<PY0-4||b[3]>PY0+PH+6)sc+=400;if(preferOut){[[b[0],b[1]],[b[2],b[1]],[b[0],b[3]],[b[2],b[3]],[c[0],c[1]]].forEach(p=>{if(inRoof(p))sc+=12})}
+      if(sc<bs){bs=sc;best=b}});boxes.push(best);return best}
+  const tw=(t,size)=>t.length*size*0.56+2.4;
+  function runLabel(r,linesTxt,cols,size){const A=X(r.A),B=X(r.B);const mid=[(A[0]+B[0])/2,(A[1]+B[1])/2];const n=r.out||[0,-1];const d=unit(A,B);const L=dist(A,B);
+    const w=Math.max(...linesTxt.map(t=>tw(t,size)));const h=linesTxt.length*size*1.18+1.6;const c=[];
+    for(const off of [7,11,16,22,29])for(const sh of [0,-.25,.25,-.42,.42]){const dd=off+Math.abs(n[0])*w/2+Math.abs(n[1])*h/2-4;c.push([mid[0]+n[0]*dd+d[0]*L*sh,mid[1]+n[1]*dd+d[1]*L*sh])}
+    const b=place(w,h,c,true);const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;
+    g.push(`<line x1="${mid[0].toFixed(2)}" y1="${mid[1].toFixed(2)}" x2="${cx.toFixed(2)}" y2="${cy.toFixed(2)}" stroke="#777" stroke-width=".25"/>`);
+    g.push(`<rect x="${b[0].toFixed(2)}" y="${b[1].toFixed(2)}" width="${(b[2]-b[0]).toFixed(2)}" height="${(b[3]-b[1]).toFixed(2)}" rx="1" fill="#fff" stroke="${cols[0]}" stroke-width=".35"/>`);
+    linesTxt.forEach((t,i)=>g.push(`<text x="${(b[0]+1.2).toFixed(2)}" y="${(b[1]+1.0+size*(i+0.92)*1.18-0.4).toFixed(2)}" font-family="${font}" font-size="${size}" font-weight="700" fill="${cols[i]||cols[0]}">${esc(t)}</text>`))}
+  O.G.forEach(r=>{const ls=[],cs=[];if(T.gutter){ls.push(`${r.id} Gutter ${fmt(r.order)}`);cs.push(C.gutter)}if(T.fascia){ls.push(`${T.gutter?'   ':r.id+' '}Fascia ${fmt(r.fascia)}`);cs.push(C.fascia)}if(!ls.length){ls.push(`${r.id} ${(r.mm/1000).toFixed(2)} m`);cs.push('#555')}runLabel(r,ls,cs,3.1)});
+  if(T.fascia)O.F.forEach(r=>{r.out=r.out||outward(r);runLabel(r,[`${r.id} Fascia ${fmt(r.order)}`],[C.fascia],2.6)});
+  O.B.forEach(r=>{r.out=outward(r);runLabel(r,[`${r.id} Barge ${fmt(r.order)}`],[C.barge],2.6)});
+  if(T.roof){[[O.RI,C.ridge],[O.H,C.hip],[O.VA,C.valley]].forEach(([rs,col])=>rs.forEach(r=>{const A=X(r.A),B=X(r.B);const mid=[(A[0]+B[0])/2,(A[1]+B[1])/2];const d=unit(A,B);const n=[-d[1],d[0]];
+      const t=`${r.id} ${fmt(r.order)}${r.unsure?' ?':''}`;const w=tw(t,2.6),h=4.2;const c=[mid];[3.5,6,9,13].forEach(o=>{c.push([mid[0]+n[0]*o,mid[1]+n[1]*o]);c.push([mid[0]-n[0]*o,mid[1]-n[1]*o])});
+      const b=place(w,h,c,false);const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;if(dist([cx,cy],mid)>3)g.push(`<line x1="${mid[0].toFixed(2)}" y1="${mid[1].toFixed(2)}" x2="${cx.toFixed(2)}" y2="${cy.toFixed(2)}" stroke="${col}" stroke-width=".25"/>`);
+      g.push(`<rect x="${b[0].toFixed(2)}" y="${b[1].toFixed(2)}" width="${(b[2]-b[0]).toFixed(2)}" height="${h}" rx=".8" fill="#fff" stroke="${col}" stroke-width=".3"/><text x="${(b[0]+1.2).toFixed(2)}" y="${(b[1]+3.1).toFixed(2)}" font-family="${font}" font-size="2.6" font-weight="700" fill="${col}">${esc(t)}</text>`)}));
+    /* sheet estimate in blue on each face */
+    if(T.sheets)O.faces.forEach(f=>{const p=X(interior(f.poly));const t=`${f.name}  ${(f.sheets.max/1000).toFixed(2)}`;const w=tw(t,3)+6,h=5;const b=place(w,h,[p,[p[0],p[1]-5],[p[0],p[1]+5],[p[0]-8,p[1]],[p[0]+8,p[1]]],false);
+      const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2;g.push(`<text x="${(b[0]+1).toFixed(2)}" y="${(cy+1.1).toFixed(2)}" font-family="${font}" font-size="3" font-style="italic" font-weight="700" fill="${C.sheet}">${esc(t)}</text>`);
+      const ax=b[2]-3,ay=cy;const dv=f.down;const a1=[ax-dv[0]*2,ay-dv[1]*2],a2=[ax+dv[0]*2,ay+dv[1]*2];
+      g.push(`<line x1="${a1[0].toFixed(2)}" y1="${a1[1].toFixed(2)}" x2="${a2[0].toFixed(2)}" y2="${a2[1].toFixed(2)}" stroke="${C.sheet}" stroke-width=".45" marker-end="url(#ar)"/>`)})}
+  function outward(r){const d=unit(r.A,r.B);const f=r.faces[0];let n=[-d[1],d[0]];const mid=[(r.A[0]+r.B[0])/2,(r.A[1]+r.B[1])/2];if(f&&inside([mid[0]+n[0]*2,mid[1]+n[1]*2],f.poly))n=[-n[0],-n[1]];return n}
+
+  /* header */
+  const h=[];h.push(`<rect width="420" height="297" fill="#fff"/>`);
+  h.push(`<text x="10" y="11" font-family="${font}" font-size="3.6" font-weight="700" fill="#666" letter-spacing=".3">UNLEASH PLUMBING · MUD MAP</text>`);
+  h.push(`<text x="10" y="21" font-family="${font}" font-size="8" font-weight="700" fill="#111">${esc(addr)}</text>`);
+  h.push(`<text x="410" y="11" text-anchor="end" font-family="${font}" font-size="3.6" fill="#333">${esc(FILE?FILE.name:'')}${PAGE?' · page '+PAGE.n:''} · scale 1:${esc($('scale').value)}</text>`);
+  h.push(`<text x="410" y="21" text-anchor="end" font-family="${font}" font-size="6" font-weight="700" fill="#111">${jobNo?'Simpro job #'+esc(jobNo):'Simpro job #______'}</text>`);
+  h.push(`<rect x="10" y="25" width="400" height="11" rx="1.5" fill="#111"/><text x="210" y="32.6" text-anchor="middle" font-family="${font}" font-size="6" font-weight="700" fill="#fff">THIS JOB:  ${esc(T.t||'—')}</text>`);
+  /* legend */
+  const ly=196;const leg=[];let lx=10;const item=(c,t,dash,w)=>{leg.push(`<line x1="${lx}" y1="${ly}" x2="${lx+8}" y2="${ly}" stroke="${c}" stroke-width="${w||1.2}"${dash?' stroke-dasharray="2.2 1.1"':''}/><text x="${lx+10}" y="${ly+1.1}" font-family="${font}" font-size="3" fill="#222">${t}</text>`);lx+=10+t.length*1.7+6};
+  if(T.gutter)item(C.gutter,'Gutter',0,1.6);if(T.fascia)item(C.fascia,'Fascia');item(C.barge,'Barge');if(T.roof){item(C.ridge,'Ridge');item(C.hip,'Hip');item(C.valley,'Valley',1)}
+  if(T.roof&&T.sheets)leg.push(`<text x="${lx}" y="${ly+1.1}" font-family="${font}" font-size="3" font-weight="700" font-style="italic" fill="${C.sheet}">Blue = longest sheet on that face (gutter to ridge) and the way it runs</text>`);
+  if(O.dps.length)leg.push(`<text x="410" y="${ly+1.1}" text-anchor="end" font-family="${font}" font-size="3" fill="#222">○ downpipe (${O.dps.length} on plan)</text>`);
+  const rulesTxt=`Lengths are qty@mm, rounded up to the next ${R.round} mm${T.gutter?`, gutter +${R.gutterAdd}`:''}${T.fascia?`, fascia +${R.fasciaAdd}`:''}${R.ridgeAdd?`, ridge +${R.ridgeAdd}`:''}${R.valleyAdd?`, valley +${R.valleyAdd}`:''} per length. Over ${(R.maxLen/1000).toFixed(1)} m is split into equal lengths.`;
+  leg.push(`<text x="10" y="${ly+6.5}" font-family="${font}" font-size="3" fill="#222">${esc(rulesTxt)}</text>`);
+  leg.push(`<text x="10" y="${ly+11.5}" font-family="${font}" font-size="3" font-weight="700" fill="#c62828">CHECK BEFORE ORDERING: scaled off the plans at 1:${esc($('scale').value)}, pitch ${O.faces.map(f=>f.pitch).filter((v,i,a)=>a.indexOf(v)===i).join('° / ')}°. "?" = check on site.</text>`);
+  /* tables */
+  const tb=[];/* rows: {t} plain text, or {cells:[[text,dx,anchor]]} */
+  const col=(x,y,title,rows,color)=>{tb.push(`<text x="${x}" y="${y}" font-family="${font}" font-size="3.7" font-weight="700" fill="${color||'#111'}">${esc(title)}</text>`);let yy=y+5;const fs=rows.length>20?2.45:2.8,lh=rows.length>20?3.15:3.6;
+    rows.forEach(r=>{if(yy>292)return;const cells=r.cells||[[r.t,0,'start']];cells.forEach(([t,dx,an])=>tb.push(`<text x="${(x+dx).toFixed(1)}" y="${yy.toFixed(2)}" text-anchor="${an||'start'}" font-family="${font}" font-size="${fs}" font-weight="${r.b?700:400}" fill="${r.c||'#111'}">${esc(t)}</text>`));yy+=lh});return yy};
+  const pad=(v,n)=>String(v).padStart(n),padr=(v,n)=>String(v).padEnd(n);
+  const top=217;
+  if(T.gutter||T.fascia){const hd=[['Run',0],['Plan mm',24,'end']];if(T.gutter)hd.push(['Gutter',50,'end']);if(T.fascia)hd.push(['Fascia',T.gutter?76:50,'end']);const rows=[{cells:hd,b:1}];
+    O.G.forEach(r=>{const c=[[r.id,0],[String(r.mm),24,'end']];if(T.gutter)c.push([fmt(r.order),50,'end']);if(T.fascia)c.push([fmt(r.fascia),T.gutter?76:50,'end']);rows.push({cells:c})});
+    if(T.fascia)O.F.forEach(r=>rows.push({cells:[[r.id,0],[String(r.mm),24,'end'],[fmt(r.order),T.gutter?76:50,'end']],c:C.fascia}));
+    col(10,top,'GUTTER & FASCIA RUNS',rows)}
+  {const rows=[];const wrap=(lbl,items,c)=>{let cur=[],first=true;const flush=()=>{rows.push({cells:[[first?lbl:'',0],[cur.join('   '),15]],c,b:1});first=false;cur=[]};items.forEach(it=>{if(cur.length>=4)flush();cur.push(it)});flush()};
+    if(T.gutter){wrap('Gutter',grouped(O.G.map(r=>r.order)),C.gutter)}
+    if(T.fascia){wrap('Fascia',grouped(O.G.map(r=>r.fascia).concat(O.F.map(r=>r.order))),C.fascia)}
+    if(O.B.length)wrap('Barge',grouped(O.B.map(r=>r.order)),C.barge);
+    if(T.roof){if(O.RI.length)wrap('Ridge',grouped(O.RI.map(r=>r.order)),C.ridge);if(O.H.length)wrap('Hip',grouped(O.H.map(r=>r.order)),C.hip);if(O.VA.length)wrap('Valley',grouped(O.VA.map(r=>r.order)),C.valley)}
+    const tot=a=>(a.reduce((s,o)=>s+o.n*o.len,0)/1000).toFixed(1)+' m';rows.push({t:''});
+    if(T.gutter)rows.push({t:'Gutter total '+tot(O.G.map(r=>r.order)),c:C.gutter});if(T.fascia)rows.push({t:'Fascia total '+tot(O.G.map(r=>r.fascia).concat(O.F.map(r=>r.order))),c:C.fascia});
+    col(T.gutter||T.fascia?112:10,top,'ORDER LIST  (qty@length)',rows)}
+  if(T.roof){const rows=[{cells:[['Line',0],['True length',30,'end'],['Order',36]],b:1}];const add=(rs,c)=>rs.forEach(r=>rows.push({cells:[[r.id,0],[(r.mm/1000).toFixed(2)+' m',30,'end'],[fmt(r.order)+(r.unsure?'  ?':''),36]],c}));
+    add(O.RI,C.ridge);add(O.H,C.hip);add(O.VA,C.valley);add(O.B,C.barge);col(T.gutter||T.fascia?210:112,top,'RIDGE · HIP · VALLEY · BARGE',rows);
+    if(T.sheets){const sr=[{t:`Cover ${R.cover}, +${R.overhang} into gutter`,c:C.sheet}];let n=0,lm=0;
+    O.faces.forEach(f=>{n+=f.sheets.n;lm+=f.sheets.lm;let cur=[],first=true;const nm=f.name+(f.pitch!==O.faces[0].pitch?` (${f.pitch}°)`:'');const flush=()=>{sr.push({cells:[[first?nm:'',0],[cur.join('   '),12]],c:C.sheet});first=false;cur=[]};f.sheets.list.forEach(([l,q])=>{if(cur.length>=4)flush();cur.push(q+'@'+l)});flush()});
+    sr.push({t:`= ${n} sheets / ${(lm/1000).toFixed(0)} lm`,c:C.sheet,b:1});col(T.gutter||T.fascia?300:210,top,'ROOF SHEETS – ESTIMATE',sr,C.sheet)}}
+  tb.push(`<text x="410" y="295" text-anchor="end" font-family="${font}" font-size="2.4" fill="#999">Unleash Toolbox · Mud Map · ${new Date().toLocaleDateString('en-AU')}</text>`);
+  return `<defs><marker id="ar" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="3.2" markerHeight="3.2" orient="auto"><path d="M0,0L6,3L0,6z" fill="${C.sheet}"/></marker></defs>`+h.join('')+g.join('')+leg.join('')+tb.join('')}
+
+function rebuild(){if(!FACES.length)return;try{compute()}catch(e){console.error(e);$('omsg').textContent='Something went wrong working out the roof: '+e.message;$('omsg').className='msg bad';return}
+  $('preview').innerHTML=OUT?mapSvg():'';drawCheck(true)}
+
+/* ---------- check view (tap faces / lines) ---------- */
+let VIEW=null;
+function drawCheck(keepView){const svg=$('check');if(!PAGE||!FACES.length)return;
+  if(!VIEW||!keepView){const inc=FACES.filter(f=>f.inc);const src=inc.length?inc:FACES;const xs=src.flatMap(f=>f.pts.map(p=>p[0])),ys=src.flatMap(f=>f.pts.map(p=>p[1]));
+    const m=30;VIEW=[Math.min(...xs)-m,Math.min(...ys)-m,Math.max(...xs)-Math.min(...xs)+2*m,Math.max(...ys)-Math.min(...ys)+2*m]}
+  if(!keepView){const w=svg.getBoundingClientRect().width||600;svg.style.height=Math.round(Math.max(240,Math.min(innerHeight*0.7,w*VIEW[3]/VIEW[2])))+'px'}
+  svg.setAttribute('viewBox',VIEW.join(' '));const sw=VIEW[2]/500;const o=[];
+  o.push(`<image href="${BG}" x="0" y="0" width="${PAGE.w}" height="${PAGE.h}" opacity=".55"/>`);
+  FACES.forEach(f=>o.push(`<polygon class="face" data-f="${f.id}" points="${f.pts.map(p=>p.join(',')).join(' ')}" fill="${f.inc?'rgba(31,92,121,.22)':'rgba(120,120,120,.10)'}" stroke="${f.inc?'#1f5c79':'#999'}" stroke-width="${sw*.8}" ${f.inc?'':`stroke-dasharray="${sw*4} ${sw*3}"`}/>`));
+  if(MODEL){MODEL.edges.forEach(e=>{const c=TYPE_INFO[e.type].c;o.push(`<line x1="${e.A[0]}" y1="${e.A[1]}" x2="${e.B[0]}" y2="${e.B[1]}" stroke="${c}" stroke-width="${sw*(e.type==='gutter'?4:3)}" stroke-linecap="round"${e.type==='valley'?` stroke-dasharray="${sw*6} ${sw*3}"`:''}/>`);
+      o.push(`<line class="edge" data-e="${e.key}" x1="${e.A[0]}" y1="${e.A[1]}" x2="${e.B[0]}" y2="${e.B[1]}" stroke="transparent" stroke-width="${sw*16}"/>`)});
+    if(OUT)OUT.faces.forEach(f=>{const p=interior(f.poly);o.push(`<text x="${p[0]}" y="${p[1]}" font-size="${sw*16}" font-weight="700" text-anchor="middle" fill="#1f5c79" pointer-events="none">${f.name}${f.pitch!==(+$('pitch').value)?' '+f.pitch+'°':''}</text>`)})}
+  svg.innerHTML=o.join('');
+  $('legend1').innerHTML=Object.entries(TYPE_INFO).map(([k,v])=>`<span><i style="border-color:${v.c};${k==='valley'?'border-top-style:dashed':''}"></i>${v.name}</span>`).join('');
+  const nIn=FACES.filter(f=>f.inc).length;$('cmsg').textContent=`${nIn} of ${FACES.length} faces included.`}
+$('zoomFit').onclick=()=>{VIEW=null;drawCheck()};
+$('allIn').onclick=()=>{FACES.forEach(f=>f.inc=true);rebuild();VIEW=null;drawCheck()};
+/* pinch / wheel zoom and drag on the check view */
+(function(){const svg=$('check');let pts=new Map(),start=null;
+  const toSvg=(cx,cy)=>{const r=svg.getBoundingClientRect();const sc=Math.max(VIEW[2]/r.width,VIEW[3]/r.height);const ox=(r.width*sc-VIEW[2])/2,oy=(r.height*sc-VIEW[3])/2;return [VIEW[0]-ox+(cx-r.left)*sc,VIEW[1]-oy+(cy-r.top)*sc,sc]};
+  svg.addEventListener('wheel',e=>{if(!VIEW)return;e.preventDefault();const [x,y]=toSvg(e.clientX,e.clientY);const f=e.deltaY>0?1.15:1/1.15;VIEW=[x-(x-VIEW[0])*f,y-(y-VIEW[1])*f,VIEW[2]*f,VIEW[3]*f];svg.setAttribute('viewBox',VIEW.join(' '))},{passive:false});
+  svg.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);start={view:VIEW.slice(),pts:new Map(pts),moved:false,target:e.target}});
+  svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!start)return;pts.set(e.pointerId,[e.clientX,e.clientY]);const r=svg.getBoundingClientRect();const sc=Math.max(start.view[2]/r.width,start.view[3]/r.height);
+    if(pts.size===1){const p0=start.pts.get(e.pointerId);if(!p0)return;const dx=e.clientX-p0[0],dy=e.clientY-p0[1];if(Math.hypot(dx,dy)>6)start.moved=true;if(start.moved){VIEW=[start.view[0]-dx*sc,start.view[1]-dy*sc,start.view[2],start.view[3]];svg.setAttribute('viewBox',VIEW.join(' '))}}
+    else if(pts.size===2&&start.pts.size===2){start.moved=true;const a=[...start.pts.values()],b=[...pts.values()];const d0=dist(a[0],a[1]),d1=dist(b[0],b[1]);if(!d0||!d1)return;const f=d0/d1;
+      const cx=(a[0][0]+a[1][0])/2,cy=(a[0][1]+a[1][1])/2;const x=start.view[0]+(cx-r.left)*sc,y=start.view[1]+(cy-r.top)*sc;VIEW=[x-(x-start.view[0])*f,y-(y-start.view[1])*f,start.view[2]*f,start.view[3]*f];svg.setAttribute('viewBox',VIEW.join(' '))}});
+  const end=e=>{const s=start;pts.delete(e.pointerId);if(!pts.size){if(s&&!s.moved){const t=document.elementFromPoint(e.clientX,e.clientY);tap(t)}start=null}else start={view:VIEW.slice(),pts:new Map(pts),moved:true}};
+  svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',e=>{pts.delete(e.pointerId);start=null})})();
+function tap(t){if(!t)return;if(t.dataset&&t.dataset.e)return edgeSheet(t.dataset.e);if(t.dataset&&t.dataset.f!=null)return faceSheet(+t.dataset.f)}
+function closeSheet(){$('sheet').classList.remove('on')}
+function edgeSheet(key){const e=MODEL&&MODEL.edges.find(x=>x.key===key);if(!e)return;const k=MODEL.k;
+  $('sheetIn').innerHTML=`<b>This line: ${(e.len*k/1000).toFixed(2)} m on plan${e.dh>0.5?`, ${(e.tlen*k/1000).toFixed(2)} m true length`:''}</b><span class="sub">It's set as <b>${TYPE_INFO[e.type].name}</b>${OVR[key]?' (changed by you)':''}. What is it?</span>
+    <div class="types">${Object.entries(TYPE_INFO).map(([t,v])=>`<button type="button" data-t="${t}" class="${t===e.type?'sel':''}" style="border-left:8px solid ${v.c}">${v.name}</button>`).join('')}</div>
+    <div class="row"><button type="button" data-t="auto">Back to automatic</button><button type="button" id="shClose">Close</button></div>`;
+  $('sheet').classList.add('on');$('shClose').onclick=closeSheet;
+  $('sheetIn').querySelectorAll('button[data-t]').forEach(b=>b.onclick=()=>{if(b.dataset.t==='auto')delete OVR[key];else OVR[key]=b.dataset.t;closeSheet();rebuild()})}
+function faceSheet(id){const f=FACES.find(x=>x.id===id);if(!f)return;const k=mmPerPt();const A=Math.abs(area(f.pts))*k*k/1e6;
+  $('sheetIn').innerHTML=`<b>Roof face${f.name&&f.inc?' '+f.name:''} · ${A.toFixed(1)} m² on plan</b>
+    <div class="row"><button type="button" class="primary" id="fInc">${f.inc?'Leave this face out':'Include this face'}</button>
+    <label class="f" style="flex-direction:row;align-items:center;gap:8px">Pitch °<input type="number" id="fPitch" value="${f.pitch}" step="0.5" style="width:100px"></label><button type="button" id="fClose">Done</button></div>`;
+  $('sheet').classList.add('on');
+  $('fInc').onclick=()=>{f.inc=!f.inc;closeSheet();rebuild()};
+  $('fPitch').oninput=e=>{const v=parseFloat(e.target.value);if(isFinite(v)){f.pitch=v;f.pitchSet=true;rebuild()}};$('fClose').onclick=closeSheet}
+
+/* ---------- PDF out ---------- */
+let jsPDFlib=null;
+async function jspdf(){if(jsPDFlib)return jsPDFlib;await new Promise((res,rej)=>{const s=document.createElement('script');s.src='lib/jspdf.umd.min.js';s.onload=res;s.onerror=rej;document.head.appendChild(s)});jsPDFlib=window.jspdf.jsPDF;return jsPDFlib}
+async function makePdf(){const svgTxt=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 297" width="${420*6}" height="${297*6}">${mapSvg()}</svg>`;
+  const img=new Image();const url=URL.createObjectURL(new Blob([svgTxt],{type:'image/svg+xml'}));await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});
+  const cv=document.createElement('canvas');cv.width=420*6;cv.height=297*6;const cx=cv.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0,cv.width,cv.height);URL.revokeObjectURL(url);
+  const J=await jspdf();const doc=new J({orientation:'landscape',unit:'mm',format:'a3',compress:true});doc.addImage(cv.toDataURL('image/jpeg',.86),'JPEG',0,0,420,297);
+  doc.setProperties({title:'Mud map - '+($('addr').value||'')});return doc}
+const fileName=()=>`${JOB?JOB.ID+' ':''}Mud map - ${($('addr').value.trim()||'site').replace(/[\\\/:*?"<>|]+/g,' ')}.pdf`;
+const omsg=(t,c)=>{$('omsg').textContent=t;$('omsg').className='msg'+(c?' '+c:'')};
+$('dlPdf').onclick=async()=>{if(!OUT)return;omsg('Making the PDF…');try{const d=await makePdf();d.save(fileName());omsg('PDF downloaded.','good')}catch(e){omsg('Couldn’t make the PDF: '+(e.message||e),'bad')}};
+$('copyList').onclick=async()=>{if(!OUT)return;const O=OUT,T=O.T;const L=[`${$('addr').value} – ${T.t}`];
+  if(T.gutter)L.push('Gutter: '+grouped(O.G.map(r=>r.order)).join(', '));if(T.fascia)L.push('Fascia: '+grouped(O.G.map(r=>r.fascia).concat(O.F.map(r=>r.order))).join(', '));
+  if(O.B.length)L.push('Barge: '+grouped(O.B.map(r=>r.order)).join(', '));
+  if(T.roof){if(O.RI.length)L.push('Ridge: '+grouped(O.RI.map(r=>r.order)).join(', '));if(O.H.length)L.push('Hip: '+grouped(O.H.map(r=>r.order)).join(', '));if(O.VA.length)L.push('Valley: '+grouped(O.VA.map(r=>r.order)).join(', '));
+    const m=new Map();O.faces.forEach(f=>f.sheets.list.forEach(([l,q])=>m.set(l,(m.get(l)||0)+q)));if(T.sheets)L.push('Sheets (estimate): '+[...m.entries()].sort((a,b)=>b[0]-a[0]).map(([l,q])=>q+'@'+l).join(', '))}
+  try{await navigator.clipboard.writeText(L.join('\n'));omsg('Order list copied.','good')}catch(e){omsg(L.join(' · '))}};
+$('saveSimpro').onclick=async()=>{if(!OUT)return;if(!JOB){omsg('Pick the Simpro job in step 1 first.','bad');$('jq').focus();return}
+  if(!MCP){try{MCP=window.claude&&await window.claude.use('mcp')}catch(e){}}if(!MCP){omsg('Log in on the Unleash Team app first.','bad');return}
+  const btn=$('saveSimpro');btn.disabled=true;omsg('Making the PDF…');
+  try{const d=await makePdf();const b64=d.output('datauristring').split(',')[1];const reqId='mm'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    omsg('Sending to Simpro job #'+JOB.ID+'…');
+    await MCP.callTool('Make','scenarios_run',{scenarioId:8026102,responsive:true,data:{payload:JSON.stringify({jobNo:+JOB.ID,filename:fileName(),base64:b64,folder:'Mud maps',poId:'',resultKey:'roofplan-att',requestId:reqId})}},{cache:false});
+    let res=null;for(let t=0;t<10&&!res;t++){await new Promise(r=>setTimeout(r,t?1500:800));try{const r=await MCP.callTool('Make','data-store-records_list',{dataStoreId:222846,limit:5},{cache:false});const p=r&&(r.payload||r);const recs=Array.isArray(p)?p:[];
+      const rec=recs.find(x=>x&&x.key==='roofplan-att');const j=rec&&rec.data&&rec.data.json?JSON.parse(rec.data.json):null;if(j&&j.requestId===reqId)res=j}catch(e){}}
+    if(res&&/^2/.test(String(res.jobCode)))omsg(`Saved to Simpro job #${JOB.ID} in the "Mud maps" folder.`,'good');
+    else if(res)omsg('Simpro said no ('+res.jobCode+'). Download the PDF and attach it by hand.','bad');
+    else omsg('Sent. Simpro hasn’t confirmed yet: check the job’s "Mud maps" folder in a minute.')}
+  catch(e){omsg((e&&e.message)||'Couldn’t reach Simpro. Try again or download the PDF.','bad')}finally{btn.disabled=false}};
+syncType();
+})();
+</script>

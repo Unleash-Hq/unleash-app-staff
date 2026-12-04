@@ -1,0 +1,549 @@
+<!doctype html><html><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob: data:; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'"><meta name="ot-build" content="2026-12-05-original-tiles"><script>/* Unleash App bridge for an original Toolbox page (build 2026-12-05-original-tiles).
+   This page runs inside the Unleash App. It has NO outside connection: its content rules block every outside request.
+   Its old Make addresses were taken out. Each call it makes goes, by message, to the app page that opened it; the app adds the login,
+   decides what is allowed (same rules as the rest of the app) and asks the n8n route. Anything not connected yet answers with a plain note. */
+(function(){
+  "use strict";
+  var P = window.parent, IN = !!P && P !== window, S = null;
+  window.__OT_ERRS = []; window.addEventListener("error", function(e){ if (window.__OT_ERRS.length < 20) window.__OT_ERRS.push(String(e && e.message || "error")); });
+  try { S = IN && typeof P.otSess === "function" ? P.otSess(window) : null; } catch (e) { S = null; }
+  window.__OT_IN = IN; window.__OT_SESS = S;
+  /* the page's own login check reads its old session key: answer it from the app login (name and level only, no token) */
+  var SK = "unleash-toolbox-session";
+  try {
+    var gi = Storage.prototype.getItem, si = Storage.prototype.setItem, ri = Storage.prototype.removeItem;
+    Storage.prototype.getItem = function(k){ if (k === SK) return S ? JSON.stringify({t:"app", name:S.name, level:S.level, role:S.role || ""}) : null; return gi.call(this, k); };
+    Storage.prototype.setItem = function(k, v){ if (k === SK) return; return si.call(this, k, v); };
+    Storage.prototype.removeItem = function(k){ if (k === SK) return; return ri.call(this, k); };
+  } catch (e) {}
+  var seq = 0, wait = {};
+  window.addEventListener("message", function(e){
+    if (!IN || e.source !== P || e.origin !== location.origin) return;
+    var m = e.data; if (!m || m.ot !== 1 || !m.id || !wait[m.id]) return;
+    var w = wait[m.id]; delete wait[m.id]; w(m);
+  });
+  function ask(hook, fields){
+    return new Promise(function(res){
+      if (!IN) return res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})});
+      var id = "r" + (++seq) + Date.now().toString(36);
+      wait[id] = res;
+      try { P.postMessage({ot:1, id:id, hook:hook, fields:fields}, location.origin); } catch (x) { delete wait[id]; res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})}); }
+    });
+  }
+  function fieldsOf(body){
+    var f = {};
+    try {
+      if (body == null) return f;
+      if (typeof body === "object" && typeof body.forEach === "function" && typeof body.append === "function" && typeof body.getAll === "function" && !(typeof Blob !== "undefined" && body instanceof Blob)) body.forEach(function(v, k){ if (typeof v === "string") f[k] = v; });
+      else if (typeof body === "string") { var s = body.trim(); if (s.charAt(0) === "{") { var o = JSON.parse(s); Object.keys(o).forEach(function(k){ f[k] = typeof o[k] === "string" ? o[k] : JSON.stringify(o[k]); }); } else new URLSearchParams(s).forEach(function(v, k){ f[k] = String(v); }); }
+    } catch (e) {}
+    delete f.t;
+    return f;
+  }
+  var realFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function(input, opt){
+    var u = String(input && input.url || input || "");
+    var m = /^app:([a-z]+)$/.exec(u);
+    if (!m) return Promise.reject(new TypeError("Blocked: this page can't reach outside addresses."));
+    return ask(m[1], fieldsOf(opt && opt.body)).then(function(r){
+      return new Response(typeof r.text === "string" ? r.text : "", {status: r.status || 200, headers: {"Content-Type": "text/plain; charset=utf-8"}});
+    });
+  };
+  if (navigator.sendBeacon) navigator.sendBeacon = function(){ return false; };
+  /* Claude-only helpers: not connected in the app. Pages that need them say so instead of failing quietly. */
+  window.__OT_NC = function(what){ try { P.postMessage({ot:1, nc:1, what:String(what || "").slice(0, 160)}, location.origin); } catch (e) {} };
+  if (!window.claude) window.claude = {
+    use: function(n){ if (n === "user" && S) return Promise.resolve({name:S.name, canEdit:function(){ return Promise.resolve(false); }, isOwner:function(){ return Promise.resolve((S.level || 0) >= 3); }}); return Promise.resolve(null); },
+    complete: function(){ window.__OT_NC("Claude"); return Promise.reject(new Error("Not connected yet in the app.")); }
+  };
+  /* links to other sites open in a new tab (inside the app frame they would be blocked) */
+  document.addEventListener("click", function(e){
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null; if (!a) return;
+    var h = a.getAttribute("href") || "";
+    if (/^https?:\/\//i.test(h) && h.indexOf(location.origin + "/") !== 0){ e.preventDefault(); try { window.open(h, "_blank", "noopener"); } catch (x) {} }
+  }, true);
+})();
+</script><style>#tb-top,#gw-back,#gw-gate a,#tbRefreshBtn{display:none!important}</style><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Business $$ Dashboard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: site-board. Header strip, target scorecard, then margin charts first (the point), then the leak, cash and actions. Stacks to one column on phones. */
+:root{
+  --bg:#eef1f3; --panel:#ffffff; --fg:#1b2329; --muted:#56636d; --faint:#8a969f; --line:#d5dce1; --track:#e3e8ec;
+  --accent:#2f5d7c; --accent-soft:#a9c2d4; --hivis:#d9861c;
+  --s1:#1f6aa3; --s2:#c06c0c;
+  --good:#2e7d4f; --warn:#a96d12; --bad:#b83a3a; --bad-soft:#f6e3e3; --good-soft:#e2f1e8;
+  --f-display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-num:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12181c; --panel:#1a2227; --fg:#e4eaee; --muted:#9aa8b2; --faint:#6d7b85; --line:#2c373e; --track:#263138;
+  --accent:#7fb0d1; --accent-soft:#3c5d73; --hivis:#e9a03f; --s1:#4a94cc; --s2:#cc7f22;
+  --good:#5cbf86; --warn:#e0a84a; --bad:#e2706f; --bad-soft:#3a2222; --good-soft:#1d3327; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12181c; --panel:#1a2227; --fg:#e4eaee; --muted:#9aa8b2; --faint:#6d7b85; --line:#2c373e; --track:#263138;
+  --accent:#7fb0d1; --accent-soft:#3c5d73; --hivis:#e9a03f; --s1:#4a94cc; --s2:#cc7f22;
+  --good:#5cbf86; --warn:#e0a84a; --bad:#e2706f; --bad-soft:#3a2222; --good-soft:#1d3327; color-scheme:dark}
+
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:14px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px;display:grid;gap:16px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:8px 24px;border-bottom:3px solid var(--fg);padding-bottom:12px}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(28px,5vw,40px);line-height:1;margin:0;letter-spacing:.01em;text-transform:uppercase}
+h1 span{color:var(--hivis)}
+.meta{color:var(--muted);font-size:12.5px;display:flex;flex-wrap:wrap;gap:4px 16px}
+h2{font-family:var(--f-display);font-weight:600;font-size:19px;letter-spacing:.04em;text-transform:uppercase;margin:0;text-wrap:balance}
+.sub{color:var(--muted);font-size:12.5px;margin:2px 0 0}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:14px 16px;display:grid;gap:4px;align-content:start;min-width:0}
+.kpi .label{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.kpi .val{font-family:var(--f-display);font-weight:600;font-size:32px;line-height:1.05;font-variant-numeric:tabular-nums}
+.kpi .note{font-size:12.5px;color:var(--muted)}
+.kpi.bad{border-top:3px solid var(--bad)} .kpi.good{border-top:3px solid var(--good)} .kpi.warn{border-top:3px solid var(--warn)}
+.pill{display:inline-block;font-size:11.5px;font-weight:600;padding:1px 8px;border-radius:99px;border:1px solid currentColor;width:fit-content}
+.pill.good{color:var(--good)} .pill.warn{color:var(--warn)} .pill.bad{color:var(--bad)}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.span2{grid-column:1/-1}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;display:grid;gap:14px;align-content:start;min-width:0}
+.phead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px}
+.chart{position:relative;overflow-x:auto}
+.chart svg{display:block}
+svg text{fill:var(--muted);font-family:var(--f-body);font-size:11px}
+svg .v{fill:var(--fg);font-family:var(--f-num);font-size:11px}
+svg .tgt{fill:var(--good);font-weight:600}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:3px;border-radius:2px}
+.legend i.box{width:10px;height:10px;vertical-align:-1px}
+.legend i.dash{background:none!important;border-top:2px dashed var(--good);height:0}
+
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{font:inherit;font-size:12.5px;font-weight:600;border:0;background:var(--panel);color:var(--muted);padding:5px 12px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--panel)}
+.seg button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.tip{position:absolute;pointer-events:none;background:var(--fg);color:var(--panel);font-size:12px;line-height:1.45;padding:7px 10px;border-radius:5px;white-space:nowrap;z-index:5;font-variant-numeric:tabular-nums}
+.tip b{font-family:var(--f-display);font-size:14px;letter-spacing:.03em}
+
+.callout{border-left:4px solid var(--hivis);padding:2px 0 2px 12px;font-size:13px;color:var(--fg);margin:0}
+
+.gap{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.gap div{display:grid;gap:2px}
+.gap b{font-family:var(--f-display);font-weight:600;font-size:26px;line-height:1.1;font-variant-numeric:tabular-nums}
+.gap span{font-size:12.5px;color:var(--muted)}
+
+.be{display:grid;gap:8px}
+.gauge{position:relative;height:28px;background:var(--track);border-radius:3px}
+.gauge .fill{position:absolute;inset:0 auto 0 0;background:var(--accent-soft);border-radius:3px}
+.gauge .mark{position:absolute;top:-6px;bottom:-6px;width:3px;background:var(--bad)}
+.gauge .mark.g{background:var(--good)}
+.gauge-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);gap:8px;flex-wrap:wrap}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);padding:6px 8px;white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+td.r,th.r{text-align:right}
+td.neg{color:var(--bad)} td.pos{color:var(--good)}
+.tablewrap{overflow-x:auto}
+details summary{cursor:pointer;font-family:var(--f-display);font-weight:600;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+
+.aging{display:flex;height:22px;border-radius:3px;overflow:hidden;gap:2px}
+.aging div{height:100%}
+
+.actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.action{border-left:4px solid var(--hivis);padding:4px 0 4px 12px;display:grid;gap:2px}
+.action b{font-weight:600}
+.action span{color:var(--muted);font-size:13px}
+.action em{font-style:normal;font-family:var(--f-num);font-size:12px;color:var(--good)}
+
+.yoy-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.cmp{border:1px solid var(--line);border-radius:6px;padding:12px 14px;display:grid;gap:4px;min-width:0}
+.cmp .label{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.cmp .row{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-variant-numeric:tabular-nums}
+.cmp .now{font-family:var(--f-display);font-weight:600;font-size:28px;line-height:1.05}
+.cmp .was{font-size:12.5px;color:var(--muted)}
+.chg{font-family:var(--f-num);font-size:12.5px;font-weight:500}
+.chg.up{color:var(--good)} .chg.down{color:var(--bad)}
+.field{display:grid;gap:3px}
+.field label{font-size:11.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.field select{font:inherit;font-size:13px;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
+.field select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.movers{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 16px;font-size:13px}
+.movers div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--line);padding:4px 0}
+.movers b{font-weight:500}
+footer{color:var(--muted);font-size:12px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Unleash <span>/</span> Numbers</h1>
+      <p class="sub">Unleash Plumbing Pty Ltd · accrual basis · AUD ex GST · targets 40% gross, 20% net</p>
+    </div>
+    <div class="meta">
+      <span>Monthly: Oct 2025 – Oct 2026 (Oct to the 25th), with the year before</span>
+      <span>Debtors as at 25 Oct 2026</span>
+      <span>Source: Xero</span>
+    </div>
+  </header>
+
+  <section class="kpis" aria-label="Scorecard against targets">
+    <div class="kpi good"><span class="label">October sales so far</span><span class="val">$250k</span><span class="note">Already ahead of all of Sep ($176k)</span></div>
+    <div class="kpi bad"><span class="label">Gross margin · 3-month rolling</span><span class="val">31.4%</span><span class="pill bad">8.6 pts under 40%</span></div>
+    <div class="kpi bad"><span class="label">Net margin · 12 months</span><span class="val">4.3%</span><span class="pill bad">Target 20%</span></div>
+    <div class="kpi bad"><span class="label">Profit without Workcover rebate</span><span class="val">$8k</span><span class="note">12-month net $112k, rebate $104k</span></div>
+    <div class="kpi warn"><span class="label">Monthly break-even</span><span class="val">$214k</span><span class="pill warn">Avg sales $214k · no headroom</span></div>
+    <div class="kpi warn"><span class="label">Owed to you</span><span class="val">$165k</span><span class="pill warn">$80.7k overdue</span></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel span2" aria-labelledby="gm-h">
+      <div class="phead">
+        <div>
+          <h2 id="gm-h">Gross margin vs 40% target</h2>
+          <p class="sub">Single months swing because supplier bills often land a month after the invoice. The 3-month view shows the real level.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Margin view">
+          <button type="button" id="v-roll" aria-pressed="true">3-month rolling</button>
+          <button type="button" id="v-month" aria-pressed="false">Each month</button>
+        </div>
+      </div>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Gross margin</span><span><i class="dash"></i>40% target</span><span><i class="box" style="background:var(--bad-soft);outline:1px solid var(--bad)"></i>Gap to target</span></div>
+      <div class="chart" id="gmchart"></div>
+      <div class="legend"><span><i class="box" style="background:var(--accent-soft)"></i>Sales each month (Oct 26 to the 25th, hatched)</span></div>
+      <div class="chart" id="revchart"></div>
+    </section>
+
+
+    <section class="panel span2" aria-labelledby="yoy-h">
+      <div class="phead">
+        <div>
+          <h2 id="yoy-h">This month vs same month last year</h2>
+          <p class="sub" id="yoy-sub">October 2026 to the 25th, against 1–25 October 2025</p>
+        </div>
+        <div class="field"><label for="yoy-pick">Month</label><select id="yoy-pick"></select></div>
+      </div>
+      <div class="yoy-top" id="yoy-cards"></div>
+      <div class="legend"><span><i class="box" style="background:var(--s1)"></i>This year</span><span><i class="box" style="background:var(--s2)"></i>Same month last year</span><span>Tap a month to compare it</span></div>
+      <div class="chart" id="yoychart"></div>
+      <div class="gap">
+        <div><b class="num">+34%</b><span>sales, last 12 months vs the year before ($2.57M vs $1.92M)</span></div>
+        <div><b class="num">28.8% <span style="font-size:15px;color:var(--bad)">vs 32.4%</span></b><span>gross margin fell as sales grew</span></div>
+        <div><b class="num">+34%</b><span>sales this financial year so far, at 34.9% gross vs 31.1%</span></div>
+      </div>
+      <div>
+        <p class="sub" style="margin:0 0 6px">Biggest moves in October (1–25th, this year vs last)</p>
+        <div class="movers">
+          <div><span>Re-roofing (tin)</span><b class="chg up">+$57.3k</b></div>
+          <div><span>Maintenance / repairs</span><b class="chg up">+$24.2k</b></div>
+          <div><span>Random / other</span><b class="chg up">+$16.8k</b></div>
+          <div><span>Wall cladding</span><b class="chg up">+$16.6k</b></div>
+          <div><span>Guttering & gutter replacement</span><b class="chg up">+$18.9k</b></div>
+          <div><span>New roofing</span><b class="chg down">−$37.4k</b></div>
+          <div><span>Fall protection cost</span><b class="chg down">+$28.4k</b></div>
+          <div><span>Materials cost</span><b class="chg down">+$58.0k</b></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="np-h">
+      <div>
+        <h2 id="np-h">Net margin vs 20% target</h2>
+        <p class="sub">3-month rolling. The gap between the lines is the Workcover rebate.</p>
+      </div>
+      <div class="legend"><span><i style="background:var(--s1)"></i>Net margin</span><span><i style="background:var(--s2)"></i>Without rebate</span><span><i class="dash"></i>20% target</span></div>
+      <div class="chart" id="npchart"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="fp-h">
+      <div>
+        <h2 id="fp-h">Fall protection, % of sales</h2>
+        <p class="sub">Scaffold and edge protection cost each month</p>
+      </div>
+      <div class="chart" id="fpchart"></div>
+      <p class="callout">Oct–Jun averaged <b>2.5%</b> of sales. Jul–Oct is <b>13.3%</b>: $124k in four months. If that isn't on the quotes, it comes straight off margin.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="gap-h">
+      <div>
+        <h2 id="gap-h">What the targets are worth</h2>
+        <p class="sub">Last 12 full months, Oct 2025 – Sep 2026: $2.57M sales at 28.8% gross</p>
+      </div>
+      <div class="gap">
+        <div><b class="num">+$288k</b><span>extra gross profit a year at 40%</span></div>
+        <div><b class="num">+$25.7k</b><span>for every 1 point of margin gained</span></div>
+        <div><b class="num">$154k</b><span>monthly break-even at 40%, down from $214k</span></div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="be-h">
+      <div>
+        <h2 id="be-h">Break-even check</h2>
+        <p class="sub">Average monthly sales against what covers overheads</p>
+      </div>
+      <div class="be">
+        <div class="gauge" role="img" aria-label="Average sales $214k against break-even $214k at today's margin and $154k at 40%">
+          <div class="fill" style="width:85.7%"></div>
+          <div class="mark" style="left:85.6%"></div>
+          <div class="mark g" style="left:61.6%"></div>
+        </div>
+        <div class="gauge-labels"><span>$0</span><span style="color:var(--good);font-weight:600">At 40%: $154k</span><span style="color:var(--bad);font-weight:600">Today: $214k</span><span>$250k</span></div>
+      </div>
+      <table>
+        <tbody>
+          <tr><td>Overheads incl. tax & interest</td><td class="r num">$61.7k / mo</td></tr>
+          <tr><td>Average sales</td><td class="r num">$214.2k / mo</td></tr>
+          <tr><td>Gross margin, 12 months</td><td class="r num">28.8%</td></tr>
+          <tr><td>Workcover rebate</td><td class="r num">$8.6k / mo avg</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="panel span2" aria-labelledby="ar-h">
+      <div>
+        <h2 id="ar-h">Owed to you</h2>
+        <p class="sub">$164.6k across 31 invoices · by how overdue</p>
+      </div>
+      <div class="aging" role="img" aria-label="Not yet due $83.9k, under 1 month overdue $76.8k, 1 month or more overdue $6.3k">
+        <div style="width:50.0%;background:var(--accent-soft)"></div>
+        <div style="width:46.2%;background:var(--warn)"></div>
+        <div style="width:3.8%;background:var(--bad)"></div>
+      </div>
+      <div class="legend"><span><i class="box" style="background:var(--accent-soft)"></i>Not yet due $83.9k</span><span><i class="box" style="background:var(--warn)"></i>Under 1 month overdue $76.8k</span><span><i class="box" style="background:var(--bad)"></i>1 month+ overdue $6.3k</span><span>Credits −$2.4k</span></div>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Chase first</th><th>Invoice</th><th>Job</th><th>Due</th><th>Status</th><th class="r">Amount</th></tr></thead>
+          <tbody>
+            <tr><td>Hurst Concepts</td><td class="num">3824, 3776</td><td class="num">J2856</td><td>23 Oct</td><td><span class="pill warn">Overdue</span></td><td class="r num">$40,497.00</td></tr>
+            <tr><td>Sullivan, Dean</td><td class="num">3812, 3825</td><td class="num">J2842</td><td>16 & 23 Oct</td><td><span class="pill warn">Overdue</span></td><td class="r num">$15,158.42</td></tr>
+            <tr><td>MCL Constructions</td><td class="num">3818</td><td class="num">J2745</td><td>22 Oct</td><td><span class="pill warn">Overdue</span></td><td class="r num">$5,927.07</td></tr>
+            <tr><td>Project Dynamics</td><td class="num">3788</td><td class="num">J2825</td><td>6 Oct</td><td><span class="pill warn">Overdue</span></td><td class="r num">$5,657.19</td></tr>
+            <tr><td>Dallaway, Josie</td><td class="num">3819</td><td class="num">J2861</td><td>22 Oct</td><td><span class="pill warn">Overdue</span></td><td class="r num">$4,794.02</td></tr>
+            <tr><td>Cameron Construction</td><td class="num">3733</td><td class="num">J2464</td><td>14 Sep</td><td><span class="pill bad">1 month+</span></td><td class="r num">$3,835.57</td></tr>
+            <tr><td>Moora Co-Operative Community</td><td class="num">3785</td><td class="num">J2863</td><td>29 Sep</td><td><span class="pill warn">Overdue</span></td><td class="r num">$2,940.43</td></tr>
+            <tr><td>Boundy, Racheal</td><td class="num">3714</td><td class="num">J2810</td><td>1 Sep</td><td><span class="pill bad">1 month+</span></td><td class="r num">$2,500.00</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="sub" style="margin:0">Due this week: Seville Estate $39,277 (26 Oct), Shalvah Nominees $10,000 (29 Oct), Gerardi $5,692 (26 Oct).</p>
+    </section>
+
+    <section class="panel span2" aria-labelledby="act-h">
+      <h2 id="act-h">What to act on</h2>
+      <div class="actions">
+        <div class="action"><b>Put fall protection on every quote</b><span>It jumped from 2.5% to 13% of sales since July. Price it as a line item with a hire period, and charge extensions.</span><em>Back to 3% ≈ +$20k a month</em></div>
+        <div class="action"><b>Price your POs</b><span>Unpriced POs mean overruns only show when the bill lands, often the next month. That's what makes Sep look like a loss and Oct look great.</span></div>
+        <div class="action"><b>Lift margin before volume</b><span>Each point of gross margin is worth about $25.7k a year. More sales at 29% barely moves profit.</span><em>40% ≈ +$288k a year</em></div>
+        <div class="action"><b>Stop leaning on the rebate</b><span>Without Workcover rebates, the last 12 months made about $8k. Treat it as a bonus, not profit.</span></div>
+        <div class="action"><b>Chase Hurst and Sullivan this week</b><span>$55.7k between them, both past due.</span></div>
+      </div>
+    </section>
+
+    <section class="panel span2">
+      <details>
+        <summary>Monthly figures table</summary>
+        <div class="tablewrap" style="margin-top:12px">
+          <table id="mtable">
+            <thead><tr><th>Month</th><th class="r">Sales</th><th class="r">Last year</th><th class="r">Change</th><th class="r">Gross profit</th><th class="r">Gross %</th><th class="r">Net profit</th><th class="r">Net %</th><th class="r">Workcover rebate</th><th class="r">Fall protection</th><th class="r">Materials</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <footer>Refreshed from Xero on 25 Oct 2026. October covers the 1st to the 25th and will move as bills arrive. Net profit is Xero's figure after tax and interest (June 2026 includes $19.3k income tax; June 2025 includes a $66k dividend and $12k tax, so its net loss is mostly not trading). October comparisons use the 1st to the 25th in both years. Ask Claude to refresh it for the latest figures.</footer>
+</div>
+
+<script>
+const D=[
+{m:"Oct 25",lyRev:199278,lyGp:123680,lyNp:77687,rev:208861,gp:69660,np:21409,reb:0,fp:9072,mat:86803},
+{m:"Nov 25",lyRev:46797,lyGp:-14933,lyNp:-48305,rev:169238,gp:54433,np:12983,reb:0,fp:2489,mat:48606},
+{m:"Dec 25",lyRev:116617,lyGp:66624,lyNp:22212,rev:153188,gp:40060,np:-3935,reb:16276,fp:0,mat:41322},
+{m:"Jan 26",lyRev:153744,lyGp:83980,lyNp:44357,rev:158675,gp:59288,np:9056,reb:0,fp:0,mat:55008},
+{m:"Feb 26",lyRev:154509,lyGp:41632,lyNp:-3108,rev:179559,gp:51288,np:6412,reb:16768,fp:7696,mat:54116},
+{m:"Mar 26",lyRev:141209,lyGp:47901,lyNp:11135,rev:289499,gp:66309,np:16853,reb:7977,fp:980,mat:128443},
+{m:"Apr 26",lyRev:137748,lyGp:28014,lyNp:-13191,rev:196057,gp:24460,np:-26642,reb:2838,fp:19196,mat:62252},
+{m:"May 26",lyRev:201142,lyGp:57247,lyNp:5109,rev:233662,gp:97025,np:52219,reb:18130,fp:2576,mat:73644},
+{m:"Jun 26",lyRev:206471,lyGp:53068,lyNp:-94697,rev:297934,gp:67854,np:-9878,reb:16851,fp:4500,mat:112970},
+{m:"Jul 26",lyRev:197838,lyGp:32039,lyNp:-20595,rev:289796,gp:123310,np:52705,reb:2210,fp:17321,mat:82329},
+{m:"Aug 26",lyRev:156937,lyGp:46141,lyNp:-4242,rev:218522,gp:73258,np:8225,reb:9580,fp:27891,mat:56736},
+{m:"Sep 26",lyRev:208696,lyGp:56119,lyNp:1443,rev:175580,gp:12984,np:-27798,reb:13162,fp:41182,mat:77216},
+{m:"Oct 26",lyRev:134892,lyGp:82635,lyNp:58573,rev:250458,gp:116139,np:65732,reb:3428,fp:37439,mat:59009,partial:true}
+];
+const NS='http://www.w3.org/2000/svg';
+function el(t,a,txt){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;return e}
+const fmtK=v=>(v<0?'−':'')+'$'+Math.round(Math.abs(v)/1000)+'k';
+const fmt$=v=>(v<0?'−':'')+'$'+Math.round(Math.abs(v)).toLocaleString('en-AU');
+const pct=v=>v==null?'–':(v<0?'−':'')+Math.abs(v).toFixed(1)+'%';
+const roll=(i,key)=>{if(i<2)return null;let a=0,b=0;for(let j=i-2;j<=i;j++){a+=key(D[j]);b+=D[j].rev}return a/b*100};
+const short=m=>m.slice(0,3);
+
+function tipFor(box){const t=document.createElement('div');t.className='tip';t.hidden=true;box.append(t);return t}
+function showTip(t,box,x,html){t.innerHTML=html;t.hidden=false;const bw=box.clientWidth,tw=t.offsetWidth;let left=x-box.scrollLeft-tw/2;left=Math.max(4,Math.min(left,bw-tw-4));t.style.left=(left+box.scrollLeft)+'px';t.style.top='4px'}
+
+// Generic line chart in % with target
+function lineChart(id,{series,target,min,max,step,H=260,label,tipHtml}){
+  const box=document.getElementById(id);box.innerHTML='';
+  const W=760,L=44,R=46,T=14,B=30;
+  const n=D.length,gw=(W-L-R)/n;
+  const x=i=>L+gw*i+gw/2, y=v=>T+(max-v)/(max-min)*(H-T-B);
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',style:'min-width:560px',role:'img','aria-label':label});
+  for(let v=min;v<=max;v+=step){
+    svg.append(el('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'var(--line)','stroke-width':v===0?1.5:1}));
+    svg.append(el('text',{x:L-6,y:y(v)+4,'text-anchor':'end'},v+'%'));
+  }
+  // gap shading below target on first series
+  const s0=series[0];
+  D.forEach((d,i)=>{const v=s0.val(i);if(v==null||v>=target)return;
+    svg.append(el('rect',{x:x(i)-gw/2+3,y:y(target),width:gw-6,height:Math.max(0,y(Math.max(v,min))-y(target)),fill:'var(--bad-soft)'}))});
+  svg.append(el('line',{x1:L,x2:W-R,y1:y(target),y2:y(target),stroke:'var(--good)','stroke-width':2,'stroke-dasharray':'6 4'}));
+  svg.append(el('text',{class:'tgt',x:W-R+4,y:y(target)+4},target+'%'));
+  series.forEach(s=>{
+    let path='',on=false;
+    D.forEach((d,i)=>{const v=s.val(i);if(v==null){on=false;return}const c=Math.max(min,Math.min(max,v));path+=(on?'L':'M')+x(i)+','+y(c);on=true});
+    svg.append(el('path',{d:path,fill:'none',stroke:s.color,'stroke-width':2,'stroke-linejoin':'round'}));
+    D.forEach((d,i)=>{const v=s.val(i);if(v==null)return;const c=Math.max(min,Math.min(max,v));
+      const last=i===n-1;
+      svg.append(el('circle',{cx:x(i),cy:y(c),r:last?5:3.5,fill:s.color,stroke:'var(--panel)','stroke-width':2}))});
+    const li=n-1,lv=s.val(li);
+    if(lv!=null)svg.append(el('text',{class:'v',x:x(li)+9,y:y(Math.max(min,Math.min(max,lv)))+(s.dy||4),style:`fill:var(--fg);font-weight:500`},pct(lv)));
+  });
+  D.forEach((d,i)=>svg.append(el('text',{x:x(i),y:H-10,'text-anchor':'middle',style:d.partial?'font-style:italic':''},short(d.m)+(i===0||d.m.startsWith('Jan')?" '"+d.m.slice(-2):''))));
+  const g=el('g',{});svg.append(g);
+  const tip=tipFor(box);
+  const guide=el('line',{y1:T,y2:H-B,stroke:'var(--faint)','stroke-width':1,visibility:'hidden'});svg.append(guide);
+  D.forEach((d,i)=>{const r=el('rect',{x:x(i)-gw/2,y:T,width:gw,height:H-T-B,fill:'transparent'});
+    r.addEventListener('pointerenter',()=>{guide.setAttribute('x1',x(i));guide.setAttribute('x2',x(i));guide.setAttribute('visibility','visible');showTip(tip,box,x(i)/W*svg.getBoundingClientRect().width,tipHtml(i))});
+    r.addEventListener('pointerleave',()=>{guide.setAttribute('visibility','hidden');tip.hidden=true});
+    g.append(r)});
+  box.append(svg);
+}
+
+let gmMode='roll';
+function drawGM(){
+  const val=i=>gmMode==='roll'?roll(i,d=>d.gp):D[i].gp/D[i].rev*100;
+  lineChart('gmchart',{series:[{val,color:'var(--s1)'}],target:40,min:0,max:50,step:10,
+    label:'Gross margin by month against the 40% target',
+    tipHtml:i=>{const d=D[i],m=d.gp/d.rev*100,r=roll(i,x=>x.gp);
+      return `<b>${d.m}${d.partial?' (to 25th)':''}</b><br>This month ${pct(m)}<br>3-month rolling ${pct(r)}<br>Gross profit ${fmt$(d.gp)}`}});
+}
+drawGM();
+const bR=document.getElementById('v-roll'),bM=document.getElementById('v-month');
+function setMode(m){gmMode=m;bR.setAttribute('aria-pressed',m==='roll');bM.setAttribute('aria-pressed',m==='month');drawGM();try{localStorage.setItem('gmMode',m)}catch(e){}}
+bR.onclick=()=>setMode('roll');bM.onclick=()=>setMode('month');
+try{const s=localStorage.getItem('gmMode');if(s==='month')setMode('month')}catch(e){}
+
+// Revenue bars
+(function(){
+  const box=document.getElementById('revchart');
+  const W=760,H=150,L=44,R=46,T=18,B=24,max=300000;
+  const n=D.length,gw=(W-L-R)/n,bw=Math.min(34,gw-12);
+  const x=i=>L+gw*i+gw/2,y=v=>T+(max-v)/max*(H-T-B);
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',style:'min-width:560px',role:'img','aria-label':'Sales by month'});
+  const defs=el('defs',{});const p=el('pattern',{id:'hatch',width:6,height:6,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'});
+  p.append(el('rect',{width:6,height:6,fill:'var(--accent-soft)'}));p.append(el('line',{x1:0,y1:0,x2:0,y2:6,stroke:'var(--panel)','stroke-width':2}));defs.append(p);svg.append(defs);
+  [0,100000,200000,300000].forEach(v=>{svg.append(el('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'var(--line)','stroke-width':v===0?1.5:1}));svg.append(el('text',{x:L-6,y:y(v)+4,'text-anchor':'end'},fmtK(v)))});
+  const tip=tipFor(box);
+  D.forEach((d,i)=>{
+    const top=y(d.rev),h=y(0)-top,X=x(i)-bw/2;
+    svg.append(el('path',{d:`M${X},${y(0)}V${top+4}Q${X},${top} ${X+4},${top}H${X+bw-4}Q${X+bw},${top} ${X+bw},${top+4}V${y(0)}Z`,fill:d.partial?'url(#hatch)':'var(--accent-soft)'}));
+    if(d.partial||d.rev===Math.max(...D.map(z=>z.rev)))svg.append(el('text',{class:'v',x:x(i),y:top-5,'text-anchor':'middle'},fmtK(d.rev)));
+    const hit=el('rect',{x:x(i)-gw/2,y:T,width:gw,height:H-T-B,fill:'transparent'});
+    hit.addEventListener('pointerenter',()=>showTip(tip,box,x(i)/W*svg.getBoundingClientRect().width,`<b>${d.m}${d.partial?' (to 25th)':''}</b><br>Sales ${fmt$(d.rev)}<br>Materials ${fmt$(d.mat)}`));
+    hit.addEventListener('pointerleave',()=>tip.hidden=true);svg.append(hit);
+  });
+  D.forEach((d,i)=>svg.append(el('text',{x:x(i),y:H-6,'text-anchor':'middle'},short(d.m))));
+  box.append(svg);
+})();
+
+// Net margin rolling, with and without rebate
+lineChart('npchart',{series:[
+  {val:i=>roll(i,d=>d.np),color:'var(--s1)',dy:-2},
+  {val:i=>roll(i,d=>d.np-d.reb),color:'var(--s2)',dy:10}],
+  target:20,min:-10,max:25,step:5,H:240,
+  label:'3-month rolling net margin with and without Workcover rebate, against the 20% target',
+  tipHtml:i=>{const d=D[i];return `<b>${d.m}${d.partial?' (to 25th)':''}</b><br>Net margin ${pct(roll(i,x=>x.np))}<br>Without rebate ${pct(roll(i,x=>x.np-x.reb))}<br>Net profit this month ${fmt$(d.np)}`}});
+
+// Fall protection %
+(function(){
+  const box=document.getElementById('fpchart');
+  const W=520,H=210,L=40,R=10,T=20,B=26,max=25;
+  const n=D.length,gw=(W-L-R)/n,bw=Math.min(24,gw-8);
+  const x=i=>L+gw*i+gw/2,y=v=>T+(max-v)/max*(H-T-B);
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',style:'min-width:380px',role:'img','aria-label':'Fall protection cost as a share of sales, rising from about 2% to 13–24% since July 2026'});
+  [0,5,10,15,20,25].forEach(v=>{svg.append(el('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'var(--line)','stroke-width':v===0?1.5:1}));svg.append(el('text',{x:L-6,y:y(v)+4,'text-anchor':'end'},v+'%'))});
+  const tip=tipFor(box);
+  D.forEach((d,i)=>{
+    const v=d.fp/d.rev*100,top=y(v),X=x(i)-bw/2,hi=i>=9;
+    if(v>0)svg.append(el('path',{d:`M${X},${y(0)}V${Math.min(top+3,y(0))}Q${X},${top} ${X+3},${top}H${X+bw-3}Q${X+bw},${top} ${X+bw},${Math.min(top+3,y(0))}V${y(0)}Z`,fill:hi?'var(--hivis)':'var(--accent-soft)'}));
+    if(hi||v>9)svg.append(el('text',{class:'v',x:x(i),y:top-5,'text-anchor':'middle'},v.toFixed(0)+'%'));
+    const hit=el('rect',{x:x(i)-gw/2,y:T,width:gw,height:H-T-B,fill:'transparent'});
+    hit.addEventListener('pointerenter',()=>showTip(tip,box,x(i)/W*svg.getBoundingClientRect().width,`<b>${d.m}</b><br>Fall protection ${fmt$(d.fp)}<br>${pct(v)} of sales`));
+    hit.addEventListener('pointerleave',()=>tip.hidden=true);svg.append(hit);
+  });
+  D.forEach((d,i)=>{if(i%2===0||i===n-1)svg.append(el('text',{x:x(i),y:H-6,'text-anchor':'middle'},short(d.m)))});
+  box.append(svg);
+})();
+
+
+// Year on year
+const chgPct=(a,b)=>{if(!b)return '–';const c=(a/b-1)*100;return (c>=0?'+':'−')+Math.abs(c).toFixed(0)+'%'};
+const full=m=>{const mm={Jan:'January',Feb:'February',Mar:'March',Apr:'April',May:'May',Jun:'June',Jul:'July',Aug:'August',Sep:'September',Oct:'October',Nov:'November',Dec:'December'};return mm[m.slice(0,3)]+' 20'+m.slice(-2)};
+const lyName=m=>full(m.slice(0,4)+String(+m.slice(-2)-1).padStart(2,'0'));
+let yoyIdx=D.length-1;
+const pick=document.getElementById('yoy-pick');
+D.forEach((d,i)=>{const o=document.createElement('option');o.value=i;o.textContent=full(d.m)+(d.partial?' (to 25th)':'');pick.append(o)});
+function card(label,now,was,diffTxt,up){return `<div class="cmp"><span class="label">${label}</span><div class="row"><span class="now">${now}</span><span class="chg ${up?'up':'down'}">${diffTxt}</span></div><span class="was">Last year ${was}</span></div>`}
+function drawYoyCards(){
+  const d=D[yoyIdx];pick.value=yoyIdx;
+  document.getElementById('yoy-sub').textContent=d.partial?`${full(d.m)} to the 25th, against 1–25 ${lyName(d.m)}`:`${full(d.m)} against ${lyName(d.m)}`;
+  const gm=d.gp/d.rev*100,lgm=d.lyGp/d.lyRev*100,dp=gm-lgm,dn=d.np-d.lyNp;
+  document.getElementById('yoy-cards').innerHTML=
+    card('Sales',fmtK(d.rev),fmt$(d.lyRev),chgPct(d.rev,d.lyRev),d.rev>=d.lyRev)+
+    card('Gross profit',fmtK(d.gp),fmt$(d.lyGp),(d.gp>=d.lyGp?'+':'−')+fmtK(Math.abs(d.gp-d.lyGp)).replace('−',''),d.gp>=d.lyGp)+
+    card('Gross margin',pct(gm),pct(lgm),(dp>=0?'+':'−')+Math.abs(dp).toFixed(1)+' pts',dp>=0)+
+    card('Net profit',fmtK(d.np),fmt$(d.lyNp),(dn>=0?'+':'−')+fmtK(Math.abs(dn)).replace('−',''),dn>=0);
+  document.querySelectorAll('#yoychart .colhl').forEach((r,i)=>r.setAttribute('fill',i===yoyIdx?'var(--track)':'transparent'));
+}
+(function(){
+  const box=document.getElementById('yoychart');
+  const W=760,H=210,L=44,R=10,T=18,B=26,max=300000,min=-20000;
+  const n=D.length,gw=(W-L-R)/n,bw=Math.min(16,(gw-10)/2);
+  const x=i=>L+gw*i+gw/2,y=v=>T+(max-v)/(max-min)*(H-T-B);
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',style:'min-width:560px',role:'img','aria-label':'Sales each month this year beside the same month last year'});
+  const hl=el('g',{});svg.append(hl);
+  D.forEach((d,i)=>hl.append(el('rect',{class:'colhl',x:x(i)-gw/2+1,y:T-8,width:gw-2,height:H-T-B+8,rx:4,fill:'transparent'})));
+  [0,100000,200000,300000].forEach(v=>{svg.append(el('line',{x1:L,x2:W-R,y1:y(v),y2:y(v),stroke:'var(--line)','stroke-width':v===0?1.5:1}));svg.append(el('text',{x:L-6,y:y(v)+4,'text-anchor':'end'},fmtK(v)))});
+  const bar=(X,v,c)=>{const top=y(Math.max(v,0)),bot=y(0),r=Math.min(3,(bot-top));
+    svg.append(el('path',{d:`M${X},${bot}V${top+r}Q${X},${top} ${X+r},${top}H${X+bw-r}Q${X+bw},${top} ${X+bw},${top+r}V${bot}Z`,fill:c}))};
+  const tip=tipFor(box);
+  D.forEach((d,i)=>{
+    bar(x(i)-bw-1,d.rev,'var(--s1)');bar(x(i)+1,d.lyRev,'var(--s2)');
+    const hit=el('rect',{x:x(i)-gw/2,y:T,width:gw,height:H-T-B,fill:'transparent',style:'cursor:pointer'});
+    hit.addEventListener('pointerenter',()=>showTip(tip,box,x(i)/W*svg.getBoundingClientRect().width,`<b>${d.m}${d.partial?' (to 25th)':''}</b><br>This year ${fmt$(d.rev)}<br>Last year ${fmt$(d.lyRev)}<br>Change ${chgPct(d.rev,d.lyRev)}`));
+    hit.addEventListener('pointerleave',()=>tip.hidden=true);
+    hit.addEventListener('click',()=>{yoyIdx=i;drawYoyCards()});
+    svg.append(hit);
+  });
+  D.forEach((d,i)=>svg.append(el('text',{x:x(i),y:H-6,'text-anchor':'middle'},short(d.m))));
+  box.append(svg);
+})();
+pick.addEventListener('change',()=>{yoyIdx=+pick.value;drawYoyCards()});
+drawYoyCards();
+
+// Table
+const tb=document.querySelector('#mtable tbody');
+D.forEach(d=>{const gm=d.gp/d.rev*100,nm=d.np/d.rev*100;const tr=document.createElement('tr');
+  tr.innerHTML=`<td>${d.m}${d.partial?' (to 25th)':''}</td><td class="r num">${fmt$(d.rev)}</td><td class="r num">${fmt$(d.lyRev)}</td><td class="r num ${d.rev>=d.lyRev?'pos':'neg'}">${chgPct(d.rev,d.lyRev)}</td><td class="r num">${fmt$(d.gp)}</td><td class="r num ${gm>=40?'pos':gm<25?'neg':''}">${pct(gm)}</td><td class="r num ${d.np<0?'neg':''}">${fmt$(d.np)}</td><td class="r num ${nm>=20?'pos':nm<0?'neg':''}">${pct(nm)}</td><td class="r num">${fmt$(d.reb)}</td><td class="r num">${fmt$(d.fp)}</td><td class="r num">${fmt$(d.mat)}</td>`;tb.append(tr)});
+</script>
+
+</body></html>

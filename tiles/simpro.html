@@ -1,0 +1,149 @@
+<!doctype html><html lang="en-AU"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob: data:; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'"><meta name="ot-build" content="2026-12-05-original-tiles"><script>/* Unleash App bridge for an original Toolbox page (build 2026-12-05-original-tiles).
+   This page runs inside the Unleash App. It has NO outside connection: its content rules block every outside request.
+   Its old Make addresses were taken out. Each call it makes goes, by message, to the app page that opened it; the app adds the login,
+   decides what is allowed (same rules as the rest of the app) and asks the n8n route. Anything not connected yet answers with a plain note. */
+(function(){
+  "use strict";
+  var P = window.parent, IN = !!P && P !== window, S = null;
+  window.__OT_ERRS = []; window.addEventListener("error", function(e){ if (window.__OT_ERRS.length < 20) window.__OT_ERRS.push(String(e && e.message || "error")); });
+  try { S = IN && typeof P.otSess === "function" ? P.otSess(window) : null; } catch (e) { S = null; }
+  window.__OT_IN = IN; window.__OT_SESS = S;
+  /* the page's own login check reads its old session key: answer it from the app login (name and level only, no token) */
+  var SK = "unleash-toolbox-session";
+  try {
+    var gi = Storage.prototype.getItem, si = Storage.prototype.setItem, ri = Storage.prototype.removeItem;
+    Storage.prototype.getItem = function(k){ if (k === SK) return S ? JSON.stringify({t:"app", name:S.name, level:S.level, role:S.role || ""}) : null; return gi.call(this, k); };
+    Storage.prototype.setItem = function(k, v){ if (k === SK) return; return si.call(this, k, v); };
+    Storage.prototype.removeItem = function(k){ if (k === SK) return; return ri.call(this, k); };
+  } catch (e) {}
+  var seq = 0, wait = {};
+  window.addEventListener("message", function(e){
+    if (!IN || e.source !== P || e.origin !== location.origin) return;
+    var m = e.data; if (!m || m.ot !== 1 || !m.id || !wait[m.id]) return;
+    var w = wait[m.id]; delete wait[m.id]; w(m);
+  });
+  function ask(hook, fields){
+    return new Promise(function(res){
+      if (!IN) return res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})});
+      var id = "r" + (++seq) + Date.now().toString(36);
+      wait[id] = res;
+      try { P.postMessage({ot:1, id:id, hook:hook, fields:fields}, location.origin); } catch (x) { delete wait[id]; res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})}); }
+    });
+  }
+  function fieldsOf(body){
+    var f = {};
+    try {
+      if (body == null) return f;
+      if (typeof body === "object" && typeof body.forEach === "function" && typeof body.append === "function" && typeof body.getAll === "function" && !(typeof Blob !== "undefined" && body instanceof Blob)) body.forEach(function(v, k){ if (typeof v === "string") f[k] = v; });
+      else if (typeof body === "string") { var s = body.trim(); if (s.charAt(0) === "{") { var o = JSON.parse(s); Object.keys(o).forEach(function(k){ f[k] = typeof o[k] === "string" ? o[k] : JSON.stringify(o[k]); }); } else new URLSearchParams(s).forEach(function(v, k){ f[k] = String(v); }); }
+    } catch (e) {}
+    delete f.t;
+    return f;
+  }
+  var realFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function(input, opt){
+    var u = String(input && input.url || input || "");
+    var m = /^app:([a-z]+)$/.exec(u);
+    if (!m) return Promise.reject(new TypeError("Blocked: this page can't reach outside addresses."));
+    return ask(m[1], fieldsOf(opt && opt.body)).then(function(r){
+      return new Response(typeof r.text === "string" ? r.text : "", {status: r.status || 200, headers: {"Content-Type": "text/plain; charset=utf-8"}});
+    });
+  };
+  if (navigator.sendBeacon) navigator.sendBeacon = function(){ return false; };
+  /* Claude-only helpers: not connected in the app. Pages that need them say so instead of failing quietly. */
+  window.__OT_NC = function(what){ try { P.postMessage({ot:1, nc:1, what:String(what || "").slice(0, 160)}, location.origin); } catch (e) {} };
+  if (!window.claude) window.claude = {
+    use: function(n){ if (n === "user" && S) return Promise.resolve({name:S.name, canEdit:function(){ return Promise.resolve(false); }, isOwner:function(){ return Promise.resolve((S.level || 0) >= 3); }}); return Promise.resolve(null); },
+    complete: function(){ window.__OT_NC("Claude"); return Promise.reject(new Error("Not connected yet in the app.")); }
+  };
+  /* links to other sites open in a new tab (inside the app frame they would be blocked) */
+  document.addEventListener("click", function(e){
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null; if (!a) return;
+    var h = a.getAttribute("href") || "";
+    if (/^https?:\/\//i.test(h) && h.indexOf(location.origin + "/") !== 0){ e.preventDefault(); try { window.open(h, "_blank", "noopener"); } catch (x) {} }
+  }, true);
+})();
+</script><style>#tb-top,#gw-back,#gw-gate a,#tbRefreshBtn{display:none!important}</style><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet"><meta name="referrer" content="no-referrer"><title>Simpro – Unleash Toolbox</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700&family=IBM+Plex+Sans:wght@400;600&display=swap">
+<meta name="theme-color" content="#2f5d6e">
+<style>
+:root{--bg:#f3f5f6;--panel:#fff;--ink:#1f2629;--muted:#5d686d;--line:#d3d8db;--accent:#2f5d6e;--soft:#e4edf0;
+--display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#15191b;--panel:#1e2427;--ink:#e7ecee;--muted:#9aa6ab;--line:#323b3f;--accent:#6fa3b6;--soft:#1f2f35;color-scheme:dark}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);padding-bottom:60px}
+main{max-width:720px;margin:0 auto;padding:16px max(16px,env(safe-area-inset-right,0px)) 24px max(16px,env(safe-area-inset-left,0px))}
+h1{font:700 clamp(32px,7vw,42px)/1.05 var(--display);text-transform:uppercase;margin:6px 0 2px}
+h2{font:700 22px/1.1 var(--display);text-transform:uppercase;margin:0 0 8px}
+.hi{color:var(--muted);margin:0 0 14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 12px}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;font:700 22px/1 var(--display);text-transform:uppercase;letter-spacing:.05em;padding:18px 16px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer;margin:0 0 10px}
+.btn.ghost{background:transparent;color:var(--accent);border:2px solid var(--accent);font-size:18px;padding:14px}
+.btn:active{transform:scale(.98)}
+.note{font-size:14px;color:var(--muted);margin:0}
+ol{margin:0;padding-left:20px}ol li{margin:0 0 6px}
+code{font:600 15px/1 ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:2px 6px;border-radius:5px}
+</style>
+</head><body>
+<style>
+#tb-top{position:sticky;top:0;z-index:9000;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1b232b;color:#fff;
+  padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));
+  font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#tb-top a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px 0 14px;border-radius:12px;background:#2f8fc6;color:#fff;text-decoration:none;font-size:17px;font-weight:700;letter-spacing:.01em}
+#tb-top a:active{transform:scale(.97)}
+#tb-top a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#tb-top svg{width:22px;height:22px;flex:none}
+#tb-top span{font:700 14px/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media print{#tb-top{display:none!important}}
+</style>
+<nav id="tb-top" aria-label="Toolbox"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Toolbox home</a><span>Unleash Toolbox</span></nav>
+<main>
+<h1>Simpro</h1>
+<p class="hi">Opens the Simpro Mobile app on your phone. Don't have it yet? It takes you to the store to download it (free).</p>
+
+<div class="card">
+  <a class="btn" id="open" href="https://apps.apple.com/au/app/simpro-mobile/id1419936837">Open Simpro</a>
+  <p class="note" id="hint"></p>
+</div>
+
+<div class="card">
+  <h2>First time logging in?</h2>
+  <ol>
+    <li>When it asks for your workspace, type <code>unleashplumbing</code></li>
+    <li>Log in with your own Simpro username and password. This is <b>not</b> your Toolbox PIN.</li>
+    <li>The first login downloads your jobs, so give it a minute on good signal.</li>
+  </ol>
+  <p class="note" style="margin-top:10px">Forgotten your Simpro login, or never had one? Ask the office.</p>
+</div>
+
+<div class="card">
+  <a class="btn ghost" id="web" href="https://unleashplumbing.simprosuite.com/" target="_blank" rel="noopener">Open Simpro in the browser</a>
+  <p class="note">Full office version. Best on a computer or tablet.</p>
+</div>
+</main>
+<script>
+(function () {
+  var ua = navigator.userAgent || "";
+  var IOS_STORE = "https://apps.apple.com/au/app/simpro-mobile/id1419936837";
+  var PLAY = "https://play.google.com/store/apps/details?id=com.simpro.mobile";
+  var isAndroid = /Android/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  var open = document.getElementById("open"), hint = document.getElementById("hint");
+  if (isAndroid) {
+    // Opens the installed app; if it isn't installed, Chrome goes to the Play Store instead.
+    open.href = "intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=com.simpro.mobile;S.browser_fallback_url=" + encodeURIComponent(PLAY) + ";end";
+    hint.textContent = "If it opens the Play Store, tap Install (or Open if you already have it).";
+  } else if (isIOS) {
+    open.href = IOS_STORE;
+    hint.textContent = "This opens the App Store page. Tap Open if you have the app, or Get to download it.";
+  } else {
+    open.href = "https://unleashplumbing.simprosuite.com/";
+    open.target = "_blank"; open.rel = "noopener";
+    open.textContent = "Open Simpro";
+    hint.textContent = "You're on a computer, so this opens Simpro in the browser. On your phone it opens the app.";
+    document.getElementById("web").parentNode.hidden = true;
+  }
+})();
+</script>
+</body></html>

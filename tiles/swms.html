@@ -1,0 +1,1101 @@
+<!doctype html><html><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob: data:; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'"><meta name="ot-build" content="2026-12-05-original-tiles"><script>/* Unleash App bridge for an original Toolbox page (build 2026-12-05-original-tiles).
+   This page runs inside the Unleash App. It has NO outside connection: its content rules block every outside request.
+   Its old Make addresses were taken out. Each call it makes goes, by message, to the app page that opened it; the app adds the login,
+   decides what is allowed (same rules as the rest of the app) and asks the n8n route. Anything not connected yet answers with a plain note. */
+(function(){
+  "use strict";
+  var P = window.parent, IN = !!P && P !== window, S = null;
+  window.__OT_ERRS = []; window.addEventListener("error", function(e){ if (window.__OT_ERRS.length < 20) window.__OT_ERRS.push(String(e && e.message || "error")); });
+  try { S = IN && typeof P.otSess === "function" ? P.otSess(window) : null; } catch (e) { S = null; }
+  window.__OT_IN = IN; window.__OT_SESS = S;
+  /* the page's own login check reads its old session key: answer it from the app login (name and level only, no token) */
+  var SK = "unleash-toolbox-session";
+  try {
+    var gi = Storage.prototype.getItem, si = Storage.prototype.setItem, ri = Storage.prototype.removeItem;
+    Storage.prototype.getItem = function(k){ if (k === SK) return S ? JSON.stringify({t:"app", name:S.name, level:S.level, role:S.role || ""}) : null; return gi.call(this, k); };
+    Storage.prototype.setItem = function(k, v){ if (k === SK) return; return si.call(this, k, v); };
+    Storage.prototype.removeItem = function(k){ if (k === SK) return; return ri.call(this, k); };
+  } catch (e) {}
+  var seq = 0, wait = {};
+  window.addEventListener("message", function(e){
+    if (!IN || e.source !== P || e.origin !== location.origin) return;
+    var m = e.data; if (!m || m.ot !== 1 || !m.id || !wait[m.id]) return;
+    var w = wait[m.id]; delete wait[m.id]; w(m);
+  });
+  function ask(hook, fields){
+    return new Promise(function(res){
+      if (!IN) return res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})});
+      var id = "r" + (++seq) + Date.now().toString(36);
+      wait[id] = res;
+      try { P.postMessage({ot:1, id:id, hook:hook, fields:fields}, location.origin); } catch (x) { delete wait[id]; res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})}); }
+    });
+  }
+  function fieldsOf(body){
+    var f = {};
+    try {
+      if (body == null) return f;
+      if (typeof body === "object" && typeof body.forEach === "function" && typeof body.append === "function" && typeof body.getAll === "function" && !(typeof Blob !== "undefined" && body instanceof Blob)) body.forEach(function(v, k){ if (typeof v === "string") f[k] = v; });
+      else if (typeof body === "string") { var s = body.trim(); if (s.charAt(0) === "{") { var o = JSON.parse(s); Object.keys(o).forEach(function(k){ f[k] = typeof o[k] === "string" ? o[k] : JSON.stringify(o[k]); }); } else new URLSearchParams(s).forEach(function(v, k){ f[k] = String(v); }); }
+    } catch (e) {}
+    delete f.t;
+    return f;
+  }
+  var realFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function(input, opt){
+    var u = String(input && input.url || input || "");
+    var m = /^app:([a-z]+)$/.exec(u);
+    if (!m) return Promise.reject(new TypeError("Blocked: this page can't reach outside addresses."));
+    return ask(m[1], fieldsOf(opt && opt.body)).then(function(r){
+      return new Response(typeof r.text === "string" ? r.text : "", {status: r.status || 200, headers: {"Content-Type": "text/plain; charset=utf-8"}});
+    });
+  };
+  if (navigator.sendBeacon) navigator.sendBeacon = function(){ return false; };
+  /* Claude-only helpers: not connected in the app. Pages that need them say so instead of failing quietly. */
+  window.__OT_NC = function(what){ try { P.postMessage({ot:1, nc:1, what:String(what || "").slice(0, 160)}, location.origin); } catch (e) {} };
+  if (!window.claude) window.claude = {
+    use: function(n){ if (n === "user" && S) return Promise.resolve({name:S.name, canEdit:function(){ return Promise.resolve(false); }, isOwner:function(){ return Promise.resolve((S.level || 0) >= 3); }}); return Promise.resolve(null); },
+    complete: function(){ window.__OT_NC("Claude"); return Promise.reject(new Error("Not connected yet in the app.")); }
+  };
+  /* links to other sites open in a new tab (inside the app frame they would be blocked) */
+  document.addEventListener("click", function(e){
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null; if (!a) return;
+    var h = a.getAttribute("href") || "";
+    if (/^https?:\/\//i.test(h) && h.indexOf(location.origin + "/") !== 0){ e.preventDefault(); try { window.open(h, "_blank", "noopener"); } catch (x) {} }
+  }, true);
+})();
+</script><style>#tb-top,#gw-back,#gw-gate a,#tbRefreshBtn{display:none!important}</style><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<style>
+#tb-top{position:sticky;top:0;z-index:9000;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1b232b;color:#fff;
+  padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));
+  font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#tb-top a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px 0 14px;border-radius:12px;background:#2f8fc6;color:#fff;text-decoration:none;font-size:17px;font-weight:700;letter-spacing:.01em}
+#tb-top a:active{transform:scale(.97)}
+#tb-top a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#tb-top svg{width:22px;height:22px;flex:none}
+#tb-top span{font:700 14px/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media print{#tb-top{display:none!important}}
+</style>
+<nav id="tb-top" aria-label="Unleash Team"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Home</a><span>Unleash Team</span></nav>
+
+<script>window.GW_CFG={"level": "field", "storeKeys": {"222845": ["open-jobs"], "216510": ["signoff"]}}</script>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2f5d6e">
+<style>
+#gw-gate{position:fixed;inset:0;z-index:9999;background:rgba(15,20,24,.72);display:grid;place-items:center;padding:16px}
+#gw-gate form{background:#fff;color:#1b232b;border-radius:10px;padding:22px;max-width:380px;width:100%;display:grid;gap:12px;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+#gw-gate h2{margin:0;font:700 22px/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;text-transform:uppercase}
+#gw-gate p{margin:0;color:#5d6b77}
+#gw-gate .m{color:#1b232b}
+#gw-gate input{font:500 17px ui-monospace,Menlo,Consolas,monospace;padding:11px;border:2px solid #d3dade;border-radius:6px;width:100%;box-sizing:border-box}
+#gw-gate button{font:600 16px system-ui,sans-serif;padding:12px;border:0;border-radius:6px;background:#1f5c8a;color:#fff;cursor:pointer}
+#gw-gate .err{color:#b4471b;font-weight:600;min-height:1.4em}
+#gw-back{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:50;font:600 13px system-ui,sans-serif;background:#1b232b;color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px;opacity:.85}
+@media print{#gw-back,#gw-gate{display:none!important}}
+</style>
+<script>
+/* Website version: this page reaches Simpro, email and the team's shared lists through the Unleash toolbox gateway in Make,
+   using the person's Unleash Team login (name + PIN), instead of the viewer's Claude connectors. */
+(function () {
+  const CFG = window.GW_CFG || {};
+  const GW = "app:gw";
+  const AUTH = "app:auth";
+  const SESSION_KEY = "unleash-toolbox-session";
+  let S = null; try { S = JSON.parse(localStorage.getItem(SESSION_KEY) || "null") } catch (e) {}
+  const OFFICE = CFG.level === "office";
+  /* View-only for lower levels (e.g. Field staff on the Jobs Board): editing controls are hidden and saves are refused. */
+  const RO = !!CFG.readOnlyBelow && ((S && S.level) || 0) < CFG.readOnlyBelow;
+  if (RO) {
+    document.documentElement.classList.add("tb-ro");
+    const st = document.createElement("style");
+    st.textContent = (CFG.roHide || "") + "{display:none!important}.tb-ro input[type=checkbox],.tb-ro select{pointer-events:none}#tb-ro-note{background:#fff4e5;color:#4a3410;border-bottom:1px solid #e8b36a;padding:8px 14px;font:600 14px system-ui,sans-serif;text-align:center}";
+    document.head.appendChild(st);
+    document.addEventListener("DOMContentLoaded", () => { const n = document.createElement("div"); n.id = "tb-ro-note"; n.textContent = "View only. Ask the office to change actions, notes or who's assigned."; const top = document.getElementById("tb-top"); if (top) top.after(n); else document.body.prepend(n); });
+  }
+  const RUNNABLE = {8021858: 1, 8026102: 1, 8036148: 1, 8145816: 1, 8041491: 1, 8042144: 1, 8057732: 1, 7968742: 1};
+  async function post(fields) {
+    let res, text;
+    try { res = await fetch(GW, {method: "POST", body: new URLSearchParams(Object.assign({t: (S && S.t) || ""}, fields))}); text = await res.text() }
+    catch (e) { throw {code: "upstream_error", retryable: true, message: "Couldn't reach the server. Check your signal and try again."} }
+    let j = null; try { j = JSON.parse(text) } catch (e) {}
+    if (!j || !j.ok) {
+      if (text.trim() === "Accepted") throw {code: "not_granted", message: "Your login can't do that, or it has expired. Go back to the Unleash Team app and log in again."};
+      throw {code: (j && j.code) || "upstream_error", retryable: !j, message: (j && j.message) || "The server didn't answer properly. Try again."};
+    }
+    return j;
+  }
+  async function getRecord(store, key) {
+    const j = await post({op: "get", store: String(store), key: String(key)});
+    const d = j.data || {};
+    if (d.json == null && d.status == null && d.detail == null) return undefined;
+    return {key: j.key, data: d};
+  }
+  window.gwRecord = getRecord;
+  const STORE_KEYS = CFG.storeKeys || {};
+  const mcp = {
+    async callTool(server, tool, args) {
+      args = args || {};
+      if (tool === "scenarios_run") {
+        if (!RUNNABLE[args.scenarioId]) return {payload: {skipped: true}}; // list refreshes run on their own schedule in Make
+        await post({op: "run", sc: String(args.scenarioId), payload: (args.data && args.data.payload) || ""});
+        return {payload: {ok: true, result: {status: 1}}};
+      }
+      if (tool === "data-store-records_list") {
+        const keys = STORE_KEYS[args.dataStoreId] || [];
+        const recs = [];
+        for (const k of keys) { try { const r = await getRecord(args.dataStoreId, k); if (r) recs.push(r) } catch (e) { if (e.code === "not_granted") throw e } }
+        return {payload: recs};
+      }
+      if (tool === "send_message") {
+        const esc = s => String(s || "").replace(/[&<>]/g, c => ({"&": "\x26amp;", "<": "\x26lt;", ">": "\x26gt;"}[c]));
+        const html = args.htmlBody || ('<div style="font-family:Arial,sans-serif;font-size:10pt">' + esc(args.body).split("\n").join("<br>") + "</div>");
+        const att = (args.attachments || []).map(a => ({filename: a.filename, content: a.content}));
+        await post({op: "mail", to: (args.to || [])[0] || "", subject: args.subject || "", html, natt: String(att.length), att: JSON.stringify(att)});
+        return {payload: {ok: true}};
+      }
+      throw {code: "not_in_manifest", message: "That isn't available on the website version."};
+    },
+    async watchTool() { return () => {} }
+  };
+  /* Shared lists: each collection is kept as one record in Make; reads poll every 20 seconds. */
+  /* Data refresh: loads when the page opens, then only at 7am, 12pm and 4pm (if the page is still open) or when the Refresh button is tapped. Saves cut Make usage. */
+  if (!window.__tbRefresh) { (function(){
+    const fns = new Set(), SLOTS = [7, 12, 16]; let last = Date.now();
+    function run(){ last = Date.now(); fns.forEach(f => { try { f() } catch (e) {} }) }
+    setInterval(() => { if (document.hidden || !fns.size) return; const now = new Date(), prev = new Date(last);
+      for (const h of SLOTS) { const s = new Date(now); s.setHours(h, 0, 0, 0); if (s > prev && s <= now) { run(); break } } }, 60000);
+    function addBtn(){ if (document.getElementById("tbRefreshBtn")) return;
+      const st = document.createElement("style"); st.textContent = "#tbRefreshBtn{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;padding:9px 14px;border-radius:999px;border:0;background:#1d3b5a;color:#fff;font:600 14px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;opacity:.92}#tbRefreshBtn:disabled{opacity:.6}@media print{#tbRefreshBtn{display:none}}"; document.head.appendChild(st);
+      const b = document.createElement("button"); b.id = "tbRefreshBtn"; b.type = "button"; b.textContent = "\u21bb Refresh"; b.title = "Load the latest data";
+      b.addEventListener("click", () => { b.disabled = true; b.textContent = "Refreshing\u2026"; run(); setTimeout(() => { b.disabled = false; b.textContent = "\u21bb Refresh" }, 2500) });
+      document.body.appendChild(b) }
+    window.__tbRefresh = { add(f){ fns.add(f); if (document.body) addBtn(); else document.addEventListener("DOMContentLoaded", addBtn) }, remove(f){ fns.delete(f) }, run };
+  })() }
+  function makeDb(prefix) {
+    const cache = {}, subs = {};
+    const keyOf = c => "tb:" + prefix + "-" + c;
+    async function load(c) {
+      const r = await getRecord(224077, keyOf(c));
+      let obj = {}; try { obj = r && r.data && r.data.json ? JSON.parse(r.data.json) : {} } catch (e) { obj = {} }
+      cache[c] = obj && typeof obj === "object" ? obj : {}; return cache[c];
+    }
+    async function save(c, mutate) {
+      if (RO) throw {code: "not_granted", message: "View only."};
+      const cur = await load(c); mutate(cur);
+      await post({op: "put", key: keyOf(c), body: JSON.stringify(cur)});
+      cache[c] = cur; notify(c);
+    }
+    function snap(c, q) {
+      let docs = Object.entries(cache[c] || {}).map(([id, v]) => ({id, data: () => v, exists: true}));
+      if (q.order) { const [f, dir] = q.order; docs.sort((a, b) => { const x = a.data()[f], y = b.data()[f]; return (x > y ? 1 : x < y ? -1 : 0) * (dir === "desc" ? -1 : 1) }) }
+      if (q.limit) docs = docs.slice(0, q.limit);
+      return {docs, size: docs.length, empty: !docs.length, forEach: fn => docs.forEach(fn)};
+    }
+    function notify(c) { (subs[c] || []).forEach(s => { try { s.cb(snap(c, s.q)) } catch (e) {} }) }
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    function coll(c, q) {
+      q = q || {};
+      return {
+        doc: id => { id = id || uid(); return {
+          id,
+          set: v => save(c, o => { o[id] = JSON.parse(JSON.stringify(v)) }),
+          update: v => save(c, o => { o[id] = Object.assign({}, o[id] || {}, JSON.parse(JSON.stringify(v))) }),
+          delete: () => save(c, o => { delete o[id] }),
+          get: async () => { const o = await load(c); return {id, exists: id in o, data: () => o[id]} },
+          onSnapshot: (cb, err) => coll(c).onSnapshot(s => { const d = s.docs.find(x => x.id === id); cb(d || {id, exists: false, data: () => undefined}) }, err)
+        } },
+        add: async v => { const id = uid(); await save(c, o => { o[id] = JSON.parse(JSON.stringify(v)) }); return {id} },
+        orderBy: (f, dir) => coll(c, Object.assign({}, q, {order: [f, dir]})),
+        where: () => coll(c, q),
+        limit: n => coll(c, Object.assign({}, q, {limit: n})),
+        get: async () => { await load(c); return snap(c, q) },
+        onSnapshot: (cb, err) => {
+          const s = {cb, q}; (subs[c] = subs[c] || []).push(s);
+          let stop = false;
+          const tick = async () => { if (stop) return; try { await load(c); notify(c) } catch (e) { if (err) try { err(e) } catch (x) {} } };
+          tick(); window.__tbRefresh.add(tick);
+          return () => { stop = true; window.__tbRefresh.remove(tick); subs[c] = (subs[c] || []).filter(x => x !== s) };
+        }
+      };
+    }
+    return {collection: c => coll(c), doc: path => { const [c, id] = String(path).split("/"); return coll(c).doc(id) }};
+  }
+  const db = CFG.dbPrefix ? makeDb(CFG.dbPrefix) : null;
+  const downloads = {
+    async save({filename, data}) {
+      let blob = data instanceof Blob ? data : data instanceof ArrayBuffer || ArrayBuffer.isView(data) ? new Blob([data]) : null, href;
+      if (!blob && typeof data === "string") { if (data.startsWith("data:")) href = data; else blob = new Blob([data], {type: /\.html?$/i.test(filename || "") ? "text/html" : "text/plain"}) }
+      if (!href) href = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = href; a.download = filename || "download"; document.body.appendChild(a); a.click(); a.remove();
+      if (blob) setTimeout(() => URL.revokeObjectURL(href), 4000);
+    }
+  };
+  window.claude = {use: async name => !(S && S.t) ? null : name === "mcp" ? mcp : name === "db" ? db : name === "downloads" ? downloads : null};
+
+  function showGate(msg) {
+    if (document.getElementById("gw-gate")) { document.querySelector("#gw-gate p.m").textContent = msg; return }
+    const d = document.createElement("div"); d.id = "gw-gate";
+    d.innerHTML = '<form><h2>Unleash Team login</h2><p class="m"></p><a href="./" style="font:600 16px system-ui,sans-serif;padding:12px;border-radius:6px;background:#1f5c8a;color:#fff;text-align:center;text-decoration:none">Go to the Unleash Team app</a></form>';
+    document.body.appendChild(d); d.querySelector("p.m").textContent = msg;
+  }
+  window.gwShowGate = showGate;
+  const Q = new URLSearchParams(location.search).get("q");
+  if (Q && CFG.searchInput) {
+    const fill = () => { const el = document.querySelector(CFG.searchInput); if (el && el.value !== Q) { el.value = Q; el.dispatchEvent(new Event("input", {bubbles: true})); } };
+    document.addEventListener("DOMContentLoaded", () => { fill(); [800, 2000, 4000, 7000].forEach(t => setTimeout(fill, t)); });
+  }
+  const NEED = OFFICE ? 2 : 1;
+  const check = async () => {
+    if (!S || !S.t) { showGate("Log in on the Unleash Team app first, then open this page from there."); return }
+    if ((S.level || 0) < NEED) { showGate("This page needs an Office or Owner login. You're logged in as " + (S.name || "Field") + "."); return }
+    if (!navigator.onLine) return;
+    try {
+      const r = await fetch(AUTH, {method: "POST", body: new URLSearchParams({op: "whoami", t: S.t})});
+      const t = await r.text();
+      if (t.trim() === "Accepted") { try { localStorage.removeItem(SESSION_KEY) } catch (e) {} showGate("You've been signed out. Log in again on the Unleash Team app.") }
+    } catch (e) {}
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", check); else check();
+})();
+</script>
+
+<title>Unleash SWMS (B)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: phone-first numbered steps in the order the crew does them on site, ending in sign-on and send */
+:root{
+  --bg:#eef2f5; --surface:#ffffff; --fg:#14202b; --muted:#5b6876; --line:#d3dbe2; --field:#f6f9fb;
+  --brand:#1e93c8; --brand-ink:#ffffff; --brand-soft:#e3f2fa; --ok:#2f7a4f; --warn:#b4471f;
+  --rE:#8f1d1d; --rH:#c2410c; --rM:#a16207; --rL:#2f7a4f;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f161d; --surface:#17212b; --fg:#e7edf2; --muted:#93a1ae; --line:#2a3743; --field:#1d2935;
+  --brand:#3aa8dc; --brand-ink:#06141c; --brand-soft:#142f3f; --ok:#5cc08a; --warn:#f08a62;
+  --rE:#f87171; --rH:#fb923c; --rM:#facc15; --rL:#5cc08a; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0f161d; --surface:#17212b; --fg:#e7edf2; --muted:#93a1ae; --line:#2a3743; --field:#1d2935;
+  --brand:#3aa8dc; --brand-ink:#06141c; --brand-soft:#142f3f; --ok:#5cc08a; --warn:#f08a62;
+  --rE:#f87171; --rH:#fb923c; --rM:#facc15; --rL:#5cc08a; color-scheme:dark }
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45}
+.wrap{max-width:760px;margin:0 auto;padding-inline:16px;padding-block:18px 60px;display:grid;gap:16px}
+header.app{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header.app img{height:44px;width:auto;background:#fff;border-radius:8px;padding:4px 8px}
+header.app h1{font-family:var(--display);font-weight:700;font-size:1.9rem;line-height:1;margin:0;text-wrap:balance}
+header.app p{margin:2px 0 0;color:var(--muted);font-size:.95rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px;min-width:0}
+.card h2{font-family:var(--display);font-weight:700;font-size:1.15rem;letter-spacing:.06em;text-transform:uppercase;margin:0;display:flex;align-items:center;gap:10px}
+.card h2 .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-size:.95rem;letter-spacing:0}
+.card h3{font-family:var(--display);font-weight:700;font-size:1rem;letter-spacing:.05em;text-transform:uppercase;margin:4px 0 0;color:var(--muted)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.fld{display:grid;gap:4px;min-width:0}
+.fld label,.lbl{font-family:var(--display);font-weight:600;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fld input,.fld textarea,.fld select{font:inherit;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;box-sizing:border-box;min-width:0}
+.fld textarea{min-height:64px;resize:vertical}
+.fld input:focus,.fld textarea:focus,.fld select:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:transparent}
+.bad input,.bad textarea,.bad select,.fld.bad input{border-color:var(--warn)}
+.hint{font-size:.88rem;color:var(--muted);margin:0}
+.statement{background:var(--brand-soft);border-radius:8px;padding:12px;margin:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:600;border-radius:9px;padding:11px 18px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--fg)}
+button.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-size:1.05rem;padding:13px 22px}
+button.small{padding:7px 12px;font-size:.9rem}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.msg{margin:0;padding:10px 12px;border-radius:8px;font-size:.95rem}
+.msg.err{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.msg.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.msg.info{background:var(--brand-soft);color:var(--fg)}
+[hidden]{display:none!important}
+.find{gap:6px}
+.picks{display:grid;gap:6px}
+.pick{display:flex;gap:12px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:var(--field);cursor:pointer}
+.pick:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+.pick input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--brand);flex:none}
+.pick span{min-width:0}
+.pick small{display:block;color:var(--muted);font-size:.86rem}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:6px}
+.haz{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px;background:var(--field);min-width:0}
+.haz.done{border-color:var(--ok)}
+.haz.bad{border-color:var(--warn)}
+.haz .top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.haz .top b{font-size:1.02rem;min-width:0;overflow-wrap:anywhere}
+.haz ul{margin:0;padding-left:20px;display:grid;gap:4px}
+.haz .meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:.86rem;color:var(--muted)}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:99px;padding:1px 8px;border:1px solid currentColor;white-space:nowrap}
+.r-E{color:var(--rE)}.r-H{color:var(--rH)}.r-M{color:var(--rM)}.r-L{color:var(--rL)}
+.tag.hr{color:var(--brand)}
+.ok-line{display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer;padding-top:4px;border-top:1px solid var(--line)}
+.ok-line input{width:22px;height:22px;accent-color:var(--ok);flex:none}
+.arrow{color:var(--muted)}
+.extra{display:grid;gap:8px;border:1px dashed var(--line);border-radius:10px;padding:12px}
+.crew{display:flex;flex-wrap:wrap;gap:8px}
+.crew label{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);cursor:pointer;font-weight:600}
+.crew label:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+.crew input{width:20px;height:20px;accent-color:var(--brand);margin:0}
+.crew-note{font-size:.88rem;color:var(--muted);margin:0}
+.signer{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:10px;background:var(--field)}
+.signer.signed{border-color:var(--ok)}
+.signer .top{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.pad{position:relative;background:#fff;border:1px dashed #b9c4cd;border-radius:10px;height:150px;touch-action:none}
+.pad canvas{width:100%;height:100%;display:block;border-radius:10px;cursor:crosshair}
+.pad .ph{position:absolute;inset:auto 0 46%;text-align:center;color:#9aa6b1;pointer-events:none;font-size:.95rem}
+.pad .line{position:absolute;left:18px;right:18px;bottom:30px;border-top:1px solid #c5ced6;pointer-events:none}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{flex:1 1 110px;display:flex;gap:8px;align-items:center;justify-content:center;padding:10px;border:1px solid var(--line);border-radius:9px;background:var(--surface);cursor:pointer;font-weight:600}
+.seg label:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+.seg input{width:18px;height:18px;accent-color:var(--brand);margin:0}
+.send ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.matrix{border-collapse:collapse;font-size:.85rem;width:100%}
+.matrix th,.matrix td{border:1px solid var(--line);padding:5px 6px;text-align:center}
+.matrix th{font-weight:600;color:var(--muted)}
+details summary{cursor:pointer;font-weight:600}
+.count{font-size:.9rem;color:var(--muted)}
+.count b{color:var(--fg)}
+.saved{display:grid;gap:0}
+.saved .item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.saved .item:last-child{border-bottom:0}
+.saved small{display:block;color:var(--muted)}
+.modebar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.modebar #modeText{min-width:0;flex:1 1 260px}
+.locked{opacity:.92}
+.locked .fld input,.locked .fld select,.locked .fld textarea{background:transparent}
+body.prep .ok-line{display:none}
+#s1.locked .find{display:none}
+.ready-b{display:flex;gap:8px;flex-wrap:wrap}
+.tag.ok{color:var(--ok)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<style>
+#prepBar{position:fixed;left:0;right:0;bottom:0;z-index:8000;display:none;gap:10px;align-items:center;justify-content:space-between;padding:10px max(12px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:var(--surface,#fff);border-top:1px solid var(--line,#d3dbe2);box-shadow:0 -4px 14px rgba(0,0,0,.12)}
+#prepBar span{font-size:.9rem;color:var(--muted,#5b6876)}
+body.prep #prepBar{display:flex}
+body.prep{padding-bottom:84px}
+</style>
+<div id="prepBar"><span id="prepBarTxt">Check it over, then save.</span><button type="button" class="primary" id="prepBarBtn">Save for the crew</button></div>
+<div class="wrap">
+  <header class="app">
+    <img id="logo" alt="Unleash" hidden>
+    <div><h1>Safe Work Method Statement</h1><p>Roofing, guttering and cladding. The office gets the SWMS ready for each job. On site, open your job, read it with the crew, add anything new, and everyone signs. The signed PDF goes onto the job in Simpro.</p></div>
+  </header>
+
+  <section class="card" id="homeCard">
+    <h2>SWMS ready for site</h2>
+    <p class="hint" id="homeHint">Tap your job, read it out to the crew, tick the controls once they're set up, then everyone on site signs.</p>
+    <div class="fld"><input id="homeQ" type="search" autocomplete="off" placeholder="Find a job, e.g. 2846 or Croydon" aria-label="Find a job"></div>
+    <div class="saved" id="readyList"><p class="hint">Loading…</p></div>
+    <div class="row"><button type="button" class="primary" id="prepBtn" hidden>Prepare a SWMS for a job</button><button type="button" id="adhocBtn">Job not on the list? Do one on site</button></div>
+  </section>
+
+  <section class="card" id="resumeCard" hidden>
+    <h2>Already done a SWMS today?</h2>
+    <p class="hint">Someone arriving late, a subbie or a visitor can sign on to a SWMS you saved on this phone. A new PDF with everyone's signature goes to Simpro.</p>
+    <div class="saved" id="savedList"></div>
+  </section>
+
+  <form id="form" novalidate hidden>
+  <div style="display:grid;gap:16px">
+    <div class="msg info modebar" id="modeBar"><div id="modeText"></div><button type="button" class="small" id="backBtn">← Back to the job list</button></div>
+    <section id="s1" class="card">
+      <h2><span class="n">1</span>Job and site</h2>
+      <div class="fld find">
+        <label for="jobSel">Job</label>
+        <input id="jobQ" type="search" autocomplete="off" placeholder="Type to narrow the list, e.g. 2846 or Croydon" aria-label="Search the job list" aria-controls="jobSel">
+        <select id="jobSel"><option value="">Loading jobs…</option></select>
+        <p class="hint" id="jobMsg" aria-live="polite">The list updates from Simpro every hour.</p>
+      </div>
+      <div class="grid2">
+        <div class="fld"><label for="job">Job no. (Simpro)</label><input id="job" required inputmode="numeric" autocomplete="off"></div>
+        <div class="fld"><label for="date">Date</label><input id="date" required autocomplete="off"></div>
+        <div class="fld" style="grid-column:1/-1"><label for="site">Site address</label><input id="site" required autocomplete="off" placeholder="e.g. 12 Smith St, Croydon VIC"></div>
+        <div class="fld"><label for="sup">Supervisor / leading hand</label><select id="sup" required><option value="">Pick a name</option></select></div>
+        <div class="fld"><label for="supPh">Supervisor's mobile</label><input id="supPh" inputmode="tel" autocomplete="tel"></div>
+        <div class="fld"><label for="pc">Builder / principal contractor</label><input id="pc" autocomplete="off" placeholder="Leave blank if it's our own job"></div>
+        <div class="fld"><label for="height">Highest point we'll work at</label><select id="height"><option value="">Pick one</option><option>Under 2 m</option><option>2 to 3 m (single storey)</option><option>3 to 6 m (double storey)</option><option>Over 6 m</option></select></div>
+      </div>
+      <span class="lbl">People at risk</span>
+      <div class="picks cols2" id="atrisk"></div>
+    </section>
+
+    <section id="s2" class="card">
+      <h2><span class="n">2</span>The work</h2>
+      <p class="hint">Tick everything we're doing on this job. The hazards in step 4 change to match.</p>
+      <p class="msg info" id="guessMsg" hidden></p>
+      <div class="picks cols2" id="acts"></div>
+      <div class="fld"><label for="scope">Describe the job in a line or two</label><textarea id="scope" placeholder="e.g. Strip old tiles, new battens, blanket and Colorbond Trimdek, new quad gutter and downpipes"></textarea></div>
+    </section>
+
+    <section id="s3" class="card">
+      <h2><span class="n">3</span>High risk construction work</h2>
+      <p class="hint">Tick every one that applies on this site. Under the Victorian OHS Regulations 2017, a SWMS is required before any of this work starts.</p>
+      <div class="picks" id="hrcw"></div>
+    </section>
+
+    <section id="s4" class="card">
+      <h2><span class="n">4</span>Hazards and controls</h2>
+      <p class="hint">Read each one out to the crew. When the controls are set up on site, tick <b>Controls in place</b>. If a control can't be done, write what you're doing instead in the site note.</p>
+      <p class="count" id="hazCount"></p>
+      <div style="display:grid;gap:10px" id="hazards"></div>
+      <h3>Anything else on this site?</h3>
+      <div style="display:grid;gap:10px" id="extras"></div>
+      <div class="row"><button type="button" class="small" id="addExtra">+ Add a site hazard</button></div>
+      <details><summary>How the risk ratings work</summary>
+        <p class="hint" style="margin-top:8px">Risk before is with no controls. Risk after is with every control in place. Work doesn't start while anything is still Extreme or High after controls.</p>
+        <table class="matrix" aria-label="Risk matrix"><tr><th></th><th>Minor</th><th>Moderate</th><th>Major</th><th>Fatal</th></tr>
+          <tr><th>Likely</th><td class="r-M">M</td><td class="r-H">H</td><td class="r-E">E</td><td class="r-E">E</td></tr>
+          <tr><th>Possible</th><td class="r-L">L</td><td class="r-M">M</td><td class="r-H">H</td><td class="r-E">E</td></tr>
+          <tr><th>Unlikely</th><td class="r-L">L</td><td class="r-L">L</td><td class="r-M">M</td><td class="r-H">H</td></tr>
+          <tr><th>Rare</th><td class="r-L">L</td><td class="r-L">L</td><td class="r-L">L</td><td class="r-M">M</td></tr></table>
+      </details>
+    </section>
+
+    <section id="s5" class="card">
+      <h2><span class="n">5</span>PPE, tickets and emergency</h2>
+      <h3>PPE on this job</h3>
+      <div class="picks cols2" id="ppe"></div>
+      <h3>Tickets and licences needed</h3>
+      <div class="picks cols2" id="lic"></div>
+      <h3>Emergency</h3>
+      <div class="grid2">
+        <div class="fld"><label for="hosp">Nearest hospital</label><input id="hosp" autocomplete="off" placeholder="e.g. Maroondah Hospital, Ringwood East"></div>
+        <div class="fld"><label for="fa">First aider on site</label><input id="fa" autocomplete="off"></div>
+        <div class="fld"><label for="faKit">First aid kit and extinguisher</label><input id="faKit" autocomplete="off" value="In the ute"></div>
+        <div class="fld"><label for="meet">Meeting point</label><input id="meet" autocomplete="off" placeholder="e.g. Front footpath"></div>
+      </div>
+      <div class="fld" id="rescueFld" hidden><label for="rescue">Harness rescue plan</label><textarea id="rescue">If someone falls and is hanging in a harness: call 000, then get them down fast. Suspension can become dangerous within minutes. Reach them from the EWP or a ladder at the anchor point, take their weight and lower them. Keep them sitting up, not lying flat, until the ambulance arrives.</textarea></div>
+      <p class="statement">Emergency: <b>000</b> · Energy Safe Victoria / powerline emergencies: call the local distributor (AusNet 131 799, Jemena 131 626, United Energy 132 099, CitiPower and Powercor 13 24 12) · WorkSafe Victoria: 13 23 60 for notifiable incidents.</p>
+    </section>
+
+    <section id="s6" class="card">
+      <h2><span class="n">6</span>Everyone on site signs on</h2>
+      <p class="statement" id="declare">By signing I confirm: I was consulted on this SWMS, I've read it or had it explained to me, I understand it and will follow it. I'll stop work and tell the supervisor if it isn't being followed or something changes.</p>
+      <p class="hint">Tick everyone from Unleash who's on site, then hand the phone around so each person signs their own box. Subbies, labour hire and visitors: tap <b>+ Add another person</b>.</p>
+      <div class="crew" id="crew" role="group" aria-label="Who's on site"><span class="crew-note">Loading the staff list…</span></div>
+      <p class="crew-note" id="crewNote" hidden></p>
+      <div style="display:grid;gap:10px" id="signers"></div>
+      <div class="row"><button type="button" class="small" id="addSigner">+ Add another person</button></div>
+    </section>
+
+    <section id="s7" class="card send">
+      <h2><span class="n">7</span>Supervisor sign-off and send</h2>
+      <p class="statement">I've checked the controls above are in place. I'll check them through the day, stop the work if it isn't being done this way, and review this SWMS if the weather, the scope or the site changes, after any incident, or if a worker raises a concern.</p>
+      <div class="fld" id="supSiteFld" hidden><label for="supSite">Supervisor on site today</label><select id="supSite"><option value="">Pick a name</option></select></div>
+      <div class="pad" id="supPad"><canvas aria-label="Supervisor signature"></canvas><div class="line"></div><div class="ph">Supervisor signs here</div></div>
+      <div class="row"><button type="button" class="small" id="supClear">Clear signature</button><span class="hint" id="supName"></span></div>
+      <ul id="plan"></ul>
+      <p class="msg" id="msg" hidden role="status"></p>
+      <div class="row">
+        <button type="submit" class="primary" id="sendBtn">Save SWMS to Simpro</button>
+        <button type="button" id="retryBtn" hidden>Try again</button>
+        <button type="button" id="pdfBtn" hidden>Download the PDF</button>
+        <button type="button" id="newBtn" hidden>Start a new SWMS</button>
+      </div>
+    </section>
+    <section class="card" id="prepCard" hidden>
+      <h2>Save it for the crew</h2>
+      <p class="hint">The crew will see this job in their SWMS list. On site they read it, tick the controls once they're set up, add anything new and sign on each day. You can come back and edit it any time.</p>
+      <p class="msg" id="prepMsg" hidden role="status"></p>
+      <div class="row"><button type="button" class="primary" id="prepSave">Save SWMS for the crew</button></div>
+    </section>
+  </div>
+  </form>
+
+  <section class="card" id="lateCard" hidden>
+    <h2>Sign on to this SWMS</h2>
+    <p class="hint" id="lateInfo"></p>
+    <p class="statement">By signing I confirm: I was consulted on this SWMS, I've read it or had it explained to me, I understand it and will follow it. I'll stop work and tell the supervisor if it isn't being followed or something changes.</p>
+    <div class="crew" id="lateCrew" role="group" aria-label="Who's signing on"></div>
+    <p class="crew-note" id="lateCrewNote" hidden></p>
+    <div style="display:grid;gap:10px" id="lateSigners"></div>
+    <div class="row"><button type="button" class="small" id="lateAdd">+ Add another person</button></div>
+    <p class="msg" id="lateMsg" hidden role="status"></p>
+    <div class="row"><button type="button" class="primary" id="lateSend">Add to the SWMS in Simpro</button><button type="button" id="lateCancel">Back</button></div>
+  </section>
+</div>
+
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="lib/jspdf.plugin.autotable.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'\x26amp;','<':'\x26lt;','>':'\x26gt;','"':'\x26quot;'}[c]));
+const v=f=>$(f).value.trim();
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const MAKE='Make',JOBS_STORE=222845,SYNC_SCENARIO=8021953,SCENARIO=8145816,RESULT_STORE=216510,RESULT_KEY='signoff',FOLDER='SWMS';
+const VERSION='Unleash SWMS v1 (Oct 2026)';
+const KEY='unleash-swmsb-draft',SAVED_KEY='unleash-swmsb-saved',NAME_KEY='unleash-diary-name';
+let mcp=null;
+
+/* ---------- what this SWMS covers ---------- */
+const ACTS=[
+ {id:'reroof',t:'Re-roof or new roof sheeting',s:'Strip and re-sheet, new roofs, battens'},
+ {id:'repair',t:'Roof repairs and leaks',s:'Patching, re-screwing, flashings'},
+ {id:'gutter',t:'Gutters, fascia and downpipes',s:'Replace or repair'},
+ {id:'box',t:'Box gutters and rainheads',s:'Including sumps and overflows'},
+ {id:'clad',t:'Wall cladding',s:'Metal or other cladding on walls'},
+ {id:'pen',t:'Skylights, vents and penetrations',s:'Cutting in, flashing around'},
+ {id:'insul',t:'Roof blanket or insulation',s:'Installing blanket under sheets'},
+ {id:'tiles',t:'Removing roof tiles',s:'Tile to tin, stripping tiles'}];
+const HRCW=[
+ {id:'falls',t:'Risk of a person falling more than 2 m',s:'Roof work, gutters and cladding above 2 m'},
+ {id:'asb',t:'Likely to involve disturbing asbestos',s:'Buildings from before 1990: fibro, AC roof sheets, eaves, flues'},
+ {id:'elec',t:'On or near energised electrical installations or services',s:'Overhead powerlines, the service line to the house, cables in the roof'},
+ {id:'plant',t:'Movement of powered mobile plant',s:'Cranes, roof loaders, EWPs, forklifts, bobcats'},
+ {id:'road',t:'On or next to a road or traffic corridor in use',s:'Working off the footpath or road, unloading on the street'},
+ {id:'struct',t:'Structural alterations needing temporary support',s:'Removing or replacing rafters, trusses or bracing'},
+ {id:'conf',t:'In or near a confined space',s:'Roof cavities with no easy way out can count'},
+ {id:'gas',t:'On or near pressurised gas mains or piping',s:''},
+ {id:'trench',t:'Trench or shaft deeper than 1.5 m, or a tunnel',s:''},
+ {id:'temp',t:'Areas with artificial extremes of temperature',s:''},
+ {id:'atmos',t:'Contaminated or flammable atmosphere',s:''}];
+const HRCW_COVERED=['falls','asb','elec','plant','road','struct'];
+const ROOF=['reroof','repair','gutter','box','clad','pen','insul','tiles'];
+/* when: activities (any) or hrcw (any). r1 = risk before, r2 = risk after */
+const HAZ=[
+ {id:'edge',h:'Falls from the roof edge, gutter line or scaffold',hr:'falls',acts:ROOF,r1:'E',r2:'M',who:'Supervisor',c:[
+  'Do what we can from the ground or from an EWP first',
+  'Edge protection (roof guardrail or scaffold with handrails, mid-rails and toe boards) is up on every open edge before anyone goes on the roof, built to AS/NZS 4994 or AS/NZS 4576',
+  'Supervisor checks the edge protection before work starts and after wind or changes',
+  'Where guardrail can\'t be fitted: work from an EWP, or a harness on a restraint or work-positioning system clipped to rated anchors, with the rescue plan in step 5',
+  'Harness users are trained, check their harness and lanyard before use and stay clipped on',
+  'Nobody works on the roof alone']},
+ {id:'through',h:'Falls through the roof: skylights, brittle sheets, openings, between battens',hr:'falls',acts:['reroof','repair','pen','insul','tiles','box'],r1:'E',r2:'M',who:'Supervisor',c:[
+  'Never step on skylights, polycarbonate, fibro or AC sheets, or rusted sheets. Cover or guard them',
+  'Safety mesh (AS/NZS 4389) under new sheeting, or work only from sheeted areas',
+  'Only strip what can be re-sheeted the same day. Cover or close every opening before leaving site',
+  'Walk on the batten or purlin lines and fixing lines. Use walk boards on fragile or old roofs',
+  'Battens or trusses no more than 900 mm apart, or fall protection under the work area to stop internal falls']},
+ {id:'ladder',h:'Ladders and getting on and off the roof',hr:'falls',acts:ROOF,r1:'H',r2:'L',who:'All workers',c:[
+  'Scaffold stair or one set access point with a safe landing',
+  'Industrial ladders only (AS/NZS 1892, 120 kg rated), checked before use. Non-conductive near powerlines',
+  'Ladder on firm level ground, about 4 up to 1 out, tied off at the top and extends 1 m above the landing',
+  'Three points of contact. Don\'t carry sheets or heavy loads up the ladder: hoist them or hand them up',
+  'No standing on the top two steps of a step ladder']},
+ {id:'objects',h:'Falling objects, tools and materials',acts:ROOF,r1:'H',r2:'L',who:'All workers',c:[
+  'Exclusion zone below the work and the drop zone, with barrier tape or fencing and signs',
+  'Toe boards or mesh on edge protection. Tools in pouches or on lanyards',
+  'Offcuts, screws and old material go in a bin or are lowered by rope or chute, never thrown',
+  'Hard hats for anyone working below or near the drop zone']},
+ {id:'wind',h:'Wind, rain and slippery roofs',acts:ROOF,r1:'H',r2:'L',who:'Supervisor',c:[
+  'Check the BOM forecast before starting and through the day',
+  'Stop lifting and fixing sheets when gusts make them hard to hold. The supervisor makes the call',
+  'Tie down or weigh down sheets, stacks and packs on the roof at all times',
+  'No working on wet, frosty or dusty roofs. Get off the roof in storms or lightning']},
+ {id:'heat',h:'Heat, sun and fatigue',acts:ROOF,r1:'M',r2:'L',who:'All workers',c:[
+  'Early starts on hot days, breaks in the shade and plenty of water',
+  'Long sleeves, hat, SPF 50+ sunscreen and sunglasses',
+  'Watch each other for heat stress. Stop and come down if dizzy or unwell']},
+ {id:'manual',h:'Lifting and carrying sheets and materials',acts:ROOF,r1:'H',r2:'M',who:'All workers',c:[
+  'Crane, hoist or roof loader to get bundles onto the roof',
+  'Two people carry long sheets. Gloves on',
+  'Keep loads close, don\'t twist, share the heavy lifts and take breaks']},
+ {id:'cuts',h:'Cuts from sheet edges and flashings',acts:ROOF,r1:'M',r2:'L',who:'All workers',c:[
+  'Cut-resistant gloves and long sleeves when handling sheet and flashings',
+  'Fold or deburr sharp edges. Clear swarf and offcuts as you go']},
+ {id:'tools',h:'Power tools and leads',acts:ROOF,r1:'H',r2:'L',who:'All workers',c:[
+  'Tools and leads tested and tagged. RCD at the power point, or cordless tools',
+  'Guards on. Cut Colorbond with shears or nibblers, not a grinder',
+  'Leads kept out of water, off sharp sheet edges and clear of walkways']},
+ {id:'noise',h:'Noise, dust and eye injuries',acts:ROOF,r1:'M',r2:'L',who:'All workers',c:[
+  'Safety glasses at all times when cutting, drilling or screwing',
+  'Hearing protection with saws, grinders and nail guns',
+  'P2 mask when cutting, or sweeping out old gutters and roof dust']},
+ {id:'public',h:'Residents, the public and other trades',acts:ROOF,r1:'M',r2:'L',who:'Supervisor',c:[
+  'Barricade and sign the work area and drop zone',
+  'Tell the residents where not to go. Keep kids and pets well clear',
+  'Keep footpaths and driveways clear, or set up a safe way past']},
+ {id:'silica',h:'Silica dust from cutting or breaking roof tiles',acts:['tiles'],r1:'H',r2:'L',who:'Supervisor',c:[
+  'No dry cutting of concrete or terracotta tiles. Water suppression or on-tool dust extraction only',
+  'P2 mask or better when cutting, breaking or handling broken tiles',
+  'Clean up with a vacuum or wet methods, never dry sweeping or blowing',
+  'Lower tiles by chute or hoist, don\'t throw them',
+  'This SWMS is the crystalline silica hazard control statement for this job']},
+ {id:'lines',h:'Overhead powerlines and the service line',hr:'elec',r1:'E',r2:'M',who:'Supervisor',c:[
+  'Look up and point out every powerline and the service line to the house before work starts',
+  'You, tools, sheets, ladders and plant stay outside the Energy Safe Victoria No Go Zones',
+  'If we need to get closer: the distributor isolates, de-energises or insulates the line first, with their written OK',
+  'No handling long sheets near lines in wind. Non-conductive ladders only']},
+ {id:'cables',h:'Electrical cables in the roof space and walls',hr:'elec',r1:'H',r2:'L',who:'Supervisor',c:[
+  'Power off at the switchboard (lock and tag it) before working near cables, or an electrician isolates',
+  'Check for cables before screwing or drilling into battens, fascia or walls',
+  'Don\'t move or stand on cables. Report damaged cables straight away']},
+ {id:'asb',h:'Asbestos (fibro, AC roof sheets, eaves, flues)',hr:'asb',r1:'E',r2:'L',who:'Supervisor and office',c:[
+  'Check the asbestos register or ask the owner. Treat suspect material in pre-1990 buildings as asbestos',
+  'If you find something that might be asbestos: stop, keep everyone away and call the office. Don\'t cut, drill, break, sand or water-blast it',
+  'Removal only by a licensed asbestos removalist, or as the office arranges under the asbestos rules',
+  'Disposal at an EPA-licensed site with paperwork']},
+ {id:'plant',h:'Cranes, roof loaders, EWPs and other mobile plant',hr:'plant',r1:'E',r2:'M',who:'Supervisor',c:[
+  'Crane operators and doggers hold the right high risk work licence. Lifts are planned',
+  'Exclusion zone under the load. Nobody under a suspended load',
+  'Spotter when plant moves. Hi-vis on, stay out of blind spots',
+  'EWP operators trained (WP licence for booms 11 m and over). Harness clipped in for boom EWPs. Ground checked before setting up']},
+ {id:'road',h:'Traffic on the road or footpath',hr:'road',r1:'E',r2:'M',who:'Supervisor',c:[
+  'Council permit and traffic management plan when we use the road or footpath',
+  'Signs, cones and barriers. Accredited traffic controller if traffic has to be stopped or a lane closed',
+  'Hi-vis on. Load and unload clear of traffic']},
+ {id:'struct',h:'Removing or replacing roof framing',hr:'struct',r1:'H',r2:'L',who:'Supervisor',c:[
+  'No rafters, trusses or bracing removed without the builder\'s or engineer\'s plan',
+  'Prop or temporarily support the structure before removing anything',
+  'Check timber for rot before standing on it or fixing to it']}];
+const PPE=['Safety boots','Gloves','Safety glasses','Hi-vis','Hat, long sleeves and sunscreen','Hard hat (when work overhead)','Hearing protection','P2 mask','Harness and lanyard','Soft-sole roof shoes'];
+const PPE_DEF=['Safety boots','Gloves','Safety glasses','Hi-vis','Hat, long sleeves and sunscreen'];
+const LIC=[{t:'Construction induction (white card) for everyone',d:1},{t:'Working at heights training',d:1},{t:'Harness / fall arrest training'},{t:'EWP licence (WP) or training'},{t:'Crane / dogging licence (operator)'},{t:'Asbestos awareness'},{t:'First aid'},{t:'Traffic control'}];
+
+/* ---------- build the form ---------- */
+const pickHtml=(name,arr,checked)=>arr.map(a=>`<label class="pick"><input type="checkbox" name="${name}" value="${esc(a.id||a.t||a)}"${checked(a)?' checked':''}><span>${esc(a.t||a)}${a.s?`<small>${esc(a.s)}</small>`:''}</span></label>`).join('');
+$('acts').innerHTML=pickHtml('act',ACTS,()=>false);
+$('hrcw').innerHTML=pickHtml('hr',HRCW,a=>a.id==='falls');
+$('ppe').innerHTML=pickHtml('ppe',PPE,a=>PPE_DEF.includes(a));
+$('lic').innerHTML=pickHtml('lic',LIC,a=>a.d);
+const ATRISK=['Employees','Contractors','Residents','Visitors','Public'];
+$('atrisk').innerHTML=pickHtml('risk',ATRISK,a=>a!=='Public');
+const ticked=n=>[...document.querySelectorAll(`input[name=${n}]:checked`)].map(x=>x.value);
+const today=()=>new Date().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'});
+$('date').value=today();
+/* ---------- supervisor / leading hand dropdowns: every active name from the Unleash Team login list ---------- */
+const SUP_FULL={'shane':'Shane Crompton','nick s':'Nick Sciortino','elissa':'Elissa Davis','riley':'Riley Lowe'};
+const SUP_DEFAULT=['Cam','Des','Elissa','Jason','Lochie','Luke','Mark','Nick R','Nick S','Riley','Sebastian','Shane','William'];
+const supLabel=n=>{const t=String(n||'').trim();return SUP_FULL[t.toLowerCase()]||t;};
+const SUP_IDS=['sup','supSite'],selValue=Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value');
+/* a name saved on an older SWMS stays selectable even if it's no longer on the list */
+SUP_IDS.forEach(id=>{const el=$(id);Object.defineProperty(el,'value',{configurable:true,get(){return selValue.get.call(el);},set(x){const t=supLabel(x);
+ if(t&&![...el.options].some(o=>o.value===t))el.add(new Option(t,t));selValue.set.call(el,t);}});});
+function fillSup(list){const names=[...new Set((list||[]).filter(n=>!/^test\b/i.test(n)).map(supLabel).filter(Boolean))].sort((a,b)=>a.localeCompare(b));
+ SUP_IDS.forEach(id=>{const el=$(id),cur=el.value;el.innerHTML='<option value="">Pick a name</option>';names.forEach(n=>el.add(new Option(n,n)));el.value=cur;});}
+try{const c=JSON.parse(localStorage.getItem('unleash-toolbox-names')||'[]');fillSup(Array.isArray(c)&&c.length?c:SUP_DEFAULT);}catch(e){fillSup(SUP_DEFAULT);}
+try{const n=localStorage.getItem(NAME_KEY);if(n)$('sup').value=n;}catch(e){}
+
+const RISK={E:'Extreme',H:'High',M:'Medium',L:'Low'};
+const tag=r=>`<span class="tag r-${r}">${RISK[r]}</span>`;
+let hazState={}; /* id -> {ok, note} */
+function activeHaz(){const a=ticked('act'),h=ticked('hr');
+ return HAZ.filter(z=>(z.acts&&z.acts.some(x=>a.includes(x)))||(!z.acts&&z.hr&&h.includes(z.hr))||(z.acts&&z.hr==='falls'&&false));}
+function renderHaz(){const list=activeHaz();
+ if(!list.length){$('hazards').innerHTML='<p class="hint">Tick the work in step 2 and the hazards show here.</p>';$('hazCount').textContent='';return;}
+ $('hazards').innerHTML=list.map(z=>{const s=hazState[z.id]||{};
+  return `<div class="haz${s.ok?' done':''}" data-h="${z.id}"><div class="top"><b>${esc(z.h)}</b>${z.hr?'<span class="tag hr">High risk work</span>':''}</div>
+   <div class="meta">Risk before ${tag(z.r1)} <span class="arrow">→</span> after controls ${tag(z.r2)} · ${esc(z.who)}</div>
+   <ul>${z.c.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>
+   <div class="fld"><label for="hn-${z.id}">Site note (optional)</label><input id="hn-${z.id}" data-note="${z.id}" value="${esc(s.note||'')}" placeholder="e.g. Scaffold on the north side only, harness on the south"></div>
+   <label class="ok-line"><input type="checkbox" data-ok="${z.id}"${s.ok?' checked':''}> Controls in place</label></div>`;}).join('');
+ counts();}
+function counts(){const list=activeHaz();const n=list.filter(z=>(hazState[z.id]||{}).ok).length;
+ $('hazCount').innerHTML=list.length?`<b>${n} of ${list.length}</b> hazards ticked off`:'';}
+$('hazards').addEventListener('change',e=>{const id=e.target.dataset.ok;if(!id)return;(hazState[id]=hazState[id]||{}).ok=e.target.checked;e.target.closest('.haz').classList.toggle('done',e.target.checked);e.target.closest('.haz').classList.remove('bad');counts();draft();plan();});
+$('hazards').addEventListener('input',e=>{const id=e.target.dataset.note;if(!id)return;(hazState[id]=hazState[id]||{}).note=e.target.value;draft();});
+
+/* extra site hazards */
+let extras=[];
+function renderExtras(){$('extras').innerHTML=extras.map((x,i)=>`<div class="extra" data-x="${i}">
+ <div class="fld"><label>Hazard</label><input data-xf="h" value="${esc(x.h)}" placeholder="e.g. Dog in the back yard, solar panels on the roof"></div>
+ <div class="fld"><label>Controls</label><textarea data-xf="c" placeholder="What we're doing about it">${esc(x.c)}</textarea></div>
+ <div class="grid2"><div class="fld"><label>Risk before</label><select data-xf="r1">${['','E','H','M','L'].map(r=>`<option value="${r}"${x.r1===r?' selected':''}>${r?RISK[r]:'Pick one'}</option>`).join('')}</select></div>
+ <div class="fld"><label>Risk after controls</label><select data-xf="r2">${['','E','H','M','L'].map(r=>`<option value="${r}"${x.r2===r?' selected':''}>${r?RISK[r]:'Pick one'}</option>`).join('')}</select></div></div>
+ <div class="row"><button type="button" class="small" data-xrm="${i}">Remove</button></div></div>`).join('');}
+$('addExtra').addEventListener('click',()=>{extras.push(Object.assign({h:'',c:'',r1:'',r2:''},mode==='sign'?{by:(sess&&sess.name)||'',on:today()}:{}));renderExtras();draft();});
+$('extras').addEventListener('input',e=>{const b=e.target.closest('[data-x]');if(!b||!e.target.dataset.xf)return;extras[+b.dataset.x][e.target.dataset.xf]=e.target.value;draft();});
+$('extras').addEventListener('change',e=>{const b=e.target.closest('[data-x]');if(!b||!e.target.dataset.xf)return;extras[+b.dataset.x][e.target.dataset.xf]=e.target.value;draft();});
+$('extras').addEventListener('click',e=>{const b=e.target.closest('[data-xrm]');if(!b)return;extras.splice(+b.dataset.xrm,1);renderExtras();draft();});
+
+/* ---------- signature pads ---------- */
+function makePad(box){const c=box.querySelector('canvas'),ph=box.querySelector('.ph');let g,drawn=false,down=false,last=null;
+ const fit=()=>{const r=c.getBoundingClientRect();if(!r.width)return;const dpr=Math.min(2,window.devicePixelRatio||1);const old=drawn?c.toDataURL():null;
+  c.width=r.width*dpr;c.height=r.height*dpr;g=c.getContext('2d');g.scale(dpr,dpr);g.lineWidth=2.4;g.lineCap='round';g.lineJoin='round';g.strokeStyle='#0d1b2a';
+  if(old){const im=new Image();im.onload=()=>g.drawImage(im,0,0,r.width,r.height);im.src=old;}};
+ const pt=e=>{const r=c.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top];};
+ c.addEventListener('pointerdown',e=>{if(!g)fit();down=true;last=pt(e);c.setPointerCapture(e.pointerId);g.beginPath();g.arc(last[0],last[1],1.1,0,7);g.fill();});
+ c.addEventListener('pointermove',e=>{if(!down)return;const p=pt(e);g.beginPath();g.moveTo(last[0],last[1]);g.lineTo(p[0],p[1]);g.stroke();last=p;if(!drawn){drawn=true;ph.hidden=true;box.dispatchEvent(new Event('signed',{bubbles:true}));}});
+ const up=()=>{down=false;};c.addEventListener('pointerup',up);c.addEventListener('pointercancel',up);
+ new ResizeObserver(fit).observe(c);
+ return{get drawn(){return drawn;},clear(){if(g){const r=c.getBoundingClientRect();g.clearRect(0,0,r.width,r.height);}drawn=false;ph.hidden=false;},
+  png(){/* small image for the PDF */const o=document.createElement('canvas');o.width=360;o.height=120;const og=o.getContext('2d');og.fillStyle='#fff';og.fillRect(0,0,360,120);og.drawImage(c,0,0,360,120);return o.toDataURL('image/png');}};}
+
+/* signers: {name, co, type, wc, pad} */
+function signerHtml(i,s){return `<div class="signer" data-s="${s.uid}"><div class="top"><b class="pn">Person ${i+1}</b>${i?`<button type="button" class="small" data-srm="${s.uid}">Remove</button>`:''}</div>
+ <div class="grid2"><div class="fld"><label>Name</label><input data-sf="name" value="${esc(s.name)}" autocomplete="off"></div>
+ <div class="fld"><label>Company</label><input data-sf="co" value="${esc(s.co)}" autocomplete="off"></div></div>
+ <div class="seg" role="radiogroup" aria-label="Type">${['Staff','Subcontractor','Visitor'].map(t=>`<label><input type="radio" name="st${s.uid}" data-sf="type" value="${t}"${s.type===t?' checked':''}> ${t}</label>`).join('')}</div>
+ <label class="pick" style="background:var(--surface)"><input type="checkbox" data-sf="wc"${s.wc?' checked':''}><span>Has a construction induction (white) card<small>Visitors staying off the roof and out of the work area don't need one</small></span></label>
+ <div class="pad"><canvas aria-label="Signature for person ${i+1}"></canvas><div class="line"></div><div class="ph">Sign here</div></div>
+ <div class="row"><button type="button" class="small" data-sclr="${s.uid}">Clear signature</button></div></div>`;}
+/* each person is added or removed on their own, so nobody's signature is wiped when the list changes */
+function signerGroup(boxId,list){
+ const box=$(boxId);
+ const of=el=>list.find(s=>s.uid===el.dataset.s);
+ const renumber=()=>box.querySelectorAll('.signer .pn').forEach((b,i)=>b.textContent='Person '+(i+1));
+ box.addEventListener('input',e=>{const el=e.target.closest('[data-s]');const f=e.target.dataset.sf;if(!el||!f)return;const s=of(el);if(!s)return;s[f]=f==='wc'?e.target.checked:e.target.value;
+  if(f==='type'){const co=el.querySelector('[data-sf=co]');if(e.target.value==='Staff'&&!s.co){s.co='Unleash Plumbing';co.value=s.co;}else if(e.target.value!=='Staff'&&s.co==='Unleash Plumbing'){s.co='';co.value='';}}});
+ box.addEventListener('change',e=>{const el=e.target.closest('[data-s]');const f=e.target.dataset.sf;if(!el||!f)return;const s=of(el);if(!s)return;s[f]=f==='wc'?e.target.checked:e.target.value;el.classList.remove('bad');});
+ box.addEventListener('signed',e=>{const el=e.target.closest('[data-s]');if(el){el.classList.add('signed');el.classList.remove('bad');}plan();});
+ box.addEventListener('click',e=>{const r=e.target.closest('[data-srm]'),c=e.target.closest('[data-sclr]');
+  if(r){const i=list.findIndex(s=>s.uid===r.dataset.srm);if(i>-1)list.splice(i,1);r.closest('.signer').remove();renumber();plan();}
+  if(c){const s=list.find(x=>x.uid===c.dataset.sclr);if(s)s.pad.clear();c.closest('.signer').classList.remove('signed');plan();}});
+ box.addEventListener('input',()=>box.dispatchEvent(new Event('crewsync')));
+ return{list,box,clear(){list.length=0;box.innerHTML='';},
+  remove(uid){const i=list.findIndex(s=>s.uid===uid);if(i>-1)list.splice(i,1);const el=box.querySelector(`[data-s="${uid}"]`);if(el)el.remove();renumber();plan();},
+  add(s){s=Object.assign({uid:Math.random().toString(36).slice(2,8),name:'',co:'',type:'',wc:true},s||{});list.push(s);
+   box.insertAdjacentHTML('beforeend',signerHtml(list.length-1,s));const el=box.lastElementChild;s.pad=makePad(el.querySelector('.pad'));}};}
+let signers=[];const SG=signerGroup('signers',signers);
+let sess=null;try{sess=JSON.parse(localStorage.getItem('unleash-toolbox-session')||'null');}catch(e){}
+SG.add({name:(sess&&sess.name)||'',co:'Unleash Plumbing',type:'Staff'});
+$('addSigner').addEventListener('click',()=>SG.add({type:'Staff',co:'Unleash Plumbing'}));
+/* ---------- tick who's on site: the staff names from the Unleash Team app login list; ticking adds their sign-on box ---------- */
+const NAMES_URL="app:auth";
+let staffNames=[];try{staffNames=(JSON.parse(localStorage.getItem('unleash-toolbox-names')||'[]')||[]).filter(n=>!/^test\b/i.test(n));}catch(e){}
+const sameName=(a,b)=>String(a||'').trim().toLowerCase()===String(b||'').trim().toLowerCase();
+function crewPicker(boxId,noteId,G){
+ const box=$(boxId),note=$(noteId);
+ const draw=()=>{if(!staffNames.length){box.innerHTML='<span class="crew-note">Couldn\'t load the staff list, so type names in the boxes below.</span>';return;}
+  box.innerHTML=staffNames.map(n=>`<label><input type="checkbox" data-crew="${esc(n)}"${G.list.some(s=>sameName(s.name,n))?' checked':''}> ${esc(n)}</label>`).join('');};
+ const fill=(s,n)=>{const el=G.box.querySelector(`[data-s="${s.uid}"]`);s.name=n;s.type='Staff';s.co='Unleash Plumbing';
+  if(el){el.querySelector('[data-sf=name]').value=n;el.querySelector('[data-sf=co]').value=s.co;const r=el.querySelector('[data-sf=type][value=Staff]');if(r)r.checked=true;}};
+ box.addEventListener('change',e=>{const n=e.target.dataset.crew;if(n==null)return;note.hidden=true;
+  const have=G.list.find(s=>sameName(s.name,n));
+  if(e.target.checked){if(have)return;const blank=G.list.find(s=>!s.name.trim()&&!s.pad.drawn);
+   if(blank)fill(blank,n);else G.add({name:n,co:'Unleash Plumbing',type:'Staff'});}
+  else if(have){if(have.pad.drawn){e.target.checked=true;note.textContent=`${n} has already signed. To take them off, clear their signature first.`;note.hidden=false;return;}
+   if(G.list.length===1){fill(have,'');have.name='';G.box.querySelector(`[data-s="${have.uid}"] [data-sf=name]`).value='';}else G.remove(have.uid);}
+  plan();});
+ G.box.addEventListener('crewsync',()=>box.querySelectorAll('[data-crew]').forEach(c=>{c.checked=G.list.some(s=>sameName(s.name,c.dataset.crew));}));
+ G.box.addEventListener('click',e=>{if(e.target.closest('[data-srm]'))setTimeout(()=>G.box.dispatchEvent(new Event('crewsync')),0);});
+ return{draw};}
+const CP=crewPicker('crew','crewNote',SG);
+CP.draw();
+(async()=>{try{const r=await fetch(NAMES_URL,{method:'POST',body:new URLSearchParams({op:'names'})});const j=await r.json();
+ const list=String(j.names||'').split('|').map(x=>x.trim()).filter(Boolean);
+ if(list.length){try{localStorage.setItem('unleash-toolbox-names',JSON.stringify(list));}catch(e){}staffNames=list.filter(n=>!/^test\b/i.test(n));fillSup(staffNames);CP.draw();if(typeof LCP!=='undefined')LCP.draw();}}catch(e){}})();
+const supPad=makePad($('supPad'));
+$('supClear').addEventListener('click',()=>{supPad.clear();plan();});
+$('supPad').addEventListener('signed',plan);
+
+/* ---------- job list (same open-jobs list as the Site Diary) ---------- */
+let jobs=null,jobsUpdated='',pickedJob=null;
+const JOB_DESC={},JOB_CC={};
+/* turn the Simpro job description (HTML) into a short plain scope for the SWMS */
+function scopeOf(id){const h=JOB_DESC[String(id)]||'';if(!h)return'';const d=document.createElement('div');d.innerHTML=h.replace(/<\/(div|p|li|br)>|<br\s*\/?>/gi,'\n');
+ const lines=(d.textContent||'').split('\n').map(x=>x.replace(/^[\s*•\-–]+/,'').replace(/\s+/g,' ').trim()).filter(x=>x&&!/^(note|notes|exclusions?|terms|payment|price|total|gst|quote|valid)/i.test(x)&&!/\$\s?\d/.test(x));
+ let out='';for(const l of lines){if((out+l).length>600)break;out+=(out?'\n':'')+l;}return out;}
+const custOf=j=>{const c=j&&j.Customer;if(!c)return'';if(c.Type==='Individual'){const n=[c.GivenName,c.FamilyName].map(x=>(x||'').trim()).filter(Boolean).join(' ');if(n)return n;}return (c.CompanyName||'').trim();};
+const siteOf=j=>j&&j.Site?(j.Site.Name||'').trim():'';
+const when=iso=>{try{const d=new Date(iso);return d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});}catch(e){return'';}};
+const jobMsg=t=>{$('jobMsg').textContent=t;};
+async function loadJobs(){
+ if(!mcp){jobMsg('Log in on the Unleash Team app to load the job list. You can still type the job no. below.');renderSelect();return;}
+ try{jobMsg('Loading open jobs from Simpro…');
+  const res=await mcp.callTool(MAKE,'data-store-records_list',{dataStoreId:JOBS_STORE,limit:50},{cache:false});
+  const p=res&&res.payload;const recs=Array.isArray(p)?p:(p&&Array.isArray(p.records)?p.records:[]);
+  const rec=recs.find(r=>r&&r.key==='open-jobs');const list=rec&&rec.data&&rec.data.json?JSON.parse(rec.data.json):[];
+  jobs=Array.isArray(list)?list.filter(j=>j&&j.Name!=='Stock'):[];jobsUpdated=rec&&rec.data?rec.data.updated:'';
+  try{const dr=recs.find(r=>r&&r.key==='jobs-desc');(dr&&dr.data&&dr.data.json?JSON.parse(dr.data.json):[]).forEach(x=>{if(x&&x.ID)JOB_DESC[String(x.ID)]=x.Description||'';});}catch(e){}
+  try{const cr=recs.find(r=>r&&r.key==='jobs-cc');(cr&&cr.data&&cr.data.json?JSON.parse(cr.data.json):[]).forEach(x=>{const id=x&&x.Job&&String(x.Job.ID),n=x&&x.CostCenter&&x.CostCenter.Name;if(id&&n){(JOB_CC[id]=JOB_CC[id]||[]);if(!JOB_CC[id].includes(n))JOB_CC[id].push(n);}});}catch(e){}
+  try{if(jobs.length)localStorage.setItem('unleash-diary-jobs',JSON.stringify({u:jobsUpdated,j:jobs}))}catch(e){}
+  jobMsg(`${jobs.length} open jobs, updated from Simpro ${jobsUpdated?when(jobsUpdated):'every hour'}.`);}
+ catch(e){try{const c=JSON.parse(localStorage.getItem('unleash-diary-jobs')||'null');if(c&&Array.isArray(c.j)){jobs=c.j;jobMsg('Showing the job list saved on this phone.');}else jobMsg('Couldn’t load the job list. You can still type the job no. below.');}catch(x){}}
+ renderSelect();}
+function findJobs(q){q=String(q||'').trim().toLowerCase();if(!q)return(jobs||[]).slice();const words=q.split(/\s+/);
+ return (jobs||[]).filter(j=>{const hay=`${j.ID} ${j.Name||''} ${siteOf(j)} ${custOf(j)}`.toLowerCase();return /^\d+$/.test(q)?String(j.ID).startsWith(q)||hay.includes(q):words.every(w=>hay.includes(w));});}
+function renderSelect(){const sel=$('jobSel'),q=$('jobQ').value.trim();
+ if(!jobs){sel.innerHTML='<option value="">No job list – type the job no. below</option>';return;}
+ const list=findJobs(q);const cur=pickedJob?String(pickedJob.ID):'';
+ if(pickedJob&&!list.some(j=>String(j.ID)===cur))list.unshift(pickedJob);
+ sel.innerHTML=`<option value="">${list.length?(q?`${list.length} match${list.length>1?'es':''} – pick one`:`Pick a job (${list.length} open)`):'No open jobs match that'}</option>`+list.map(j=>`<option value="${esc(j.ID)}"${String(j.ID)===cur?' selected':''}>${esc(j.ID)} · ${esc(j.Name||'')}${custOf(j)?' – '+esc(custOf(j)):''}</option>`).join('');
+ if(q&&list.length===1&&!pickedJob){sel.value=String(list[0].ID);pick(list[0]);}}
+/* pre-tick the likely work from the Simpro job name; the crew checks it and changes anything that's wrong */
+const GUESS=[
+ {re:/tile\s*to\s*tin|tile\s*(removal|strip)|strip\s*tiles/i,acts:['tiles','reroof','insul','gutter']},
+ {re:/re-?\s*roof|roof\s*replace|new\s+(\w+\s+)?roof|carport|arbour|pergola|verandah|extension|renovation|units?\b|development|tin\s*roof/i,acts:['reroof','insul','gutter']},
+ {re:/repair|leak|water\s*ingress|flashing|patch/i,acts:['repair']},
+ {re:/gutter|fascia|downpipe|spouting/i,acts:['gutter']},
+ {re:/box\s*gutter|rainhead|sump/i,acts:['box']},
+ {re:/skylight|vent|penetrat|whirlybird/i,acts:['pen']},
+ {re:/clad/i,acts:['clad']}];
+let actsTouched=false;
+function guessActs(name){const out=new Set();GUESS.forEach(g=>{if(g.re.test(name||''))g.acts.forEach(a=>out.add(a));});
+ if(!out.size&&/roof/i.test(name||''))['reroof','insul','gutter'].forEach(x=>out.add(x));
+ if(out.has('box'))out.add('gutter');return [...out];}
+function applyGuess(j){if(actsTouched)return;const cc=(j&&JOB_CC[String(j.ID)])||[];const g=guessActs([(j&&j.Name)||''].concat(cc).join(' | '));
+ setTicks('act',g);const m=$('guessMsg');
+ if(g.length){m.textContent=`Ticked from the job name (“${j.Name}”): ${ACTS.filter(a=>g.includes(a.id)).map(a=>a.t).join(', ')}. Check it and change anything that's wrong.`;m.hidden=false;}
+ else{m.textContent=`Couldn't tell the work from the job name (“${j.Name}”). Tick what we're doing.`;m.hidden=false;}
+ const f=document.querySelector('input[name=hr][value=falls]');if(f&&!f.dataset.touched)f.checked=g.length?$('height').value!=='Under 2 m':f.checked;
+ if(g.includes('tiles'))setPpe('P2 mask');renderHaz();}
+let siteFor=null;
+function pick(j){pickedJob=j;$('job').value=String(j.ID);if(siteOf(j)&&(!v('site')||siteFor!==String(j.ID)))$('site').value=siteOf(j);if(siteOf(j))siteFor=String(j.ID);if(!v('scope')&&scopeOf(j.ID))$('scope').value=scopeOf(j.ID);jobMsg(`Job ${j.ID} · ${j.Name}`);applyGuess(j);
+ if(typeof mode!=='undefined'&&mode==='prep'&&ready.some(r=>String(r.job)===String(j.ID)))jobMsg(`Job ${j.ID} · ${j.Name}. This job already has a SWMS ready: saving will replace it. To change it instead, go back and tap Edit on it.`);
+ draft();plan();}
+$('jobQ').addEventListener('input',()=>{if(pickedJob&&$('jobQ').value.trim())pickedJob=null;renderSelect();});
+$('jobSel').addEventListener('change',e=>{const j=(jobs||[]).find(x=>String(x.ID)===e.target.value);if(j)pick(j);else{pickedJob=null;$('job').value='';plan();}});
+
+/* ---------- drafts ---------- */
+const FIELDS=['job','date','site','sup','supPh','pc','height','scope','hosp','fa','faKit','meet','rescue'];
+function draft(){if(mode!=='full')return;try{const d={};FIELDS.forEach(f=>d[f]=$(f).value);d.act=ticked('act');d.hr=ticked('hr');d.risk=ticked('risk');d.ppe=ticked('ppe');d.lic=ticked('lic');d.haz=hazState;d.extras=extras;
+ localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
+function setTicks(n,vals){document.querySelectorAll(`input[name=${n}]`).forEach(x=>x.checked=vals.includes(x.value));}
+document.addEventListener('input',e=>{if(e.target.closest('#form'))draft();});
+document.addEventListener('change',e=>{const n=e.target.name;
+ if(n==='act'){actsTouched=true;$('guessMsg').hidden=true;const a=ticked('act');if(a.length){const f=document.querySelector('input[name=hr][value=falls]');if(f&&!f.dataset.touched)f.checked=$('height').value!=='Under 2 m';}
+  if(a.includes('tiles')){setPpe('P2 mask');}renderHaz();}
+ if(n==='hr'){if(e.target.value==='falls')e.target.dataset.touched='1';renderHaz();rescueShow();}
+ if(n==='ppe'&&e.target.value==='Harness and lanyard')rescueShow();
+ if(e.target.id==='height'){const f=document.querySelector('input[name=hr][value=falls]');if(f&&!f.dataset.touched){f.checked=e.target.value!=='Under 2 m';renderHaz();}}
+ if(e.target.closest('#form')){draft();plan();}});
+function setPpe(t){const x=document.querySelector(`input[name=ppe][value="${t}"]`);if(x)x.checked=true;}
+function rescueShow(){$('rescueFld').hidden=!ticked('ppe').includes('Harness and lanyard');}
+
+/* ---------- checks + plan ---------- */
+function show(kind,text,id){const m=$(id||'msg');m.className='msg '+kind;m.textContent=text;m.hidden=false;}
+const signedList=list=>list.filter(s=>s.pad&&s.pad.drawn);
+function plan(){const n=signedList(signers).length;
+ $('plan').innerHTML=`<li>A PDF of this SWMS with ${n} signature${n===1?'':'s'} in job ${esc(v('job')||'…')}'s <b>${FOLDER}</b> folder in Simpro</li><li>A note on the job saying who signed and what high risk work it covers</li>`;
+ $('supName').textContent=v('sup')?'Signing as '+v('sup'):'';}
+function check(){document.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));const miss=[];
+ const need=(f,l)=>{if(!v(f)){miss.push(l);$(f).closest('.fld').classList.add('bad');}};
+ need('job','the job no.');need('date','the date');need('site','the site address');need('sup','the supervisor');
+ if(v('job')&&!/^\d+$/.test(v('job'))){miss.push('a job no. that is just numbers');$('job').closest('.fld').classList.add('bad');}
+ if(!ticked('act').length)miss.push('the work we’re doing (step 2)');
+ const P=mode==='prep';
+ const hz=P?[]:activeHaz().filter(z=>!(hazState[z.id]||{}).ok);
+ if(hz.length){miss.push(`“Controls in place” ticked on ${hz.length} more hazard${hz.length>1?'s':''}`);hz.forEach(z=>{const el=document.querySelector(`[data-h="${z.id}"]`);if(el)el.classList.add('bad');});}
+ const hr=ticked('hr').filter(h=>!HRCW_COVERED.includes(h));
+ if(hr.length&&!extras.some(x=>x.h&&x.c))miss.push('a site hazard in step 4 for the other high risk work you ticked');
+ extras.forEach((x,i)=>{if((x.h||x.c)&&!(x.h&&x.c&&x.r1&&x.r2)){miss.push(`all of site hazard ${i+1}`);}});
+ const high=extras.filter(x=>x.r2==='E'||x.r2==='H');if(high.length)miss.push('controls that bring every site hazard down to Medium or Low');
+ if(!P)signers.forEach((s,i)=>{const el=document.querySelectorAll('#signers .signer')[i];
+  if(!s.name.trim()||!s.type||!s.pad.drawn){miss.push(`person ${i+1}'s ${!s.name.trim()?'name':!s.type?'type':'signature'}`);if(el)el.classList.add('bad');}});
+ if(!P&&!supPad.drawn)miss.push('the supervisor’s signature');
+ return miss;}
+
+/* ---------- PDF ---------- */
+let LOGO='';fetch('./site-diary.html').then(r=>r.text()).then(t=>{const m=t.match(/data:image\/png;base64,[A-Za-z0-9+\/=]+/);if(m){LOGO=m[0];$('logo').src=LOGO;$('logo').hidden=false;}}).catch(()=>{});
+function snapshot(){return{
+ job:v('job'),jobName:pickedJob?pickedJob.Name:'',date:v('date'),site:v('site'),sup:v('sup'),supPh:v('supPh'),pc:v('pc'),height:v('height'),scope:v('scope'),
+ acts:ACTS.filter(a=>ticked('act').includes(a.id)).map(a=>a.t),
+ hr:HRCW.filter(h=>ticked('hr').includes(h.id)).map(h=>h.t),
+ haz:activeHaz().map(z=>({h:z.h,r1:z.r1,r2:z.r2,who:z.who,c:z.c,note:(hazState[z.id]||{}).note||'',hr:!!z.hr})),
+ extras:extras.filter(x=>x.h&&x.c).map(x=>({h:x.h,c:x.c,r1:x.r1,r2:x.r2})),
+ ppe:ticked('ppe'),lic:ticked('lic'),risk:ticked('risk'),hosp:v('hosp'),fa:v('fa'),faKit:v('faKit'),meet:v('meet'),
+ rescue:ticked('ppe').includes('Harness and lanyard')?v('rescue'):'',
+ signers:signedList(signers).map(s=>({name:s.name.trim(),co:s.co.trim(),type:s.type,wc:!!s.wc,sig:s.pad.png(),at:new Date().toISOString()})),
+ supSig:supPad.png(),supAt:new Date().toISOString(),id:'s'+Date.now().toString(36)};}
+const tm=iso=>{try{return new Date(iso).toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});}catch(e){return'';}};
+function buildPdf(S){
+ const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:'mm',format:'a4',compress:true});
+ const W=210,M=12,INK=[20,32,43],MUT=[91,104,118],BR=[30,147,200],RC={E:[143,29,29],H:[194,65,12],M:[161,98,7],L:[47,122,79]};
+ let y=M;
+ if(LOGO)try{doc.addImage(LOGO,'PNG',M,y,36,13);}catch(e){}
+ doc.setFont('helvetica','bold');doc.setFontSize(16);doc.setTextColor(...INK);doc.text('Safe Work Method Statement',W-M,y+6,{align:'right'});
+ doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(...MUT);doc.text('Roofing, guttering and cladding · Unleash Plumbing Pty Ltd, Mount Evelyn VIC 3796',W-M,y+11.5,{align:'right'});
+ y+=18;
+ const base={theme:'grid',styles:{font:'helvetica',fontSize:8.6,cellPadding:1.8,textColor:INK,lineColor:[205,213,220],lineWidth:.2,valign:'top'},headStyles:{fillColor:BR,textColor:255,fontStyle:'bold'},margin:{left:M,right:M,top:14,bottom:14}};
+ const kv=(rows)=>doc.autoTable(Object.assign({},base,{startY:y,body:rows,columnStyles:{0:{fontStyle:'bold',cellWidth:38,fillColor:[238,242,245]},1:{cellWidth:'auto'},2:{fontStyle:'bold',cellWidth:32,fillColor:[238,242,245]},3:{cellWidth:48}}}));
+ const sec=t=>{doc.setFont('helvetica','bold');doc.setFontSize(10.5);doc.setTextColor(...INK);if(y>297-30){doc.addPage();y=M+2;}doc.text(t,M,y+3.5);y+=5.5;};
+ sec('Details');
+ kv([['Job',`${S.job}${S.jobName?' · '+S.jobName:''}`,'Date statement prepared',S.date],['Site / location',S.site,'Highest work point',S.height||'—'],['Description of activity',(S.acts.join(', ')+(S.scope?'. '+S.scope:'')),'Job completed for','Unleash Plumbing']]);
+ y=doc.lastAutoTable.finalY+4;
+ sec('People');
+ kv([['Statement prepared by',`${S.sup} (supervisor)`,'People at risk',(S.risk||[]).join(', ')||'—'],['Project / works manager',`${S.sup}${S.supPh?' · Mobile: '+S.supPh:''}`,'Principal contractor',S.pc||'Not required (Unleash Plumbing job)']]);
+ y=doc.lastAutoTable.finalY+4;
+ sec('Work activity');
+ doc.autoTable(Object.assign({},base,{startY:y,head:[['High risk construction work covered by this SWMS (Occupational Health and Safety Regulations 2017, Vic)']],body:(S.hr.length?S.hr:['None ticked: SWMS done as good practice']).map(t=>['•  '+t])}));
+ y=doc.lastAutoTable.finalY+4;
+ const rk=r=>RISK[r]||'';
+ const hzRows=S.haz.map((z,i)=>[String(i+1),z.h+(z.hr?'\n(high risk work)':''),rk(z.r1),z.c.map(c=>'• '+c).join('\n')+(z.note?'\nSite note: '+z.note:''),rk(z.r2),z.who,'Yes'])
+  .concat(S.extras.map((x,i)=>[String(S.haz.length+i+1),x.h+'\n(site specific)',rk(x.r1),x.c,rk(x.r2),'Supervisor','Yes']));
+ sec('Activities: hazards, risks and controls');
+ doc.autoTable(Object.assign({},base,{startY:y,head:[['#','Hazard','Risk before','Controls (hierarchy of control applied)','Risk after','Who','In place']],body:hzRows,
+  columnStyles:{0:{cellWidth:7},1:{cellWidth:36,fontStyle:'bold'},2:{cellWidth:16},3:{cellWidth:'auto'},4:{cellWidth:16},5:{cellWidth:22},6:{cellWidth:13}},
+  didParseCell:d=>{if(d.section==='body'&&(d.column.index===2||d.column.index===4)){const k=Object.keys(RISK).find(k=>RISK[k]===d.cell.raw);if(k){d.cell.styles.textColor=RC[k];d.cell.styles.fontStyle='bold';}}}}));
+ y=doc.lastAutoTable.finalY+4;
+ sec('Equipment / info');
+ doc.autoTable(Object.assign({},base,{startY:y,head:[['PPE required','Tickets and licences needed','Emergency']],body:[[S.ppe.join('\n'),S.lic.join('\n'),
+  `Emergency: 000\nNearest hospital: ${S.hosp||'—'}\nFirst aider: ${S.fa||'—'}\nFirst aid kit and extinguisher: ${S.faKit||'—'}\nMeeting point: ${S.meet||'—'}`+(S.rescue?`\n\nHarness rescue plan: ${S.rescue}`:'')]]}));
+ y=doc.lastAutoTable.finalY+4;
+ sec('Compliance');
+ doc.autoTable(Object.assign({},base,{startY:y,head:[['Responsible person, compliance, review and records']],body:[[
+  `Responsible person: ${S.sup} (supervisor). Received by workers: ${S.date}. ${S.pc?'Principal contractor: '+S.pc+'. A copy is given to them before high risk work starts. ':''}The supervisor checks the controls before work starts and through the day. If work is not being done the way this SWMS says, it stops as soon as it is safe and does not start again until the SWMS is followed, or is reviewed and changed. This SWMS is reviewed and changed if the weather, the scope or the site changes, if a control isn't working, after any incident, or if a worker or HSR raises a concern. All workers were consulted on it and must be given it before starting. This SWMS is kept with the job in Simpro, is available on site through the Unleash Team for workers, the builder and WorkSafe for the whole job, and is kept for at least 2 years if a notifiable incident happens.`]]}));
+ y=doc.lastAutoTable.finalY+4;
+ sec('Worker sign-on');
+ const sigH=13;
+ const sRows=S.signers.map(s=>[s.name,s.co||'—',s.type,s.wc?'Yes':'No','',tm(s.at)]);
+ doc.autoTable(Object.assign({},base,{startY:y,head:[['Name','Company','Type','White card','Signature','Time']],body:sRows,rowPageBreak:'avoid',
+  bodyStyles:{minCellHeight:sigH},columnStyles:{0:{cellWidth:40},1:{cellWidth:38},2:{cellWidth:24},3:{cellWidth:16},4:{cellWidth:'auto'},5:{cellWidth:16}},
+  didDrawCell:d=>{if(d.section==='body'&&d.column.index===4){const s=S.signers[d.row.index];if(s&&s.sig)try{doc.addImage(s.sig,'PNG',d.cell.x+1,d.cell.y+.6,(sigH-1.2)*3,sigH-1.2);}catch(e){}}},
+  didDrawPage:()=>{}}));
+ y=doc.lastAutoTable.finalY;
+ doc.setFontSize(8);doc.setTextColor(...MUT);
+ if(y>297-40){doc.addPage();y=M;}
+ doc.text('Each person above confirms they were consulted, have read or had this SWMS explained, understand it and will follow it.',M,y+5);
+ y+=9;doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(...INK);
+ doc.text(`Supervisor: ${S.sup} · ${S.date} · ${tm(S.supAt)}`,M,y+4);
+ try{doc.addImage(S.supSig,'PNG',M,y+6,54,18);}catch(e){}
+ doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(...MUT);
+ doc.text('I have checked the controls are in place and will monitor and review them as set out above.',M+60,y+14,{maxWidth:W-2*M-60});
+ const n=doc.getNumberOfPages();
+ for(let i=1;i<=n;i++){doc.setPage(i);doc.setFontSize(7.5);doc.setTextColor(...MUT);doc.text(`SWMS · Job ${S.job} · ${S.site} · ${S.date}`,M,297-6);doc.text(`Page ${i} of ${n}`,W-M,297-6,{align:'right'});}
+ return doc;}
+
+/* ---------- Simpro, through the same Make scenario as the Site Diary and Sign-Off pages ---------- */
+const MCP_FIX={needs_reauth:'Make needs reconnecting.',not_granted:'Your login can’t do that, or it has expired. Go back to the Unleash Team app and log in again.'};
+async function run(p){
+ const reqId='w'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);let runErr=null;
+ try{await mcp.callTool(MAKE,'scenarios_run',{scenarioId:SCENARIO,responsive:true,data:{payload:JSON.stringify(Object.assign({},p,{requestId:reqId,resultKey:RESULT_KEY}))}},{cache:false});}catch(e){runErr=e;}
+ if(runErr&&(MCP_FIX[runErr.code]||runErr.message))return{fatal:MCP_FIX[runErr.code]||runErr.message};
+ for(let n=0;n<8;n++){if(n)await wait(2500);
+  try{const res=await mcp.callTool(MAKE,'data-store-records_list',{dataStoreId:RESULT_STORE,limit:100},{cache:false});
+   const pl=res&&res.payload;const recs=Array.isArray(pl)?pl:(pl&&Array.isArray(pl.records)?pl.records:[]);
+   const d=(recs.find(x=>x&&x.key===RESULT_KEY)||{}).data;
+   if(d&&String(d.detail||'').split(' ')[0]===reqId)return{code:+d.status};}catch(e){}}
+ return{code:null};}
+const ab64=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);};
+const MONTHS=['january','february','march','april','may','june','july','august','september','october','november','december'];
+const isoOf=s=>{const m=String(s).trim().toLowerCase().match(/^(\d{1,2})[\s\/.-]+([a-z]+|\d{1,2})[\s\/.-]+(\d{4})$/);if(!m)return new Date().toISOString().slice(0,10);const mo=/^\d+$/.test(m[2])?+m[2]-1:MONTHS.findIndex(x=>x.startsWith(m[2].slice(0,3)));return mo<0?new Date().toISOString().slice(0,10):`${m[3]}-${String(mo+1).padStart(2,'0')}-${String(+m[1]).padStart(2,'0')}`;};
+const fileName=(S,rev)=>`${S.job} SWMS ${isoOf(S.date)}${rev?' sign-on '+(rev+1):''}.pdf`;
+function noteHtml(S,added){const who=S.signers.map(s=>`${esc(s.name)} (${esc(s.type==='Staff'?s.co||'Unleash Plumbing':s.type+(s.co?', '+s.co:''))})`).join(', ');
+ return `<b>SWMS ${added?'sign-on added':'signed'} – ${esc(S.date)}</b><br>Supervisor: ${esc(S.sup)}<br>`+(added?`<b>Added:</b> ${added.map(s=>esc(s.name)+' ('+esc(s.type)+')').join(', ')}<br>`:'')+
+  `<b>Signed on (${S.signers.length}):</b> ${who}<br><b>High risk work:</b> ${S.hr.length?S.hr.map(esc).join('; '):'none ticked'}<br><b>Work:</b> ${S.acts.map(esc).join(', ')}<br>PDF in the ${FOLDER} folder.`;}
+let lastPdf=null,lastName='';
+async function sendSwms(S,rev,added){
+ const doc=buildPdf(S);const buf=doc.output('arraybuffer');lastPdf=new Blob([buf],{type:'application/pdf'});lastName=fileName(S,rev);
+ const f=await run({jobNo:S.job,folder:FOLDER,filename:lastName,base64:ab64(buf)});
+ if(f.fatal)return{ok:false,msg:f.fatal};
+ if(f.code==null)return{ok:false,msg:'Simpro didn’t answer, so the PDF may not have saved. Check the job’s SWMS folder before you tap Try again.'};
+ if(f.code>=300)return{ok:false,msg:f.code===404?`Simpro couldn’t find job ${S.job}. Check the job no.`:`Simpro didn’t take the PDF (it said ${f.code}).`};
+ const n=await run({jobNo:S.job,subject:`SWMS ${added?'sign-on':'signed'} ${S.date} – ${S.sup}`,note:noteHtml(S,added)});
+ return{ok:true,msg:`Saved on job ${S.job} in Simpro: ${lastName} with ${S.signers.length} signature${S.signers.length>1?'s':''}`+(n.code!=null&&n.code<300?' and a note on the job.':'. The note on the job didn’t go through, but the PDF is there.')};}
+
+/* keep today's SWMS on this phone so late arrivals can sign on */
+const savedAll=()=>{try{return JSON.parse(localStorage.getItem(SAVED_KEY)||'[]');}catch(e){return[];}};
+function saveLocal(S){try{const day=new Date().toDateString();const all=savedAll().filter(x=>x.day===day&&x.S.id!==S.id);all.unshift({day,S,rev:S.rev||0});
+ localStorage.setItem(SAVED_KEY,JSON.stringify(all.slice(0,4)));}catch(e){}}
+function renderSaved(){const day=new Date().toDateString();const all=savedAll().filter(x=>x.day===day);
+ $('resumeCard').hidden=mode!=='full'||!all.length||!$('lateCard').hidden;
+ $('savedList').innerHTML=all.map((x,i)=>`<div class="item"><div><b>Job ${esc(x.S.job)}${x.S.jobName?' · '+esc(x.S.jobName):''}</b><small>${esc(x.S.site)} · ${x.S.signers.length} signed · supervisor ${esc(x.S.sup)}</small></div><button type="button" class="small" data-late="${i}">Sign on to this</button></div>`).join('');}
+let late=null,lateSigners=[];const LG=signerGroup('lateSigners',lateSigners);const LCP=crewPicker('lateCrew','lateCrewNote',LG);
+$('savedList').addEventListener('click',e=>{const b=e.target.closest('[data-late]');if(!b)return;const day=new Date().toDateString();late=savedAll().filter(x=>x.day===day)[+b.dataset.late];if(!late)return;
+ LG.clear();LG.add({type:'Subcontractor'});LCP.draw();$('form').hidden=true;$('lateCard').hidden=false;$('resumeCard').hidden=true;$('lateMsg').hidden=true;
+ $('lateInfo').textContent=`Job ${late.S.job} · ${late.S.site} · ${late.S.date}. Already signed: ${late.S.signers.map(s=>s.name).join(', ')}. Have the supervisor go through the SWMS with each new person before they sign.`;scrollTo(0,0);});
+$('lateAdd').addEventListener('click',()=>LG.add({type:'Subcontractor'}));
+$('lateCancel').addEventListener('click',()=>{$('lateCard').hidden=true;$('form').hidden=false;renderSaved();});
+$('lateSend').addEventListener('click',async e=>{document.querySelectorAll('#lateSigners .bad').forEach(x=>x.classList.remove('bad'));
+ const miss=[];lateSigners.forEach((s,i)=>{if(!s.name.trim()||!s.type||!s.pad.drawn){miss.push(`person ${i+1}'s ${!s.name.trim()?'name':!s.type?'type':'signature'}`);document.querySelectorAll('#lateSigners .signer')[i].classList.add('bad');}});
+ if(miss.length){show('err','Still needed: '+miss.join(', ')+'.','lateMsg');return;}
+ if(!mcp){show('err','Log in on the Unleash Team app first.','lateMsg');return;}
+ const b=e.currentTarget;b.disabled=true;b.textContent='Saving…';show('info','Saving to Simpro…','lateMsg');
+ const added=lateSigners.map(s=>({name:s.name.trim(),co:s.co.trim(),type:s.type,wc:!!s.wc,sig:s.pad.png(),at:new Date().toISOString()}));
+ const S=Object.assign({},late.S,{signers:late.S.signers.concat(added),rev:(late.rev||0)+1});
+ const r=await sendSwms(S,S.rev,added);b.disabled=false;b.textContent='Add to the SWMS in Simpro';
+ show(r.ok?'ok':'err',r.msg,'lateMsg');if(r.ok){saveLocal(S);late={S,rev:S.rev};LG.clear();LG.add({type:'Subcontractor'});LCP.draw();
+  $('lateInfo').textContent=`Job ${S.job} · ${S.site} · ${S.date}. Already signed: ${S.signers.map(s=>s.name).join(', ')}.`;}});
+
+/* ---------- send ---------- */
+let current=null;
+$('form').addEventListener('submit',async e=>{e.preventDefault();
+ const miss=check();if(miss.length){show('err','Still needed: '+miss.join(', ')+'.');return;}
+ if(!mcp){show('err','Log in on the Unleash Team app first, then open the SWMS from there.');return;}
+ if(!navigator.onLine){show('err','No signal. Keep this page open: everything is kept on the phone. Tap Save again when you have signal.');return;}
+ if(!window.jspdf||!window.jspdf.jsPDF||!window.jspdf.jsPDF.API.autoTable){show('err','The PDF maker didn’t load. Reload the page with signal and try again (what you’ve filled in is kept).');return;}
+ try{localStorage.setItem(NAME_KEY,v('sup'));}catch(err){}
+ current=snapshot();
+ const btn=$('sendBtn');btn.disabled=true;btn.textContent='Saving…';show('info','Making the PDF and saving to Simpro…');
+ const revToday=mode==='sign'&&openRec?todaysSignons(openRec).length:0;
+ const r=await sendSwms(current,revToday,revToday?current.signers:null);btn.textContent='Save SWMS to Simpro';
+ if(r.ok&&mode==='sign'){await recordSignon(current);}
+ if(r.ok){show('ok',r.msg+(mode==='sign'?' Anyone arriving later can open this job again and sign on.':' Late arrivals can sign on from the top of this page today.'));btn.hidden=true;$('pdfBtn').hidden=false;$('newBtn').hidden=false;saveLocal(current);try{localStorage.removeItem(KEY);}catch(err){}}
+ else{show('err',r.msg);btn.disabled=false;$('pdfBtn').hidden=!lastPdf;}});
+$('pdfBtn').addEventListener('click',()=>{if(!lastPdf)return;const a=document.createElement('a');a.href=URL.createObjectURL(lastPdf);a.download=lastName||'SWMS.pdf';document.body.appendChild(a);a.click();a.remove();});
+$('newBtn').addEventListener('click',()=>{if(mode==='sign'||mode==='prep'){location.reload();return;}location.reload();});
+
+/* ---------- the office gets the SWMS ready; the crew open it on site and sign ---------- */
+const SWMS_HOOK='app:swms';
+const LVL=(sess&&sess.level)||0, OFFICE_UP=LVL>=2;
+let mode='home',ready=[],openRec=null;
+async function swmsApi(op,extra){const r=await fetch(SWMS_HOOK,{method:'POST',body:new URLSearchParams(Object.assign({t:(sess&&sess.t)||'',op},extra||{}))});
+ const t=await r.text();let j=null;try{j=JSON.parse(t);}catch(e){}
+ if(!j||!j.ok)throw new Error(j&&j.err==='login'?'Your login has expired. Go back to the Unleash Team app and log in again.':'The server didn’t answer properly. Check your signal and try again.');return j;}
+function formState(){const d={};FIELDS.forEach(f=>d[f]=$(f).value);d.act=ticked('act');d.hr=ticked('hr');d.risk=ticked('risk');d.ppe=ticked('ppe');d.lic=ticked('lic');
+ d.notes={};Object.keys(hazState).forEach(k=>{if((hazState[k]||{}).note)d.notes[k]=hazState[k].note;});d.extras=extras.filter(x=>x.h||x.c).map(x=>Object.assign({},x));return d;}
+function loadState(d){d=d||{};FIELDS.forEach(f=>{$(f).value=d[f]||'';});['act','hr','ppe','lic','risk'].forEach(n=>setTicks(n,d[n]||[]));
+ hazState={};Object.entries(d.notes||{}).forEach(([k,n])=>{hazState[k]={note:n};});extras=(d.extras||[]).map(x=>Object.assign({},x));
+ const f=document.querySelector('input[name=hr][value=falls]');if(f)f.dataset.touched='1';
+ renderHaz();renderExtras();rescueShow();plan();}
+const BLANK=formState();
+const dayKey=()=>isoOf(today());
+const todaysSignons=r=>(r.signons||[]).filter(x=>x.date===dayKey());
+function setMode(m){mode=m;
+ $('homeCard').hidden=m!=='home';$('form').hidden=m==='home';$('lateCard').hidden=true;
+ ['s1','s2','s3','s5'].forEach(id=>{const el=$(id);if(m==='sign')el.setAttribute('inert','');else el.removeAttribute('inert');el.classList.toggle('locked',m==='sign');});
+ $('s6').hidden=$('s7').hidden=m==='prep';$('prepCard').hidden=m!=='prep';$('prepMsg').hidden=true;
+ document.body.classList.toggle('prep',m==='prep');$('supSiteFld').hidden=m!=='sign';
+ const t=$('modeText');
+ if(m==='prep')t.innerHTML='<b>Getting the SWMS ready for the crew.</b> Pick the job, check the work, hazards and controls, add anything site-specific, then save it at the bottom.';
+ else if(m==='sign'&&openRec){const earlier=todaysSignons(openRec).flatMap(x=>(x.names||[]).map(n=>n.name));
+  t.innerHTML=`<b>Job ${esc(openRec.job)}${openRec.jobName?' · '+esc(openRec.jobName):''}</b><br>Prepared by ${esc(openRec.preparedBy||'the office')}. Read it out to the crew, tick each hazard's controls once they're set up, add anything new on site, then everyone signs.`+(earlier.length?`<br><b>Already signed on today:</b> ${earlier.map(esc).join(', ')}. Only new people need to sign now, plus the supervisor.`:'');}
+ else if(m==='full')t.innerHTML='<b>Doing a SWMS on site from scratch.</b> Use this only when the office hasn’t got one ready for the job.';
+ $('modeBar').hidden=m==='home';
+ renderSaved();scrollTo(0,0);}
+function renderReady(){const q=$('homeQ').value.trim().toLowerCase();
+ const list=ready.filter(r=>!q||`${r.job} ${r.jobName||''} ${r.site||''}`.toLowerCase().includes(q)).sort((a,b)=>(+b.job)-(+a.job));
+ $('readyList').innerHTML=list.length?list.map(r=>{const n=todaysSignons(r).reduce((a,x)=>a+(x.names||[]).length,0);
+  return `<div class="item"><div><b>Job ${esc(r.job)}${r.jobName?' · '+esc(r.jobName):''}</b><small>${esc(r.site||'')}</small><small>${n?`<span class="tag ok">${n} signed on today</span>`:'No one signed on today yet'} · ready by ${esc(r.preparedBy||'the office')}</small></div>
+  <div class="ready-b"><button type="button" class="small primary" data-open="${esc(r.job)}">Open and sign</button>${OFFICE_UP?`<button type="button" class="small" data-edit="${esc(r.job)}">Edit</button><button type="button" class="small" data-del="${esc(r.job)}">Remove</button>`:''}</div></div>`;}).join('')
+  :`<p class="hint">${ready.length?'No job matches that.':'No SWMS ready yet. '+(OFFICE_UP?'Tap “Prepare a SWMS for a job” to get one ready.':'Ask the office to get the SWMS ready for your job.')}</p>`;}
+async function loadReady(){$('readyList').innerHTML='<p class="hint">Loading…</p>';
+ try{const j=await swmsApi('list');ready=(j.items||[]).filter(x=>x&&x.job);try{localStorage.setItem('unleash-swms-ready',JSON.stringify(ready));}catch(e){}}
+ catch(e){try{ready=JSON.parse(localStorage.getItem('unleash-swms-ready')||'[]')||[];}catch(x){ready=[];}
+  $('readyList').innerHTML='';const p=document.createElement('p');p.className='msg err';p.textContent=e.message+(ready.length?' Showing the list saved on this phone.':'');$('homeCard').insertBefore(p,$('readyList'));setTimeout(()=>p.remove(),8000);}
+ renderReady();}
+function lastPrep(){return ready.filter(r=>r&&r.form).sort((a,b)=>String(b.prepared||'').localeCompare(String(a.prepared||'')))[0]||null;}
+function startPrep(rec){resetSigners();loadState(rec?rec.form:BLANK);siteFor=rec?String(rec.job):null;if(!rec){$('date').value=today();actsTouched=false;pickedJob=null;$('guessMsg').hidden=true;
+  const L=lastPrep();if(L){const f=L.form;['sup','supPh','pc','fa','faKit','rescue'].forEach(k=>{if(f[k])$(k).value=f[k];});['ppe','lic','risk','hr'].forEach(n=>{if(Array.isArray(f[n])&&f[n].length)setTicks(n,f[n]);});renderHaz();rescueShow();plan();
+   $('prepBarTxt').textContent=`Supervisor, PPE, tickets and first aid copied from job ${L.job}. Pick the job and check it over.`;}else $('prepBarTxt').textContent='Pick the job, check it over, then save.';}
+ else{pickedJob={ID:rec.job,Name:rec.jobName||'',Site:{Name:rec.site||''}};actsTouched=true;$('prepBarTxt').textContent=`Editing job ${rec.job}. Change what you need, then save.`;}
+ $('prepBarBtn').textContent=rec?'Save changes':'Save for the crew';$('prepSave').textContent=rec?'Save changes':'Save SWMS for the crew';
+ renderSelect();setMode('prep');}
+function openSign(rec){openRec=rec;resetSigners();loadState(rec.form);siteFor=String(rec.job);$('date').value=today();pickedJob={ID:rec.job,Name:rec.jobName||'',Site:{Name:rec.site||''}};actsTouched=true;
+ if(todaysSignons(rec).length)activeHaz().forEach(z=>{(hazState[z.id]=hazState[z.id]||{}).ok=true;});
+ {const off=$('sup').value,me=supLabel(sess&&sess.name);$('supSite').value=me||off;if(me&&me!==off){$('sup').value=me;$('supPh').value='';}}renderHaz();renderSelect();setMode('sign');plan();}
+function resetSigners(){SG.clear();SG.add({name:(sess&&sess.name)||'',co:'Unleash Plumbing',type:'Staff'});if(typeof CP!=='undefined')CP.draw();supPad.clear();
+ ['sendBtn'].forEach(id=>{$(id).hidden=false;$(id).disabled=!mcp;});$('pdfBtn').hidden=$('newBtn').hidden=true;$('msg').hidden=true;}
+async function recordSignon(S){try{const j=await swmsApi('list');const fresh=(j.items||[]).find(x=>x&&String(x.job)===String(openRec.job))||openRec;
+  fresh.signons=(fresh.signons||[]).concat([{date:dayKey(),at:new Date().toISOString(),sup:S.sup,file:lastName,names:S.signers.map(x=>({name:x.name,co:x.co,type:x.type}))}]);
+  fresh.form=Object.assign({},fresh.form||{},{extras:formState().extras,notes:formState().notes});
+  await swmsApi('save',{job:String(fresh.job),body:JSON.stringify(fresh)});openRec=fresh;}
+ catch(e){show('err','The PDF is in Simpro, but the sign-on list didn’t update: '+e.message);}}
+['input','change'].forEach(t=>$('supSite').addEventListener(t,()=>{$('sup').value=$('supSite').value;plan();}));
+$('homeQ').addEventListener('input',renderReady);
+$('readyList').addEventListener('click',async e=>{const o=e.target.closest('[data-open]'),ed=e.target.closest('[data-edit]'),dl=e.target.closest('[data-del]');
+ const find=j=>ready.find(r=>String(r.job)===String(j));
+ if(o){const r=find(o.dataset.open);if(r)openSign(r);}
+ if(ed){const r=find(ed.dataset.edit);if(r)startPrep(r);}
+ if(dl){const r=find(dl.dataset.del);if(!r)return;if(!confirm(`Remove the SWMS for job ${r.job} from the crew's list? The signed PDFs stay in Simpro.`))return;
+  dl.disabled=true;try{await swmsApi('del',{job:String(r.job)});ready=ready.filter(x=>x!==r);renderReady();}catch(err){dl.disabled=false;alert(err.message);}}});
+$('prepBtn').hidden=!OFFICE_UP;
+$('prepBtn').addEventListener('click',()=>startPrep(null));
+$('adhocBtn').addEventListener('click',()=>{openRec=null;setMode('full');});
+$('backBtn').addEventListener('click',()=>{openRec=null;setMode('home');loadReady();});
+$('prepBarBtn').addEventListener('click',()=>$('prepSave').click());
+$('prepSave').addEventListener('click',async()=>{const miss=check();if(miss.length){show('err','Still needed: '+miss.join(', ')+'.','prepMsg');$('prepBarTxt').textContent='Still needed: '+miss.join(', ')+'.';const bad=document.querySelector('.bad');if(bad)bad.scrollIntoView({behavior:'smooth',block:'center'});return;}
+ const job=v('job'),old=ready.find(r=>String(r.job)===job);
+ const rec=Object.assign({signons:[]},old||{},{job,jobName:(pickedJob&&String(pickedJob.ID)===job?pickedJob.Name:(old&&old.jobName))||'',site:v('site'),
+  preparedBy:(sess&&sess.name)||'Office',prepared:new Date().toISOString(),form:formState()});
+ const b=$('prepSave');b.disabled=true;b.textContent='Saving…';show('info','Saving…','prepMsg');
+ try{await swmsApi('save',{job,body:JSON.stringify(rec)});show('ok',`Saved. Job ${job} is now in the crew's SWMS list.`,'prepMsg');
+  ready=ready.filter(r=>String(r.job)!==job).concat([rec]);setTimeout(()=>{setMode('home');renderReady();},1400);}
+ catch(e){show('err',e.message,'prepMsg');}
+ b.disabled=false;b.textContent='Save SWMS for the crew';});
+if(window.__tbRefresh)window.__tbRefresh.add(()=>{if(mode==='home')loadReady();});
+
+/* restore an unsent draft */
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){FIELDS.forEach(f=>{if(d[f])$(f).value=d[f];});
+ ['act','hr','ppe','lic','risk'].forEach(n=>{if(Array.isArray(d[n]))setTicks(n,d[n]);});
+ if(Array.isArray(d.act)&&d.act.length)actsTouched=true;
+ if(d.hr&&d.hr.length){const f=document.querySelector('input[name=hr][value=falls]');if(f)f.dataset.touched='1';}
+ hazState=d.haz||{};extras=Array.isArray(d.extras)?d.extras:[];}}catch(e){}
+renderHaz();renderExtras();rescueShow();plan();setMode('home');
+(async()=>{try{mcp=await window.claude?.use?.('mcp');}catch(e){}
+ if(!mcp){$('sendBtn').disabled=true;show('info','Log in on the Unleash Team app first, then open the SWMS from there.');}
+ loadJobs();loadReady();})();
+</script>
+</body></html>

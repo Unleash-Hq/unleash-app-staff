@@ -1,0 +1,772 @@
+<!doctype html><html><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob: data:; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'"><meta name="ot-build" content="2026-12-05-original-tiles"><script>/* Unleash App bridge for an original Toolbox page (build 2026-12-05-original-tiles).
+   This page runs inside the Unleash App. It has NO outside connection: its content rules block every outside request.
+   Its old Make addresses were taken out. Each call it makes goes, by message, to the app page that opened it; the app adds the login,
+   decides what is allowed (same rules as the rest of the app) and asks the n8n route. Anything not connected yet answers with a plain note. */
+(function(){
+  "use strict";
+  var P = window.parent, IN = !!P && P !== window, S = null;
+  window.__OT_ERRS = []; window.addEventListener("error", function(e){ if (window.__OT_ERRS.length < 20) window.__OT_ERRS.push(String(e && e.message || "error")); });
+  try { S = IN && typeof P.otSess === "function" ? P.otSess(window) : null; } catch (e) { S = null; }
+  window.__OT_IN = IN; window.__OT_SESS = S;
+  /* the page's own login check reads its old session key: answer it from the app login (name and level only, no token) */
+  var SK = "unleash-toolbox-session";
+  try {
+    var gi = Storage.prototype.getItem, si = Storage.prototype.setItem, ri = Storage.prototype.removeItem;
+    Storage.prototype.getItem = function(k){ if (k === SK) return S ? JSON.stringify({t:"app", name:S.name, level:S.level, role:S.role || ""}) : null; return gi.call(this, k); };
+    Storage.prototype.setItem = function(k, v){ if (k === SK) return; return si.call(this, k, v); };
+    Storage.prototype.removeItem = function(k){ if (k === SK) return; return ri.call(this, k); };
+  } catch (e) {}
+  var seq = 0, wait = {};
+  window.addEventListener("message", function(e){
+    if (!IN || e.source !== P || e.origin !== location.origin) return;
+    var m = e.data; if (!m || m.ot !== 1 || !m.id || !wait[m.id]) return;
+    var w = wait[m.id]; delete wait[m.id]; w(m);
+  });
+  function ask(hook, fields){
+    return new Promise(function(res){
+      if (!IN) return res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})});
+      var id = "r" + (++seq) + Date.now().toString(36);
+      wait[id] = res;
+      try { P.postMessage({ot:1, id:id, hook:hook, fields:fields}, location.origin); } catch (x) { delete wait[id]; res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})}); }
+    });
+  }
+  function fieldsOf(body){
+    var f = {};
+    try {
+      if (body == null) return f;
+      if (typeof body === "object" && typeof body.forEach === "function" && typeof body.append === "function" && typeof body.getAll === "function" && !(typeof Blob !== "undefined" && body instanceof Blob)) body.forEach(function(v, k){ if (typeof v === "string") f[k] = v; });
+      else if (typeof body === "string") { var s = body.trim(); if (s.charAt(0) === "{") { var o = JSON.parse(s); Object.keys(o).forEach(function(k){ f[k] = typeof o[k] === "string" ? o[k] : JSON.stringify(o[k]); }); } else new URLSearchParams(s).forEach(function(v, k){ f[k] = String(v); }); }
+    } catch (e) {}
+    delete f.t;
+    return f;
+  }
+  var realFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function(input, opt){
+    var u = String(input && input.url || input || "");
+    var m = /^app:([a-z]+)$/.exec(u);
+    if (!m) return Promise.reject(new TypeError("Blocked: this page can't reach outside addresses."));
+    return ask(m[1], fieldsOf(opt && opt.body)).then(function(r){
+      return new Response(typeof r.text === "string" ? r.text : "", {status: r.status || 200, headers: {"Content-Type": "text/plain; charset=utf-8"}});
+    });
+  };
+  if (navigator.sendBeacon) navigator.sendBeacon = function(){ return false; };
+  /* Claude-only helpers: not connected in the app. Pages that need them say so instead of failing quietly. */
+  window.__OT_NC = function(what){ try { P.postMessage({ot:1, nc:1, what:String(what || "").slice(0, 160)}, location.origin); } catch (e) {} };
+  if (!window.claude) window.claude = {
+    use: function(n){ if (n === "user" && S) return Promise.resolve({name:S.name, canEdit:function(){ return Promise.resolve(false); }, isOwner:function(){ return Promise.resolve((S.level || 0) >= 3); }}); return Promise.resolve(null); },
+    complete: function(){ window.__OT_NC("Claude"); return Promise.reject(new Error("Not connected yet in the app.")); }
+  };
+  /* links to other sites open in a new tab (inside the app frame they would be blocked) */
+  document.addEventListener("click", function(e){
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null; if (!a) return;
+    var h = a.getAttribute("href") || "";
+    if (/^https?:\/\//i.test(h) && h.indexOf(location.origin + "/") !== 0){ e.preventDefault(); try { window.open(h, "_blank", "noopener"); } catch (x) {} }
+  }, true);
+})();
+</script><style>#tb-top,#gw-back,#gw-gate a,#tbRefreshBtn{display:none!important}</style><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<style>
+#tb-top{position:sticky;top:0;z-index:9000;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1b232b;color:#fff;
+  padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));
+  font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#tb-top a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px 0 14px;border-radius:12px;background:#2f8fc6;color:#fff;text-decoration:none;font-size:17px;font-weight:700;letter-spacing:.01em}
+#tb-top a:active{transform:scale(.97)}
+#tb-top a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#tb-top svg{width:22px;height:22px;flex:none}
+#tb-top span{font:700 14px/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media print{#tb-top{display:none!important}}
+</style>
+<nav id="tb-top" aria-label="Unleash Team"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Home</a><span>Unleash Team</span></nav>
+
+<script>window.GW_CFG={"level": "field", "storeKeys": {"222845": ["open-jobs"], "216510": ["signoff"]}}</script>
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2f5d6e">
+<style>
+#gw-gate{position:fixed;inset:0;z-index:9999;background:rgba(15,20,24,.72);display:grid;place-items:center;padding:16px}
+#gw-gate form{background:#fff;color:#1b232b;border-radius:10px;padding:22px;max-width:380px;width:100%;display:grid;gap:12px;font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif}
+#gw-gate h2{margin:0;font:700 22px/1.1 "Barlow Condensed","Arial Narrow",Arial,sans-serif;text-transform:uppercase}
+#gw-gate p{margin:0;color:#5d6b77}
+#gw-gate .m{color:#1b232b}
+#gw-gate input{font:500 17px ui-monospace,Menlo,Consolas,monospace;padding:11px;border:2px solid #d3dade;border-radius:6px;width:100%;box-sizing:border-box}
+#gw-gate button{font:600 16px system-ui,sans-serif;padding:12px;border:0;border-radius:6px;background:#1f5c8a;color:#fff;cursor:pointer}
+#gw-gate .err{color:#b4471b;font-weight:600;min-height:1.4em}
+#gw-back{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:50;font:600 13px system-ui,sans-serif;background:#1b232b;color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px;opacity:.85}
+@media print{#gw-back,#gw-gate{display:none!important}}
+</style>
+<script>
+/* Website version: this page reaches Simpro, email and the team's shared lists through the Unleash toolbox gateway in Make,
+   using the person's Unleash Team login (name + PIN), instead of the viewer's Claude connectors. */
+(function () {
+  const CFG = window.GW_CFG || {};
+  const GW = "app:gw";
+  const AUTH = "app:auth";
+  const SESSION_KEY = "unleash-toolbox-session";
+  let S = null; try { S = JSON.parse(localStorage.getItem(SESSION_KEY) || "null") } catch (e) {}
+  const OFFICE = CFG.level === "office";
+  /* View-only for lower levels (e.g. Field staff on the Jobs Board): editing controls are hidden and saves are refused. */
+  const RO = !!CFG.readOnlyBelow && ((S && S.level) || 0) < CFG.readOnlyBelow;
+  if (RO) {
+    document.documentElement.classList.add("tb-ro");
+    const st = document.createElement("style");
+    st.textContent = (CFG.roHide || "") + "{display:none!important}.tb-ro input[type=checkbox],.tb-ro select{pointer-events:none}#tb-ro-note{background:#fff4e5;color:#4a3410;border-bottom:1px solid #e8b36a;padding:8px 14px;font:600 14px system-ui,sans-serif;text-align:center}";
+    document.head.appendChild(st);
+    document.addEventListener("DOMContentLoaded", () => { const n = document.createElement("div"); n.id = "tb-ro-note"; n.textContent = "View only. Ask the office to change actions, notes or who's assigned."; const top = document.getElementById("tb-top"); if (top) top.after(n); else document.body.prepend(n); });
+  }
+  const RUNNABLE = {8021858: 1, 8026102: 1, 8036148: 1, 8145816: 1, 8041491: 1, 8042144: 1, 8057732: 1, 7968742: 1};
+  async function post(fields) {
+    let res, text;
+    try { res = await fetch(GW, {method: "POST", body: new URLSearchParams(Object.assign({t: (S && S.t) || ""}, fields))}); text = await res.text() }
+    catch (e) { throw {code: "upstream_error", retryable: true, message: "Couldn't reach the server. Check your signal and try again."} }
+    let j = null; try { j = JSON.parse(text) } catch (e) {}
+    if (!j || !j.ok) {
+      if (text.trim() === "Accepted") throw {code: "not_granted", message: "Your login can't do that, or it has expired. Go back to the Unleash Team app and log in again."};
+      throw {code: (j && j.code) || "upstream_error", retryable: !j, message: (j && j.message) || "The server didn't answer properly. Try again."};
+    }
+    return j;
+  }
+  async function getRecord(store, key) {
+    const j = await post({op: "get", store: String(store), key: String(key)});
+    const d = j.data || {};
+    if (d.json == null && d.status == null && d.detail == null) return undefined;
+    return {key: j.key, data: d};
+  }
+  window.gwRecord = getRecord;
+  const STORE_KEYS = CFG.storeKeys || {};
+  const mcp = {
+    async callTool(server, tool, args) {
+      args = args || {};
+      if (tool === "scenarios_run") {
+        if (!RUNNABLE[args.scenarioId]) return {payload: {skipped: true}}; // list refreshes run on their own schedule in Make
+        await post({op: "run", sc: String(args.scenarioId), payload: (args.data && args.data.payload) || ""});
+        return {payload: {ok: true, result: {status: 1}}};
+      }
+      if (tool === "data-store-records_list") {
+        const keys = STORE_KEYS[args.dataStoreId] || [];
+        const recs = [];
+        for (const k of keys) { try { const r = await getRecord(args.dataStoreId, k); if (r) recs.push(r) } catch (e) { if (e.code === "not_granted") throw e } }
+        return {payload: recs};
+      }
+      if (tool === "send_message") {
+        const esc = s => String(s || "").replace(/[&<>]/g, c => ({"&": "\x26amp;", "<": "\x26lt;", ">": "\x26gt;"}[c]));
+        const html = args.htmlBody || ('<div style="font-family:Arial,sans-serif;font-size:10pt">' + esc(args.body).split("\n").join("<br>") + "</div>");
+        const att = (args.attachments || []).map(a => ({filename: a.filename, content: a.content}));
+        await post({op: "mail", to: (args.to || [])[0] || "", subject: args.subject || "", html, natt: String(att.length), att: JSON.stringify(att)});
+        return {payload: {ok: true}};
+      }
+      throw {code: "not_in_manifest", message: "That isn't available on the website version."};
+    },
+    async watchTool() { return () => {} }
+  };
+  /* Shared lists: each collection is kept as one record in Make; reads poll every 20 seconds. */
+  /* Data refresh: loads when the page opens, then only at 7am, 12pm and 4pm (if the page is still open) or when the Refresh button is tapped. Saves cut Make usage. */
+  if (!window.__tbRefresh) { (function(){
+    const fns = new Set(), SLOTS = [7, 12, 16]; let last = Date.now();
+    function run(){ last = Date.now(); fns.forEach(f => { try { f() } catch (e) {} }) }
+    setInterval(() => { if (document.hidden || !fns.size) return; const now = new Date(), prev = new Date(last);
+      for (const h of SLOTS) { const s = new Date(now); s.setHours(h, 0, 0, 0); if (s > prev && s <= now) { run(); break } } }, 60000);
+    function addBtn(){ if (document.getElementById("tbRefreshBtn")) return;
+      const st = document.createElement("style"); st.textContent = "#tbRefreshBtn{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:9999;padding:9px 14px;border-radius:999px;border:0;background:#1d3b5a;color:#fff;font:600 14px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:pointer;opacity:.92}#tbRefreshBtn:disabled{opacity:.6}@media print{#tbRefreshBtn{display:none}}"; document.head.appendChild(st);
+      const b = document.createElement("button"); b.id = "tbRefreshBtn"; b.type = "button"; b.textContent = "\u21bb Refresh"; b.title = "Load the latest data";
+      b.addEventListener("click", () => { b.disabled = true; b.textContent = "Refreshing\u2026"; run(); setTimeout(() => { b.disabled = false; b.textContent = "\u21bb Refresh" }, 2500) });
+      document.body.appendChild(b) }
+    window.__tbRefresh = { add(f){ fns.add(f); if (document.body) addBtn(); else document.addEventListener("DOMContentLoaded", addBtn) }, remove(f){ fns.delete(f) }, run };
+  })() }
+  function makeDb(prefix) {
+    const cache = {}, subs = {};
+    const keyOf = c => "tb:" + prefix + "-" + c;
+    async function load(c) {
+      const r = await getRecord(224077, keyOf(c));
+      let obj = {}; try { obj = r && r.data && r.data.json ? JSON.parse(r.data.json) : {} } catch (e) { obj = {} }
+      cache[c] = obj && typeof obj === "object" ? obj : {}; return cache[c];
+    }
+    async function save(c, mutate) {
+      if (RO) throw {code: "not_granted", message: "View only."};
+      const cur = await load(c); mutate(cur);
+      await post({op: "put", key: keyOf(c), body: JSON.stringify(cur)});
+      cache[c] = cur; notify(c);
+    }
+    function snap(c, q) {
+      let docs = Object.entries(cache[c] || {}).map(([id, v]) => ({id, data: () => v, exists: true}));
+      if (q.order) { const [f, dir] = q.order; docs.sort((a, b) => { const x = a.data()[f], y = b.data()[f]; return (x > y ? 1 : x < y ? -1 : 0) * (dir === "desc" ? -1 : 1) }) }
+      if (q.limit) docs = docs.slice(0, q.limit);
+      return {docs, size: docs.length, empty: !docs.length, forEach: fn => docs.forEach(fn)};
+    }
+    function notify(c) { (subs[c] || []).forEach(s => { try { s.cb(snap(c, s.q)) } catch (e) {} }) }
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+    function coll(c, q) {
+      q = q || {};
+      return {
+        doc: id => { id = id || uid(); return {
+          id,
+          set: v => save(c, o => { o[id] = JSON.parse(JSON.stringify(v)) }),
+          update: v => save(c, o => { o[id] = Object.assign({}, o[id] || {}, JSON.parse(JSON.stringify(v))) }),
+          delete: () => save(c, o => { delete o[id] }),
+          get: async () => { const o = await load(c); return {id, exists: id in o, data: () => o[id]} },
+          onSnapshot: (cb, err) => coll(c).onSnapshot(s => { const d = s.docs.find(x => x.id === id); cb(d || {id, exists: false, data: () => undefined}) }, err)
+        } },
+        add: async v => { const id = uid(); await save(c, o => { o[id] = JSON.parse(JSON.stringify(v)) }); return {id} },
+        orderBy: (f, dir) => coll(c, Object.assign({}, q, {order: [f, dir]})),
+        where: () => coll(c, q),
+        limit: n => coll(c, Object.assign({}, q, {limit: n})),
+        get: async () => { await load(c); return snap(c, q) },
+        onSnapshot: (cb, err) => {
+          const s = {cb, q}; (subs[c] = subs[c] || []).push(s);
+          let stop = false;
+          const tick = async () => { if (stop) return; try { await load(c); notify(c) } catch (e) { if (err) try { err(e) } catch (x) {} } };
+          tick(); window.__tbRefresh.add(tick);
+          return () => { stop = true; window.__tbRefresh.remove(tick); subs[c] = (subs[c] || []).filter(x => x !== s) };
+        }
+      };
+    }
+    return {collection: c => coll(c), doc: path => { const [c, id] = String(path).split("/"); return coll(c).doc(id) }};
+  }
+  const db = CFG.dbPrefix ? makeDb(CFG.dbPrefix) : null;
+  const downloads = {
+    async save({filename, data}) {
+      let blob = data instanceof Blob ? data : data instanceof ArrayBuffer || ArrayBuffer.isView(data) ? new Blob([data]) : null, href;
+      if (!blob && typeof data === "string") { if (data.startsWith("data:")) href = data; else blob = new Blob([data], {type: /\.html?$/i.test(filename || "") ? "text/html" : "text/plain"}) }
+      if (!href) href = URL.createObjectURL(blob);
+      const a = document.createElement("a"); a.href = href; a.download = filename || "download"; document.body.appendChild(a); a.click(); a.remove();
+      if (blob) setTimeout(() => URL.revokeObjectURL(href), 4000);
+    }
+  };
+  window.claude = {use: async name => !(S && S.t) ? null : name === "mcp" ? mcp : name === "db" ? db : name === "downloads" ? downloads : null};
+
+  function showGate(msg) {
+    if (document.getElementById("gw-gate")) { document.querySelector("#gw-gate p.m").textContent = msg; return }
+    const d = document.createElement("div"); d.id = "gw-gate";
+    d.innerHTML = '<form><h2>Unleash Team login</h2><p class="m"></p><a href="./" style="font:600 16px system-ui,sans-serif;padding:12px;border-radius:6px;background:#1f5c8a;color:#fff;text-align:center;text-decoration:none">Go to the Unleash Team app</a></form>';
+    document.body.appendChild(d); d.querySelector("p.m").textContent = msg;
+  }
+  window.gwShowGate = showGate;
+  const Q = new URLSearchParams(location.search).get("q");
+  if (Q && CFG.searchInput) {
+    const fill = () => { const el = document.querySelector(CFG.searchInput); if (el && el.value !== Q) { el.value = Q; el.dispatchEvent(new Event("input", {bubbles: true})); } };
+    document.addEventListener("DOMContentLoaded", () => { fill(); [800, 2000, 4000, 7000].forEach(t => setTimeout(fill, t)); });
+  }
+  const NEED = OFFICE ? 2 : 1;
+  const check = async () => {
+    if (!S || !S.t) { showGate("Log in on the Unleash Team app first, then open this page from there."); return }
+    if ((S.level || 0) < NEED) { showGate("This page needs an Office or Owner login. You're logged in as " + (S.name || "Field") + "."); return }
+    if (!navigator.onLine) return;
+    try {
+      const r = await fetch(AUTH, {method: "POST", body: new URLSearchParams({op: "whoami", t: S.t})});
+      const t = await r.text();
+      if (t.trim() === "Accepted") { try { localStorage.removeItem(SESSION_KEY) } catch (e) {} showGate("You've been signed out. Log in again on the Unleash Team app.") }
+    } catch (e) {}
+  };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", check); else check();
+})();
+</script>
+
+<title>Unleash Site Diary</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: one phone-first column of numbered steps, then a shared list of recent entries */
+/* Layout: one phone-first column of numbered form steps (the real on-site order), ending in a send panel; PDFs render off-screen */
+:root{
+  --bg:#eef2f5; --surface:#ffffff; --fg:#14202b; --muted:#5b6876; --line:#d3dbe2; --field:#f6f9fb;
+  --brand:#1e93c8; --brand-ink:#ffffff; --brand-soft:#e3f2fa; --ok:#2f7a4f; --warn:#b4471f;
+  --display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f161d; --surface:#17212b; --fg:#e7edf2; --muted:#93a1ae; --line:#2a3743; --field:#1d2935;
+  --brand:#3aa8dc; --brand-ink:#06141c; --brand-soft:#142f3f; --ok:#5cc08a; --warn:#f08a62; color-scheme:dark }}
+:root[data-theme="dark"]{
+  --bg:#0f161d; --surface:#17212b; --fg:#e7edf2; --muted:#93a1ae; --line:#2a3743; --field:#1d2935;
+  --brand:#3aa8dc; --brand-ink:#06141c; --brand-soft:#142f3f; --ok:#5cc08a; --warn:#f08a62; color-scheme:dark }
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45}
+.wrap{max-width:720px;margin:0 auto;padding-inline:16px;padding-block:18px 60px;display:grid;gap:16px}
+header.app{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header.app img{height:44px;width:auto;background:#fff;border-radius:8px;padding:4px 8px}
+header.app h1{font-family:var(--display);font-weight:700;font-size:1.9rem;line-height:1;margin:0;text-wrap:balance}
+header.app p{margin:2px 0 0;color:var(--muted);font-size:.95rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px;min-width:0}
+.card h2{font-family:var(--display);font-weight:700;font-size:1.15rem;letter-spacing:.06em;text-transform:uppercase;margin:0;display:flex;align-items:center;gap:10px}
+.card h2 .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-size:.95rem;letter-spacing:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.fld{display:grid;gap:4px;min-width:0}
+.fld label,.lbl{font-family:var(--display);font-weight:600;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fld input,.fld textarea,.fld select{font:inherit;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;box-sizing:border-box;min-width:0}
+.fld textarea{min-height:64px;resize:vertical}
+.fld input:focus,.fld textarea:focus,.fld select:focus{outline:2px solid var(--brand);outline-offset:1px;border-color:transparent}
+.fld.bad input,.fld.bad textarea,.fld.bad select{border-color:var(--warn)}
+.hint{font-size:.85rem;color:var(--muted);margin:0}
+.checks{display:grid;gap:2px}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.chk:last-child{border-bottom:0}
+.chk input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--brand);flex:none}
+.progress{font-size:.9rem;color:var(--muted)}
+.progress b{color:var(--fg)}
+.statement{background:var(--brand-soft);border-radius:8px;padding:12px;margin:0}
+.pad{position:relative;background:#fff;border:1px dashed var(--line);border-radius:10px;height:170px;touch-action:none}
+.pad canvas{width:100%;height:100%;display:block;border-radius:10px;cursor:crosshair}
+.pad .ph{position:absolute;inset:auto 0 46%;text-align:center;color:#9aa6b1;pointer-events:none;font-size:.95rem}
+.pad .line{position:absolute;left:18px;right:18px;bottom:34px;border-top:1px solid #c5ced6;pointer-events:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+button{font:inherit;font-weight:600;border-radius:9px;padding:11px 18px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--fg)}
+button.primary{background:var(--brand);border-color:var(--brand);color:var(--brand-ink);font-size:1.05rem;padding:13px 22px}
+button.small{padding:7px 12px;font-size:.9rem}
+button:disabled{opacity:.55;cursor:not-allowed}
+button:focus-visible,.chk:focus-within{outline:2px solid var(--brand);outline-offset:2px}
+.send ul{margin:0;padding-left:18px;display:grid;gap:4px}
+.msg{margin:0;padding:10px 12px;border-radius:8px;font-size:.95rem}
+.msg.err{background:color-mix(in srgb,var(--warn) 14%,transparent);color:var(--warn)}
+.msg.ok{background:color-mix(in srgb,var(--ok) 15%,transparent);color:var(--ok)}
+.msg.info{background:var(--brand-soft);color:var(--fg)}
+[hidden]{display:none!important}
+.find{gap:6px}
+.findtop{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.findrow{display:flex;gap:8px;min-width:0}
+.findrow input{flex:1;min-width:0}
+.results{display:grid;gap:6px}
+.results:empty{display:none}
+.results button{display:grid;gap:2px;text-align:left;padding:10px 12px;background:var(--field);border:1px solid var(--line);border-radius:8px;font-weight:400;min-width:0}
+.results button b{font-weight:600}
+.results button small{color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
+.results button:hover{border-color:var(--brand)}
+.picked{display:flex;gap:8px;align-items:center;justify-content:space-between;background:var(--brand-soft);border-radius:8px;padding:10px 12px;flex-wrap:wrap}
+.picked span{min-width:0;overflow-wrap:anywhere}
+.done{display:grid;gap:0}
+.done .item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.done .item:last-child{border-bottom:0}
+.done .item div{min-width:0;overflow-wrap:anywhere}
+.done .item small{display:block;color:var(--muted);font-size:.85rem}
+.tick{color:var(--ok);font-weight:700;margin-right:6px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg label{flex:1 1 120px;display:flex;gap:8px;align-items:center;justify-content:center;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--field);cursor:pointer;font-weight:600}
+.seg label:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+.seg input{width:20px;height:20px;accent-color:var(--brand);margin:0}
+.seg.bad label{border-color:var(--warn)}
+.fld input[type=file]{padding:9px}
+.find select{font-size:1rem}
+.fileok{color:var(--ok)}
+.filebad{color:var(--warn)}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--field);cursor:pointer}
+.opt:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
+.opt input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--brand);flex:none}
+.opt span{min-width:0}
+.opt small{display:block;color:var(--muted);font-size:.88rem}
+.opt .sug{display:inline-block;margin-left:6px;font-size:.72rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--brand);border:1px solid var(--brand);border-radius:99px;padding:0 7px;vertical-align:2px}
+.opts.bad .opt{border-color:var(--warn)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.thumbs:empty{display:none}
+.thumb{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--field);border:1px solid var(--line);max-width:100%}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.thumb button{position:absolute;top:4px;right:4px;width:28px;height:28px;padding:0;border-radius:50%;border:0;background:rgba(20,32,43,.75);color:#fff;font-size:16px;line-height:28px}
+.toggle{display:flex;gap:10px;align-items:center;cursor:pointer}
+.toggle input{width:20px;height:20px;accent-color:var(--brand)}
+
+.entries{display:grid;gap:0}
+.entry{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:4px;min-width:0}
+.entry:last-child{border-bottom:0}
+.entry .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.entry .top b{overflow-wrap:anywhere}
+.entry small{color:var(--muted);font-size:.85rem}
+.entry p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.flag{display:inline-block;font-size:.75rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--warn);border:1px solid var(--warn);border-radius:99px;padding:0 8px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="app">
+    <img src="data:image/png;base64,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" alt="Unleash">
+    <div><h1>Site Diary</h1><p>A quick note at the end of each day on site. It goes straight onto the job in Simpro so the office knows where things are.</p><p style="margin-top:6px;font-weight:600;color:var(--ok)">No signal? Fill it in anyway. It saves on your phone and sends to Simpro when you’re back in range.</p></div>
+  </header>
+
+  <form id="form" novalidate>
+  <div style="display:grid;gap:16px">
+    <section class="card">
+      <h2><span class="n">1</span>Job</h2>
+      <div class="fld find">
+        <label for="jobSel">Job</label>
+        <input id="jobQ" type="search" autocomplete="off" placeholder="Type to narrow the list, e.g. 2846 or Coburg" aria-label="Search the job list" aria-controls="jobSel">
+        <select id="jobSel"><option value="">Loading jobs…</option></select>
+        <p class="hint" id="jobMsg" aria-live="polite">The list updates from Simpro every hour.</p>
+      </div>
+      <div class="grid2">
+        <div class="fld"><label for="job">Job no. (Simpro)</label><input id="job" required inputmode="numeric" autocomplete="off"></div>
+        <div class="fld"><label for="date">Date</label><input id="date" required autocomplete="off"></div>
+        <div class="fld"><label for="who">Your name</label><input id="who" required list="people" autocomplete="name"><datalist id="people"><option>Nick Sciortino</option><option>Shane Crompton</option></datalist></div>
+        <div class="fld"><label for="crew">Who was on site</label><input id="crew" autocomplete="off" placeholder="e.g. Nick + 2"></div>
+      </div>
+      <div class="fld"><span class="lbl" id="wxQ">Weather</span>
+        <div class="seg" role="radiogroup" aria-labelledby="wxQ" id="wxSeg">
+          <label><input type="radio" name="wx" value="Fine"> Fine</label>
+          <label><input type="radio" name="wx" value="Rain"> Rain</label>
+          <label><input type="radio" name="wx" value="Wind"> Wind</label>
+          <label><input type="radio" name="wx" value="Hot"> Hot</label>
+        </div></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">2</span>Today</h2>
+      <div class="fld"><label for="done">Work done today</label><textarea id="done" required placeholder="e.g. Stripped the back section, battens and sarking on, half the sheets fixed"></textarea></div>
+      <div class="fld"><label for="issues">Hold-ups or problems</label><textarea id="issues" placeholder="e.g. Rained out at 1pm. Rotten fascia on the east side"></textarea></div>
+      <div class="fld"><label for="need">Need from the office</label><textarea id="need" placeholder="e.g. 3 more ridge cappings for tomorrow, call the customer about the extra fascia"></textarea>
+        <p class="hint">Anything here, or in hold-ups, also emails the office so it doesn't get missed.</p></div>
+      <div class="fld"><span class="lbl">Progress photos</span>
+        <div class="row"><button type="button" class="small" id="photoBtn">Add photos</button><span class="hint" id="photoMsg">Optional. They go in the job's Site photos folder in Simpro.</span></div>
+        <input type="file" id="photoIn" accept="image/*" multiple hidden>
+        <div class="thumbs" id="thumbs"></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">3</span>Left to finish</h2>
+      <div class="grid2">
+        <div class="fld"><label for="daysLeft">Days left to finish</label><select id="daysLeft"><option value="">Pick one</option><option>Finished today</option><option>Half a day</option><option>1 day</option><option>2 days</option><option>3 days</option><option>4-5 days</option><option>1-2 weeks</option><option>More than 2 weeks</option><option>Not sure</option></select></div>
+        <div class="fld"><label for="crewNeed">People needed per day</label><select id="crewNeed"><option value="">Pick one</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></div>
+      </div>
+      <div class="fld"><label for="workLeft">What's left to do</label><textarea id="workLeft" placeholder="e.g. Finish ridge capping, downpipes, clean up"></textarea>
+        <p class="hint">Optional. Helps the office plan the next days on this job.</p></div>
+    </section>
+
+    <section class="card">
+      <h2><span class="n">4</span>Where is the job at?</h2>
+      <div class="opts" id="statusOpts" role="radiogroup" aria-label="Where is the job at?">
+        <label class="opt"><input type="radio" name="st" value="" checked><span><b>Leave it as it is</b><small>Most days. The status doesn't change.</small></span></label>
+        <label class="opt"><input type="radio" name="st" value="finish"><span><b>Still needs finishing</b><small>Work is under way. Sets the job to In Progress.</small></span></label>
+        <label class="opt"><input type="radio" name="st" value="tidy"><span><b>Needs a small tidy-up</b><small>Nearly done, a few small things left.</small></span></label>
+        <label class="opt"><input type="radio" name="st" value="signoff"><span><b>Ready to sign off</b><small>Work finished. Makes a task for Shane and Nick to sign it off today.</small></span></label>
+        <label class="opt"><input type="radio" name="st" value="complete"><span><b>Job complete</b><small>All done. Ready to be fully invoiced.</small></span></label>
+        <label class="opt"><input type="radio" name="st" value="compliance"><span><b>Job complete – compliance cert needed</b><small>Done, but the compliance certificate still has to go in.</small></span></label>
+        <label class="opt"><input type="radio" name="st" value="customer"><span><b>Waiting on customer</b><small>Can't go on until the customer does something.</small></span></label>
+        <label class="opt"><input type="radio" name="st" value="materials"><span><b>Waiting on materials or weather</b><small>Status stays the same, the office gets an email.</small></span></label>
+        <label class="opt"><input type="radio" name="st" value="stage"><span><b>Stage complete – more to follow</b><small>This stage is done, more work to come later. Sets the job to Stage Complete. Put what's next in 'What's left to do'.</small></span></label>
+      </div>
+    </section>
+
+    <section class="card send">
+      <h2><span class="n">5</span>Send</h2>
+      <ul id="plan"></ul>
+      <p class="msg" id="msg" hidden role="status"></p>
+      <div class="row">
+        <button type="submit" class="primary" id="sendBtn">Save to Simpro</button>
+        <button type="button" id="retryBtn" hidden>Try again</button>
+        <button type="button" id="newBtn" hidden>New entry</button>
+      </div>
+    </section>
+  </div>
+  </form>
+
+  <section class="card" hidden>
+    <h2>Recent diary entries</h2>
+    <div class="filters" role="group" aria-label="Show">
+      <button type="button" class="small" data-f="today" aria-pressed="true">Today</button>
+      <button type="button" class="small" data-f="week" aria-pressed="false">Last 7 days</button>
+      <button type="button" class="small" data-f="office" aria-pressed="false">Needs the office</button>
+      <button type="button" class="small" data-f="job" aria-pressed="false" id="fJob" hidden>This job</button>
+    </div>
+    <p class="hint" id="entMsg">Entries from everyone show here.</p>
+    <div class="entries" id="entries"></div>
+  </section>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'\x26amp;','<':'\x26lt;','>':'\x26gt;','"':'\x26quot;'}[c]));
+const v=f=>$(f).value.trim();
+const ADMIN='sales@unleashplumbing.com.au',FOLDER='Site photos';
+const MAKE='Make',JOBS_STORE=222845,SYNC_SCENARIO=8021953,SCENARIO=8145816,TASK_SCENARIO=8145816,RESULT_STORE=216510;
+const RESULT_KEY='signoff'; /* a few reply slots so two people saving at once don't mix replies */
+const JOBAT={finish:{label:'Still needs finishing',id:10,status:'Job : In Progress'},
+ tidy:{label:'Needs a small tidy-up',id:716,status:'Job: needs small tidy up'},
+ signoff:{label:'Ready to sign off',id:485,status:'Job: Complete to be fully invoiced',flag:'READY TO SIGN OFF'},
+ complete:{label:'Job complete',id:485,status:'Job: Complete to be fully invoiced',flag:'JOB COMPLETE'},
+ compliance:{label:'Job complete – compliance cert needed',id:67,status:'Job : Compliance Needed Also Invoice',flag:'JOB COMPLETE'},
+ customer:{label:'Waiting on customer',id:287,status:'Job : Waiting on Customer'},
+ materials:{label:'Waiting on materials or weather',id:0,status:'',flag:'NEEDS OFFICE'},
+ stage:{label:'Stage complete – more to follow',id:11,status:'Job : Stage Complete',flag:'STAGE COMPLETE'}};
+const jobAt=()=>JOBAT[st()]||null;
+const statusName=()=>{const j=jobAt();return j&&j.id?j.status:'';};
+const KEY='unleash-diary-draft',NAME_KEY='unleash-diary-name';
+const FIELDS=['job','date','who','crew','done','issues','need','daysLeft','crewNeed','workLeft'];
+const today=()=>new Date().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'});
+const wx=()=>{const r=document.querySelector('input[name=wx]:checked');return r?r.value:'';};
+const st=()=>{const r=document.querySelector('input[name=st]:checked');return r?r.value:'';};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+let mcp=null,db=null;
+
+$('date').value=today();
+try{const n=localStorage.getItem(NAME_KEY);if(n)$('who').value=n;}catch(e){}
+function draft(){try{const d={};FIELDS.forEach(f=>d[f]=$(f).value);d.wx=wx();d.st=st();localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
+document.addEventListener('input',e=>{if(e.target.closest('#form'))draft();});
+document.addEventListener('change',e=>{if(e.target.closest('#form')){draft();plan();}});
+
+/* ---------- photos ---------- */
+const PHOTO_MAX=12,PHOTO_BYTES=650*1024;let photos=[];
+async function shrinkImage(file){
+ const url=URL.createObjectURL(file);
+ try{const img=await new Promise((ok,bad)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=bad;i.src=url;});
+  let w=img.naturalWidth,h=img.naturalHeight;const s=Math.min(1,1800/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);
+  const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,w,h);g.drawImage(img,0,0,w,h);
+  for(const q of [0.8,0.7,0.6,0.5]){const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(blob&&(blob.size<=PHOTO_BYTES||q===0.5))return new Uint8Array(await blob.arrayBuffer());}
+ }finally{URL.revokeObjectURL(url);}
+}
+function renderThumbs(){$('thumbs').innerHTML=photos.map((p,i)=>`<div class="thumb"><img src="${p.url}" alt="Photo ${i+1}"><button type="button" data-rm="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join('');
+ $('photoMsg').textContent=photos.length?`${photos.length} photo${photos.length>1?'s':''} ready.`:'Optional. They go in the job\'s Site photos folder in Simpro.';plan();}
+$('photoBtn').addEventListener('click',()=>$('photoIn').click());
+$('photoIn').addEventListener('change',async e=>{const fs=[...(e.target.files||[])];e.target.value='';
+ for(const f of fs){if(photos.length>=PHOTO_MAX){$('photoMsg').textContent=`That's the limit of ${PHOTO_MAX} photos. Add any others in Simpro.`;break;}
+  try{$('photoMsg').textContent='Getting the photos ready…';const b=await shrinkImage(f);if(b)photos.push({bytes:b,url:URL.createObjectURL(new Blob([b],{type:'image/jpeg'}))});}catch(err){}}
+ renderThumbs();});
+$('thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const p=photos.splice(+b.dataset.rm,1)[0];if(p)URL.revokeObjectURL(p.url);renderThumbs();});
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);};
+
+/* ---------- job search (same open-jobs list as the ordering calculator) ---------- */
+let jobs=null,jobsUpdated='',jobsLoading=null,pickedJob=null;
+const custOf=j=>{const c=j&&j.Customer;if(!c)return'';if(c.Type==='Individual'){const n=[c.GivenName,c.FamilyName].map(x=>(x||'').trim()).filter(Boolean).join(' ');if(n)return n;}return (c.CompanyName||'').trim();};
+const siteOf=j=>j&&j.Site?(j.Site.Name||'').trim():'';
+const when=iso=>{try{const d=new Date(iso);return d.toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'})+' '+d.toLocaleTimeString('en-AU',{hour:'numeric',minute:'2-digit'});}catch(e){return'';}};
+const MCP_FIX={needs_reauth:'Make needs reconnecting. Reconnect Make in claude.ai Settings → Connectors, then try again.',
+ server_not_connected:'Make isn’t connected for you. Add the Make connector in claude.ai Settings → Connectors, then try again.',
+ selection_required:'You have more than one Make connector. Choose one when Claude asks, then try again.',
+ not_in_manifest:'This page isn’t allowed to use Make for you. Allow Make in the page’s Permissions menu, then try again.',
+ blocked_by_policy:'Your organisation’s settings block this Make action.'};
+const jobMsg=t=>{$('jobMsg').textContent=t;};
+async function loadJobs(force){
+ if(jobs&&!force)return jobs;if(jobsLoading)return jobsLoading;
+ jobsLoading=(async()=>{
+  if(!mcp){jobMsg('Log in on the Unleash Team app to load the job list. You can still type the job no. below.');renderSelect();return null;}
+  try{
+   if(force){jobMsg('Getting the latest jobs from Simpro…');await mcp.callTool(MAKE,'scenarios_run',{scenarioId:SYNC_SCENARIO,responsive:true},{cache:false});}
+   else jobMsg('Loading open jobs from Simpro…');
+   const res=await mcp.callTool(MAKE,'data-store-records_list',{dataStoreId:JOBS_STORE,limit:50},{cache:false});
+   const p=res&&res.payload;const recs=Array.isArray(p)?p:(p&&Array.isArray(p.records)?p.records:[]);
+   const rec=recs.find(r=>r&&r.key==='open-jobs');
+   const list=rec&&rec.data&&rec.data.json?JSON.parse(rec.data.json):[];
+   if(!rec&&typeof tbJobsFromCache==='function'&&tbJobsFromCache())return jobs;jobs=Array.isArray(list)?list.filter(j=>j&&j.Name!=='Stock'):[];jobsUpdated=rec&&rec.data?rec.data.updated:'';try{if(jobs.length)localStorage.setItem('unleash-diary-jobs',JSON.stringify({u:jobsUpdated,j:jobs}))}catch(e){}
+   jobMsg(`${jobs.length} open jobs, updated from Simpro ${jobsUpdated?when(jobsUpdated):'every hour'}.`);renderSelect();
+   return jobs;
+  }catch(e){if(typeof tbJobsFromCache==='function'&&tbJobsFromCache())return jobs;jobMsg(MCP_FIX[e&&e.code]||(e&&e.retryable?'Make didn’t answer. Reload the page to try again, or type the job no. below.':'Couldn’t load the job list. You can still type the job no. below.'));renderSelect();return null;}
+  finally{jobsLoading=null;}})();
+ return jobsLoading;}
+function findJobs(q,max){q=String(q||'').trim().toLowerCase();if(!q)return[];const words=q.split(/\s+/);
+ return (jobs||[]).filter(j=>{const hay=`${j.ID} ${j.Name||''} ${siteOf(j)} ${custOf(j)}`.toLowerCase();
+  return /^\d+$/.test(q)?String(j.ID).startsWith(q)||hay.includes(q):words.every(w=>hay.includes(w));}).slice(0,max||8);}
+/* dropdown of every open job; typing in the box above narrows it */
+function renderSelect(){const sel=$('jobSel'),q=$('jobQ').value.trim();
+ if(!jobs){sel.innerHTML='<option value="">No job list – type the job no. below</option>';return;}
+ const list=q?findJobs(q,999):jobs.slice();const cur=pickedJob?String(pickedJob.ID):'';
+ if(pickedJob&&!list.some(j=>String(j.ID)===cur))list.unshift(pickedJob);
+ sel.innerHTML=`<option value="">${list.length?(q?`${list.length} match${list.length>1?'es':''} – pick one`:`Pick a job (${list.length} open)`):'No open jobs match that'}</option>`+list.map(j=>`<option value="${esc(j.ID)}"${String(j.ID)===cur?' selected':''}>${esc(j.ID)} · ${esc(j.Name||'')}${custOf(j)?' – '+esc(custOf(j)):''}</option>`).join('');
+ if(q&&list.length===1&&!pickedJob){sel.value=String(list[0].ID);pick(list[0]);}}
+function pick(j){pickedJob=j;$('job').value=String(j.ID);jobMsg(`Job ${j.ID} · ${j.Name}`);draft();plan();showJobFilter();}
+function unpick(){pickedJob=null;$('jobQ').value='';renderSelect();jobMsg('The list updates from Simpro every hour.');showJobFilter();}
+$('jobQ').addEventListener('input',()=>{if(pickedJob&&$('jobQ').value.trim())pickedJob=null;renderSelect();});
+$('jobSel').addEventListener('change',e=>{const j=(jobs||[]).find(x=>String(x.ID)===e.target.value);if(j)pick(j);else{pickedJob=null;$('job').value='';plan();showJobFilter();}});
+$('job').addEventListener('input',showJobFilter);
+
+/* ---------- plan + checks ---------- */
+const needsOffice=()=>!!(v('need')||v('issues'));
+const emailOffice=()=>true; // every diary is emailed to sales@ (Elissa is cc'd by Make)
+const tbFlag=()=>[jobAt()&&jobAt().flag,needsOffice()&&'NEEDS OFFICE'].filter((x,i,a)=>x&&a.indexOf(x)===i).join(' – ');
+function plan(){
+ $('plan').innerHTML=`<li>A note on job ${esc(v('job')||'…')} in Simpro with today's diary</li>`
+  +(photos.length?`<li>${photos.length} photo${photos.length>1?'s':''} in the job's ${FOLDER} folder</li>`:'')
+  +(statusName()?`<li>Job status set to <b>${esc(statusName())}</b></li>`:'')
+  +(st()==='signoff'?`<li>A task in Simpro for <b>Shane and Nick</b> to sign the job off, due ${esc(shortDate())}</li>`:'')
+  +(emailOffice()?`<li>An email to <b>${ADMIN}</b>${needsOffice()?' (flagged: something needs the office)':''}, cc Elissa</li>`:'');}
+plan();
+function show(kind,text){const m=$('msg');m.className='msg '+kind;m.textContent=text;m.hidden=false;}
+function check(){document.querySelectorAll('.fld.bad').forEach(x=>x.classList.remove('bad'));const miss=[];
+ [['job','the job no.'],['date','the date'],['who','your name'],['done','the work done today']].forEach(([f,l])=>{if(!v(f)){miss.push(l);$(f).closest('.fld').classList.add('bad');}});
+ if(v('job')&&!/^\d+$/.test(v('job'))){miss.push('a job no. that is just numbers');$('job').closest('.fld').classList.add('bad');}
+ return miss;}
+
+/* ---------- Simpro, through the same Make scenario as the sign-off page ---------- */
+async function run(p,scen){
+ const reqId='d'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);let runErr=null;
+ try{await mcp.callTool(MAKE,'scenarios_run',{scenarioId:scen||SCENARIO,responsive:true,data:{payload:JSON.stringify(Object.assign({},p,{requestId:reqId,resultKey:RESULT_KEY}))}},{cache:false});}catch(e){runErr=e;}
+ if(runErr&&MCP_FIX[runErr.code])return{fatal:MCP_FIX[runErr.code]};
+ for(let n=0;n<6;n++){if(n)await wait(2500);
+  try{const res=await mcp.callTool(MAKE,'data-store-records_list',{dataStoreId:RESULT_STORE,limit:100},{cache:false});
+   const pl=res&&res.payload;const recs=Array.isArray(pl)?pl:(pl&&Array.isArray(pl.records)?pl.records:[]);
+   const d=(recs.find(x=>x&&x.key===RESULT_KEY)||{}).data;
+   if(d&&String(d.detail||'').split(' ')[0]===reqId)return{code:+d.status};}catch(e){}}
+ return{code:null};}
+const html=t=>esc(t).replace(/\n/g,'<br>');
+function noteHtml(){const meta=[v('crew')&&'<b>On site:</b> '+esc(v('crew')),wx()&&'<b>Weather:</b> '+esc(wx())].filter(Boolean).join(' · ');
+ /* Simpro drops <p> tags from notes, so lines are separated with <br> */
+ return `<b>Site diary – ${esc(v('date'))} – ${esc(v('who'))}</b><br>${meta?meta+'<br>':''}<br><b>Work done:</b><br>${html(v('done'))}<br>`
+  +(v('issues')?`<br><b>Hold-ups / problems:</b><br>${html(v('issues'))}<br>`:'')
+  +(v('need')?`<br><b>Needs from the office:</b><br>${html(v('need'))}<br>`:'')
+  +((v('daysLeft')||v('crewNeed')||v('workLeft'))?`<br><b>Left to finish:</b><br>`+(v('daysLeft')?`Days left: ${esc(v('daysLeft'))}<br>`:'')+(v('crewNeed')?`People needed per day: ${esc(v('crewNeed'))}<br>`:'')+(v('workLeft')?`${html(v('workLeft'))}<br>`:''):'')
+  +(jobAt()?`<br><b>Where the job is at:</b> ${esc(jobAt().label)}<br>`:'')
+  +(photos.length?`<br>${photos.length} photo${photos.length>1?'s':''} in the ${FOLDER} folder.<br>`:'');}
+const MONTHS=['january','february','march','april','may','june','july','august','september','october','november','december'];
+const parseDate=s=>{const m=String(s).trim().toLowerCase().match(/^(\d{1,2})[\s\/.-]+([a-z]+|\d{1,2})[\s\/.-]+(\d{4})$/);if(!m)return new Date(NaN);const mo=/^\d+$/.test(m[2])?+m[2]-1:MONTHS.findIndex(x=>x.startsWith(m[2].slice(0,3)));return mo<0?new Date(NaN):new Date(+m[3],mo,+m[1]);};
+const shortDate=()=>{const d=parseDate(v('date'));return isNaN(d)?v('date'):d.toLocaleDateString('en-AU');};
+const isoDate=()=>{const d=parseDate(v('date'));return isNaN(d)?new Date().toISOString().slice(0,10):`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
+
+let progress=null; /* which parts of this entry are done, so Try again only redoes what failed */
+async function sendAll(){
+ const job=v('job'),out=[];
+ if(!progress.note){const r=await run({jobNo:job,subject:`Site diary ${shortDate()} – ${v('who')}`,note:noteHtml()});
+  if(r.fatal)return{ok:false,msg:r.fatal};
+  if(r.code!=null&&r.code<300)progress.note=true;
+  else return{ok:false,msg:r.code==null?'Simpro didn’t answer, so the note may not have saved. Check the job’s notes before you tap Try again.':r.code===404?`Simpro couldn’t find job ${job}. Check the job no.`:`Simpro didn’t take the note (it said ${r.code}).`};}
+ for(let i=0;i<photos.length;i++){if(progress.photos[i])continue;
+  const r=await run({jobNo:job,folder:FOLDER,filename:`${job} Diary ${isoDate()} ${i+1}.jpg`,base64:b64(photos[i].bytes)});
+  if(r.fatal)return{ok:false,msg:r.fatal};
+  if(r.code!=null&&r.code<300)progress.photos[i]=true;else out.push(`photo ${i+1}`);}
+ if(statusName()&&!progress.status){const r=await run({jobNo:job,statusId:jobAt().id});if(r.code!=null&&r.code<300)progress.status=true;else out.push('the status change');}
+ if(st()==='signoff'&&!progress.task){const r=await run({jobNo:job,task:1,date:isoDate(),subject:`Ready to sign off – job ${job}${pickedJob?' - '+pickedJob.Name:''}`,description:noteHtml()},TASK_SCENARIO);
+  if(r.code!=null&&r.code<300)progress.task=true;else out.push('the sign-off task for Shane and Nick');}
+ if(emailOffice()&&!progress.email){
+  const flag=tbFlag();
+  try{await mcp.callTool('Gmail','send_message',{to:[ADMIN],cc:['elissa@unleashplumbing.com.au'],subject:tbMailSubject(job,pickedJob?pickedJob.Name:'',flag),
+   htmlBody:`<div style="font-family:Arial,sans-serif;font-size:15px;color:#14202b;line-height:1.5">${noteHtml()}<p style="color:#5b6876;font-size:13px">From the Site Diary page. This is also saved as a note on job ${esc(job)} in Simpro.</p></div>`});progress.email=true;}
+  catch(e){out.push('the email to the office');}}
+ if(!progress.logged&&db){try{await db.collection('diary').add({job,name:pickedJob?pickedJob.Name:'',date:v('date'),who:v('who'),crew:v('crew'),wx:wx(),done:v('done'),issues:v('issues'),need:v('need'),photos:photos.length,status:statusName(),jobAt:jobAt()?jobAt().label:'',daysLeft:v('daysLeft'),crewNeed:v('crewNeed'),workLeft:v('workLeft'),at:new Date().toISOString()});progress.logged=true;}catch(e){}}
+ return out.length?{ok:false,msg:`The note is on job ${job} in Simpro, but ${out.join(', ')} didn’t go through.`}:{ok:true,msg:`Saved on job ${job} in Simpro`+(photos.length?` with ${photos.length} photo${photos.length>1?'s':''}`:'')+(progress.status?`, status set to “${statusName()}”`:'')+(progress.task?', sign-off task made for Shane and Nick':'')+(progress.email?', and the office has been emailed':'')+'.'};}
+
+$('form').addEventListener('submit',async e=>{e.preventDefault();if(await tbQueueIfOffline())return;
+ const miss=check();if(miss.length){show('err','Still needed: '+miss.join(', ')+'.');return;}
+ if(!mcp){show('err','Log in on the Unleash Team app first, then open the Site Diary from there.');return;}
+ if(await tbQueueAndSend())return;
+ try{localStorage.setItem(NAME_KEY,v('who'));}catch(err){}
+ progress={note:false,photos:[],status:false,task:false,email:false,logged:false};
+ const btn=$('sendBtn');btn.disabled=true;btn.textContent='Saving…';show('info','Saving to Simpro…');
+ const r=await sendAll();btn.textContent='Save to Simpro';
+ if(r.ok){show('ok',r.msg);btn.hidden=true;$('newBtn').hidden=false;try{localStorage.removeItem(KEY);}catch(err){}}
+ else{show('err',r.msg);if(progress.note){btn.hidden=true;$('retryBtn').hidden=false;$('newBtn').hidden=false;}else btn.disabled=false;}});
+$('retryBtn').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Trying…';const r=await sendAll();b.disabled=false;b.textContent='Try again';
+ show(r.ok?'ok':'err',r.msg);if(r.ok){b.hidden=true;try{localStorage.removeItem(KEY);}catch(err){}}});
+$('newBtn').addEventListener('click',()=>{progress=null;['crew','done','issues','need','daysLeft','crewNeed','workLeft'].forEach(f=>$(f).value='');$('date').value=today();
+ document.querySelectorAll('input[name=wx]').forEach(r=>r.checked=false);document.querySelector('input[name=st][value=""]').checked=true;
+ photos.forEach(p=>URL.revokeObjectURL(p.url));photos=[];renderThumbs();$('job').value='';unpick();
+ $('sendBtn').hidden=false;$('sendBtn').disabled=false;$('retryBtn').hidden=true;$('newBtn').hidden=true;$('msg').hidden=true;plan();scrollTo(0,0);});
+
+/* ---------- recent entries, shared by everyone ---------- */
+let entries=[],filter='today';
+function showJobFilter(){$('fJob').hidden=!v('job');if($('fJob').hidden&&filter==='job')setFilter('today');else renderEntries();}
+function setFilter(f){filter=f;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===f)));renderEntries();}
+document.querySelector('.filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)setFilter(b.dataset.f);});
+function renderEntries(){
+ if(!db){$('entMsg').textContent='Recent entries show here when the page is open in Claude.';return;}
+ const now=Date.now(),day=new Date();day.setHours(0,0,0,0);
+ const rows=entries.filter(x=>{const t=Date.parse(x.at)||0;
+  if(filter==='today')return t>=day.getTime();if(filter==='week')return now-t<7*864e5;
+  if(filter==='office')return (x.need||x.issues)&&now-t<14*864e5;if(filter==='job')return String(x.job)===v('job');return true;}).slice(0,40);
+ const label={today:'today',week:'in the last 7 days',office:'needing the office in the last 2 weeks',job:'for job '+v('job')}[filter];
+ $('entMsg').textContent=rows.length?`${rows.length} entr${rows.length>1?'ies':'y'} ${label}.`:`No entries ${label} yet.`;
+ $('entries').innerHTML=rows.map(x=>`<div class="entry"><div class="top"><b>Job ${esc(x.job)}${x.name?' · '+esc(x.name):''}</b>${x.need||x.issues?'<span class="flag">Needs office</span>':''}</div>
+  <small>${esc([x.who,x.crew&&'on site: '+x.crew,x.wx,when(x.at),x.photos?x.photos+' photo'+(x.photos>1?'s':''):'',x.jobAt||x.status].filter(Boolean).join(' · '))}</small>
+  <p>${esc(x.done)}</p>${x.issues?`<p><b>Hold-ups:</b> ${esc(x.issues)}</p>`:''}${x.need?`<p><b>Needs:</b> ${esc(x.need)}</p>`:''}${x.daysLeft||x.crewNeed||x.workLeft?`<p><b>Left:</b> ${esc([x.daysLeft,x.crewNeed&&x.crewNeed+' people/day',x.workLeft].filter(Boolean).join(' · '))}</p>`:''}</div>`).join('');}
+(async()=>{try{db=await window.claude?.use?.('db');}catch(e){}
+ if(!db){renderEntries();return;}
+ db.collection('diary').orderBy('at','desc').limit(300).onSnapshot(s=>{entries=s.docs.map(d=>d.data()||{});renderEntries();},
+  ()=>{$('entMsg').textContent='Couldn’t load recent entries. Reload the page to try again.';});})();
+(async()=>{try{mcp=await window.claude?.use?.('mcp');}catch(e){}
+ if(!mcp){$('sendBtn').disabled=true;show('info','Log in on the Unleash Team app first, then open the Site Diary from there.');}
+ loadJobs();})();
+
+/* restore an unsent draft */
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){FIELDS.forEach(f=>{if(d[f]&&f!=='date')$(f).value=d[f];});
+ if(d.wx){const r=document.querySelector(`input[name=wx][value="${d.wx}"]`);if(r)r.checked=true;}
+ if(d.st&&JOBAT[d.st]){const r=document.querySelector(`input[name=st][value="${d.st}"]`);if(r)r.checked=true;}}}catch(e){}
+plan();showJobFilter();
+</script>
+
+<script>
+/* Website version: no-signal support. With no signal the entry is kept on this phone and sent to Simpro
+   automatically once there's signal again (whenever the Unleash Team app or this page is open). */
+const TB_DB='unleash-diary-queue';
+function tbIdb(){return new Promise((ok,bad)=>{const r=indexedDB.open(TB_DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('q',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>bad(r.error);});}
+async function tbTx(mode,fn){const d=await tbIdb();return new Promise((ok,bad)=>{const t=d.transaction('q',mode);const s=t.objectStore('q');const out=fn(s);t.oncomplete=()=>ok(out&&out.result!==undefined?out.result:out);t.onerror=()=>bad(t.error);});}
+const tbAll=()=>tbTx('readonly',s=>s.getAll());
+const tbPut=it=>tbTx('readwrite',s=>s.put(it));
+const tbDel=id=>tbTx('readwrite',s=>s.delete(id));
+const tbMailSubject=(job,name,flag)=>`Job ${job} – site diary${flag?' – '+flag:''}${name?' – '+name:''}`;
+function tbSnapshot(live){return{id:'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),at:new Date().toISOString(),
+ job:v('job'),name:pickedJob?pickedJob.Name:'',who:v('who'),date:v('date'),iso:isoDate(),
+ subject:`Site diary ${shortDate()} – ${v('who')}`,note:noteHtml(),photos:photos.map(p=>b64(p.bytes)),statusId:jobAt()&&jobAt().id?jobAt().id:0,statusName:statusName(),
+ mail:emailOffice()?{subject:tbMailSubject(v('job'),pickedJob?pickedJob.Name:'',tbFlag()),html:`<div style="font-family:Arial,sans-serif;font-size:15px;color:#14202b;line-height:1.5">${noteHtml()}<p style="color:#5b6876;font-size:13px">From the Site Diary page${live?'':' (saved with no signal, sent later)'}. This is also saved as a note on job ${esc(v('job'))} in Simpro.</p></div>`}:null,
+ task:st()==='signoff'?{subject:`Ready to sign off – job ${v('job')}${pickedJob?' - '+pickedJob.Name:''}`,description:noteHtml()}:null,
+ progress:{entry:false,note:false,photos:[],status:false,task:false,email:false},bg:true,err:''};}
+async function tbQueueIfOffline(){
+ if(navigator.onLine)return false;
+ const miss=check();if(miss.length)return false; /* let the normal check show what's missing */
+ try{localStorage.setItem(NAME_KEY,v('who'));}catch(e){}
+ const it=tbSnapshot();
+ try{await tbPut(it);}catch(e){show('err','No signal, and this phone wouldn’t store the entry. Try again when you have signal.');return true;}
+ const job=it.job;$('newBtn').click();
+ show('ok',`No signal, so job ${job}'s diary is saved on this phone. It sends to Simpro by itself the next time you open the Site Diary with signal.`);
+ tbRender();return true;}
+/* Every entry is kept on this phone until it has fully gone, so closing the app part way never loses it or sends it twice. */
+async function tbQueueAndSend(){
+ try{localStorage.setItem(NAME_KEY,v('who'));}catch(e){}
+ const it=tbSnapshot(true);
+ try{await tbPut(it);}catch(e){return false;}
+ try{localStorage.removeItem(KEY);}catch(e){}
+ const job=it.job;$('newBtn').click();
+ show('info','Sending job '+job+'’s diary… keep the app open until it says Sent (a few seconds, a bit longer with lots of photos). You can start the next one now.');
+ tbRender();tbFlush();return true;}
+const BG_HOOK='app:sdbg';
+/* Background sending: the phone only uploads the entry and photos to Make (answers in about a second each); Make does Simpro, the status, the task and the office email. */
+async function tbBgPost(f){let S=null;try{S=JSON.parse(localStorage.getItem('unleash-toolbox-session')||'null')}catch(e){}
+ let r,t;try{r=await fetch(BG_HOOK,{method:'POST',body:new URLSearchParams(Object.assign({t:(S&&S.t)||''},f))});t=await r.text();}catch(e){return 'net';}
+ let j=null;try{j=JSON.parse(t)}catch(e){}if(j&&j.ok)return 'ok';if(r.status===403||(j&&j.code==='not_granted'))return 'auth';return 'net';}
+async function tbSendItemBg(it){const p=it.progress;const LOGIN='Your login has run out. Log in again on the Unleash Team app, then open the Site Diary. This entry is kept and sends then.';
+ if(!p.entry){tbRender('Job '+it.job+': sending the diary…');
+  const r=await tbBgPost({op:'entry',eid:it.id,job:it.job,subject:it.subject,note:it.note,mailSubject:it.mail?it.mail.subject:'',mailHtml:it.mail?it.mail.html:'',statusId:String(it.statusId||0),statusName:it.statusName||'',taskSubject:it.task?it.task.subject:'',iso:it.iso,n:String(it.photos.length)});
+  if(r==='auth'){it.err=LOGIN;return false;}if(r!=='ok')return false;
+  p.entry=p.note=p.email=true;it.err='';await tbPut(it);}
+ const todo=[];for(let i=0;i<it.photos.length;i++)if(!p.photos[i])todo.push(i);
+ let stop=false;
+ const work=async()=>{while(todo.length&&!stop){const i=todo.shift();
+   tbRender('Job '+it.job+': sending photos ('+p.photos.filter(Boolean).length+' of '+it.photos.length+' done)…');
+   const r=await tbBgPost({op:'photo',eid:it.id,job:it.job,i:String(i+1),iso:it.iso,base64:it.photos[i]});
+   if(r==='ok'){p.photos[i]=true;await tbPut(it);}else{stop=true;if(r==='auth')it.err=LOGIN;}}};
+ await Promise.all([work(),work(),work()]);
+ return it.photos.every((x,i)=>p.photos[i]);}
+let tbBusy=false,tbAgain=false,tbLock=null;
+async function tbWake(on){try{if(on&&!tbLock&&navigator.wakeLock)tbLock=await navigator.wakeLock.request('screen');if(!on&&tbLock){const l=tbLock;tbLock=null;await l.release();}}catch(e){}}
+async function tbSendItem(it){const p=it.progress;
+ if(!p.note){const r=await run({jobNo:it.job,subject:it.subject,note:it.note});
+  if(r.fatal){it.err=r.fatal;return false;}
+  if(r.code!=null&&r.code<300){p.note=true;await tbPut(it);}
+  else{it.err=r.code===404?`Simpro couldn't find job ${it.job}. Check the job no., then delete this one and redo it.`:r.code==null?'':`Simpro didn't take the note (it said ${r.code}).`;return false;}}
+ if(it.mail&&!p.email){tbRender('Job '+it.job+': emailing the office…');try{await mcp.callTool('Gmail','send_message',{to:[ADMIN],cc:['elissa@unleashplumbing.com.au'],subject:it.mail.subject,htmlBody:it.mail.html});p.email=true;await tbPut(it);}catch(e){}}
+ for(let i=0;i<it.photos.length;i++){if(p.photos[i])continue;tbRender('Job '+it.job+': sending photo '+(i+1)+' of '+it.photos.length+'…');
+  const r=await run({jobNo:it.job,folder:FOLDER,filename:`${it.job} Diary ${it.iso} ${i+1}.jpg`,base64:it.photos[i]});
+  if(r.code!=null&&r.code<300){p.photos[i]=true;await tbPut(it);}else return false;}
+ if(it.statusId&&!p.status){const r=await run({jobNo:it.job,statusId:it.statusId});if(r.code!=null&&r.code<300){p.status=true;await tbPut(it);}else return false;}
+ if(it.task&&!p.task){const r=await run({jobNo:it.job,task:1,date:it.iso,subject:it.task.subject,description:it.task.description},TASK_SCENARIO);if(r.code!=null&&r.code<300){p.task=true;await tbPut(it);}else return false;}
+ if(it.mail&&!p.email){try{await mcp.callTool('Gmail','send_message',{to:[ADMIN],cc:['elissa@unleashplumbing.com.au'],subject:it.mail.subject,htmlBody:it.mail.html});p.email=true;await tbPut(it);}catch(e){return false;}}
+ return true;}
+async function tbFlush(){if(!navigator.onLine||!mcp)return;if(tbBusy){tbAgain=true;return;}tbBusy=true;tbWake(true);
+ try{do{tbAgain=false;const items=await tbAll();const sent=[],bad=[];
+  for(const it of items){if(/couldn't find job/.test(it.err||''))continue;
+   tbRender('Sending job '+it.job+"'s diary…");
+   let ok=false;try{ok=await (it.bg?tbSendItemBg(it):tbSendItem(it));}catch(e){}
+   if(ok){await tbDel(it.id);sent.push(it);}else{await tbPut(it);bad.push(it);if(!navigator.onLine)break;}}
+  if(sent.length)show('ok','Sent ✓ '+sent.map(it=>'Job '+it.job).join(', ')+'. The office has been emailed and Simpro is being updated in the background. You can do the next one.');
+  else if(bad.length)show('err',(bad[0].err||('Job '+bad[0].job+' hasn’t finished sending.'))+(bad[0].progress.email?' The office has the email.':'')+' It stays under “Waiting to send” and keeps trying every minute while this page is open.');
+ }while(tbAgain);}
+ catch(e){}finally{tbBusy=false;tbWake(false);tbRender();}}
+async function tbRender(busy){let items=[];try{items=await tbAll();}catch(e){}
+ const box=$('tbQ');box.hidden=!items.length;if(!items.length)return;
+ $('tbQmsg').textContent=busy||(navigator.onLine?`${items.length} entr${items.length>1?'ies':'y'} waiting. Tap Send now, or leave this page open.`:`${items.length} entr${items.length>1?'ies':'y'} saved on this phone. They send to Simpro when you open the Site Diary with signal.`);
+ $('tbQlist').innerHTML=items.map(it=>`<div class="item"><div><b>Job ${esc(it.job)}${it.name?' · '+esc(it.name):''}</b><small>${esc(it.date)} · ${esc(it.who)}${it.photos.length?' · '+it.photos.length+' photo'+(it.photos.length>1?'s':''):''}${it.progress.note?' · note sent, finishing photos/status':''}</small>${it.err?`<small class="filebad">${esc(it.err)}</small>`:''}</div><button type="button" class="small" data-qdel="${esc(it.id)}">Delete</button></div>`).join('');
+ $('tbQgo').disabled=!navigator.onLine||tbBusy;}
+(function(){const w=document.querySelector('.wrap');const s=document.createElement('section');s.className='card';s.id='tbQ';s.hidden=true;
+ s.innerHTML='<h2>Waiting to send</h2><p class="hint" id="tbQmsg"></p><div class="done" id="tbQlist"></div><div class="row"><button type="button" class="primary" id="tbQgo">Send now</button></div>';
+ w.insertBefore(s,w.children[1]);
+ $('tbQgo').addEventListener('click',tbFlush);
+ $('tbQlist').addEventListener('click',async e=>{const b=e.target.closest('[data-qdel]');if(!b)return;if(!confirm('Delete this saved diary entry? It hasn’t gone to Simpro yet.'))return;await tbDel(b.dataset.qdel);tbRender();});
+ addEventListener('online',()=>{tbRender();setTimeout(tbFlush,1500);});addEventListener('offline',()=>tbRender());
+ tbRender();setTimeout(tbFlush,2500);setInterval(tbFlush,60000);})();
+if(!navigator.onLine)setTimeout(()=>{if(!jobs||!jobs.length)tbJobsFromCache();},1500);
+/* job list kept on the phone for no-signal days */
+function tbJobsFromCache(){try{const c=JSON.parse(localStorage.getItem('unleash-diary-jobs')||'null');if(!c||!Array.isArray(c.j))return false;
+ jobs=c.j;jobsUpdated=c.u||'';jobMsg(`No signal – showing the job list saved on this phone${jobsUpdated?' ('+when(jobsUpdated)+')':''}.`);renderSelect();return true;}catch(e){return false;}}
+</script>
+</body></html>

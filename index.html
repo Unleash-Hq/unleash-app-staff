@@ -102,8 +102,6 @@ section h3 span{font:500 12px/1 var(--mono);color:var(--muted);letter-spacing:.0
 .tile.white:hover{filter:none;border-color:var(--ink);border-left-color:#2f5d6e}
 .tile.white small{color:var(--muted)}
 .tile.white em{color:var(--muted);background:var(--bg)}
-.tile.white.dark{border-left-color:var(--t-owner)}
-.tile.white.dark:hover{border-left-color:var(--t-owner)}
 .tile.blocked em{background:#fff;color:#b4471b}
 .jobbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:4px;padding:8px 10px;margin:0 0 12px;position:sticky;top:0;z-index:5}
 .jobbar .cjn{display:block;min-width:0;flex:1 1 160px}
@@ -1317,7 +1315,6 @@ const PAGES = [
   {key:"content_plan", title:"Roofing Content Plan – Nov 2026", group:"marketing", min_role:"office", status:"stub", stub:"Not in the app yet. Use the Content Plan in the Toolbox for now.", blurb:"This month's posts, scripts and competitor notes", render: stubPage},
   {key:"sop_job", title:"Job SOP: Enquiry to Paid", group:"rules", min_role:"field", status:"stub", stub:"Not in the app yet. Use the SOP in the Toolbox for now.", blurb:"Every step from accepted quote to payment", render: stubPage},
   {key:"sop_followup", title:"Quote & Invoice Follow-Up SOP", group:"rules", min_role:"office", status:"stub", stub:"Not in the app yet. Use the SOP in the Toolbox for now.", blurb:"When and how to chase quotes and invoices", render: stubPage},
-  {key:"money_dash", title:"Business $$ Dashboard", group:"money", min_role:"owner", white:true, status:"stub", stub:"Not in the app yet. Use Business $$ Dashboard from the Toolbox.", blurb:"Revenue, profit and cash at a glance", render: stubPage},
   {key:"business_money", title:"Business $$", group:"money", min_role:"owner", blurb:"Live Xero and Simpro: sales, margins, debtors, cash, job profit and Simpro v Xero. Updates every time you open it", render: stubPage},
   {key:"monday_brief", title:"Monday Brief", group:"money", min_role:"owner", blurb:"The week on one screen: jobs booked, quotes out, money owed, jobs to invoice, expiries", render: mondayBriefPage},
   {key:"website_login", title:"Website login", group:"links", white:true, min_role:"office", status:"stub", stub:"The link isn't set in the app yet. Use the Toolbox link for now.", blurb:"Log in to the unleashplumbing.com.au WordPress back end", render: stubPage},
@@ -1345,7 +1342,7 @@ function pageTiles(s){
       const em = p.status === "later" ? "Later" : p.status === "ask" ? "Waiting on Shane" : p.status === "stub" ? "Not in the app yet" : p.status === "link" ? (p.key === "simpro_link" ? "Opens Simpro" : "Opens a link") : gated ? "Sending off for now" : (gatewayOn() ? "Open" : "Not switched on yet");
       /* looks like the original Toolbox tile: filled (in-page) or white (opens elsewhere); a small chip only when something is not working yet */
       const chip = em === "Open" ? "" : `<em>${esc(em)}</em>`;
-      return `<button type="button" class="tile r-${p.min_role}${soon ? " soon" : ""}${p.white ? " white" : ""}${p.key === "money_dash" ? " dark" : ""}${gated}" data-p="${p.key}"><b>${esc(p.title)}</b><small>${esc(p.blurb)}</small>${chip}</button>`;
+      return `<button type="button" class="tile r-${p.min_role}${soon ? " soon" : ""}${p.white ? " white" : ""}${gated}" data-p="${p.key}"><b>${esc(p.title)}</b><small>${esc(p.blurb)}</small>${chip}</button>`;
     }).join("")}</div></section>`;
   }).join("");
 }
@@ -1804,7 +1801,6 @@ const OT = {
   quotes_list:  {f:"quotes", lvl:2, hooks:["auth","ck"]},
   lead_quotes:  {f:"lead-tracker", lvl:2, hooks:[], note:"The lead list lived in Claude. It needs an n8n route before it shows here."},
   expiries:     {f:"expiries", lvl:2, hooks:["exp"], note:"The list reads from the Expiries sheet. Adding, renewing or removing an expiry isn't connected yet."},
-  money_dash:   {f:"money-dashboard", lvl:3, hooks:[]},
   leaves:       {f:"leave", lvl:1, hooks:["leave"]},
   business_money:{f:"business-money", lvl:3, hooks:["money"]}
 };

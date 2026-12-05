@@ -185,6 +185,34 @@ section h3 span{font:500 12px/1 var(--mono);color:var(--muted);letter-spacing:.0
 .pg .sensor.s-blue[aria-pressed=true]{background:#e6f1f8;border-color:#1e6ea8;color:#134868}
 .pg .sensor.s-red[aria-pressed=true]{background:#f8e6e4;border-color:#b42318;color:#7a1710}
 .pg .sensorhint{margin:0;font:500 12px/1.35 var(--body);color:var(--muted)}
+
+.pg .diaryquery{display:grid;gap:10px;margin:12px 0 0;min-width:0;max-width:100%}
+.pg .diaryquery h4{margin:8px 0 0;font:700 16px/1.3 var(--display,var(--body))}
+.pg .dq-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;min-width:0;max-width:100%}
+.pg .dq-filters .small, .pg .dq-chip{min-height:36px;padding:6px 10px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font:600 12px/1.25 var(--body);cursor:pointer;max-width:100%;box-sizing:border-box}
+.pg .dq-filters .small[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pg .dq-chip{display:inline-flex;align-items:center;gap:6px}
+.pg .dq-chip[aria-pressed=true].day-continue{background:#1e6ea8;color:#fff;border-color:#1e6ea8}
+.pg .dq-chip[aria-pressed=true].day-complete{background:#2f7a4f;color:#fff;border-color:#2f7a4f}
+.pg .dq-chip.s-grey[aria-pressed=true]{background:#eef0f3;border-color:#8a93a0}
+.pg .dq-chip.s-green[aria-pressed=true]{background:#e7f4ec;border-color:#2f7a4f;color:#1d4d32}
+.pg .dq-chip.s-amber[aria-pressed=true]{background:#f8eedc;border-color:#c47b16;color:#7a4a0a}
+.pg .dq-chip.s-blue[aria-pressed=true]{background:#e6f1f8;border-color:#1e6ea8;color:#134868}
+.pg .dq-chip.s-red[aria-pressed=true]{background:#f8e6e4;border-color:#b42318;color:#7a1710}
+.pg .dq-list{display:grid;gap:0;min-width:0}
+.pg .dq-entry{padding:12px 0;border-bottom:1px solid var(--line);display:grid;gap:6px;min-width:0}
+.pg .dq-entry:last-child{border-bottom:0}
+.pg .dq-entry .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.pg .dq-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pg .dq-tag{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:4px 9px;border:1px solid var(--line);border-radius:999px;font:600 12px/1.2 var(--body);max-width:100%;box-sizing:border-box}
+.pg .dq-tag.day-continue{background:#e6f1f8;border-color:#1e6ea8;color:#134868}
+.pg .dq-tag.day-complete{background:#e7f4ec;border-color:#2f7a4f;color:#1d4d32}
+.pg .dq-tag.s-grey{background:#eef0f3}
+.pg .dq-tag.s-green{background:#e7f4ec;border-color:#2f7a4f;color:#1d4d32}
+.pg .dq-tag.s-amber{background:#f8eedc;border-color:#c47b16;color:#7a4a0a}
+.pg .dq-tag.s-blue{background:#e6f1f8;border-color:#1e6ea8;color:#134868}
+.pg .dq-tag.s-red{background:#f8e6e4;border-color:#b42318;color:#7a1710}
+
 .pg #f_daysLeft_old{font:500 12px/1.3 var(--body);color:var(--muted)}
 .pg label{display:grid;gap:6px;font:600 13px/1.2 var(--body)}
 .pg input,.pg select,.pg textarea{width:100%;min-width:0;font:500 16px/1.3 var(--body);padding:11px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
@@ -403,13 +431,14 @@ const ROUTES = {
  "Unleash App: Quote sign link": "app/quote-sign-link",
  "Unleash App: Mud Map requests": "71987cc8-599b-4330-84c0-78ad204a76fb",
  "Unleash App: Business money feed (read-only, Owner)": "app/business-money",
- "Unleash App: SWMS sign-on": "app/swms-signon"
+ "Unleash App: SWMS sign-on": "app/swms-signon",
+ "Unleash App: site diary list (read-only)": "app/site-diary-list"
 };             /* n8n workflow name -> webhook path (inactive workflows) */
 const AUTH_ROUTE = "Unleash App: logins, job search, alerts";
 /* Workflows that are switched on in n8n (checked by API 4 Dec 2026). Only used to word a failed call: add a route here when its workflow goes live. */
 const LIVE_ROUTES = ["Unleash App: send PO in background", "Unleash App: on-site writes", "Unleash App: Leave requests (Simpro + Xero)", "Unleash App: logins, job search, alerts", "Unleash App: ask Regs Safety", "Dashboard - Serve Jobs JSON", "Dashboard - Serve Schedules JSON", "Dashboard - Roof Tiling Snapshot", "Dashboard - Serve Catalogue JSON",
-  "Unleash App: crew order approvals", "Unleash App: job hours (and $ for Owner)", "Unleash App: job checklists", "Unleash App: data and Simpro actions", "Unleash App: SWMS data (cost centres, scope, crew)", "Unleash App: SWMS prepared by the office", "Unleash App: one-on-one notes (Owner only)", "Unleash App: Team Vote (best & worst play)", "Unleash App: Toolbox Talk records", "Unleash - Weekly Check page (read + checklist)", "Unleash App: expiries + Monday brief (reads only)", "Unleash App: plan reading (Estimator)", "Unleash App: plan reading status", "Unleash App: quote drafts (test mode)", "Unleash App: Mud Map requests", "Unleash App: Business money feed (read-only, Owner)", "Unleash App: SWMS sign-on"];
-const APP_BUILD = "2026-12-05-site-diary-stages-staged";
+  "Unleash App: crew order approvals", "Unleash App: job hours (and $ for Owner)", "Unleash App: job checklists", "Unleash App: data and Simpro actions", "Unleash App: SWMS data (cost centres, scope, crew)", "Unleash App: SWMS prepared by the office", "Unleash App: one-on-one notes (Owner only)", "Unleash App: Team Vote (best & worst play)", "Unleash App: Toolbox Talk records", "Unleash - Weekly Check page (read + checklist)", "Unleash App: expiries + Monday brief (reads only)", "Unleash App: plan reading (Estimator)", "Unleash App: plan reading status", "Unleash App: quote drafts (test mode)", "Unleash App: Mud Map requests", "Unleash App: Business money feed (read-only, Owner)", "Unleash App: SWMS sign-on", "Unleash App: site diary list (read-only)"];
+const APP_BUILD = "2026-12-05-site-diary-list-staged";
 const MUDMAP_ON = true;   /* Mud Map tile sending: off until Shane says yes (then true, and switch on n8n "Unleash App: Mud Map requests") */
 const SECTIONS = [{"key": "quotes", "title": "Quotes", "status": "wired", "min_role": "office_only", "hub": "Unleash App - quoting", "members": 21, "blurb": "Quote Assistant, quote desk, photos, send and sign links", "routes": [{"what": "Search Simpro quotes", "wf": "Unleash App: data and Simpro actions"}, {"what": "Add quote to Simpro (validation gate runs first)", "wf": "Unleash App: data and Simpro actions"}, {"what": "Aerial photo", "wf": "Unleash App: data and Simpro actions"}, {"what": "Simpro quote photo folder", "wf": "Unleash App: data and Simpro actions"}, {"what": "Quote list (read)", "wf": "Dashboard - Serve Quotes JSON"}]}, {"key": "jobs", "title": "Jobs board", "status": "wired", "min_role": "field", "hub": "Unleash App - Dashboard", "members": 6, "blurb": "Open jobs, checklists and job hours", "routes": [{"what": "Find a job", "wf": "Unleash App: logins, job search, alerts"}, {"what": "Open jobs list (money stripped unless Owner)", "wf": "Dashboard - Serve Jobs JSON"}, {"what": "Job checklists / start dates", "wf": "Unleash App: job checklists"}, {"what": "Job hours ($ Owner only)", "wf": "Unleash App: job hours (and $ for Owner)"}]}, {"key": "pos", "title": "POs", "status": "wired", "min_role": "office", "hub": "Unleash App - POs", "members": 6, "blurb": "Create, send and track purchase orders", "routes": [{"what": "Create Simpro PO", "wf": "Unleash App: data and Simpro actions"}, {"what": "Mark PO sent to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Email PO to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Send PO in background", "wf": "Unleash App: send PO in background"}]}, {"key": "materials", "title": "Materials", "status": "wired", "min_role": "field", "hub": "Unleash App - materials", "members": 4, "blurb": "Quick and photo orders, crew order approvals", "routes": [{"what": "Crew order approvals (Office approves)", "wf": "Unleash App: crew order approvals"}, {"what": "Quick / photo order send", "wf": "Unleash App: background steps (keeps going if the phone locks)"}, {"what": "Catalogue (read)", "wf": "Dashboard - Serve Catalogue JSON"}]}, {"key": "suppliers", "title": "Suppliers", "status": "wired", "min_role": "office_only", "hub": "Unleash App - suppliers", "members": 5, "blurb": "Supplier invoices, receipts and statements", "routes": []}, {"key": "leads", "title": "Leads", "status": "wired", "min_role": "office_only", "hub": "Unleash App - leads", "members": 3, "blurb": "Leads board and lead sources", "routes": [{"what": "Leads board", "wf": "Unleash App: leads & quotes"}]}, {"key": "enquiries", "title": "Enquiries", "status": "coming-soon", "min_role": "office", "hub": "Unleash App - enquiries", "members": 0, "blurb": "New enquiries in one place", "routes": []}, {"key": "social", "title": "Social media", "status": "coming-soon", "min_role": "office_only", "hub": "Unleash App - social media", "members": 0, "blurb": "Facebook and Instagram posts and leads", "routes": []}, {"key": "staff", "title": "Staff", "status": "wired", "min_role": "office", "hub": "Unleash App - Staff", "members": 10, "blurb": "Leave, calendar, Toolbox Talks, team vote", "routes": [{"what": "Leave requests", "wf": "Unleash App: Leave requests (Simpro + Xero)"}, {"what": "Calendar add/remove", "wf": "Unleash App: calendar add/remove (Office)"}, {"what": "Toolbox Talk records", "wf": "Unleash App: Toolbox Talk records"}, {"what": "Team Vote", "wf": "Unleash App: Team Vote (best & worst play)"}, {"what": "One-on-ones (Owner)", "wf": "Unleash App: one-on-one notes (Owner only)"}]}, {"key": "dashboard", "title": "Dashboard", "status": "wired", "min_role": "office", "hub": "Unleash App - Dashboard", "members": 18, "blurb": "Schedules, roof tiling and live Simpro lists", "routes": [{"what": "Schedules / calendar", "wf": "Dashboard - Serve Schedules JSON"}, {"what": "Roof tiling (Owner + tiling subbie)", "wf": "Dashboard - Roof Tiling Snapshot"}, {"what": "Roof tiling page", "wf": "Unleash App: roof tiling dashboard (read-only)"}]}, {"key": "finance", "title": "Finance", "status": "wired", "min_role": "owner", "hub": "Unleash App - Xero/finance", "members": 7, "blurb": "Invoices, retentions, Business $$", "routes": [{"what": "Invoices (read)", "wf": "Dashboard - Serve Invoices JSON"}, {"what": "Retentions", "wf": "Dashboard - Retentions Snapshot"}, {"what": "Expiries + Monday brief", "wf": "Unleash App: expiries + Monday brief (Owner $)"}]}];            /* from section-map.json */
 const SESSION_KEY = "unleash-app-session", NOHINT_KEY = "unleash-app-nohint"; /* separate from /toolbox keys (same site) */
@@ -674,7 +703,8 @@ const RT = {
   money: "Unleash App: Business money feed (read-only, Owner)",   /* n8n fb1cGjFrUHwEGEHp: Business $$ tile, Owner only, Xero + Simpro GET only (Shane: "Connect it so it works", 5 Dec) */
   sign: "Unleash App: Quote sign link",   /* n8n: Quote Assistant client sign link (replaces the Make "Save quote sign link"). INACTIVE until Shane says yes; the server refuses until page_base is set */
   swmsSign: "Unleash App: SWMS sign-on",   /* n8n 2mBMe6V8rPSq8PQM: SWMS records and sign-ons kept on the server (built 5 Dec 2026, INACTIVE; gated below; not in LIVE_ROUTES) */
-  qd: "Unleash App: quote drafts (test mode)"   /* n8n K2cCPOTqleAbOW5j: Quote Assistant drafts, edits, checks, prices and customer match. TEST MODE on the server (Shane's yes, 4 Dec) */
+  qd: "Unleash App: quote drafts (test mode)"   /* n8n K2cCPOTqleAbOW5j: Quote Assistant drafts, edits, checks, prices and customer match. TEST MODE on the server (Shane's yes, 4 Dec) */,
+  diaryList: "Unleash App: site diary list (read-only)"   /* n8n Hz553HsNkOxywIMo: lists Simpro job notes for the Site Diary page. INACTIVE until Shane says yes; not in LIVE_ROUTES */
 };
 /* Steps that reach Simpro, Xero, email or Google stay off in the page itself until Shane says yes.
    To allow one later, add "route|op" (or "route|*") to SEND_OK. Empty on purpose. */
@@ -852,6 +882,364 @@ const JOB_SENSORS = [
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.DiaryFields = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
+/* Days-left chips and Where-the-job's-at sensors. Pure functions; also run under Node. */
+(function (root) {
+  const CONTINUE = "Continuing tomorrow";
+  const STAGE_COMPLETE = "Stage complete";
+  const JOB_SENSORS = [
+    { value: "", label: "Leave it as it is", hint: "Most days. The status doesn't change.", color: "grey" },
+    { value: "finish", label: "Still needs finishing", hint: "Work is under way. Sets the job to In Progress.", color: "amber" },
+    { value: "tidy", label: "Needs a small tidy-up", hint: "Nearly done, a few small things left.", color: "green" },
+    { value: "signoff", label: "Ready to sign off", hint: "Work finished. Makes a task for Shane and Nick to sign it off today.", color: "blue" },
+    { value: "complete", label: "Job complete", hint: "All done. Ready to be fully invoiced.", color: "green" },
+    { value: "compliance", label: "Job complete – compliance cert needed", hint: "Done, but the compliance certificate still has to go in.", color: "blue" },
+    { value: "customer", label: "Waiting on customer", hint: "Can't go on until the customer does something.", color: "red" },
+    { value: "materials", label: "Waiting on materials or weather", hint: "Status stays the same, the office gets an email.", color: "amber" },
+    { value: "stage", label: "Stage complete – more to follow", hint: "This stage is done, more work to come later. Sets the job to Stage Complete. Put what's next in 'What's left to do'.", color: "blue" }
+  ];
+  const WX_ALLOWED_OLD = ["Fine", "Hot", "Windy", "Rain, kept working", "Rain, stopped work"];
+  const ST_ALLOWED_OLD = ["No change", "Ready to sign off", "Waiting on materials", "Waiting on customer", "Weather delay"];
+  const EXTRAS_MARK = "[Diary extras]";
+  const OLD_STATUS_MAP = {
+    "No change": "",
+    "Waiting on materials": "Waiting on materials or weather",
+    "Weather delay": "Waiting on materials or weather"
+  };
+
+  function daysFormat(stage, num) {
+    const n = String(num || "").trim();
+    if (stage === STAGE_COMPLETE) return STAGE_COMPLETE;
+    if (stage === CONTINUE) return n ? (CONTINUE + ", " + n + " days left") : CONTINUE;
+    return n;
+  }
+  function daysParse(s) {
+    s = String(s || "").trim();
+    if (!s) return { stage: "", num: "", leftover: "" };
+    if (/^stage complete$/i.test(s)) return { stage: STAGE_COMPLETE, num: "", leftover: "" };
+    const m = s.match(/^continuing tomorrow(?:,\s*(\d{1,3})\s*days?\s*left)?$/i);
+    if (m) return { stage: CONTINUE, num: m[1] || "", leftover: "" };
+    if (/^\d{1,3}$/.test(s)) return { stage: "", num: s, leftover: "" };
+    return { stage: "", num: "", leftover: s };
+  }
+
+  function sensorByLabel(label) {
+    return JOB_SENSORS.find(x => x.label === label) || null;
+  }
+  function sensorByValue(value) {
+    return JOB_SENSORS.find(x => x.value === value) || JOB_SENSORS[0];
+  }
+  function statusFormat(label, note) {
+    const n = String(note || "").trim();
+    const leave = !label || label === "Leave it as it is";
+    if (leave) return n;
+    return n ? (label + ". " + n) : label;
+  }
+  function statusParse(s) {
+    s = String(s || "").trim();
+    if (!s || s === "Leave it as it is") return { label: "Leave it as it is", value: "", note: "" };
+    if (OLD_STATUS_MAP[s] !== undefined) {
+      const mapped = OLD_STATUS_MAP[s];
+      if (!mapped) return { label: "Leave it as it is", value: "", note: "" };
+      const hit = sensorByLabel(mapped);
+      return { label: hit.label, value: hit.value, note: "" };
+    }
+    const exact = sensorByLabel(s);
+    if (exact) return { label: exact.label, value: exact.value, note: "" };
+    for (let i = 0; i < JOB_SENSORS.length; i++) {
+      const p = JOB_SENSORS[i];
+      if (p.label && s.startsWith(p.label + ". ")) return { label: p.label, value: p.value, note: s.slice(p.label.length + 2) };
+    }
+    return { label: "Leave it as it is", value: "", note: s };
+  }
+
+  function stripExtras(issues) {
+    return String(issues || "").replace(/\n*\s*\[Diary extras\][\s\S]*$/, "").trim();
+  }
+  function prepareSend(data) {
+    const out = Object.assign({}, data);
+    const weather = String(out.weather || "").trim();
+    const status = String(out.status || "").trim();
+    const daysLeft = String(out.daysLeft || "").trim();
+    const crewNeed = String(out.crewNeed || "").replace(/[^\d]/g, "");
+    const workLeft = String(out.workLeft || "").trim();
+    out.weather = weather;
+    out.status = status;
+    out.daysLeft = daysLeft;
+    out.crewNeed = crewNeed;
+    out.workLeft = workLeft;
+    out.issues = stripExtras(out.issues);
+    const extras = [];
+    if (weather && WX_ALLOWED_OLD.indexOf(weather) < 0) extras.push("Weather: " + weather);
+    if (daysLeft) extras.push("Days left: " + daysLeft);
+    if (crewNeed) extras.push("People for next stage: " + crewNeed);
+    if (workLeft) extras.push("What's left to do: " + workLeft);
+    if (status && ST_ALLOWED_OLD.indexOf(status) < 0) extras.push("Where the job is at: " + status);
+    if (extras.length) out.issues = (out.issues ? out.issues + "\n\n" : "") + EXTRAS_MARK + "\n" + extras.join("\n");
+    return out;
+  }
+
+  const api = {
+    CONTINUE, STAGE_COMPLETE, JOB_SENSORS, WX_ALLOWED_OLD, ST_ALLOWED_OLD, EXTRAS_MARK,
+    daysFormat, daysParse, statusFormat, statusParse, sensorByLabel, sensorByValue, stripExtras, prepareSend
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.DiaryStages = api;
+  if (root.DiaryFields) {
+    root.DiaryFields.CONTINUE = CONTINUE;
+    root.DiaryFields.STAGE_COMPLETE = STAGE_COMPLETE;
+    root.DiaryFields.JOB_SENSORS = JOB_SENSORS;
+    root.DiaryFields.daysFormat = daysFormat;
+    root.DiaryFields.daysParse = daysParse;
+    root.DiaryFields.statusFormat = statusFormat;
+    root.DiaryFields.statusParse = statusParse;
+    root.DiaryFields.prepareSend = prepareSend;
+    root.DiaryFields.stripExtras = stripExtras;
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+/* Parse and filter Site Diary entries for the Recent entries list. Pure functions. */
+(function (root) {
+  const S = root.DiaryStages || root.DiaryFields || {};
+  const CONTINUE = S.CONTINUE || "Continuing tomorrow";
+  const STAGE_COMPLETE = S.STAGE_COMPLETE || "Stage complete";
+  const JOB_SENSORS = S.JOB_SENSORS || [];
+  const daysParse = S.daysParse;
+  const daysFormat = S.daysFormat;
+  const statusParse = S.statusParse;
+  const EXTRAS_MARK = S.EXTRAS_MARK || "[Diary extras]";
+
+  function extrasFromIssues(issues) {
+    const s = String(issues || "");
+    const i = s.indexOf(EXTRAS_MARK);
+    if (i < 0) return { daysLeft: "", status: "", issuesBody: s.trim() };
+    const body = s.slice(0, i).trim();
+    const block = s.slice(i + EXTRAS_MARK.length);
+    let daysLeft = "", status = "";
+    block.split(/\n/).forEach(line => {
+      const d = line.match(/^\s*Days left:\s*(.*)$/i);
+      if (d) daysLeft = d[1].trim();
+      const st = line.match(/^\s*Where the job is at:\s*(.*)$/i);
+      if (st) status = st[1].trim();
+    });
+    return { daysLeft, status, issuesBody: body };
+  }
+
+  function progressOf(entry) {
+    entry = entry || {};
+    const ex = extrasFromIssues(entry.issues);
+    const daysRaw = String(entry.daysLeft != null && String(entry.daysLeft).trim() ? entry.daysLeft : ex.daysLeft || "").trim();
+    const dp = daysParse ? daysParse(daysRaw) : { stage: "", num: "", leftover: daysRaw };
+    let daysLabel = "";
+    if (dp.stage === STAGE_COMPLETE) daysLabel = STAGE_COMPLETE;
+    else if (dp.stage === CONTINUE) daysLabel = daysFormat ? daysFormat(CONTINUE, dp.num) : (dp.num ? CONTINUE + ", " + dp.num + " days left" : CONTINUE);
+    else if (dp.num) daysLabel = dp.num + (dp.num === "1" ? " day left" : " days left");
+    else if (dp.leftover) daysLabel = dp.leftover;
+
+    let statusRaw = String(entry.status || entry.jobAtText || entry.jobAt || "").trim();
+    if (!statusRaw) statusRaw = ex.status;
+    if (!statusRaw && entry.st != null && String(entry.st) !== "") {
+      const sen = JOB_SENSORS.find(x => x.value === entry.st);
+      if (sen) statusRaw = sen.label;
+    }
+    const sp = statusParse ? statusParse(statusRaw) : { label: "Leave it as it is", value: "", note: statusRaw };
+    const sen = JOB_SENSORS.find(x => x.label === sp.label) || JOB_SENSORS[0] || { color: "grey" };
+    return {
+      daysStage: dp.stage || "",
+      daysNum: dp.num || "",
+      daysLabel,
+      daysLeftover: dp.leftover || "",
+      statusLabel: sp.label || "Leave it as it is",
+      statusValue: sp.value || "",
+      statusNote: sp.note || "",
+      statusColor: sen.color || "grey",
+      issuesBody: ex.issuesBody
+    };
+  }
+
+  function isToday(at) {
+    const t = Date.parse(at);
+    if (!t) return false;
+    const a = new Date(t), b = new Date();
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+  function inLastDays(at, n) {
+    const t = Date.parse(at);
+    return !!t && (Date.now() - t) < n * 864e5;
+  }
+  function needsOffice(entry) {
+    const p = progressOf(entry);
+    return !!(entry.need || p.issuesBody);
+  }
+
+  function entryMatches(entry, sel) {
+    sel = sel || {};
+    const p = progressOf(entry);
+    const scope = sel.scope || "today";
+    const job = String(sel.job || "");
+    if (scope === "today" && !isToday(entry.at)) return false;
+    if (scope === "week" && !inLastDays(entry.at, 7)) return false;
+    if (scope === "office" && !(needsOffice(entry) && inLastDays(entry.at, 14))) return false;
+    if (scope === "job" && String(entry.job || "") !== job) return false;
+    const days = sel.days || [];
+    if (days.length && days.indexOf(p.daysStage) < 0) return false;
+    const statuses = sel.statuses || [];
+    if (statuses.length && statuses.indexOf(p.statusLabel) < 0) return false;
+    return true;
+  }
+
+  function filterEntries(entries, sel) {
+    return (entries || []).filter(x => entryMatches(x, sel)).slice(0, 40);
+  }
+
+  const api = { extrasFromIssues, progressOf, isToday, inLastDays, needsOffice, entryMatches, filterEntries };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.DiaryQuery = api;
+  if (root.DiaryFields) {
+    Object.keys(api).forEach(k => { root.DiaryFields[k] = api[k]; });
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+
+function diaryQueryHtml(){
+  const D = DiaryFields;
+  const days = `<button type="button" class="dq-chip day-continue" data-dq-day="Continuing tomorrow" aria-pressed="false">📅 Continuing tomorrow</button>
+    <button type="button" class="dq-chip day-complete" data-dq-day="Stage complete" aria-pressed="false">✅ Stage complete</button>`;
+  const sts = (D.JOB_SENSORS || []).map(p => `<button type="button" class="dq-chip s-${p.color}" data-dq-st="${esc(p.label)}" aria-pressed="false"><span class="sensordot" aria-hidden="true"></span>${esc(p.label)}</button>`).join("");
+  return `<section class="diaryquery" id="diary-query">
+    <h4>Recent diary entries</h4>
+    <div class="dq-filters" id="dq-scope" role="group" aria-label="Show">
+      <button type="button" class="small" data-dq-scope="today" aria-pressed="true">Today</button>
+      <button type="button" class="small" data-dq-scope="week" aria-pressed="false">Last 7 days</button>
+      <button type="button" class="small" data-dq-scope="office" aria-pressed="false">Needs the office</button>
+      <button type="button" class="small" data-dq-scope="job" aria-pressed="false" id="dq-job" hidden>This job</button>
+    </div>
+    <span class="lbl">Days left</span>
+    <div class="dq-filters" id="dq-days" role="group" aria-label="Days left">${days}</div>
+    <span class="lbl">Where the job's at</span>
+    <div class="dq-filters" id="dq-status" role="group" aria-label="Where the job's at">${sts}</div>
+    <p class="note" id="dq-msg" role="status"></p>
+    <div class="dq-list" id="dq-list"></div>
+  </section>`;
+}
+function diaryQuerySel(){
+  const scopeBtn = document.querySelector("#dq-scope [aria-pressed='true']");
+  const days = [...document.querySelectorAll("#dq-days .dq-chip[aria-pressed='true']")].map(b => b.getAttribute("data-dq-day"));
+  const statuses = [...document.querySelectorAll("#dq-status .dq-chip[aria-pressed='true']")].map(b => b.getAttribute("data-dq-st"));
+  const job = ($("f_job") && $("f_job").value || "").replace(/\D/g, "") || ($("f_job") && $("f_job").value.trim()) || "";
+  return { scope: scopeBtn ? scopeBtn.getAttribute("data-dq-scope") : "today", days, statuses, job };
+}
+function diaryQueryTags(p){
+  const tags = [];
+  if (p.daysLabel){
+    const cls = p.daysStage === "Stage complete" ? "day-complete" : (p.daysStage === "Continuing tomorrow" ? "day-continue" : "");
+    tags.push(`<span class="dq-tag ${cls}">${esc(p.daysLabel)}</span>`);
+  }
+  if (p.statusLabel){
+    tags.push(`<span class="dq-tag s-${esc(p.statusColor)}"><span class="sensordot" aria-hidden="true"></span>${esc(p.statusLabel)}</span>`);
+  }
+  return tags.join("");
+}
+function diaryQueryRender(){
+  const Q = DiaryQuery;
+  if (!Q || !$("dq-list")) return;
+  const all = Array.isArray(window.__DIARY_QUERY_ENTRIES) ? window.__DIARY_QUERY_ENTRIES : (diaryQueryRender._rows || []);
+  const sel = diaryQuerySel();
+  if ($("dq-job")) $("dq-job").hidden = !sel.job;
+  const rows = Q.filterEntries(all, sel);
+  const label = {today:"today", week:"in the last 7 days", office:"needing the office in the last 2 weeks", job:"for this job"}[sel.scope] || "";
+  const extra = (sel.days.length || sel.statuses.length) ? " with the selected chips" : "";
+  if ($("dq-msg")){
+    let msg = rows.length ? (rows.length + " entr" + (rows.length>1?"ies":"y") + " " + label + extra + ".") : ("No entries " + label + extra + " yet.");
+    if (!all.length && !window.__DIARY_QUERY_SILENT){
+      if (window.__DIARY_QUERY_FROM_ROUTE && window.__DIARY_QUERY_NEED_JOB) msg = "Pick a job to list its diary notes from Simpro.";
+      else if (window.__DIARY_QUERY_FROM_ROUTE) msg = "No diary notes found for this job.";
+      else msg = "Past diary notes are not listed from Simpro while this read route is switched off. Filters still work once entries are on the page.";
+    }
+    $("dq-msg").textContent = msg;
+  }
+  $("dq-list").innerHTML = rows.map(x => {
+    const p = Q.progressOf(x);
+    const hold = (x.need || p.issuesBody) ? '<span class="flag">Needs office</span>' : "";
+    return `<div class="dq-entry"><div class="top"><b>Job ${esc(x.job||"")}${x.name?" · "+esc(x.name):""}</b>${hold}</div>
+      <div class="dq-tags">${diaryQueryTags(p)}</div>
+      <small>${esc([x.who,x.crew&&("on site: "+x.crew),x.wx||x.weather,x.at,x.photos?(x.photos+" photo"+(x.photos>1?"s":"")):""].filter(Boolean).join(" · "))}</small>
+      ${x.done?`<p>${esc(x.done)}</p>`:""}${p.issuesBody?`<p><b>Hold-ups:</b> ${esc(p.issuesBody)}</p>`:""}${x.need?`<p><b>Needs:</b> ${esc(x.need)}</p>`:""}</div>`;
+  }).join("");
+}
+async function diaryQueryLoad(){
+  if (Array.isArray(window.__DIARY_QUERY_ENTRIES)) { diaryQueryRender(); return; }
+  let rows = [];
+  window.__DIARY_QUERY_FROM_ROUTE = false;
+  window.__DIARY_QUERY_NEED_JOB = false;
+  try {
+    if (typeof api === "function" && typeof RT !== "undefined" && RT.diaryList && typeof gatewayOn === "function" && gatewayOn()) {
+      const job = ($("f_job") && $("f_job").value || "").replace(/\D/g, "");
+      const fields = {op:"list", limit:"50"};
+      if (job) fields.job = job;
+      const sel = (typeof diaryQuerySel === "function") ? diaryQuerySel() : {};
+      const iso = d => { const z = new Date(d); return z.getFullYear() + "-" + String(z.getMonth()+1).padStart(2,"0") + "-" + String(z.getDate()).padStart(2,"0"); };
+      const now = new Date();
+      if (sel.scope === "today"){ const t = iso(now); fields.from = t; fields.to = t; }
+      else if (sel.scope === "week"){ const a = new Date(now); a.setDate(a.getDate()-7); fields.from = iso(a); fields.to = iso(now); }
+      else if (sel.scope === "office"){ const a = new Date(now); a.setDate(a.getDate()-14); fields.from = iso(a); fields.to = iso(now); }
+      if (sel.statuses && sel.statuses.length === 1) fields.status = sel.statuses[0];
+      const r = await api(RT.diaryList, fields);
+      if (r && r.ok && Array.isArray(r.entries)) {
+        rows = r.entries;
+        window.__DIARY_QUERY_FROM_ROUTE = true;
+        window.__DIARY_QUERY_NEED_JOB = !!r.needJob;
+      } else if (r && Array.isArray(r.items)) {
+        rows = r.items;
+        window.__DIARY_QUERY_FROM_ROUTE = true;
+      }
+    }
+  } catch (e) { /* route off or unreachable: keep current empty/local behaviour */ }
+  diaryQueryRender._rows = rows;
+  diaryQueryRender();
+}
+function diaryQueryInit(){
+  const scope = $("dq-scope");
+  if (scope && !scope._dqBound) {
+    scope._dqBound = true;
+    scope.addEventListener("click", ev => {
+    const b = ev.target.closest("[data-dq-scope]"); if (!b) return;
+    scope.querySelectorAll("[data-dq-scope]").forEach(x => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", "true");
+    diaryQueryRender();
+  });
+  }
+  const days = $("dq-days");
+  if (days && !days._dqBound) {
+    days._dqBound = true;
+    days.addEventListener("click", ev => {
+    const b = ev.target.closest(".dq-chip"); if (!b) return;
+    b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+    diaryQueryRender();
+    });
+  }
+  const st = $("dq-status");
+  if (st && !st._dqBound) {
+    st._dqBound = true;
+    st.addEventListener("click", ev => {
+    const b = ev.target.closest(".dq-chip"); if (!b) return;
+    b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+    diaryQueryRender();
+    });
+  }
+  const job = $("f_job");
+  if (job && !job._dqBound) {
+    job._dqBound = true;
+    let tmr = 0;
+    job.addEventListener("input", () => {
+      diaryQueryRender();
+      if (Array.isArray(window.__DIARY_QUERY_ENTRIES)) return;
+      clearTimeout(tmr);
+      tmr = setTimeout(diaryQueryLoad, 300);
+    });
+  }
+  diaryQueryLoad();
+}
+
 /* Site Diary UI: weather chips, days-left / Stage complete, people needed, what's left, job-at presets. */
 function diaryWxHtml(){
   const chips = DiaryFields.WX_CHIPS.map(c => `<button type="button" class="wxchip" data-wx="${esc(c.id)}" aria-pressed="false">${esc(c.label)}</button>`).join("");
@@ -1606,7 +1994,8 @@ const PAGES = [
        {id:"daysLeft", label:"Days left to finish", type:"daysleft"}, {id:"crewNeed", label:"How many people to finish the next stage?", type:"peopleneed"},
        {id:"workLeft", label:"What's left to do", type:"workleft", ph:"e.g. Finish ridge capping, downpipes, clean up"},
        {id:"status", label:"Where the job is at", type:"jobat"},
-       {id:"done", label:"Work done today", type:"area"}, {id:"issues", label:"Delays, problems or variations", type:"area"}, {id:"photos", label:"Photos", type:"file"}]})},
+       {id:"done", label:"Work done today", type:"area"}, {id:"issues", label:"Delays, problems or variations", type:"area"}, {id:"photos", label:"Photos", type:"file"}],
+     extra: diaryQueryHtml(), init: diaryQueryInit})},
   {key:"job_signoff", title:"Job Sign-Off", group:"onsite", min_role:"field", blurb:"Checklist and signature. Files it in Simpro and sets the job status", gate:RT.onsite, gateOp:"signoff",
    render: p => formPage(p, {route:RT.onsite, op:"signoff", sendLabel:"Sign off the job", required:["job"], sign:"required",
      intro:"One sign-off per job. Photos go to the Simpro job and Shane and Nick get a sign-off task. Completed or Ready to invoice sets the job to Complete to be fully invoiced.",
@@ -2113,7 +2502,7 @@ function qaHostInit(){
 const OT_DIR = "tiles/";
 /* f: page file; lvl: the level the original page itself needs; hooks: what it may ask for; note: shown above the page */
 const OT = {
-  site_diary:   {f:"site-diary", lvl:1, hooks:["auth","gw","sdbg"], reads:{"216510":["signoff"]},
+  site_diary:   {f:"site-diary", lvl:1, hooks:["auth","gw","sdbg","diarylist"], reads:{"216510":["signoff"]},
                  note:"Sending the diary from this screen isn't connected yet. To send today's diary to Simpro, tap App version."},
   job_signoff:  {f:"job-signoff", lvl:1, hooks:["auth","gw"], db:"signoff", reads:{"216510":["signoff"]},
                  note:"Sign off & email from this screen isn't connected yet (it writes to Simpro and emails). To send a sign-off today, tap App version."},
@@ -2252,6 +2641,16 @@ async function otRoute(key, hook, f){
     const r = await api(RT.money, q);   /* read-only: Xero and Simpro GETs on the server, Owner checked there too */
     if (r && typeof r.raw === "string" && r.raw.indexOf("ok|") === 0) return {raw: r.raw};
     return {ok:false, code:(r && r.err) || "upstream_error", message:(r && r.message) || "Xero or Simpro didn't answer properly. Try again in a minute."};
+  }
+  if (hook === "diarylist"){
+    const q = {op:"list", limit: String(f.limit || "50").slice(0, 3)};
+    const job = String(f.job || "").replace(/\D/g, "");
+    if (job) q.job = job;
+    if (/^20[0-9]{2}-[01][0-9]-[0-3][0-9]$/.test(String(f.from || ""))) q.from = String(f.from);
+    if (/^20[0-9]{2}-[01][0-9]-[0-3][0-9]$/.test(String(f.to || ""))) q.to = String(f.to);
+    const st = String(f.status || "").slice(0, 80);
+    if (st) q.status = st;
+    return await api(RT.diaryList, q);
   }
   if (hook === "sdbg") return otNC("sending the diary from this screen. Tap App version to send it");
   return otNC("that");

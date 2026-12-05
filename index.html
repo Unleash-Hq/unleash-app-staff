@@ -2,7 +2,7 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
-<meta name="app-build" content="2026-12-05-original-tiles">
+<meta name="app-build" content="2026-12-05-swms-signon-staged">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
 <meta name="googlebot" content="noindex, nofollow">
@@ -376,13 +376,14 @@ const ROUTES = {
  "Unleash App: quote drafts (test mode)": "app/quote-drafts",
  "Unleash App: Quote sign link": "app/quote-sign-link",
  "Unleash App: Mud Map requests": "71987cc8-599b-4330-84c0-78ad204a76fb",
- "Unleash App: Business money feed (read-only, Owner)": "app/business-money"
+ "Unleash App: Business money feed (read-only, Owner)": "app/business-money",
+ "Unleash App: SWMS sign-on": "app/swms-signon"
 };             /* n8n workflow name -> webhook path (inactive workflows) */
 const AUTH_ROUTE = "Unleash App: logins, job search, alerts";
 /* Workflows that are switched on in n8n (checked by API 4 Dec 2026). Only used to word a failed call: add a route here when its workflow goes live. */
 const LIVE_ROUTES = ["Unleash App: send PO in background", "Unleash App: on-site writes", "Unleash App: Leave requests (Simpro + Xero)", "Unleash App: logins, job search, alerts", "Unleash App: ask Regs Safety", "Dashboard - Serve Jobs JSON", "Dashboard - Serve Schedules JSON", "Dashboard - Roof Tiling Snapshot", "Dashboard - Serve Catalogue JSON",
-  "Unleash App: crew order approvals", "Unleash App: job hours (and $ for Owner)", "Unleash App: job checklists", "Unleash App: data and Simpro actions", "Unleash App: SWMS data (cost centres, scope, crew)", "Unleash App: SWMS prepared by the office", "Unleash App: one-on-one notes (Owner only)", "Unleash App: Team Vote (best & worst play)", "Unleash App: Toolbox Talk records", "Unleash - Weekly Check page (read + checklist)", "Unleash App: expiries + Monday brief (reads only)", "Unleash App: plan reading (Estimator)", "Unleash App: plan reading status", "Unleash App: quote drafts (test mode)", "Unleash App: Mud Map requests", "Unleash App: Business money feed (read-only, Owner)"];
-const APP_BUILD = "2026-12-05-business-money";
+  "Unleash App: crew order approvals", "Unleash App: job hours (and $ for Owner)", "Unleash App: job checklists", "Unleash App: data and Simpro actions", "Unleash App: SWMS data (cost centres, scope, crew)", "Unleash App: SWMS prepared by the office", "Unleash App: one-on-one notes (Owner only)", "Unleash App: Team Vote (best & worst play)", "Unleash App: Toolbox Talk records", "Unleash - Weekly Check page (read + checklist)", "Unleash App: expiries + Monday brief (reads only)", "Unleash App: plan reading (Estimator)", "Unleash App: plan reading status", "Unleash App: quote drafts (test mode)", "Unleash App: Mud Map requests", "Unleash App: Business money feed (read-only, Owner)", "Unleash App: SWMS sign-on"];
+const APP_BUILD = "2026-12-05-swms-signon-staged";
 const MUDMAP_ON = true;   /* Mud Map tile sending: off until Shane says yes (then true, and switch on n8n "Unleash App: Mud Map requests") */
 const SECTIONS = [{"key": "quotes", "title": "Quotes", "status": "wired", "min_role": "office_only", "hub": "Unleash App - quoting", "members": 21, "blurb": "Quote Assistant, quote desk, photos, send and sign links", "routes": [{"what": "Search Simpro quotes", "wf": "Unleash App: data and Simpro actions"}, {"what": "Add quote to Simpro (validation gate runs first)", "wf": "Unleash App: data and Simpro actions"}, {"what": "Aerial photo", "wf": "Unleash App: data and Simpro actions"}, {"what": "Simpro quote photo folder", "wf": "Unleash App: data and Simpro actions"}, {"what": "Quote list (read)", "wf": "Dashboard - Serve Quotes JSON"}]}, {"key": "jobs", "title": "Jobs board", "status": "wired", "min_role": "field", "hub": "Unleash App - Dashboard", "members": 6, "blurb": "Open jobs, checklists and job hours", "routes": [{"what": "Find a job", "wf": "Unleash App: logins, job search, alerts"}, {"what": "Open jobs list (money stripped unless Owner)", "wf": "Dashboard - Serve Jobs JSON"}, {"what": "Job checklists / start dates", "wf": "Unleash App: job checklists"}, {"what": "Job hours ($ Owner only)", "wf": "Unleash App: job hours (and $ for Owner)"}]}, {"key": "pos", "title": "POs", "status": "wired", "min_role": "office", "hub": "Unleash App - POs", "members": 6, "blurb": "Create, send and track purchase orders", "routes": [{"what": "Create Simpro PO", "wf": "Unleash App: data and Simpro actions"}, {"what": "Mark PO sent to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Email PO to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Send PO in background", "wf": "Unleash App: send PO in background"}]}, {"key": "materials", "title": "Materials", "status": "wired", "min_role": "field", "hub": "Unleash App - materials", "members": 4, "blurb": "Quick and photo orders, crew order approvals", "routes": [{"what": "Crew order approvals (Office approves)", "wf": "Unleash App: crew order approvals"}, {"what": "Quick / photo order send", "wf": "Unleash App: background steps (keeps going if the phone locks)"}, {"what": "Catalogue (read)", "wf": "Dashboard - Serve Catalogue JSON"}]}, {"key": "suppliers", "title": "Suppliers", "status": "wired", "min_role": "office_only", "hub": "Unleash App - suppliers", "members": 5, "blurb": "Supplier invoices, receipts and statements", "routes": []}, {"key": "leads", "title": "Leads", "status": "wired", "min_role": "office_only", "hub": "Unleash App - leads", "members": 3, "blurb": "Leads board and lead sources", "routes": [{"what": "Leads board", "wf": "Unleash App: leads & quotes"}]}, {"key": "enquiries", "title": "Enquiries", "status": "coming-soon", "min_role": "office", "hub": "Unleash App - enquiries", "members": 0, "blurb": "New enquiries in one place", "routes": []}, {"key": "social", "title": "Social media", "status": "coming-soon", "min_role": "office_only", "hub": "Unleash App - social media", "members": 0, "blurb": "Facebook and Instagram posts and leads", "routes": []}, {"key": "staff", "title": "Staff", "status": "wired", "min_role": "office", "hub": "Unleash App - Staff", "members": 10, "blurb": "Leave, calendar, Toolbox Talks, team vote", "routes": [{"what": "Leave requests", "wf": "Unleash App: Leave requests (Simpro + Xero)"}, {"what": "Calendar add/remove", "wf": "Unleash App: calendar add/remove (Office)"}, {"what": "Toolbox Talk records", "wf": "Unleash App: Toolbox Talk records"}, {"what": "Team Vote", "wf": "Unleash App: Team Vote (best & worst play)"}, {"what": "One-on-ones (Owner)", "wf": "Unleash App: one-on-one notes (Owner only)"}]}, {"key": "dashboard", "title": "Dashboard", "status": "wired", "min_role": "office", "hub": "Unleash App - Dashboard", "members": 18, "blurb": "Schedules, roof tiling and live Simpro lists", "routes": [{"what": "Schedules / calendar", "wf": "Dashboard - Serve Schedules JSON"}, {"what": "Roof tiling (Owner + tiling subbie)", "wf": "Dashboard - Roof Tiling Snapshot"}, {"what": "Roof tiling page", "wf": "Unleash App: roof tiling dashboard (read-only)"}]}, {"key": "finance", "title": "Finance", "status": "wired", "min_role": "owner", "hub": "Unleash App - Xero/finance", "members": 7, "blurb": "Invoices, retentions, Business $$", "routes": [{"what": "Invoices (read)", "wf": "Dashboard - Serve Invoices JSON"}, {"what": "Retentions", "wf": "Dashboard - Retentions Snapshot"}, {"what": "Expiries + Monday brief", "wf": "Unleash App: expiries + Monday brief (Owner $)"}]}];            /* from section-map.json */
 const SESSION_KEY = "unleash-app-session", NOHINT_KEY = "unleash-app-nohint"; /* separate from /toolbox keys (same site) */
@@ -441,6 +442,7 @@ function callRetryable(route, fields){
   if (route === RT.mudmap && (op === "new" || op === "redraw")) return false;   /* each one makes a request and a Mud Map run: never repeat by itself */
   if (route === RT.talk && /^(sign|addmanual|open|close|save)$/.test(op)) return false;
   if (route === RT.vote) return false;
+  if (route === RT.swmsSign && /^(sign|add_manual|save_record|sign_witnessed)$/.test(op)) return false;
   if (route === RT.sign) return false;   /* each call makes a new link or sends an email: never repeat by itself */
   if (route === RT.qd && (op === "save" || op === "testsend")) return false;   /* a save carries a version, a test send emails Shane: never repeat by itself */
   if (/^(quotestatus|followfield|jobnote|jobstatus|followtask|nom|del)$/.test(op)) return false;
@@ -645,6 +647,7 @@ const RT = {
   mudmap: "Unleash App: Mud Map requests",   /* n8n: Drop the plan -> Drive "Mud Map inbox" + mud_map_requests -> Mud Map bot (signed) -> callback. Off until Shane says yes */
   money: "Unleash App: Business money feed (read-only, Owner)",   /* n8n fb1cGjFrUHwEGEHp: Business $$ tile, Owner only, Xero + Simpro GET only (Shane: "Connect it so it works", 5 Dec) */
   sign: "Unleash App: Quote sign link",   /* n8n: Quote Assistant client sign link (replaces the Make "Save quote sign link"). INACTIVE until Shane says yes; the server refuses until page_base is set */
+  swmsSign: "Unleash App: SWMS sign-on",   /* n8n 2mBMe6V8rPSq8PQM: SWMS records and sign-ons kept on the server (built 5 Dec 2026, INACTIVE; gated below; not in LIVE_ROUTES) */
   qd: "Unleash App: quote drafts (test mode)"   /* n8n K2cCPOTqleAbOW5j: Quote Assistant drafts, edits, checks, prices and customer match. TEST MODE on the server (Shane's yes, 4 Dec) */
 };
 /* Steps that reach Simpro, Xero, email or Google stay off in the page itself until Shane says yes.
@@ -1818,6 +1821,7 @@ function otView(p){
   const c = OT[p.key]; if (!c) return "app";
   if (!p.otAlt) return "orig";
   if (OT_FORCE_APP) return "app";
+  if (SWMS_SERVER && p.key === "swms") return "app";   /* the original SWMS page signs on by the old route; with the server route on, only the App version is used */
   if (lvl() < c.lvl) return "app";   /* the original page itself is for a higher login: show the version this login can use */
   const sv = store.get(otViewKey(p.key));
   return (sv === "app" || (c.appFirst && sv !== "orig")) ? "app" : "orig";
@@ -1834,7 +1838,8 @@ function otRender(p){
   if (otView(p) === "app"){
     const v = p.otAlt(p);
     const can = lvl() >= c.lvl;
-    const bar = `<div class="otbar"><span>App version</span>${can ? `<button type="button" class="ghost" id="otorig">Original look</button>` : `<span class="note">The original page is for ${c.lvl >= 3 ? "the Owner" : "Office and Owner"} logins.</span>`}</div>`;
+    const srvOnly = SWMS_SERVER && p.key === "swms";
+    const bar = `<div class="otbar"><span>App version</span>${srvOnly ? `<span class="note">Sign-ons are recorded on the server here.</span>` : can ? `<button type="button" class="ghost" id="otorig">Original look</button>` : `<span class="note">The original page is for ${c.lvl >= 3 ? "the Owner" : "Office and Owner"} logins.</span>`}</div>`;
     return {html: bar + v.html, cj: true, init(){ if ($("otorig")) $("otorig").addEventListener("click", () => otSetView(p.key, "orig")); v.init && v.init(); }};
   }
   const src = OT_DIR + c.f + ".html?b=" + encodeURIComponent(APP_BUILD);
@@ -3731,6 +3736,26 @@ function swmsReviewValidate(r){
 const swmsNorm = n => String(n || "").replace(/\s+/g, " ").trim();
 const swmsDup = (o, name, day) => { const k = swmsNorm(name).toLowerCase(); return !!k && (o.signons || []).some(x => x.date === day && swmsNorm(x.name).toLowerCase() === k); };
 function swmsLines(m){ return {hazards: m.map(x => x.hazard), controls: m.map(x => x.control + " — How: " + x.how)}; }
+/* Server-side SWMS records and sign-ons: n8n "Unleash App: SWMS sign-on" (2mBMe6V8rPSq8PQM).
+   Workflow is ON (Shane written yes, 5 Dec 2026, t323s1154). This staged page has the switch on: SWMS_SERVER is true, the route is in LIVE_ROUTES, and it is not gated.
+   NOT pushed until a separate push yes (t326s1159 did not tick the page push).
+   With it on: the signer's name comes from the login on the server, one sign-on per person per SWMS version per day is enforced there,
+   every save is a new version (nothing is overwritten or removed), and two people signing at once cannot lose a sign-on. */
+const SWMS_SERVER = true;
+async function swmsSrv(op, payload){
+  const r = await api(RT.swmsSign, {op, payload: JSON.stringify(payload || {})});
+  if (!r || r.ok !== true){ const e = new Error((r && r.message) || "The SWMS server said no."); e.srv = r || {}; throw e; }
+  return r;
+}
+const swmsSrvSign = x => ({name: x.name, manual: x.method === "manual", witnessed: x.method === "witnessed", witnessedBy: x.witnessedBy || "", org: x.org || "", addedBy: x.addedBy || "", date: x.date, time: x.time || "", by: x.addedBy || x.name});
+async function swmsSrvFull(job){
+  const g = await swmsSrv("get_record", {job: String(job)});
+  if (!g.record) return null;
+  return Object.assign({}, g.record.body || {}, {job: String(job), title: g.record.jobName || "", _v: g.record.version, _status: g.record.status,
+    signons: (g.signedToday || []).map(swmsSrvSign), extras: (g.extras || []).map(x => ({hazard: x.hazard, name: x.name, date: x.date})), _history: g.history || []});
+}
+const swmsBodyOut = o => { const b = {}; Object.keys(o || {}).forEach(k => { if (k[0] !== "_" && k !== "signons" && k !== "extras") b[k] = o[k]; }); return b; };
+const swmsSrvErr = e => (e && e.srv && e.srv.message) || errText(e);
 function swmsPage(p){
   const office = lvl() >= 2;
   const ofs = [{id:"ojob", label:"Job number", ph:"numbers only"}, {id:"otype", label:"Job type", type:"select", opts:Object.keys(SWMS_TYPES)},
@@ -3750,6 +3775,17 @@ function swmsPage(p){
     <h4>Sign on</h4><div class="row2"><label>Signing on as (from your login)<input id="sname" value="${esc(session.name || "")}" readonly autocomplete="off"></label><label>Extra hazard you spotted (optional)<input id="shaz" autocomplete="off"></label></div>
     <label>Signature<canvas class="sig" id="ssig"></canvas></label>
     <div class="acts"><button class="ghost" type="button" id="ssclear">Clear signature</button><button class="primary" type="button" id="ssign">Sign on</button></div>
+    ${SWMS_SERVER ? `<div id="wsec"><h4>Witnessed sign-on (one phone)</h4>
+      <p class="note">Any logged-in person can do this. Pick the job above, hand the phone round, each person types their name and draws their own signature, then you confirm at the end. You are recorded as the witness from your login and cannot change that. Anyone who has already signed on today is refused.</p>
+      <p class="note" id="wnope">Pick a job first.</p>
+      <div id="wbox" hidden>
+        <p class="note"><b>Witness (from your login):</b> ${esc(session.name || "")}</p>
+        <div class="row2"><label>Person's name<input id="wname" maxlength="60" autocomplete="off"></label><label>Company or role (optional)<input id="worg" maxlength="60" autocomplete="off"></label></div>
+        <label>Their signature<canvas class="sig" id="wsig"></canvas></label>
+        <div class="acts"><button class="ghost" type="button" id="wclear">Clear signature</button><button class="primary" type="button" id="wadd">Add person to the list</button></div>
+        <div id="wlist"></div>
+        <div class="acts"><button class="primary" type="button" id="wgo" disabled>I watched them sign: save these sign-ons</button></div>
+      </div></div>` : ""}
     ${office ? `<h4>Add a worker who is not on the app (office)</h4>
       <p class="note">Pick the job above first. The entry is marked “added by ${esc(session.name || "")}” with the date and time, and counts as that worker's sign-on for the day. They do not sign on screen.</p>
       <div class="row2"><label>Worker's name<input id="mname" maxlength="60" autocomplete="off"></label><label>Company or role<input id="morg" maxlength="60" autocomplete="off"></label></div>
@@ -3786,11 +3822,12 @@ function swmsPage(p){
     const pad = sigPad($("ssig")); let items = [];
     $("ssclear").addEventListener("click", () => pad.clear());
     const pick = () => items.find(x => String(x.job) === $("sjob").value);
-    const show = () => { const o = pick(); if (!o){ $("sview").innerHTML = ""; return; }
-      const today_ = (o.signons || []).filter(s => s.date === today() && !s.manual);
+    const show = () => { const o = pick(); if (!o){ $("sview").innerHTML = ""; if (window.__swmsWSync) window.__swmsWSync(); return; }
+      const today_ = (o.signons || []).filter(s => s.date === today() && !s.manual && !s.witnessed);
+      const wit_ = (o.signons || []).filter(s => s.date === today() && s.witnessed);
       const manual_ = (o.signons || []).filter(s => s.date === today() && s.manual);
       const me = swmsNorm(session.name).toLowerCase();
-      const meDone = !!me && today_.some(s => swmsNorm(s.name).toLowerCase() === me);
+      const meDone = !!me && today_.concat(wit_).some(s => swmsNorm(s.name).toLowerCase() === me);
       const hr = swmsHrcwText(o.hrcw);
       const mm = Array.isArray(o.measures) ? o.measures : [];
       const fc = (o.fallctl || []).map(c => (FALL_CTLS.find(y => y[0] === c) || [])[1]).filter(Boolean);
@@ -3807,19 +3844,61 @@ function swmsPage(p){
         ${o.supervisor ? `<p class="note"><b>Supervisor sign-off:</b> ${esc(o.supervisor.name || "")}, ${esc(o.supervisor.date || "")} ${esc(o.supervisor.time || "")}</p>` : ""}
         <p class="note">Signed on today: ${today_.length ? today_.map(s => esc(s.name)).join(", ") : "nobody yet"}. ${meDone ? "You have signed on today." : "You have not signed on today."}</p>
         ${manual_.length ? `<b class="small">Added by the office today (not on the app)</b><ul class="manual">${manual_.map(s => `<li>${esc(s.name)} (${esc(s.org || "")}) — added by ${esc(s.addedBy || s.by || "")} at ${esc(s.time || "")}</li>`).join("")}</ul>` : ""}
+        ${wit_.length ? `<b class="small">Signed on one phone today</b><ul class="manual">${wit_.map(s => `<li>${esc(s.name)}${s.org ? " (" + esc(s.org) + ")" : ""} — witnessed by ${esc(s.witnessedBy || "")} at ${esc(s.time || "")}</li>`).join("")}</ul>` : ""}
         ${office ? `<div class="acts"><button class="ghost" type="button" id="sedit">Edit this SWMS</button></div>` : ""}`;
-      const eb = $("sedit"); if (eb) eb.addEventListener("click", () => window.__swmsLoadForm(o)); };
-    $("sjob").addEventListener("change", show);
+      const eb = $("sedit"); if (eb) eb.addEventListener("click", () => window.__swmsLoadForm(o)); if (window.__swmsWSync) window.__swmsWSync(); };
+    const refresh = async job => { const i = items.findIndex(x => String(x.job) === String(job)); const full = await swmsSrvFull(job); if (full){ if (i < 0) items.push(full); else items[i] = full; } return full; };
+    $("sjob").addEventListener("change", async () => {
+      if (SWMS_SERVER && $("sjob").value){ say("smsg", "Loading…"); try{ await refresh($("sjob").value); say("smsg", ""); }catch(e){ say("smsg", swmsSrvErr(e)); } }
+      show();
+    });
+    const saveBody = async (job, old, body, rev) => {
+      if (!SWMS_SERVER) return api(RT.swms, {op:"save", job, body: JSON.stringify(body)});
+      const r = await swmsSrv("save_record", {job: String(job), base_version: old && old._v ? old._v : 0, job_name: (old && old.title) || "", body: swmsBodyOut(body), review: rev || undefined});
+      try{ await refresh(job); }catch(e){}
+      return r;
+    };
+    if (SWMS_SERVER && $("wsec")){
+      let wpad = null; const wlist = [];
+      const canWit = o => !!o && o._v > 0;   /* any logged-in Field, Office or Owner; the server records the witness from the login */
+      const wDraw = () => { $("wlist").innerHTML = wlist.length ? `<ul>${wlist.map((x, i) => `<li>${esc(x.name)}${x.org ? " (" + esc(x.org) + ")" : ""} <button type="button" class="ghost w-del" data-i="${i}">Remove</button></li>`).join("")}</ul>` : `<p class="note">Nobody added yet.</p>`; $("wgo").disabled = !wlist.length; };
+      window.__swmsWSync = () => { const o = pick(), on = canWit(o); $("wbox").hidden = !on; $("wnope").hidden = on; if (on && !wpad) wpad = sigPad($("wsig")); if (!on) wlist.length = 0; wDraw(); };
+      $("wlist").addEventListener("click", e => { const b = e.target.closest ? e.target.closest(".w-del") : null; if (b){ wlist.splice(Number(b.dataset.i), 1); wDraw(); } });
+      $("wclear").addEventListener("click", () => { if (wpad) wpad.clear(); });
+      onFlight($("wadd"), async () => {
+        const o = pick(); if (!canWit(o) || !wpad){ say("smsg", "Pick a job first."); return; }
+        const nm = swmsNorm($("wname").value).slice(0, 60), org = swmsNorm($("worg").value).slice(0, 60);
+        if (!nm){ say("smsg", "Type the person's name."); return; }
+        if (!wpad.used()){ say("smsg", "They need to draw their signature."); return; }
+        if (nm.toLowerCase() === swmsNorm(session.name).toLowerCase()){ say("smsg", "Sign for yourself with the Sign on button above, not in this list."); return; }
+        if (wlist.some(x => x.name.toLowerCase() === nm.toLowerCase())){ say("smsg", nm + " is already in the list."); return; }
+        if (swmsDup(o, nm, today())){ say("smsg", nm + " has already signed on to this SWMS today."); return; }
+        if (wlist.length >= 12){ say("smsg", "Twelve people at a time. Save these first."); return; }
+        wlist.push({name: nm, org, sig: wpad.data()}); wpad.clear(); $("wname").value = ""; $("worg").value = ""; wDraw(); say("smsg", nm + " added to the list (" + wlist.length + ").");
+      });
+      onFlight($("wgo"), async () => {
+        const o = pick(); if (!canWit(o) || !wlist.length) return;
+        if (!confirm("I am " + session.name + ". I watched these " + wlist.length + " people read the SWMS and sign it. Save their sign-ons?")) return;
+        say("smsg", "Saving…");
+        try{ const r = await swmsSrv("sign_witnessed", {job: String(o.job), version: o._v, people: wlist.map(x => ({name: x.name, org: x.org, sig: x.sig}))}); wlist.length = 0; try{ await refresh(o.job); }catch(e){} show(); say("smsg", r.count + " sign-on" + (r.count === 1 ? "" : "s") + " saved, witnessed by " + session.name + "."); }
+        catch(e){ say("smsg", swmsSrvErr(e)); }
+      });
+      window.__swmsWSync();
+    }
+
     const loadList = async () => {
+      if (SWMS_SERVER){ const r = await swmsSrv("records", {}); items = (r.records || []).map(x => ({job: x.job, title: x.jobName || "", type: x.type || "", _v: x.version, _summary: true})); }
+      else {
       const r = await api(RT.swms, {op:"list"});
       items = (r && Array.isArray(r.items) ? r.items : []).map(x => unwrap(x && x.json !== undefined ? x.json : x)).filter(x => x && x.job);
+      }
       const keep = $("sjob").value;
       $("sjob").innerHTML = `<option value="">Pick a job</option>` + items.map(o => `<option value="${esc(o.job)}">${esc(o.job)} ${esc(o.title || o.type || "")}</option>`).join("");
       if (keep && items.some(x => String(x.job) === keep)) $("sjob").value = keep;
     };
     $("sload").addEventListener("click", async () => {
       say("smsg", "Loading…");
-      try{ await loadList(); say("smsg", items.length ? "" : "No SWMS prepared yet."); }catch(e){ say("smsg", errText(e)); }
+      try{ await loadList(); say("smsg", items.length ? "" : "No SWMS prepared yet."); }catch(e){ say("smsg", swmsSrvErr(e)); }
     });
     onFlight($("ssign"), async () => {
       const o = pick();
@@ -3827,12 +3906,18 @@ function swmsPage(p){
       const nm = swmsNorm(session.name).slice(0, 60); $("sname").value = nm;   /* always the login name, whatever the box says */
       if (!nm || !pad.used()){ say("smsg", "Add your signature."); return; }
       if (swmsDup(o, nm, today())){ say("smsg", nm + " has already signed on to this SWMS today. Sign on again tomorrow."); return; }
+      if (SWMS_SERVER){
+        say("smsg", "Signing on…");
+        try{ await swmsSrv("sign", {job: String(o.job), version: o._v, sig: pad.data(), hazard: $("shaz").value.trim().slice(0, 200)}); pad.clear(); $("shaz").value = ""; try{ await refresh(o.job); }catch(e){} show(); say("smsg", "Signed on."); }
+        catch(e){ say("smsg", swmsSrvErr(e)); }
+        return;
+      }
       const s = {name: nm, manual: false, date: today(), time: new Date().toTimeString().slice(0, 5), hazard: $("shaz").value.trim().slice(0, 200), sig: pad.data(), by: session.name};
       const next = Object.assign({}, o, {signons: (o.signons || []).concat([s])});
       if (s.hazard){ next.hazards = (o.hazards || []).concat([s.hazard + " (added on site)"]); next.extras = (o.extras || []).concat([{hazard: s.hazard, name: s.name, date: s.date}]); }
       say("smsg", "Signing on…");
       try{ await api(RT.swms, {op:"save", job: String(o.job), body: JSON.stringify(next)}); Object.assign(o, next); pad.clear(); $("shaz").value = ""; show(); say("smsg", "Signed on."); }
-      catch(e){ say("smsg", errText(e)); }
+      catch(e){ say("smsg", swmsSrvErr(e)); }
     });
     if (office){
       onFlight($("madd"), async () => {
@@ -3841,11 +3926,17 @@ function swmsPage(p){
         const nm = swmsNorm($("mname").value).slice(0, 60), org = swmsNorm($("morg").value).slice(0, 60);
         if (!nm || !org){ say("smsg", "Add the worker's name and their company or role."); return; }
         if (swmsDup(o, nm, today())){ say("smsg", nm + " has already signed on to this SWMS today."); return; }
+        if (SWMS_SERVER){
+          say("smsg", "Adding…");
+          try{ await swmsSrv("add_manual", {job: String(o.job), version: o._v, name: nm, org}); $("mname").value = ""; $("morg").value = ""; try{ await refresh(o.job); }catch(e){} show(); say("smsg", nm + " added by " + session.name + "."); }
+          catch(err){ say("smsg", swmsSrvErr(err)); }
+          return;
+        }
         const e = {name: nm, org, manual: true, addedBy: session.name, date: today(), time: new Date().toTimeString().slice(0, 5), by: session.name};
         const next = Object.assign({}, o, {signons: (o.signons || []).concat([e])});
         say("smsg", "Adding…");
         try{ await api(RT.swms, {op:"save", job: String(o.job), body: JSON.stringify(next)}); Object.assign(o, next); $("mname").value = ""; $("morg").value = ""; show(); say("smsg", nm + " added by " + session.name + "."); }
-        catch(err){ say("smsg", errText(err)); }
+        catch(err){ say("smsg", swmsSrvErr(err)); }
       });
       const vpad = sigPad($("vsig")); $("vclear").addEventListener("click", () => vpad.clear());
       const rowHtml = m => `<div class="mrow" style="border:1px solid #d6dde3;border-radius:10px;padding:10px;margin:8px 0">
@@ -3879,34 +3970,37 @@ function swmsPage(p){
       onFlight($("osave"), async () => {
         const job = $("f_ojob").value.trim();
         if (/^[0-9]{1,7}$/.test(job)){ try{ await loadList(); }catch(e){ say("smsg", "Could not check for an existing SWMS: " + errText(e)); return; } }
-        const old = items.find(x => String(x.job) === job);
+        let old = items.find(x => String(x.job) === job);
+        if (SWMS_SERVER && old){ try{ old = await swmsSrvFull(job); }catch(e){ say("smsg", swmsSrvErr(e)); return; } }
         const v = {job, type: $("f_otype").value, hrcw: ticks("hr_", HRCW_CATS), fall: ticks("fc_", FALL_CTLS), emerg: $("f_oemerg").value, measures: readRows(), existing: !!old, rev: revFromForm()};
         const bad = swmsValidate(v); if (bad){ say("smsg", bad); return; }
         const L = swmsLines(v.measures);
         const body = Object.assign({}, old || {}, {job, type: v.type, hrcw: v.hrcw, fallctl: v.fall, emerg: v.emerg.trim(), measures: v.measures, hazards: L.hazards, controls: L.controls, ppe: $("f_oppe").value.trim(), by: session.name, prepared: today(), signons: (old && old.signons) || []});
         if (old){ body.reviews = (old.reviews || []).concat([Object.assign({}, v.rev, {changed: true, by: session.name})]); body.supervisor = null; }
-        try{ await api(RT.swms, {op:"save", job, body: JSON.stringify(body)}); say("smsg", old ? "SWMS revised and review recorded. Supervisor sign-off cleared." : "SWMS saved."); try{ await loadList(); }catch(e){} }catch(e){ say("smsg", errText(e)); }
+        try{ await saveBody(job, old, body, old ? v.rev : null); say("smsg", old ? "SWMS revised and review recorded. Supervisor sign-off cleared." : "SWMS saved."); try{ await loadList(); }catch(e){} }catch(e){ say("smsg", swmsSrvErr(e)); }
       });
       onFlight($("orev"), async () => {
         const job = $("f_ojob").value.trim();
         if (!/^[0-9]{1,7}$/.test(job)){ say("smsg", "Job number: numbers only."); return; }
-        try{ await loadList(); }catch(e){ say("smsg", errText(e)); return; }
-        const old = items.find(x => String(x.job) === job);
+        try{ await loadList(); }catch(e){ say("smsg", swmsSrvErr(e)); return; }
+        let old = items.find(x => String(x.job) === job);
+        if (SWMS_SERVER && old){ try{ old = await swmsSrvFull(job); }catch(e){ say("smsg", swmsSrvErr(e)); return; } }
         if (!old){ say("smsg", "No SWMS is saved for job " + job + " yet."); return; }
         const rev = revFromForm(), bad = swmsReviewValidate(rev); if (bad){ say("smsg", bad); return; }
         const body = Object.assign({}, old, {reviews: (old.reviews || []).concat([Object.assign({}, rev, {changed: false, by: session.name})])});
-        try{ await api(RT.swms, {op:"save", job, body: JSON.stringify(body)}); say("smsg", "Review recorded, no change to the SWMS."); try{ await loadList(); }catch(e){} }catch(e){ say("smsg", errText(e)); }
+        try{ await saveBody(job, old, body, rev); say("smsg", "Review recorded, no change to the SWMS."); try{ await loadList(); }catch(e){} }catch(e){ say("smsg", swmsSrvErr(e)); }
       });
       onFlight($("vsign"), async () => {
         const o = pick(); if (!o){ say("smsg", "Pick a job first."); return; }
         if (!$("vname").value.trim() || !vpad.used()){ say("smsg", "Add the supervisor name and signature."); return; }
         const sv = {name: $("vname").value.trim().slice(0, 60), date: today(), time: new Date().toTimeString().slice(0, 5), sig: vpad.data(), by: session.name};
         const next = Object.assign({}, o, {supervisor: sv});
-        try{ await api(RT.swms, {op:"save", job: String(o.job), body: JSON.stringify(next)}); Object.assign(o, next); vpad.clear(); show(); say("smsg", "Supervisor sign-off recorded."); }catch(e){ say("smsg", errText(e)); }
+        try{ await saveBody(String(o.job), o, next, null); if (!SWMS_SERVER) Object.assign(o, next); vpad.clear(); show(); say("smsg", "Supervisor sign-off recorded."); }catch(e){ say("smsg", swmsSrvErr(e)); }
       });
       onFlight($("odel"), async () => {
+        if (SWMS_SERVER){ say("smsg", "SWMS records are kept on the server and cannot be removed from the app. Keep a SWMS while the work is under way (r 329)."); return; }
         const j = $("f_ojob").value.trim(); if (!/^[0-9]{1,7}$/.test(j) || !confirm("Remove the SWMS for job " + j + "? Do not remove a SWMS while the high risk construction work is still under way (r 329).")) return;
-        try{ await api(RT.swms, {op:"del", job: j}); say("smsg", "Removed."); }catch(e){ say("smsg", errText(e)); }
+        try{ await api(RT.swms, {op:"del", job: j}); say("smsg", "Removed."); }catch(e){ say("smsg", swmsSrvErr(e)); }
       });
       window.__swmsLoadForm = loadForm;
     }
@@ -4253,6 +4347,21 @@ function mStuck(board, sjobs, day, simproLoaded){
   return out;
 }
 /* SWMS fall-control data (from the SWMS page): which jobs have the r 322(a) fall category, which fall controls, and whether the r 49 emergency procedure is filled in. */
+async function loadSwmsForDashboard(){
+  let neu = null, old = null, errN = "", errO = "";
+  try{ const r = await api(RT.swmsSign, {op:"records"}); if (r && r.ok) neu = r.records || []; else errN = (r && (r.message || r.err)) || "records said no"; }
+  catch(e){ errN = errText(e); }
+  try{ const r = await api(RT.swms, {op:"list"}); old = (r && Array.isArray(r.items) ? r.items : []).map(x => unwrap(x && x.json !== undefined ? x.json : x)).filter(x => x && x.job); }
+  catch(e){ errO = errText(e); }
+  if (neu){
+    const byJob = {};
+    mSwmsRows(old || []).forEach(x => { byJob[String(x.job)] = x; });
+    neu.forEach(rec => { const j = mJobNo(rec.job); if (!j || byJob[j]) return; byJob[j] = {job:j, type:rec.type || "", hasHrcw:true, fall:false, ctl:[], needsEmerg:false, emerg:true, reviews:0, fromServer:true}; });
+    return {swms: Object.values(byJob), src: old && old.length ? "loaded (server list, old list as fallback for details)" : "loaded (server list)"};
+  }
+  if (old) return {swms: mSwmsRows(old), src: "loaded (old list; server list unavailable)"};
+  return {swms: [], src: errN || errO || "couldn't load a SWMS list"};
+}
 function mSwmsRows(list){
   return (list || []).map(o => { const hr = o.hrcw || [], fc = o.fallctl || [];
     return {job:mJobNo(o.job), type:o.type || "", hasHrcw:hr.length > 0, fall:hr.includes("a"),
@@ -4445,7 +4554,7 @@ function meetingPage(){
       try{ const j = await api(RT.simpJobs, {stage:"in(Pending,Progress)"}); const s = await api(RT.simpSched, {}); const c = await api(RT.simpJobs, {stage:"in(Complete)"});
         st.sjobs = mSimproJobs(j); st.sched = mSimproSched(s); st.complete = mSimproJobs(c); st.simproLoaded = true; st.src.simpro = "loaded (read only)"; }
       catch(e){ st.sjobs = []; st.sched = []; st.complete = []; st.simproLoaded = false; st.src.simpro = why(e); }
-      try{ const r = await api(RT.swms, {op:"list"}); st.swms = mSwmsRows((r && Array.isArray(r.items) ? r.items : []).map(x => unwrap(x && x.json !== undefined ? x.json : x)).filter(x => x && x.job)); st.src.swms = "loaded"; }
+      try{ const L = await loadSwmsForDashboard(); st.swms = L.swms; st.src.swms = L.src; }
       catch(e){ st.swms = []; st.src.swms = why(e); }
       render();
     };

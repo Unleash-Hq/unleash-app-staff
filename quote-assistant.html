@@ -2258,6 +2258,7 @@ function renderSend0(){if(linkMsg.jobId!==J().id)linkMsg={jobId:J().id};if(sendV
     <button class="primary" id="showClient" ${empty?'disabled':''}>Show the client and sign<span>A clean page with each section's scope and price, and a signature box</span></button>
     <button id="signLinkBtn" ${empty?'disabled':''}>${linkMsg.copied?'Sign link copied ✓':'Copy client sign link'}<span>${linkMsg.error?esc(linkMsg.error):'The client ticks the sections they want and signs on their phone. sales@ gets an ACCEPTED email.'}</span></button>
     ${linkMsg.url?`<div class="okbox" style="word-break:break-all;font-size:13px"><b>Sign link</b> (${money(J().signLink?J().signLink.total:0)}): <a href="${esc(linkMsg.url)}" target="_blank" rel="noopener">open it</a> · ${lanaBox(j)}<button type="button" data-lanacopy="1" style="min-height:30px;padding:2px 8px;font-size:13px;margin:4px 0">📋 Copy text</button> <span id="lanaMsg" style="font-size:13px"></span> · <a href="sms:${esc(strOf(j.phone).replace(/\s/g,''))}?&body=${encodeURIComponent('Hi '+(first(j.client)||'')+', thanks for having us out. Here’s your quote – just tap to view and accept:\n'+String(linkMsg.url).replace(/^https?:\/\/(www\.)?/,'')+'\n'+(j.clientSent?'It’s in your email too. ':'')+'Any questions, let me know. Cheers, '+(strOf(sellerOf(j).name).split(' ')[0]||'Shane'))}">or phone SMS</a></div>`:''}
+    <button id="signSendBtn" ${empty||linkMsg.sendBusy?'disabled':''}>${linkMsg.sendBusy?'Sending the sign link…':linkMsg.sendResult&&!linkMsg.sendError?'Sign link email':'Email the sign link'}<span>${linkMsg.sendError?esc(linkMsg.sendError):linkMsg.sendResult?esc(linkMsg.sendResult):'The server decides: a test copy to Shane, a preview only, or the link was not found. The customer is not emailed unless that is switched on.'}</span></button>
     <button id="toClientMail" ${empty?'disabled':''}>Email quote to client<span>${j.clientSent?'Sent '+fmtWhen(j.clientSent)+'. ':''}${j.email?esc(j.email):'Paste the client’s email'}, PDF attached, cc admin@</span></button>
     ${trackHtml(j)}
     <button id="sendOffice" ${empty||officeMsg.busy?'disabled':''}>${officeMsg.busy?'Sending to the office…':officeMsg.sent?'Sent to the office ✓':'Send to office'}<span>${j.officeSent?'Last sent '+fmtWhen(j.officeSent)+'. ':''}Emails ${SALES_EMAIL} the PDF, Simpro scope, full workings and breakdown spreadsheet</span></button>
@@ -2599,6 +2600,11 @@ async function sendClientMail(){const j=J();const m=clientMail;const to=strOf(j.
    Bounces: looks in Gmail for a mailer-daemon reply that mentions the client's address since the quote was sent. */
 const TRACK={};
 function signKeyOf(j){const u=String(j&&j.signLink&&j.signLink.url||'');const m=/[?&]q=([^&#]+)/.exec(u);return m?decodeURIComponent(m[1]):''}
+function signSendResult(r){if(!r)return 'The server did not answer. Try again.';if(r.ok&&r.sent&&r.mode==='test')return 'A test copy went to Shane. The customer was not emailed.';if(r.ok&&(r.mode==='preview'||r.sent===false)&&r.err!=='nolink')return 'Preview only. Nothing was emailed.';if(r.err==='nolink'||/not found/i.test(String(r.message||'')))return r.message||'That sign link was not found.';if(r.message)return String(r.message);if(r.error)return String(r.error);if(r.ok&&r.sent)return 'The sign link email was sent.';return 'Could not send the sign link.';}
+async function signSend(j){const keep={jobId:j.id,url:linkMsg.url,copied:linkMsg.copied,lana:linkMsg.lana};linkMsg=Object.assign({},keep,{sendBusy:true,sendResult:'',sendError:''});render();
+  try{if(!signKeyOf(j)){const url=await signLink(j);keep.url=url;}const key=signKeyOf(j);if(!key)throw new Error('Copy the sign link first.');const r=await bridge('send',{key});linkMsg=Object.assign({},keep,{sendResult:signSendResult(r)});}
+  catch(err){linkMsg=Object.assign({},keep,{sendError:(err&&err.message)||'Could not send the sign link.'});}
+  render()}
 function trackHtml(j){if(!j||(!j.clientSent&&!signKeyOf(j)))return '';const id=j.id;setTimeout(()=>refreshTrack(id),0);const t=j.track||{};let h='';
   if(t.bounced)h+=`<div class="note"><b>⚠ Email bounced</b> – it couldn’t be delivered to ${esc(t.bounced)}. Check the address on the Job tab and send again.</div>`;
   if(t.n)h+=`<div class="okbox"><b>👀 Client opened the quote ${t.n}×</b> · last ${esc(fmtWhen(Date.parse(t.last)))}${t.first&&t.n>1?' · first '+esc(fmtWhen(Date.parse(t.first))):''}</div>`;
@@ -2900,7 +2906,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lock]');if
 function goPickSeller(){tab='job';render();setTimeout(()=>{const el=document.getElementById('j-seller');if(el){el.scrollIntoView({block:'center'});el.focus()}},60)}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.gopick){e.preventDefault();e.stopPropagation();goPickSeller();return}
-  const gated=['showClient','signLinkBtn','toClientMail','sendOffice','toSimpro','dlQuote','cmSend'].includes(b.id)||b.dataset.lanacopy;
+  const gated=['showClient','signLinkBtn','signSendBtn','toClientMail','sendOffice','toSimpro','dlQuote','cmSend'].includes(b.id)||b.dataset.lanacopy;
   if(gated&&!sellerOf(J()).name){e.preventDefault();e.stopPropagation();let el=document.getElementById('micTip');if(!el){el=document.createElement('div');el.id='micTip';el.className='mictip';document.body.appendChild(el)}
     el.textContent='Pick the sales person on the Job tab first.';el.hidden=false;setTimeout(()=>{el.hidden=true},4000);goPickSeller()}},true);
 function render(){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
@@ -2996,6 +3002,7 @@ main.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.lanasend){return lanaSend(j)}
   if(b.dataset.lanacopy){const t=lanaText(j);const m=document.getElementById('lanaMsg');let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){try{const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}}if(m)m.textContent=ok?'✓ Copied – open LANA, pick '+(first(j.client)||'the client')+' and paste':'Couldn’t copy – press and hold the link above to copy it';return}
   if(b.id==='signLinkBtn'){try{const url=await signLink(j);linkMsg={jobId:j.id,url,copied:false};try{await navigator.clipboard.writeText(url);linkMsg.copied=true}catch(e){}}catch(err){linkMsg={jobId:j.id,error:(err&&err.message)||'Could not make the link.'}}render();return}
+  if(b.id==='signSendBtn'){signSend(j);return}
   if(b.id==='sendOffice'){sendOffice();return}
   if(b.id==='cmSend'){sendClientMail();return}
   if(b.id==='cmReset'){clientMail={};renderClientMail();return}
@@ -3573,7 +3580,7 @@ function renderSend(){
   const act = dq('.actions'); if (!act) return;
   act.insertAdjacentHTML('beforebegin', `<section class="card" id="qa-sendnotes"><h2>Before this can go live</h2>
    <p class="muted" style="margin:0;font-size:14px"><span class="qchip qc-amber">$200.00 cost centre</span> Simpro adds its own $200.00 cost centre when a new quote is created. It is not in this quote's total and nothing is created in Simpro in test mode. This is our reading of your answer and is not confirmed.</p>
-   <p class="muted" style="margin:0;font-size:14px"><span class="qchip qc-amber">Sign link</span> The sign link is moving from Make to n8n. It is prepared on paper only: the button above stays off, Make stays on until the n8n one is tested, and each step needs its own yes from Shane.</p>
+   <p class="muted" style="margin:0;font-size:14px"><span class="qchip qc-amber">Sign link</span> Staff can press Email the sign link. The server decides: a test copy to Shane, a preview only, or the link was not found. The customer is not emailed until Shane switches that on. Make stays on. Accept emails to sales@ and Simpro steps are still off.</p>
    <p class="muted" style="margin:0;font-size:14px"><span class="qchip qc-amber">Simpro push</span> The pricing sheet on Drive is the master. It is updated first, then pushed to Simpro. Nothing is pushed to Simpro from here yet.</p></section>`);
   const sc = document.getElementById('showClientPreview');
   act.insertAdjacentHTML('afterbegin', `<button class="primary" id="qaTestSend">Send a test copy to Shane<span>Saves the draft, then emails one copy to shane@unleashplumbing.com.au only. ${qaState.testMsg ? esc(qaState.testMsg) : ''}</span></button><button id="qaSaveNow">Save draft now<span>${qaState.t === 'saved' ? esc(qaState.msg) : 'Drafts also save by themselves a couple of seconds after each change.'}</span></button><button id="qaPreview" ${J().sections.length ? '' : 'disabled'}>Preview what the client sees<span>Read only. Signing is off in test mode.</span></button>`);

@@ -394,6 +394,26 @@ button:focus-visible,.chk:focus-within{outline:2px solid var(--brand);outline-of
 .flag{display:inline-block;font-size:.75rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--warn);border:1px solid var(--warn);border-radius:99px;padding:0 8px}
 .filters{display:flex;gap:8px;flex-wrap:wrap}
 .filters button[aria-pressed=true]{border-color:var(--brand);background:var(--brand-soft)}
+
+.dq-filters{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;min-width:0;max-width:100%;margin-top:8px}
+.dq-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--field);color:var(--fg);font:600 12px/1.25 var(--body);cursor:pointer;max-width:100%;box-sizing:border-box}
+.dq-chip[aria-pressed=true].day-continue{background:#1e6ea8;color:#fff;border-color:#1e6ea8}
+.dq-chip[aria-pressed=true].day-complete{background:#2f7a4f;color:#fff;border-color:#2f7a4f}
+.dq-chip.s-grey[aria-pressed=true]{background:#eef0f3;border-color:#8a93a0}
+.dq-chip.s-green[aria-pressed=true]{background:#e7f4ec;border-color:#2f7a4f;color:#1d4d32}
+.dq-chip.s-amber[aria-pressed=true]{background:#f8eedc;border-color:#c47b16;color:#7a4a0a}
+.dq-chip.s-blue[aria-pressed=true]{background:#e6f1f8;border-color:#1e6ea8;color:#134868}
+.dq-chip.s-red[aria-pressed=true]{background:#f8e6e4;border-color:#b42318;color:#7a1710}
+.dq-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.dq-tag{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:4px 9px;border:1px solid var(--line);border-radius:999px;font:600 12px/1.2 var(--body);max-width:100%;box-sizing:border-box}
+.dq-tag.day-continue{background:#e6f1f8;border-color:#1e6ea8;color:#134868}
+.dq-tag.day-complete{background:#e7f4ec;border-color:#2f7a4f;color:#1d4d32}
+.dq-tag.s-grey{background:#eef0f3}
+.dq-tag.s-green{background:#e7f4ec;border-color:#2f7a4f;color:#1d4d32}
+.dq-tag.s-amber{background:#f8eedc;border-color:#c47b16;color:#7a4a0a}
+.dq-tag.s-blue{background:#e6f1f8;border-color:#1e6ea8;color:#134868}
+.dq-tag.s-red{background:#f8e6e4;border-color:#b42318;color:#7a1710}
+.dq-lab{display:block;font:600 12px/1.2 var(--body);color:var(--muted);margin:8px 0 0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -503,7 +523,7 @@ button:focus-visible,.chk:focus-within{outline:2px solid var(--brand);outline-of
   </div>
   </form>
 
-  <section class="card" hidden>
+  <section class="card" id="recent-entries">
     <h2>Recent diary entries</h2>
     <div class="filters" role="group" aria-label="Show">
       <button type="button" class="small" data-f="today" aria-pressed="true">Today</button>
@@ -511,12 +531,246 @@ button:focus-visible,.chk:focus-within{outline:2px solid var(--brand);outline-of
       <button type="button" class="small" data-f="office" aria-pressed="false">Needs the office</button>
       <button type="button" class="small" data-f="job" aria-pressed="false" id="fJob" hidden>This job</button>
     </div>
+    <span class="dq-lab">Days left</span>
+    <div class="dq-filters" id="dq-days" role="group" aria-label="Days left">
+      <button type="button" class="dq-chip day-continue" data-dq-day="Continuing tomorrow" aria-pressed="false">📅 Continuing tomorrow</button>
+      <button type="button" class="dq-chip day-complete" data-dq-day="Stage complete" aria-pressed="false">✅ Stage complete</button>
+    </div>
+    <span class="dq-lab">Where the job's at</span>
+    <div class="dq-filters" id="dq-status" role="group" aria-label="Where the job's at">
+      <button type="button" class="dq-chip s-grey" data-dq-st="Leave it as it is" aria-pressed="false"><span class="sensordot" aria-hidden="true"></span>Leave it as it is</button>
+      <button type="button" class="dq-chip s-amber" data-dq-st="Still needs finishing" aria-pressed="false"><span class="sensordot" aria-hidden="true"></span>Still needs finishing</button>
+      <button type="button" class="dq-chip s-green" data-dq-st="Needs a small tidy-up" aria-pressed="false"><span class="sensordot" aria-hidden="true"></span>Needs a small tidy-up</button>
+      <button type="button" class="dq-chip s-blue" data-dq-st="Ready to sign off" aria-pressed="false"><span class="sensordot" aria-hidden="true"></span>Ready to sign off</button>
+      <button type="button" class="dq-chip s-green" data-dq-st="Job complete" aria-pressed="false"><span class="sensordot" aria-hidden="true"></span>Job complete</button>
+      <button type="button" class="dq-chip s-blue" data-dq-st="Job complete – compliance cert needed" aria-pressed="false"><span class="sensordot" aria-hidden="true"></span>Job complete – compliance cert needed</button>
+      <button type="button" class="dq-chip s-red" data-dq-st="Waiting on customer" aria-pressed="false"><span class="sensordot" aria-hidden="true"></span>Waiting on customer</button>
+      <button type="button" class="dq-chip s-amber" data-dq-st="Waiting on materials or weather" aria-pressed="false"><span class="sensordot" aria-hidden="true"></span>Waiting on materials or weather</button>
+      <button type="button" class="dq-chip s-blue" data-dq-st="Stage complete – more to follow" aria-pressed="false"><span class="sensordot" aria-hidden="true"></span>Stage complete – more to follow</button>
+    </div>
     <p class="hint" id="entMsg">Entries from everyone show here.</p>
     <div class="entries" id="entries"></div>
   </section>
 </div>
 
 <script>
+/* Days-left chips and Where-the-job's-at sensors. Pure functions; also run under Node. */
+(function (root) {
+  const CONTINUE = "Continuing tomorrow";
+  const STAGE_COMPLETE = "Stage complete";
+  const JOB_SENSORS = [
+    { value: "", label: "Leave it as it is", hint: "Most days. The status doesn't change.", color: "grey" },
+    { value: "finish", label: "Still needs finishing", hint: "Work is under way. Sets the job to In Progress.", color: "amber" },
+    { value: "tidy", label: "Needs a small tidy-up", hint: "Nearly done, a few small things left.", color: "green" },
+    { value: "signoff", label: "Ready to sign off", hint: "Work finished. Makes a task for Shane and Nick to sign it off today.", color: "blue" },
+    { value: "complete", label: "Job complete", hint: "All done. Ready to be fully invoiced.", color: "green" },
+    { value: "compliance", label: "Job complete – compliance cert needed", hint: "Done, but the compliance certificate still has to go in.", color: "blue" },
+    { value: "customer", label: "Waiting on customer", hint: "Can't go on until the customer does something.", color: "red" },
+    { value: "materials", label: "Waiting on materials or weather", hint: "Status stays the same, the office gets an email.", color: "amber" },
+    { value: "stage", label: "Stage complete – more to follow", hint: "This stage is done, more work to come later. Sets the job to Stage Complete. Put what's next in 'What's left to do'.", color: "blue" }
+  ];
+  const WX_ALLOWED_OLD = ["Fine", "Hot", "Windy", "Rain, kept working", "Rain, stopped work"];
+  const ST_ALLOWED_OLD = ["No change", "Ready to sign off", "Waiting on materials", "Waiting on customer", "Weather delay"];
+  const EXTRAS_MARK = "[Diary extras]";
+  const OLD_STATUS_MAP = {
+    "No change": "",
+    "Waiting on materials": "Waiting on materials or weather",
+    "Weather delay": "Waiting on materials or weather"
+  };
+
+  function daysFormat(stage, num) {
+    const n = String(num || "").trim();
+    if (stage === STAGE_COMPLETE) return STAGE_COMPLETE;
+    if (stage === CONTINUE) return n ? (CONTINUE + ", " + n + " days left") : CONTINUE;
+    return n;
+  }
+  function daysParse(s) {
+    s = String(s || "").trim();
+    if (!s) return { stage: "", num: "", leftover: "" };
+    if (/^stage complete$/i.test(s)) return { stage: STAGE_COMPLETE, num: "", leftover: "" };
+    const m = s.match(/^continuing tomorrow(?:,\s*(\d{1,3})\s*days?\s*left)?$/i);
+    if (m) return { stage: CONTINUE, num: m[1] || "", leftover: "" };
+    if (/^\d{1,3}$/.test(s)) return { stage: "", num: s, leftover: "" };
+    return { stage: "", num: "", leftover: s };
+  }
+
+  function sensorByLabel(label) {
+    return JOB_SENSORS.find(x => x.label === label) || null;
+  }
+  function sensorByValue(value) {
+    return JOB_SENSORS.find(x => x.value === value) || JOB_SENSORS[0];
+  }
+  function statusFormat(label, note) {
+    const n = String(note || "").trim();
+    const leave = !label || label === "Leave it as it is";
+    if (leave) return n;
+    return n ? (label + ". " + n) : label;
+  }
+  function statusParse(s) {
+    s = String(s || "").trim();
+    if (!s || s === "Leave it as it is") return { label: "Leave it as it is", value: "", note: "" };
+    if (OLD_STATUS_MAP[s] !== undefined) {
+      const mapped = OLD_STATUS_MAP[s];
+      if (!mapped) return { label: "Leave it as it is", value: "", note: "" };
+      const hit = sensorByLabel(mapped);
+      return { label: hit.label, value: hit.value, note: "" };
+    }
+    const exact = sensorByLabel(s);
+    if (exact) return { label: exact.label, value: exact.value, note: "" };
+    for (let i = 0; i < JOB_SENSORS.length; i++) {
+      const p = JOB_SENSORS[i];
+      if (p.label && s.startsWith(p.label + ". ")) return { label: p.label, value: p.value, note: s.slice(p.label.length + 2) };
+    }
+    return { label: "Leave it as it is", value: "", note: s };
+  }
+
+  function stripExtras(issues) {
+    return String(issues || "").replace(/\n*\s*\[Diary extras\][\s\S]*$/, "").trim();
+  }
+  function prepareSend(data) {
+    const out = Object.assign({}, data);
+    const weather = String(out.weather || "").trim();
+    const status = String(out.status || "").trim();
+    const daysLeft = String(out.daysLeft || "").trim();
+    const crewNeed = String(out.crewNeed || "").replace(/[^\d]/g, "");
+    const workLeft = String(out.workLeft || "").trim();
+    out.weather = weather;
+    out.status = status;
+    out.daysLeft = daysLeft;
+    out.crewNeed = crewNeed;
+    out.workLeft = workLeft;
+    out.issues = stripExtras(out.issues);
+    const extras = [];
+    if (weather && WX_ALLOWED_OLD.indexOf(weather) < 0) extras.push("Weather: " + weather);
+    if (daysLeft) extras.push("Days left: " + daysLeft);
+    if (crewNeed) extras.push("People for next stage: " + crewNeed);
+    if (workLeft) extras.push("What's left to do: " + workLeft);
+    if (status && ST_ALLOWED_OLD.indexOf(status) < 0) extras.push("Where the job is at: " + status);
+    if (extras.length) out.issues = (out.issues ? out.issues + "\n\n" : "") + EXTRAS_MARK + "\n" + extras.join("\n");
+    return out;
+  }
+
+  const api = {
+    CONTINUE, STAGE_COMPLETE, JOB_SENSORS, WX_ALLOWED_OLD, ST_ALLOWED_OLD, EXTRAS_MARK,
+    daysFormat, daysParse, statusFormat, statusParse, sensorByLabel, sensorByValue, stripExtras, prepareSend
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.DiaryStages = api;
+  if (root.DiaryFields) {
+    root.DiaryFields.CONTINUE = CONTINUE;
+    root.DiaryFields.STAGE_COMPLETE = STAGE_COMPLETE;
+    root.DiaryFields.JOB_SENSORS = JOB_SENSORS;
+    root.DiaryFields.daysFormat = daysFormat;
+    root.DiaryFields.daysParse = daysParse;
+    root.DiaryFields.statusFormat = statusFormat;
+    root.DiaryFields.statusParse = statusParse;
+    root.DiaryFields.prepareSend = prepareSend;
+    root.DiaryFields.stripExtras = stripExtras;
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+/* Parse and filter Site Diary entries for the Recent entries list. Pure functions. */
+(function (root) {
+  const S = root.DiaryStages || root.DiaryFields || {};
+  const CONTINUE = S.CONTINUE || "Continuing tomorrow";
+  const STAGE_COMPLETE = S.STAGE_COMPLETE || "Stage complete";
+  const JOB_SENSORS = S.JOB_SENSORS || [];
+  const daysParse = S.daysParse;
+  const daysFormat = S.daysFormat;
+  const statusParse = S.statusParse;
+  const EXTRAS_MARK = S.EXTRAS_MARK || "[Diary extras]";
+
+  function extrasFromIssues(issues) {
+    const s = String(issues || "");
+    const i = s.indexOf(EXTRAS_MARK);
+    if (i < 0) return { daysLeft: "", status: "", issuesBody: s.trim() };
+    const body = s.slice(0, i).trim();
+    const block = s.slice(i + EXTRAS_MARK.length);
+    let daysLeft = "", status = "";
+    block.split(/\n/).forEach(line => {
+      const d = line.match(/^\s*Days left:\s*(.*)$/i);
+      if (d) daysLeft = d[1].trim();
+      const st = line.match(/^\s*Where the job is at:\s*(.*)$/i);
+      if (st) status = st[1].trim();
+    });
+    return { daysLeft, status, issuesBody: body };
+  }
+
+  function progressOf(entry) {
+    entry = entry || {};
+    const ex = extrasFromIssues(entry.issues);
+    const daysRaw = String(entry.daysLeft != null && String(entry.daysLeft).trim() ? entry.daysLeft : ex.daysLeft || "").trim();
+    const dp = daysParse ? daysParse(daysRaw) : { stage: "", num: "", leftover: daysRaw };
+    let daysLabel = "";
+    if (dp.stage === STAGE_COMPLETE) daysLabel = STAGE_COMPLETE;
+    else if (dp.stage === CONTINUE) daysLabel = daysFormat ? daysFormat(CONTINUE, dp.num) : (dp.num ? CONTINUE + ", " + dp.num + " days left" : CONTINUE);
+    else if (dp.num) daysLabel = dp.num + (dp.num === "1" ? " day left" : " days left");
+    else if (dp.leftover) daysLabel = dp.leftover;
+
+    let statusRaw = String(entry.status || entry.jobAtText || entry.jobAt || "").trim();
+    if (!statusRaw) statusRaw = ex.status;
+    if (!statusRaw && entry.st != null && String(entry.st) !== "") {
+      const sen = JOB_SENSORS.find(x => x.value === entry.st);
+      if (sen) statusRaw = sen.label;
+    }
+    const sp = statusParse ? statusParse(statusRaw) : { label: "Leave it as it is", value: "", note: statusRaw };
+    const sen = JOB_SENSORS.find(x => x.label === sp.label) || JOB_SENSORS[0] || { color: "grey" };
+    return {
+      daysStage: dp.stage || "",
+      daysNum: dp.num || "",
+      daysLabel,
+      daysLeftover: dp.leftover || "",
+      statusLabel: sp.label || "Leave it as it is",
+      statusValue: sp.value || "",
+      statusNote: sp.note || "",
+      statusColor: sen.color || "grey",
+      issuesBody: ex.issuesBody
+    };
+  }
+
+  function isToday(at) {
+    const t = Date.parse(at);
+    if (!t) return false;
+    const a = new Date(t), b = new Date();
+    return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  }
+  function inLastDays(at, n) {
+    const t = Date.parse(at);
+    return !!t && (Date.now() - t) < n * 864e5;
+  }
+  function needsOffice(entry) {
+    const p = progressOf(entry);
+    return !!(entry.need || p.issuesBody);
+  }
+
+  function entryMatches(entry, sel) {
+    sel = sel || {};
+    const p = progressOf(entry);
+    const scope = sel.scope || "today";
+    const job = String(sel.job || "");
+    if (scope === "today" && !isToday(entry.at)) return false;
+    if (scope === "week" && !inLastDays(entry.at, 7)) return false;
+    if (scope === "office" && !(needsOffice(entry) && inLastDays(entry.at, 14))) return false;
+    if (scope === "job" && String(entry.job || "") !== job) return false;
+    const days = sel.days || [];
+    if (days.length && days.indexOf(p.daysStage) < 0) return false;
+    const statuses = sel.statuses || [];
+    if (statuses.length && statuses.indexOf(p.statusLabel) < 0) return false;
+    return true;
+  }
+
+  function filterEntries(entries, sel) {
+    return (entries || []).filter(x => entryMatches(x, sel)).slice(0, 40);
+  }
+
+  const api = { extrasFromIssues, progressOf, isToday, inLastDays, needsOffice, entryMatches, filterEntries };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.DiaryQuery = api;
+  if (root.DiaryFields) {
+    Object.keys(api).forEach(k => { root.DiaryFields[k] = api[k]; });
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'\x26amp;','<':'\x26lt;','>':'\x26gt;','"':'\x26quot;'}[c]));
 const v=f=>$(f).value.trim();
@@ -728,21 +982,60 @@ let entries=[],filter='today';
 function showJobFilter(){$('fJob').hidden=!v('job');if($('fJob').hidden&&filter==='job')setFilter('today');else renderEntries();}
 function setFilter(f){filter=f;document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.f===f)));renderEntries();}
 document.querySelector('.filters').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)setFilter(b.dataset.f);});
+function dqSel(){
+ const days=[...document.querySelectorAll('#dq-days .dq-chip[aria-pressed="true"]')].map(b=>b.getAttribute('data-dq-day'));
+ const statuses=[...document.querySelectorAll('#dq-status .dq-chip[aria-pressed="true"]')].map(b=>b.getAttribute('data-dq-st'));
+ return {scope:filter,days,statuses,job:v('job')};
+}
+function dqTags(p){
+ const tags=[];
+ if(p.daysLabel){const cls=p.daysStage==='Stage complete'?'day-complete':(p.daysStage==='Continuing tomorrow'?'day-continue':'');tags.push('<span class="dq-tag '+cls+'">'+esc(p.daysLabel)+'</span>');}
+ if(p.statusLabel) tags.push('<span class="dq-tag s-'+esc(p.statusColor)+'"><span class="sensordot" aria-hidden="true"></span>'+esc(p.statusLabel)+'</span>');
+ return tags.join('');
+}
 function renderEntries(){
- if(!db){$('entMsg').textContent='Recent entries show here when the page is open in Claude.';return;}
- const now=Date.now(),day=new Date();day.setHours(0,0,0,0);
- const rows=entries.filter(x=>{const t=Date.parse(x.at)||0;
-  if(filter==='today')return t>=day.getTime();if(filter==='week')return now-t<7*864e5;
-  if(filter==='office')return (x.need||x.issues)&&now-t<14*864e5;if(filter==='job')return String(x.job)===v('job');return true;}).slice(0,40);
+ const all=Array.isArray(window.__DIARY_QUERY_ENTRIES)?window.__DIARY_QUERY_ENTRIES:entries;
+ const Q=window.DiaryQuery;
+ const sel=dqSel();
+ const rows=Q?Q.filterEntries(all,sel):(all||[]).slice(0,40);
  const label={today:'today',week:'in the last 7 days',office:'needing the office in the last 2 weeks',job:'for job '+v('job')}[filter];
- $('entMsg').textContent=rows.length?`${rows.length} entr${rows.length>1?'ies':'y'} ${label}.`:`No entries ${label} yet.`;
- $('entries').innerHTML=rows.map(x=>`<div class="entry"><div class="top"><b>Job ${esc(x.job)}${x.name?' · '+esc(x.name):''}</b>${x.need||x.issues?'<span class="flag">Needs office</span>':''}</div>
-  <small>${esc([x.who,x.crew&&'on site: '+x.crew,x.wx,when(x.at),x.photos?x.photos+' photo'+(x.photos>1?'s':''):'',x.jobAt||x.status].filter(Boolean).join(' · '))}</small>
-  <p>${esc(x.done)}</p>${x.issues?`<p><b>Hold-ups:</b> ${esc(x.issues)}</p>`:''}${x.need?`<p><b>Needs:</b> ${esc(x.need)}</p>`:''}${x.daysLeft||x.crewNeed||x.workLeft?`<p><b>Left:</b> ${esc([x.daysLeft,x.crewNeed&&x.crewNeed+' people/day',x.workLeft].filter(Boolean).join(' · '))}</p>`:''}</div>`).join('');}
-(async()=>{try{db=await window.claude?.use?.('db');}catch(e){}
+ const extra=(sel.days.length||sel.statuses.length)?' with the selected chips':'';
+ if(!all.length && !db && !window.__DIARY_QUERY_SILENT){
+  if(window.__DIARY_QUERY_FROM_ROUTE && window.__DIARY_QUERY_NEED_JOB) $('entMsg').textContent='Pick a job to list its diary notes from Simpro.';
+  else if(window.__DIARY_QUERY_FROM_ROUTE) $('entMsg').textContent='No diary notes found for this job.';
+  else $('entMsg').textContent='Past diary notes are not listed from Simpro while this read route is switched off. Filters still work once entries are on the page.';
+ }
+ else $('entMsg').textContent=rows.length?`${rows.length} entr${rows.length>1?'ies':'y'} ${label}${extra}.`:`No entries ${label}${extra} yet.`;
+ $('entries').innerHTML=rows.map(x=>{const p=Q?Q.progressOf(x):{}; const hold=(x.need||(p&&p.issuesBody))?'<span class="flag">Needs office</span>':'';
+  return `<div class="entry"><div class="top"><b>Job ${esc(x.job)}${x.name?' · '+esc(x.name):''}</b>${hold}</div>
+  <div class="dq-tags">${dqTags(p||{})}</div>
+  <small>${esc([x.who,x.crew&&'on site: '+x.crew,x.wx,when(x.at),x.photos?x.photos+' photo'+(x.photos>1?'s':''):''].filter(Boolean).join(' · '))}</small>
+  <p>${esc(x.done||'')}</p>${p&&p.issuesBody?`<p><b>Hold-ups:</b> ${esc(p.issuesBody)}</p>`:''}${x.need?`<p><b>Needs:</b> ${esc(x.need)}</p>`:''}${x.crewNeed||x.workLeft?`<p><b>Left:</b> ${esc([x.crewNeed&&x.crewNeed+' people/day',x.workLeft].filter(Boolean).join(' · '))}</p>`:''}</div>`;}).join('');}
+if($('dq-days'))$('dq-days').addEventListener('click',e=>{const b=e.target.closest('.dq-chip');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');renderEntries();});
+if($('dq-status'))$('dq-status').addEventListener('click',e=>{const b=e.target.closest('.dq-chip');if(!b)return;b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true');renderEntries();});
+async function loadDiaryQuery(){
+ if(Array.isArray(window.__DIARY_QUERY_ENTRIES)){renderEntries();return;}
+ window.__DIARY_QUERY_FROM_ROUTE=false;window.__DIARY_QUERY_NEED_JOB=false;
+ try{
+  if(window.__OT_IN && typeof fetch==='function'){
+   const fields={op:'list',limit:'50'};
+   const job=(typeof v==='function'?v('job'):'').replace(/\D/g,'');
+   if(job) fields.job=job;
+   const res=await fetch('app:diarylist',{method:'POST',body:new URLSearchParams(fields)});
+   const r=await res.json();
+   if(r && r.ok && Array.isArray(r.entries)){
+    entries=r.entries;window.__DIARY_QUERY_FROM_ROUTE=true;window.__DIARY_QUERY_NEED_JOB=!!r.needJob;
+    renderEntries();return;
+   }
+  }
+ }catch(e){}
+ try{db=await window.claude?.use?.('db');}catch(e){}
  if(!db){renderEntries();return;}
  db.collection('diary').orderBy('at','desc').limit(300).onSnapshot(s=>{entries=s.docs.map(d=>d.data()||{});renderEntries();},
-  ()=>{$('entMsg').textContent='Couldn’t load recent entries. Reload the page to try again.';});})();
+  ()=>{$('entMsg').textContent='Couldn’t load recent entries. Reload the page to try again.';});
+}
+loadDiaryQuery();
+if($('job') && !$('job')._dqLoad){$('job')._dqLoad=true;$('job').addEventListener('change',()=>{if(!Array.isArray(window.__DIARY_QUERY_ENTRIES))loadDiaryQuery();});}
 (async()=>{try{mcp=await window.claude?.use?.('mcp');}catch(e){}
  if(!mcp){$('sendBtn').disabled=true;show('info','Log in on the Unleash Team app first, then open the Site Diary from there.');}
  loadJobs();})();

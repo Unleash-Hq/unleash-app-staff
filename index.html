@@ -428,6 +428,8 @@ const ROUTES = {
  "Unleash App: plan reading status": "app/plan-read-status",
  "Unleash App: expiries + Monday brief (reads only)": "app/brief-expiries",
  "Unleash App: quote drafts (test mode)": "app/quote-drafts",
+ "Unleash App: quote bookings (sales calendar, read-only)": "app/quote-bookings",
+ "Unleash App: search Simpro quotes and jobs (read-only)": "app/quote-search",
  "Unleash App: Quote sign link": "app/quote-sign-link",
  "Unleash App: Mud Map requests": "71987cc8-599b-4330-84c0-78ad204a76fb",
  "Unleash App: Business money feed (read-only, Owner)": "app/business-money",
@@ -436,7 +438,7 @@ const ROUTES = {
 };             /* n8n workflow name -> webhook path (inactive workflows) */
 const AUTH_ROUTE = "Unleash App: logins, job search, alerts";
 /* Workflows that are switched on in n8n (checked by API 4 Dec 2026). Only used to word a failed call: add a route here when its workflow goes live. */
-const LIVE_ROUTES = ["Unleash App: send PO in background", "Unleash App: on-site writes", "Unleash App: Leave requests (Simpro + Xero)", "Unleash App: logins, job search, alerts", "Unleash App: ask Regs Safety", "Dashboard - Serve Jobs JSON", "Dashboard - Serve Schedules JSON", "Dashboard - Roof Tiling Snapshot", "Dashboard - Serve Catalogue JSON",
+const LIVE_ROUTES = ["Unleash App: quote bookings (sales calendar, read-only)", "Unleash App: search Simpro quotes and jobs (read-only)", "Unleash App: send PO in background", "Unleash App: on-site writes", "Unleash App: Leave requests (Simpro + Xero)", "Unleash App: logins, job search, alerts", "Unleash App: ask Regs Safety", "Dashboard - Serve Jobs JSON", "Dashboard - Serve Schedules JSON", "Dashboard - Roof Tiling Snapshot", "Dashboard - Serve Catalogue JSON",
   "Unleash App: crew order approvals", "Unleash App: job hours (and $ for Owner)", "Unleash App: job checklists", "Unleash App: data and Simpro actions", "Unleash App: SWMS data (cost centres, scope, crew)", "Unleash App: SWMS prepared by the office", "Unleash App: one-on-one notes (Owner only)", "Unleash App: Team Vote (best & worst play)", "Unleash App: Toolbox Talk records", "Unleash - Weekly Check page (read + checklist)", "Unleash App: expiries + Monday brief (reads only)", "Unleash App: plan reading (Estimator)", "Unleash App: plan reading status", "Unleash App: quote drafts (test mode)", "Unleash App: Mud Map requests", "Unleash App: Business money feed (read-only, Owner)", "Unleash App: SWMS sign-on", "Unleash App: site diary list (read-only)"];
 const APP_BUILD = "2026-12-05-toolbox-talk-fix-staged";
 const MUDMAP_ON = true;   /* Mud Map tile sending: off until Shane says yes (then true, and switch on n8n "Unleash App: Mud Map requests") */
@@ -703,6 +705,8 @@ const RT = {
   money: "Unleash App: Business money feed (read-only, Owner)",   /* n8n fb1cGjFrUHwEGEHp: Business $$ tile, Owner only, Xero + Simpro GET only (Shane: "Connect it so it works", 5 Dec) */
   sign: "Unleash App: Quote sign link",   /* n8n: Quote Assistant client sign link (replaces the Make "Save quote sign link"). INACTIVE until Shane says yes; the server refuses until page_base is set */
   swmsSign: "Unleash App: SWMS sign-on",   /* n8n 2mBMe6V8rPSq8PQM: SWMS records and sign-ons kept on the server (built 5 Dec 2026, INACTIVE; gated below; not in LIVE_ROUTES) */
+  bookings: "Unleash App: quote bookings (sales calendar, read-only)",   /* n8n: Quote Assistant "Pick from your calendar" (sales@ calendar, Today / Tomorrow). Read-only, Office and Owner. route switched on in n8n 5 Dec 2026 (Shane typed yes); page not pushed until he says yes */
+  qsearch: "Unleash App: search Simpro quotes and jobs (read-only)",   /* n8n: Quote Assistant "Search Simpro quotes" (street, suburb or quote no.). Read-only, Office and Owner. route switched on in n8n 5 Dec 2026 (Shane typed yes); page not pushed until he says yes */
   qd: "Unleash App: quote drafts (test mode)"   /* n8n K2cCPOTqleAbOW5j: Quote Assistant drafts, edits, checks, prices and customer match. TEST MODE on the server (Shane's yes, 4 Dec) */,
   diaryList: "Unleash App: site diary list (read-only)"   /* n8n Hz553HsNkOxywIMo: lists Simpro job notes for the Site Diary page. INACTIVE until Shane says yes; not in LIVE_ROUTES */
 };
@@ -2434,7 +2438,7 @@ function roofTilingPage(p){
    things: pricing sheet, customer match, list / open / save drafts, and a test copy to Shane. This page asks the n8n quote drafts route, which checks
    the login, refuses Field logins, and stays in TEST MODE on the server (nothing to customers, nothing written to Simpro). Office and Owner only. ---------- */
 const QA_FRAME = "quote-assistant.html";
-const QA_OPS = {prices:1, match:1, list:1, get:1, save:1, testsend:1, jobs:1, jobsrefresh:1, jobget:1, jobset:1, sign:1};
+const QA_OPS = {prices:1, match:1, list:1, get:1, save:1, testsend:1, sign:1, bookings:1, qsearch:1};   /* quotes only (Shane 5 Dec 2026): no jobs list in the Quote Assistant */
 /* the job picker is the Roof Materials Order one: the same open-jobs list (Dashboard - Serve Jobs JSON, read only), the same cache-first read, the same kept job */
 const qaRecentKey = () => "unleash-app-qa-recent:" + slug(session && session.name);
 const qaCust = j => { const c = j && j.Customer; return c ? (c.CompanyName || [c.GivenName, c.FamilyName].filter(Boolean).join(" ")) : ""; };
@@ -2468,6 +2472,17 @@ function qaHostInit(){
     const pl = m.payload && typeof m.payload === "object" ? m.payload : {};
     if (m.op === "jobs" || m.op === "jobsrefresh"){ try{ return reply(await qaJobsOp(m.op === "jobsrefresh")); }catch(err){ return reply({ok:false, err:"jobs", message:qaJobsWhy(err)}); } }
     if (m.op === "jobget") return reply({ok:true, job:curJob()});
+    if (m.op === "bookings"){
+      const offset = Number(pl.offset) === 1 ? 1 : 0;
+      try{ return reply(await api(RT.bookings, {op:"day", payload:JSON.stringify({offset})})); }
+      catch(err){ return reply(null, errText(err) || "The server didn't answer. Try again."); }
+    }
+    if (m.op === "qsearch"){
+      const q = String(pl.q || "").trim().slice(0, 80);
+      const kind = pl.kind === "jobs" ? "jobs" : "quotes";
+      try{ return reply(await api(RT.qsearch, {op:"search", payload:JSON.stringify({q, kind})})); }
+      catch(err){ return reply(null, errText(err) || "The server didn't answer. Try again."); }
+    }
     if (m.op === "sign"){
       const mt = pl.meta && typeof pl.meta === "object" ? pl.meta : {};
       const body = {j:typeof pl.j === "string" ? pl.j.slice(0, 100000) : "", d:typeof pl.d === "string" ? pl.d.slice(0, 120000) : "", meta:{qn:String(mt.qn || "").slice(0, 20), addr:String(mt.addr || "").slice(0, 300), client:String(mt.client || "").slice(0, 200)}};

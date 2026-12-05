@@ -63,7 +63,7 @@
     if (/^https?:\/\//i.test(h) && h.indexOf(location.origin + "/") !== 0){ e.preventDefault(); try { window.open(h, "_blank", "noopener"); } catch (x) {} }
   }, true);
 })();
-</script><style>#tb-top,#gw-back,#gw-gate a,#tbRefreshBtn{display:none!important}</style><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+</script><style>#tb-top,#gw-back,#gw-gate a{display:none!important}</style><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <style>
 #tb-top{position:sticky;top:0;z-index:9000;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1b232b;color:#fff;
   padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));
@@ -621,7 +621,7 @@ dialog::backdrop{background:rgba(10,16,22,.65)}
     S = store.get("unleash-toolbox-session") || {};
     const r = await fetch(HOOK, {method: "POST", body: new URLSearchParams(Object.assign({t: S.t || ""}, fields))});
     const txt = (await r.text()).trim(); let j = null; try { j = JSON.parse(txt) } catch(e) {}
-    if (!j || !j.ok) throw new Error(txt === "Accepted" ? "login" : "server");
+    if (!j || !j.ok) throw new Error(txt === "Accepted" ? "login" : (j && (j.err === "closed" || j.err === "role" || j.code === "not_granted")) ? (j.err || "role") : "server");
     return j;
   }
   function liveBody(){ return JSON.stringify({id: D.id, date: fmtDate(D.date), time: D.time, host: D.presenter, workplace: D.workplace, topics: D.topics, hazards: D.hazards}) }
@@ -855,7 +855,7 @@ dialog::backdrop{background:rgba(10,16,22,.65)}
       const r = await fetch(HOOK, {method: "POST", body: new URLSearchParams(fields)});
       const txt = (await r.text()).trim();
       let j = null; try { j = JSON.parse(txt) } catch(e) {}
-      if (!j || !j.ok) throw new Error(txt === "Accepted" ? "login" : "server");
+      if (!j || !j.ok) throw new Error(txt === "Accepted" ? "login" : (j && (j.err === "role" || j.code === "not_granted")) ? "role" : "server");
       signed = D.people.filter(p => p.sig);
       const h = store.get(HIST_KEY) || []; h.unshift({date: D.date, workplace: D.workplace, n: signed.length, id: D.id}); store.set(HIST_KEY, h.slice(0,30));
       if (D.open) closeLive(D.id);
@@ -866,7 +866,7 @@ dialog::backdrop{background:rgba(10,16,22,.65)}
       clearInterval(pollT); resetTalk(); renderAll(); renderNotes();
       setMsg("Sent ✔ Saved to the register, Google Drive and emailed to the office.", "ok");
     } catch (e) {
-      setMsg(e.message === "login" ? "Your login has expired. Log in again on the Unleash Team app – this talk is kept on the phone." : "Couldn't send – check signal and press Finish & send again. Nothing is lost.", "err");
+      setMsg(e.message === "role" ? "Your login can't send the record. An Office or Owner login is needed. The talk is kept on the phone." : e.message === "login" ? "Your login has expired. Log in again on the Unleash Team app – this talk is kept on the phone." : "Couldn't send – check signal and press Finish & send again. Nothing is lost.", "err");
     } finally { btn.disabled = false; sending = false }
   });
   $("clearBtn").addEventListener("click", () => {
@@ -933,7 +933,7 @@ dialog::backdrop{background:rgba(10,16,22,.65)}
       const o = out.getContext("2d"); o.fillStyle = "#fff"; o.fillRect(0,0,out.width,out.height); o.drawImage(sc,0,0,out.width,out.height);
       $("stSign").disabled = true; $("stMsg").textContent = "Signing on…";
       try { await api({op: "sign", talk: talk.id, sig: out.toDataURL("image/png")}); store.set(SIGNED_KEY, talk.id); $("stMsg").textContent = ""; check() }
-      catch(e) { $("stMsg").textContent = "Couldn't sign on – check signal and try again." }
+      catch(e) { $("stMsg").textContent = e.message === "closed" ? "This toolbox talk has been closed. Ask the office." : "Couldn't sign on – check signal and try again."; if (e.message === "closed") check() }
       finally { $("stSign").disabled = false }
     });
     check(); setInterval(() => { if (!document.hidden) check() }, 1800000);

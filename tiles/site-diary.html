@@ -336,6 +336,11 @@ button:focus-visible,.chk:focus-within{outline:2px solid var(--brand);outline-of
 .done .item small{display:block;color:var(--muted);font-size:.85rem}
 .tick{color:var(--ok);font-weight:700;margin-right:6px}
 .seg{display:flex;gap:8px;flex-wrap:wrap}
+.wxchips,.statchips,.daysrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wxchip,.statchip{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--field);color:var(--fg);font:600 14px/1.2 var(--body);cursor:pointer}
+.wxchip[aria-pressed=true],.statchip[aria-pressed=true]{border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
+.daysrow input{flex:1 1 90px;min-width:90px;max-width:140px}
+#daysLeftOld,#wxOld{font-size:.85rem;color:var(--muted)}
 .seg label{flex:1 1 120px;display:flex;gap:8px;align-items:center;justify-content:center;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--field);cursor:pointer;font-weight:600}
 .seg label:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
 .seg input{width:20px;height:20px;accent-color:var(--brand);margin:0}
@@ -396,12 +401,17 @@ button:focus-visible,.chk:focus-within{outline:2px solid var(--brand);outline-of
         <div class="fld"><label for="crew">Who was on site</label><input id="crew" autocomplete="off" placeholder="e.g. Nick + 2"></div>
       </div>
       <div class="fld"><span class="lbl" id="wxQ">Weather</span>
-        <div class="seg" role="radiogroup" aria-labelledby="wxQ" id="wxSeg">
-          <label><input type="radio" name="wx" value="Fine"> Fine</label>
-          <label><input type="radio" name="wx" value="Rain"> Rain</label>
-          <label><input type="radio" name="wx" value="Wind"> Wind</label>
-          <label><input type="radio" name="wx" value="Hot"> Hot</label>
-        </div></div>
+        <div class="wxchips" role="group" aria-labelledby="wxQ" id="wxSeg">
+          <button type="button" class="wxchip" data-wx="Sunny" aria-pressed="false">Sunny ☀️</button>
+          <button type="button" class="wxchip" data-wx="Cloudy" aria-pressed="false">Cloudy ☁️</button>
+          <button type="button" class="wxchip" data-wx="Rainy" aria-pressed="false">Rainy 🌧️</button>
+          <button type="button" class="wxchip" data-wx="Windy" aria-pressed="false">Windy 💨</button>
+          <button type="button" class="wxchip" data-wx="Hot" aria-pressed="false">Hot 🥵</button>
+          <button type="button" class="wxchip" data-wx="Cold" aria-pressed="false">Cold 🥶</button>
+        </div>
+        <input type="hidden" id="wxVal" value="">
+        <input type="text" id="wxNote" placeholder="Optional note, e.g. cleared in the afternoon" autocomplete="off" aria-label="Weather note">
+      </div>
     </section>
 
     <section class="card">
@@ -420,8 +430,15 @@ button:focus-visible,.chk:focus-within{outline:2px solid var(--brand);outline-of
     <section class="card">
       <h2><span class="n">3</span>Left to finish</h2>
       <div class="grid2">
-        <div class="fld"><label for="daysLeft">Days left to finish</label><select id="daysLeft"><option value="">Pick one</option><option>Finished today</option><option>Half a day</option><option>1 day</option><option>2 days</option><option>3 days</option><option>4-5 days</option><option>1-2 weeks</option><option>More than 2 weeks</option><option>Not sure</option></select></div>
-        <div class="fld"><label for="crewNeed">People needed per day</label><select id="crewNeed"><option value="">Pick one</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></div>
+        <div class="fld"><label for="daysLeftNum">Days left to finish</label>
+          <span class="daysrow">
+            <input id="daysLeftNum" type="number" inputmode="numeric" min="0" step="1" placeholder="Days" autocomplete="off">
+            <button type="button" class="statchip" id="daysLeftDone" aria-pressed="false">Stage complete ✅</button>
+          </span>
+          <input type="hidden" id="daysLeft" value="">
+          <span id="daysLeftOld" hidden></span>
+        </div>
+        <div class="fld"><label for="crewNeed">How many people to finish the next stage?</label><input id="crewNeed" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 2" autocomplete="off"></div>
       </div>
       <div class="fld"><label for="workLeft">What's left to do</label><textarea id="workLeft" placeholder="e.g. Finish ridge capping, downpipes, clean up"></textarea>
         <p class="hint">Optional. Helps the office plan the next days on this job.</p></div>
@@ -429,7 +446,21 @@ button:focus-visible,.chk:focus-within{outline:2px solid var(--brand);outline-of
 
     <section class="card">
       <h2><span class="n">4</span>Where is the job at?</h2>
-      <div class="opts" id="statusOpts" role="radiogroup" aria-label="Where is the job at?">
+      <div class="fld" id="jobAtSentence">
+        <span class="lbl">Status sentence</span>
+        <div class="statchips" id="jobAtChips" role="group" aria-label="Status sentence">
+          <button type="button" class="statchip" data-st="Stage complete, waiting on customer" aria-pressed="false">Stage complete, waiting on customer</button>
+          <button type="button" class="statchip" data-st="Waiting for next bid" aria-pressed="false">Waiting for next bid</button>
+          <button type="button" class="statchip" data-st="On hold" aria-pressed="false">On hold</button>
+          <button type="button" class="statchip" data-st="In progress" aria-pressed="false">In progress</button>
+          <button type="button" class="statchip" data-st="custom" aria-pressed="false">Custom…</button>
+        </div>
+        <input type="text" id="jobAtCustom" placeholder="Type a custom status sentence" autocomplete="off" hidden>
+        <input type="text" id="jobAtNote" placeholder="More detail (optional)" autocomplete="off">
+        <input type="hidden" id="jobAtText" value="">
+      </div>
+      <p class="hint">To change the job status in Simpro (once this screen is connected), pick one below. Leave it as it is on most days.</p>
+      <div class="opts" id="statusOpts" role="radiogroup" aria-label="Change the job status in Simpro">
         <label class="opt"><input type="radio" name="st" value="" checked><span><b>Leave it as it is</b><small>Most days. The status doesn't change.</small></span></label>
         <label class="opt"><input type="radio" name="st" value="finish"><span><b>Still needs finishing</b><small>Work is under way. Sets the job to In Progress.</small></span></label>
         <label class="opt"><input type="radio" name="st" value="tidy"><span><b>Needs a small tidy-up</b><small>Nearly done, a few small things left.</small></span></label>
@@ -486,14 +517,50 @@ const JOBAT={finish:{label:'Still needs finishing',id:10,status:'Job : In Progre
 const jobAt=()=>JOBAT[st()]||null;
 const statusName=()=>{const j=jobAt();return j&&j.id?j.status:'';};
 const KEY='unleash-diary-draft',NAME_KEY='unleash-diary-name';
-const FIELDS=['job','date','who','crew','done','issues','need','daysLeft','crewNeed','workLeft'];
+const FIELDS=['job','date','who','crew','done','issues','need','daysLeft','crewNeed','workLeft','jobAtText'];
 const today=()=>new Date().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'});
-const wx=()=>{const r=document.querySelector('input[name=wx]:checked');return r?r.value:'';};
+const WX_ORDER=['Sunny','Cloudy','Rainy','Windy','Hot','Cold'];
+const WX_OLD={Fine:'Sunny',Rain:'Rainy',Wind:'Windy',Hot:'Hot'};
+const wx=()=>{const hid=$('wxVal'); if(hid && hid.value) return hid.value; const r=document.querySelector('input[name=wx]:checked'); return r?r.value:'';};
+const wxFlush=()=>{const chips=WX_ORDER.filter(id=>{const b=document.querySelector('.wxchip[data-wx="'+id+'"]');return b&&b.getAttribute('aria-pressed')==='true';});
+ const note=(($('wxNote')&&$('wxNote').value)||'').trim(); const formatted=chips.join(', ')+(note?(chips.length?' — ':'')+note:'');
+ const hid=$('wxVal'); if(hid) hid.value=formatted; return formatted;};
+const wxPaint=v=>{v=String(v||''); const mapped=WX_OLD[v]; let chips=[], note='';
+ if(mapped){chips=[mapped];}
+ else {let head=v, n=''; const cut=v.indexOf(' — '); if(cut>=0){n=v.slice(cut+3).trim(); head=v.slice(0,cut).trim();}
+  head.split(/,\s*/).forEach(p=>{p=p.replace(/[\uFE0F\u200D]/g,'').replace(/[\u2600-\u27BF]/g,'').trim(); if(WX_ORDER.includes(p)&&!chips.includes(p)) chips.push(p); else if(p) n=(p+(n?' — '+n:''));}); note=n;}
+ document.querySelectorAll('#wxSeg .wxchip').forEach(b=>b.setAttribute('aria-pressed',chips.includes(b.getAttribute('data-wx'))?'true':'false'));
+ if($('wxNote'))$('wxNote').value=note; if($('wxVal'))$('wxVal').value=v; wxFlush(); if(mapped && $('wxVal'))$('wxVal').value=v;};
+const daysFlush=()=>{const done=$('daysLeftDone')&&$('daysLeftDone').getAttribute('aria-pressed')==='true'; const num=($('daysLeftNum')&&$('daysLeftNum').value||'').trim(); if($('daysLeft'))$('daysLeft').value=done?'Stage complete':num;};
+const daysPaint=v=>{v=String(v||''); const done=/^stage complete$/i.test(v); const num=/^\d{1,3}$/.test(v)?v:'';
+ if($('daysLeftDone'))$('daysLeftDone').setAttribute('aria-pressed',done?'true':'false');
+ if($('daysLeftNum')){$('daysLeftNum').value=done?'':num; $('daysLeftNum').disabled=!!done;}
+ if($('daysLeft'))$('daysLeft').value=done||num? (done?'Stage complete':num):v;
+ const old=$('daysLeftOld'); if(old){ if(v && !done && !num){old.hidden=false; old.textContent='Saved as: '+v;} else {old.hidden=true; old.textContent='';}}};
+const ST_PRESETS=['Stage complete, waiting on customer','Waiting for next bid','On hold','In progress'];
+const jobAtFlush=()=>{const on=document.querySelector('#jobAtChips .statchip[aria-pressed="true"]'); const preset=on?on.getAttribute('data-st'):'';
+ const custom=(($('jobAtCustom')&&$('jobAtCustom').value)||'').trim(); const note=(($('jobAtNote')&&$('jobAtNote').value)||'').trim();
+ let s=''; if(preset==='custom') s=custom&&note&&custom!==note?custom+'. '+note:(custom||note); else if(preset&&note) s=preset+'. '+note; else s=preset||note||'';
+ if($('jobAtText'))$('jobAtText').value=s; return s;};
+const jobAtPaint=s=>{s=String(s||''); let preset='', custom='', note='';
+ if(ST_PRESETS.includes(s)) preset=s;
+ else {const hit=ST_PRESETS.find(p=>s.startsWith(p+'. ')); if(hit){preset=hit; note=s.slice(hit.length+2);} else if(s){preset='custom'; custom=s;}}
+ document.querySelectorAll('#jobAtChips .statchip').forEach(b=>b.setAttribute('aria-pressed',b.getAttribute('data-st')===preset?'true':'false'));
+ if($('jobAtCustom')){$('jobAtCustom').hidden=preset!=='custom'; $('jobAtCustom').value=custom;}
+ if($('jobAtNote'))$('jobAtNote').value=note; if($('jobAtText'))$('jobAtText').value=s;};
+
 const st=()=>{const r=document.querySelector('input[name=st]:checked');return r?r.value:'';};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let mcp=null,db=null;
 
 $('date').value=today();
+document.getElementById('wxSeg').addEventListener('click',e=>{const b=e.target.closest('.wxchip'); if(!b)return; b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true'); wxFlush();});
+if($('wxNote'))$('wxNote').addEventListener('input',wxFlush);
+if($('daysLeftDone'))$('daysLeftDone').addEventListener('click',()=>{const on=$('daysLeftDone').getAttribute('aria-pressed')!=='true'; $('daysLeftDone').setAttribute('aria-pressed',on?'true':'false'); if(on){$('daysLeftNum').value=''; $('daysLeftNum').disabled=true;} else $('daysLeftNum').disabled=false; const old=$('daysLeftOld'); if(old){old.hidden=true; old.textContent='';} daysFlush();});
+if($('daysLeftNum'))$('daysLeftNum').addEventListener('input',()=>{if(String($('daysLeftNum').value||'').trim()){$('daysLeftDone').setAttribute('aria-pressed','false'); $('daysLeftNum').disabled=false; const old=$('daysLeftOld'); if(old){old.hidden=true; old.textContent='';}} daysFlush();});
+if($('jobAtChips'))$('jobAtChips').addEventListener('click',e=>{const b=e.target.closest('.statchip'); if(!b)return; const was=b.getAttribute('aria-pressed')==='true'; document.querySelectorAll('#jobAtChips .statchip').forEach(x=>x.setAttribute('aria-pressed','false')); if(!was)b.setAttribute('aria-pressed','true'); const preset=!was?b.getAttribute('data-st'):''; if($('jobAtCustom')){$('jobAtCustom').hidden=preset!=='custom'; if(preset==='custom') setTimeout(()=>$('jobAtCustom').focus(),0);} jobAtFlush();});
+if($('jobAtCustom'))$('jobAtCustom').addEventListener('input',jobAtFlush);
+if($('jobAtNote'))$('jobAtNote').addEventListener('input',jobAtFlush);
 try{const n=localStorage.getItem(NAME_KEY);if(n)$('who').value=n;}catch(e){}
 function draft(){try{const d={};FIELDS.forEach(f=>d[f]=$(f).value);d.wx=wx();d.st=st();localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
 document.addEventListener('input',e=>{if(e.target.closest('#form'))draft();});
@@ -597,8 +664,8 @@ function noteHtml(){const meta=[v('crew')&&'<b>On site:</b> '+esc(v('crew')),wx(
  return `<b>Site diary – ${esc(v('date'))} – ${esc(v('who'))}</b><br>${meta?meta+'<br>':''}<br><b>Work done:</b><br>${html(v('done'))}<br>`
   +(v('issues')?`<br><b>Hold-ups / problems:</b><br>${html(v('issues'))}<br>`:'')
   +(v('need')?`<br><b>Needs from the office:</b><br>${html(v('need'))}<br>`:'')
-  +((v('daysLeft')||v('crewNeed')||v('workLeft'))?`<br><b>Left to finish:</b><br>`+(v('daysLeft')?`Days left: ${esc(v('daysLeft'))}<br>`:'')+(v('crewNeed')?`People needed per day: ${esc(v('crewNeed'))}<br>`:'')+(v('workLeft')?`${html(v('workLeft'))}<br>`:''):'')
-  +(jobAt()?`<br><b>Where the job is at:</b> ${esc(jobAt().label)}<br>`:'')
+  +((v('daysLeft')||v('crewNeed')||v('workLeft'))?`<br><b>Left to finish:</b><br>`+(v('daysLeft')?`Days left: ${esc(v('daysLeft'))}<br>`:'')+(v('crewNeed')?`People to finish the next stage: ${esc(v('crewNeed'))}<br>`:'')+(v('workLeft')?`${html(v('workLeft'))}<br>`:''):'')
+  +((v('jobAtText')||jobAt())?`<br><b>Where the job is at:</b> ${esc(v('jobAtText')||jobAt().label)}<br>`:'')
   +(photos.length?`<br>${photos.length} photo${photos.length>1?'s':''} in the ${FOLDER} folder.<br>`:'');}
 const MONTHS=['january','february','march','april','may','june','july','august','september','october','november','december'];
 const parseDate=s=>{const m=String(s).trim().toLowerCase().match(/^(\d{1,2})[\s\/.-]+([a-z]+|\d{1,2})[\s\/.-]+(\d{4})$/);if(!m)return new Date(NaN);const mo=/^\d+$/.test(m[2])?+m[2]-1:MONTHS.findIndex(x=>x.startsWith(m[2].slice(0,3)));return mo<0?new Date(NaN):new Date(+m[3],mo,+m[1]);};
@@ -639,8 +706,8 @@ $('form').addEventListener('submit',async e=>{e.preventDefault();if(await tbQueu
  else{show('err',r.msg);if(progress.note){btn.hidden=true;$('retryBtn').hidden=false;$('newBtn').hidden=false;}else btn.disabled=false;}});
 $('retryBtn').addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Trying…';const r=await sendAll();b.disabled=false;b.textContent='Try again';
  show(r.ok?'ok':'err',r.msg);if(r.ok){b.hidden=true;try{localStorage.removeItem(KEY);}catch(err){}}});
-$('newBtn').addEventListener('click',()=>{progress=null;['crew','done','issues','need','daysLeft','crewNeed','workLeft'].forEach(f=>$(f).value='');$('date').value=today();
- document.querySelectorAll('input[name=wx]').forEach(r=>r.checked=false);document.querySelector('input[name=st][value=""]').checked=true;
+$('newBtn').addEventListener('click',()=>{progress=null;['crew','done','issues','need','daysLeft','crewNeed','workLeft','jobAtText'].forEach(f=>$(f).value='');$('date').value=today();
+ if(typeof wxPaint==='function')wxPaint(''); if(typeof daysPaint==='function')daysPaint(''); if(typeof jobAtPaint==='function')jobAtPaint('');document.querySelector('input[name=st][value=""]').checked=true;
  photos.forEach(p=>URL.revokeObjectURL(p.url));photos=[];renderThumbs();$('job').value='';unpick();
  $('sendBtn').hidden=false;$('sendBtn').disabled=false;$('retryBtn').hidden=true;$('newBtn').hidden=true;$('msg').hidden=true;plan();scrollTo(0,0);});
 
@@ -670,7 +737,9 @@ function renderEntries(){
 
 /* restore an unsent draft */
 try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){FIELDS.forEach(f=>{if(d[f]&&f!=='date')$(f).value=d[f];});
- if(d.wx){const r=document.querySelector(`input[name=wx][value="${d.wx}"]`);if(r)r.checked=true;}
+ if(d.wx) wxPaint(d.wx);
+ if(d.daysLeft) daysPaint(d.daysLeft);
+ if(d.jobAtText) jobAtPaint(d.jobAtText);
  if(d.st&&JOBAT[d.st]){const r=document.querySelector(`input[name=st][value="${d.st}"]`);if(r)r.checked=true;}}}catch(e){}
 plan();showJobFilter();
 </script>

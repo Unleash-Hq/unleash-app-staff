@@ -410,7 +410,7 @@ const ROUTES = {
  "Unleash App: leads & quotes": "940c12fd-2dbc-446b-af17-9a89c67d9a67",
  "Unleash App: Leave requests (Simpro + Xero)": "25de272b-4a89-4d52-8ea0-5cc6795b2317",
  "Unleash App: calendar add/remove (Office)": "90fe48ef-3285-48eb-a7ac-0c53e7d70d6a",
- "Unleash App: Toolbox Talk records": "c966ca7e-25bd-4491-94b5-1d03f51282d9",
+ "Unleash App: Toolbox Talk records": "ea0354c8-5437-497f-9d22-de2ba3239d01",
  "Unleash App: Team Vote (best & worst play)": "9f6db74b-c372-4690-9335-296071ba52df",
  "Unleash App: one-on-one notes (Owner only)": "82a56400-1cf5-40d9-966b-27dd16d50469",
  "Dashboard - Serve Schedules JSON": "dashboard/schedules",
@@ -438,7 +438,7 @@ const AUTH_ROUTE = "Unleash App: logins, job search, alerts";
 /* Workflows that are switched on in n8n (checked by API 4 Dec 2026). Only used to word a failed call: add a route here when its workflow goes live. */
 const LIVE_ROUTES = ["Unleash App: send PO in background", "Unleash App: on-site writes", "Unleash App: Leave requests (Simpro + Xero)", "Unleash App: logins, job search, alerts", "Unleash App: ask Regs Safety", "Dashboard - Serve Jobs JSON", "Dashboard - Serve Schedules JSON", "Dashboard - Roof Tiling Snapshot", "Dashboard - Serve Catalogue JSON",
   "Unleash App: crew order approvals", "Unleash App: job hours (and $ for Owner)", "Unleash App: job checklists", "Unleash App: data and Simpro actions", "Unleash App: SWMS data (cost centres, scope, crew)", "Unleash App: SWMS prepared by the office", "Unleash App: one-on-one notes (Owner only)", "Unleash App: Team Vote (best & worst play)", "Unleash App: Toolbox Talk records", "Unleash - Weekly Check page (read + checklist)", "Unleash App: expiries + Monday brief (reads only)", "Unleash App: plan reading (Estimator)", "Unleash App: plan reading status", "Unleash App: quote drafts (test mode)", "Unleash App: Mud Map requests", "Unleash App: Business money feed (read-only, Owner)", "Unleash App: SWMS sign-on", "Unleash App: site diary list (read-only)"];
-const APP_BUILD = "2026-12-05-site-diary-list-staged";
+const APP_BUILD = "2026-12-05-toolbox-talk-fix-staged";
 const MUDMAP_ON = true;   /* Mud Map tile sending: off until Shane says yes (then true, and switch on n8n "Unleash App: Mud Map requests") */
 const SECTIONS = [{"key": "quotes", "title": "Quotes", "status": "wired", "min_role": "office_only", "hub": "Unleash App - quoting", "members": 21, "blurb": "Quote Assistant, quote desk, photos, send and sign links", "routes": [{"what": "Search Simpro quotes", "wf": "Unleash App: data and Simpro actions"}, {"what": "Add quote to Simpro (validation gate runs first)", "wf": "Unleash App: data and Simpro actions"}, {"what": "Aerial photo", "wf": "Unleash App: data and Simpro actions"}, {"what": "Simpro quote photo folder", "wf": "Unleash App: data and Simpro actions"}, {"what": "Quote list (read)", "wf": "Dashboard - Serve Quotes JSON"}]}, {"key": "jobs", "title": "Jobs board", "status": "wired", "min_role": "field", "hub": "Unleash App - Dashboard", "members": 6, "blurb": "Open jobs, checklists and job hours", "routes": [{"what": "Find a job", "wf": "Unleash App: logins, job search, alerts"}, {"what": "Open jobs list (money stripped unless Owner)", "wf": "Dashboard - Serve Jobs JSON"}, {"what": "Job checklists / start dates", "wf": "Unleash App: job checklists"}, {"what": "Job hours ($ Owner only)", "wf": "Unleash App: job hours (and $ for Owner)"}]}, {"key": "pos", "title": "POs", "status": "wired", "min_role": "office", "hub": "Unleash App - POs", "members": 6, "blurb": "Create, send and track purchase orders", "routes": [{"what": "Create Simpro PO", "wf": "Unleash App: data and Simpro actions"}, {"what": "Mark PO sent to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Email PO to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Send PO in background", "wf": "Unleash App: send PO in background"}]}, {"key": "materials", "title": "Materials", "status": "wired", "min_role": "field", "hub": "Unleash App - materials", "members": 4, "blurb": "Quick and photo orders, crew order approvals", "routes": [{"what": "Crew order approvals (Office approves)", "wf": "Unleash App: crew order approvals"}, {"what": "Quick / photo order send", "wf": "Unleash App: background steps (keeps going if the phone locks)"}, {"what": "Catalogue (read)", "wf": "Dashboard - Serve Catalogue JSON"}]}, {"key": "suppliers", "title": "Suppliers", "status": "wired", "min_role": "office_only", "hub": "Unleash App - suppliers", "members": 5, "blurb": "Supplier invoices, receipts and statements", "routes": []}, {"key": "leads", "title": "Leads", "status": "wired", "min_role": "office_only", "hub": "Unleash App - leads", "members": 3, "blurb": "Leads board and lead sources", "routes": [{"what": "Leads board", "wf": "Unleash App: leads & quotes"}]}, {"key": "enquiries", "title": "Enquiries", "status": "coming-soon", "min_role": "office", "hub": "Unleash App - enquiries", "members": 0, "blurb": "New enquiries in one place", "routes": []}, {"key": "social", "title": "Social media", "status": "coming-soon", "min_role": "office_only", "hub": "Unleash App - social media", "members": 0, "blurb": "Facebook and Instagram posts and leads", "routes": []}, {"key": "staff", "title": "Staff", "status": "wired", "min_role": "office", "hub": "Unleash App - Staff", "members": 10, "blurb": "Leave, calendar, Toolbox Talks, team vote", "routes": [{"what": "Leave requests", "wf": "Unleash App: Leave requests (Simpro + Xero)"}, {"what": "Calendar add/remove", "wf": "Unleash App: calendar add/remove (Office)"}, {"what": "Toolbox Talk records", "wf": "Unleash App: Toolbox Talk records"}, {"what": "Team Vote", "wf": "Unleash App: Team Vote (best & worst play)"}, {"what": "One-on-ones (Owner)", "wf": "Unleash App: one-on-one notes (Owner only)"}]}, {"key": "dashboard", "title": "Dashboard", "status": "wired", "min_role": "office", "hub": "Unleash App - Dashboard", "members": 18, "blurb": "Schedules, roof tiling and live Simpro lists", "routes": [{"what": "Schedules / calendar", "wf": "Dashboard - Serve Schedules JSON"}, {"what": "Roof tiling (Owner + tiling subbie)", "wf": "Dashboard - Roof Tiling Snapshot"}, {"what": "Roof tiling page", "wf": "Unleash App: roof tiling dashboard (read-only)"}]}, {"key": "finance", "title": "Finance", "status": "wired", "min_role": "owner", "hub": "Unleash App - Xero/finance", "members": 7, "blurb": "Invoices, retentions, Business $$", "routes": [{"what": "Invoices (read)", "wf": "Dashboard - Serve Invoices JSON"}, {"what": "Retentions", "wf": "Dashboard - Retentions Snapshot"}, {"what": "Expiries + Monday brief", "wf": "Unleash App: expiries + Monday brief (Owner $)"}]}];            /* from section-map.json */
 const SESSION_KEY = "unleash-app-session", NOHINT_KEY = "unleash-app-nohint"; /* separate from /toolbox keys (same site) */
@@ -540,7 +540,7 @@ async function call(route, fields){
   const retry = callRetryable(route, fields);
   let last;
   for (let i = 0; i < (retry ? CALL_RETRY_MAX : 1); i++){
-    try{ return await callOnce(route, path, fields, (route === RT.planRead || route === RT.onsite || route === RT.mudmap) ? 120000 : route === RT.money ? 60000 : CALL_TIMEOUT_MS); }
+    try{ return await callOnce(route, path, fields, (route === RT.planRead || route === RT.onsite || route === RT.mudmap || (route === RT.talk && fields.op === "save")) ? 120000 : route === RT.money ? 60000 : CALL_TIMEOUT_MS); }
     catch(e){
       last = e;
       if (e instanceof Off || !retry) throw e;
@@ -2527,7 +2527,7 @@ const OT = {
 const OT_OPS = {
   ck:   {quotes_list:["quotes","followups","get","sync","followfield","followtask","quotestatus"], roof_tiling:["get","put","followups","sync","followfield","followtask","jobnote"]},
   vote: ["all","hide","pts","rect","result","round","list","nom","vote","fun","names"],
-  talk: ["current","open","sign","sigs","close","save","addmanual"],
+  talk: ["current","open","sign","sigs","close","save","addmanual","draftsave","draftget","draftclear","notes","noteadd","notedel"],
   oo:   ["get","put","selfget","selfput"],
   swms: ["list","save","del","get"],
   leave: ["submit","list","decide"]
@@ -2611,7 +2611,11 @@ async function otRoute(key, hook, f){
   }
   if (hook === "tiling") return await api(RT.tiling, {});
   if (hook === "vote"){ if (!OT_OPS.vote.includes(op)) return otNC("that"); return await api(RT.vote, f); }
-  if (hook === "talk"){ if (!OT_OPS.talk.includes(op)) return otNC(/^draft/.test(op) ? "saving a talk draft for later" : /^note/.test(op) ? "talk notes" : "that"); return await api(RT.talk, f); }
+  if (hook === "talk"){
+    if (!OT_OPS.talk.includes(op)) return otNC("that");
+    if (lv < 2 && op !== "current" && op !== "sign") return otNo("not_granted", "The office runs the talk. Your login can sign on.");
+    return await api(RT.talk, f);
+  }
   if (hook === "oo"){
     if (!OT_OPS.oo.includes(op)) return otNC("that");
     if ((op === "get" || op === "put") && lv < 3) return otNo("not_granted", "One-on-one notes are for the Owner login.");
@@ -2698,18 +2702,37 @@ function homeExtras(s){
   const owner = (+s.level || 0) >= 3 && !/subbie/i.test(s.role || "");
   /* Coming up: the original's layout (legend, this week, next week, later). No calendar feed in the app yet, so every day shows a dash and the buttons are off. */
   const DN = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  /* Pre-set meetings (staged): the next Toolbox Talk, so Coming up and auto-open agree. */
+  /* Mapped from the sales@ calendar "Toolbox Meeting" entries (2027 plan), plus 17 Dec 2026 at 1 pm as set by Shane. */
+  const CU_EVENTS = [
+    {d:new Date(2026, 11, 17, 13, 0), t:"1:00 pm", n:"Toolbox Talk (last day of work)", c:"#c8962b"},
+    {d:new Date(2027, 0, 29, 14, 30), t:"2:30 pm", n:"Toolbox Talk", c:"#c8962b"},
+    {d:new Date(2027, 1, 26, 14, 30), t:"2:30 pm", n:"Toolbox Talk", c:"#c8962b"},
+    {d:new Date(2027, 2, 25, 14, 30), t:"2:30 pm", n:"Toolbox Talk", c:"#c8962b"},
+    {d:new Date(2027, 3, 30, 14, 30), t:"2:30 pm", n:"Toolbox Talk", c:"#c8962b"},
+    {d:new Date(2027, 4, 28, 14, 30), t:"2:30 pm", n:"Toolbox Talk", c:"#c8962b"},
+    {d:new Date(2027, 5, 25, 14, 30), t:"2:30 pm", n:"Toolbox Talk", c:"#c8962b"},
+    {d:new Date(2027, 6, 30, 14, 30), t:"2:30 pm", n:"Toolbox Talk", c:"#c8962b"},
+    {d:new Date(2027, 7, 27, 14, 30), t:"2:30 pm", n:"Toolbox Talk", c:"#c8962b"},
+    {d:new Date(2027, 8, 30, 14, 30), t:"2:30 pm", n:"Toolbox Talk", c:"#c8962b"},
+    {d:new Date(2027, 9, 29, 14, 30), t:"2:30 pm", n:"Toolbox Talk", c:"#c8962b"},
+    {d:new Date(2027, 10, 26, 14, 30), t:"2:30 pm", n:"Toolbox Talk", c:"#c8962b"},
+    {d:new Date(2027, 11, 17, 14, 30), t:"2:30 pm", n:"Toolbox Talk", c:"#c8962b"}
+  ];
   const now = new Date(); const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() - ((now.getDay() + 6) % 7));
   const dm = d => d.getDate() + " " + MN[d.getMonth()];
   const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   const week = (start, n) => `<div class="cuweek">${Array.from({length:n}, (_, i) => { const d = addD(start, i); const t = d.toDateString() === now.toDateString();
-    return `<div class="cuday${t ? " today" : ""}"><b>${DN[i]} ${d.getDate()}</b><span>\u2014</span></div>`; }).join("")}</div>`;
+    const ev = CU_EVENTS.filter(e => e.d.toDateString() === d.toDateString());
+    return `<div class="cuday${t ? " today" : ""}"><b>${DN[i]} ${d.getDate()}</b>${ev.length ? ev.map(e => `<span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:${e.c}"></i>${e.t} ${e.n}</span>`).join("") : `<span>\u2014</span>`}</div>`; }).join("")}</div>`;
+  const laterEv = CU_EVENTS.filter(e => e.d >= addD(mon, 14)).sort((x, y) => x.d - y.d);
   const legend = [["Roof install","#3e8f5f"],["Toolbox Talk","#c8962b"],["Meeting","#3d6fa5"],["RDO","#7d5ab5"],["Leave","#2e9a8a"],["Public holiday","#c0501c"]]
     .map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("") + `<span><i class="tent"></i>Tentative</span>`;
   const cu = `<section class="hx"><div class="panel hxp coming"><div class="cuhead"><h3>Coming up</h3><div class="cubtns"><button type="button" class="primary" disabled title="Not switched on yet">+ Add to calendar</button><button type="button" class="ghost" disabled title="Not switched on yet">Office TV view</button></div></div>
     <div class="culegend">${legend}</div>
     <h4>This week <span>${dm(mon)} \u2013 ${dm(addD(mon, 6))}</span></h4>${week(mon, 7)}
     <h4>Next week <span>${dm(addD(mon, 7))} \u2013 ${dm(addD(mon, 11))}</span></h4>${week(addD(mon, 7), 5)}
-    <h4>Later</h4><p class="note">Not switched on yet. The calendar feed isn't connected to the app, so bookings will show here, read only, once it is.</p></div></section>`;
+    <h4>Later</h4>${laterEv.length ? `<ul class="culater">${laterEv.map(e => `<li><i style="display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;background:${e.c}"></i>${DN[(e.d.getDay() + 6) % 7]} ${dm(e.d)}${e.d.getFullYear() !== now.getFullYear() ? " " + e.d.getFullYear() : ""}, ${e.t}: ${e.n}</li>`).join("")}</ul>` : ""}<p class="note">Other bookings will show here, read only, once the calendar feed is connected.</p></div></section>`;
   const sl = owner ? `<section class="hx"><h3>Staff logins <span>Owner only</span></h3><div class="panel hxp"><p class="note">Add people, change PINs or set a time to be in the staff sheet. The Log and Summary tabs show who used what and any wrong PINs.</p><div class="acts"><select disabled aria-label="Staff member"><option>Not switched on yet</option></select><button type="button" class="ghost" disabled title="Switched off until Shane says yes">Sign them out now: switched off</button></div><p class="note">Use this to end a lost phone or someone who's left, after setting them to No in the sheet. Who is signed in shows here once the login workflow shares the list.</p></div></section>` : "";
   return cu + sl;
 }
@@ -4837,7 +4860,7 @@ function talkPage(){
       <div class="acts"><button class="primary" type="button" id="tmadd">Add worker to this talk</button></div>
       <h4>Run a talk (office)</h4>${grid(ofs.slice(0, 3))}${ofs.slice(3).map(fld).join("")}
       <div class="acts"><button class="primary" type="button" id="topen">Open talk for sign-on</button><button class="ghost" type="button" id="tsigs">Who signed</button>
-      <button class="ghost" type="button" id="tclose">Close talk</button><button class="ghost" type="button" id="tsave">Save and send record</button></div>
+      <button class="ghost" type="button" id="tclose">Close talk</button><button class="ghost" type="button" id="tsave">How to finish and send</button></div>
       <div id="tlist"></div>` : ""}
     <p class="ok" id="tmsg" role="status"></p></div>`,
   init(){
@@ -4854,7 +4877,11 @@ function talkPage(){
       $("tname").value = ttNorm(session.name);   /* always the login name, whatever the box says */
       if (!pad.used()){ say("tmsg", "Add your signature."); return; }
       if (store.get(mark())){ say("tmsg", "You have already signed on to this talk."); return; }
-      try{ await api(RT.talk, {op:"sign", talk: talk.id, sig: pad.data()}); store.set(mark(), today()); pad.clear(); say("tmsg", "Signed on."); }catch(e){ say("tmsg", errText(e)); }
+      try{
+        const r = await api(RT.talk, {op:"sign", talk: talk.id, sig: pad.data()});
+        if (r && r.ok === false){ say("tmsg", r.err === "closed" ? "This talk has been closed. Ask the office." : "Couldn't sign on. Try again."); return; }
+        store.set(mark(), today()); pad.clear(); say("tmsg", r && r.already ? "You had already signed on to this talk. Your first sign-on is kept." : "Signed on.");
+      }catch(e){ say("tmsg", errText(e)); }
     });
     if (!office) return;
     const showList = list => { $("tlist").innerHTML = list.length ? `<ul>${list.map(x => x.manual ? `<li class="manual">${esc(x.name)} (${esc(x.org || "")}) — added by ${esc(x.addedBy || "")} at ${esc(x.at || "")}</li>` : `<li>${esc(x.name)}${x.at ? " — " + esc(x.at) : ""}</li>`).join("")}</ul>` : ""; };
@@ -4867,7 +4894,9 @@ function talkPage(){
       try{
         const cur = ttEntries(await api(RT.talk, {op:"sigs", talk: talk.id}));
         if (ttHas(cur, nm)){ say("tmsg", nm + " has already signed on to this talk."); showList(cur); return; }
-        await api(RT.talk, {op:"addmanual", talk: talk.id, mname: nm, morg: org});
+        const ar = await api(RT.talk, {op:"addmanual", talk: talk.id, mname: nm, morg: org});
+        if (ar && ar.ok === false){ say("tmsg", ar.err === "closed" ? "This talk is not open. Open it first." : "Couldn't add the worker. Try again."); return; }
+        if (ar && ar.already){ say("tmsg", nm + " has already signed on to this talk."); showList(ttEntries(await api(RT.talk, {op:"sigs", talk: talk.id}))); return; }
         $("tmname").value = ""; $("tmorg").value = "";
         say("tmsg", nm + " added by " + session.name + ".");
         showList(ttEntries(await api(RT.talk, {op:"sigs", talk: talk.id})));
@@ -4879,9 +4908,9 @@ function talkPage(){
     });
     $("tsigs").addEventListener("click", async () => { if (!talk) return say("tmsg", "Load or open a talk first.");
       try{ const list = ttEntries(await api(RT.talk, {op:"sigs", talk: talk.id})); say("tmsg", `${list.length} signed on.`); showList(list); }catch(e){ say("tmsg", errText(e)); } });
-    onFlight($("tclose"), async () => { if (!talk || !confirm("Close this talk?")) return;
-      try{ await api(RT.talk, {op:"close", talk: talk.id}); say("tmsg", "Talk closed."); }catch(e){ say("tmsg", errText(e)); } });
-    onFlight($("tsave"), async () => { try{ await api(RT.talk, {op:"save"}); }catch(e){ say("tmsg", errText(e)); } });
+    onFlight($("tclose"), async () => { if (!talk || !confirm("Close this talk? Nobody can sign on after this. The sign-ons are kept.")) return;
+      try{ await api(RT.talk, {op:"close", talk: talk.id}); say("tmsg", "Talk closed. The sign-ons are kept."); }catch(e){ say("tmsg", errText(e)); } });
+    $("tsave").addEventListener("click", () => { say("tmsg", "To finish and send, tap Original look at the top. It builds the signed PDF, files it in Drive and emails the office. This screen only runs the sign-on."); });
   }};
 }
 

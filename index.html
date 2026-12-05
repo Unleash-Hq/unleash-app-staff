@@ -275,6 +275,12 @@ tr.pvunc td{background:#fdf2e9}
 .otbar .ghost{min-height:40px}
 .otframe{display:block;width:100%;border:0;background:#fff;border-radius:6px}
 .otnote{margin:0 0 8px}
+.mm .seg{margin:6px 0 10px}.mmstat{margin:10px 0 4px;font-size:14px}.mmstat.mm-done b{color:#1e8449}.mmstat.mm-failed b{color:#c0392b}
+.mmdraft{margin:8px 0;padding:10px 12px;border:3px solid #c0392b;border-radius:8px;color:#c0392b;font-weight:700;font-size:16px;letter-spacing:.02em;text-align:center;background:#fdf2f2}
+.mmunclear{border:2px dashed #d35400;border-radius:8px;padding:8px 12px;margin:8px 0;background:#fdf2e9}.mmunclear h4{margin:0 0 4px;color:#d35400}.mmunclear ul{margin:0;padding-left:18px}
+.mmmap .pvwrap{position:relative}.mmmap .pvwrap::after{content:"DRAFT";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-18deg);font-size:clamp(48px,14vw,120px);font-weight:800;letter-spacing:.08em;color:rgba(192,57,43,.2);pointer-events:none}
+.mmfix{margin-top:12px;border-top:1px solid var(--line);padding-top:8px}.mmfix h4{margin:0 0 4px}.mmvers ul,.mmrec ul{list-style:none;padding:0;margin:6px 0}.mmvers li,.mmrec li{margin:4px 0}.mmvers button{margin-left:6px;padding:4px 8px}
+@media print{.mm>.note:first-child,#mmform,.mmfix,.mmrec,.mmvers{display:none!important}}
 </style>
 </head>
 <body class="signin">
@@ -369,13 +375,15 @@ const ROUTES = {
  "Unleash App: plan reading (Estimator)": "app/plan-read",
  "Unleash App: plan reading status": "app/plan-read-status",
  "Unleash App: expiries + Monday brief (reads only)": "app/brief-expiries",
- "Unleash App: quote drafts (test mode)": "app/quote-drafts"
+ "Unleash App: quote drafts (test mode)": "app/quote-drafts",
+ "Unleash App: Mud Map requests": "71987cc8-599b-4330-84c0-78ad204a76fb"
 };             /* n8n workflow name -> webhook path (inactive workflows) */
 const AUTH_ROUTE = "Unleash App: logins, job search, alerts";
 /* Workflows that are switched on in n8n (checked by API 4 Dec 2026). Only used to word a failed call: add a route here when its workflow goes live. */
 const LIVE_ROUTES = ["Unleash App: send PO in background", "Unleash App: on-site writes", "Unleash App: Leave requests (Simpro + Xero)", "Unleash App: logins, job search, alerts", "Unleash App: ask Regs Safety", "Dashboard - Serve Jobs JSON", "Dashboard - Serve Schedules JSON", "Dashboard - Roof Tiling Snapshot", "Dashboard - Serve Catalogue JSON",
-  "Unleash App: crew order approvals", "Unleash App: job hours (and $ for Owner)", "Unleash App: job checklists", "Unleash App: data and Simpro actions", "Unleash App: SWMS data (cost centres, scope, crew)", "Unleash App: SWMS prepared by the office", "Unleash App: one-on-one notes (Owner only)", "Unleash App: Team Vote (best & worst play)", "Unleash App: Toolbox Talk records", "Unleash - Weekly Check page (read + checklist)", "Unleash App: expiries + Monday brief (reads only)", "Unleash App: plan reading (Estimator)", "Unleash App: plan reading status", "Unleash App: quote drafts (test mode)"];
-const APP_BUILD = "2026-12-05-original-tiles";
+  "Unleash App: crew order approvals", "Unleash App: job hours (and $ for Owner)", "Unleash App: job checklists", "Unleash App: data and Simpro actions", "Unleash App: SWMS data (cost centres, scope, crew)", "Unleash App: SWMS prepared by the office", "Unleash App: one-on-one notes (Owner only)", "Unleash App: Team Vote (best & worst play)", "Unleash App: Toolbox Talk records", "Unleash - Weekly Check page (read + checklist)", "Unleash App: expiries + Monday brief (reads only)", "Unleash App: plan reading (Estimator)", "Unleash App: plan reading status", "Unleash App: quote drafts (test mode)", "Unleash App: Mud Map requests"];
+const APP_BUILD = "2026-12-05-mudmap-wiring";
+const MUDMAP_ON = true;   /* Mud Map tile sending: off until Shane says yes (then true, and switch on n8n "Unleash App: Mud Map requests") */
 const SECTIONS = [{"key": "quotes", "title": "Quotes", "status": "wired", "min_role": "office_only", "hub": "Unleash App - quoting", "members": 21, "blurb": "Quote Assistant, quote desk, photos, send and sign links", "routes": [{"what": "Search Simpro quotes", "wf": "Unleash App: data and Simpro actions"}, {"what": "Add quote to Simpro (validation gate runs first)", "wf": "Unleash App: data and Simpro actions"}, {"what": "Aerial photo", "wf": "Unleash App: data and Simpro actions"}, {"what": "Simpro quote photo folder", "wf": "Unleash App: data and Simpro actions"}, {"what": "Quote list (read)", "wf": "Dashboard - Serve Quotes JSON"}]}, {"key": "jobs", "title": "Jobs board", "status": "wired", "min_role": "field", "hub": "Unleash App - Dashboard", "members": 6, "blurb": "Open jobs, checklists and job hours", "routes": [{"what": "Find a job", "wf": "Unleash App: logins, job search, alerts"}, {"what": "Open jobs list (money stripped unless Owner)", "wf": "Dashboard - Serve Jobs JSON"}, {"what": "Job checklists / start dates", "wf": "Unleash App: job checklists"}, {"what": "Job hours ($ Owner only)", "wf": "Unleash App: job hours (and $ for Owner)"}]}, {"key": "pos", "title": "POs", "status": "wired", "min_role": "office", "hub": "Unleash App - POs", "members": 6, "blurb": "Create, send and track purchase orders", "routes": [{"what": "Create Simpro PO", "wf": "Unleash App: data and Simpro actions"}, {"what": "Mark PO sent to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Email PO to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Send PO in background", "wf": "Unleash App: send PO in background"}]}, {"key": "materials", "title": "Materials", "status": "wired", "min_role": "field", "hub": "Unleash App - materials", "members": 4, "blurb": "Quick and photo orders, crew order approvals", "routes": [{"what": "Crew order approvals (Office approves)", "wf": "Unleash App: crew order approvals"}, {"what": "Quick / photo order send", "wf": "Unleash App: background steps (keeps going if the phone locks)"}, {"what": "Catalogue (read)", "wf": "Dashboard - Serve Catalogue JSON"}]}, {"key": "suppliers", "title": "Suppliers", "status": "wired", "min_role": "office_only", "hub": "Unleash App - suppliers", "members": 5, "blurb": "Supplier invoices, receipts and statements", "routes": []}, {"key": "leads", "title": "Leads", "status": "wired", "min_role": "office_only", "hub": "Unleash App - leads", "members": 3, "blurb": "Leads board and lead sources", "routes": [{"what": "Leads board", "wf": "Unleash App: leads & quotes"}]}, {"key": "enquiries", "title": "Enquiries", "status": "coming-soon", "min_role": "office", "hub": "Unleash App - enquiries", "members": 0, "blurb": "New enquiries in one place", "routes": []}, {"key": "social", "title": "Social media", "status": "coming-soon", "min_role": "office_only", "hub": "Unleash App - social media", "members": 0, "blurb": "Facebook and Instagram posts and leads", "routes": []}, {"key": "staff", "title": "Staff", "status": "wired", "min_role": "office", "hub": "Unleash App - Staff", "members": 10, "blurb": "Leave, calendar, Toolbox Talks, team vote", "routes": [{"what": "Leave requests", "wf": "Unleash App: Leave requests (Simpro + Xero)"}, {"what": "Calendar add/remove", "wf": "Unleash App: calendar add/remove (Office)"}, {"what": "Toolbox Talk records", "wf": "Unleash App: Toolbox Talk records"}, {"what": "Team Vote", "wf": "Unleash App: Team Vote (best & worst play)"}, {"what": "One-on-ones (Owner)", "wf": "Unleash App: one-on-one notes (Owner only)"}]}, {"key": "dashboard", "title": "Dashboard", "status": "wired", "min_role": "office", "hub": "Unleash App - Dashboard", "members": 18, "blurb": "Schedules, roof tiling and live Simpro lists", "routes": [{"what": "Schedules / calendar", "wf": "Dashboard - Serve Schedules JSON"}, {"what": "Roof tiling (Owner + tiling subbie)", "wf": "Dashboard - Roof Tiling Snapshot"}, {"what": "Roof tiling page", "wf": "Unleash App: roof tiling dashboard (read-only)"}]}, {"key": "finance", "title": "Finance", "status": "wired", "min_role": "owner", "hub": "Unleash App - Xero/finance", "members": 7, "blurb": "Invoices, retentions, Business $$", "routes": [{"what": "Invoices (read)", "wf": "Dashboard - Serve Invoices JSON"}, {"what": "Retentions", "wf": "Dashboard - Retentions Snapshot"}, {"what": "Expiries + Monday brief", "wf": "Unleash App: expiries + Monday brief (Owner $)"}]}];            /* from section-map.json */
 const SESSION_KEY = "unleash-app-session", NOHINT_KEY = "unleash-app-nohint"; /* separate from /toolbox keys (same site) */
 const GENERIC_FAIL = "Name or PIN not recognised.";
@@ -430,6 +438,7 @@ function callRetryable(route, fields){
   if (route === AUTH_ROUTE && (op === "login" || op === "logout")) return false;
   if (route === RT.po) return true;   /* createpo, sendpo and status are safe to repeat: same requestId = same PO, and a PO is emailed once */
   if (route === RT.bg || route === RT.leave || route === RT.planRead) return false;
+  if (route === RT.mudmap && (op === "new" || op === "redraw")) return false;   /* each one makes a request and a Mud Map run: never repeat by itself */
   if (route === RT.talk && /^(sign|addmanual|open|close|save)$/.test(op)) return false;
   if (route === RT.vote) return false;
   if (route === RT.qd && (op === "save" || op === "testsend")) return false;   /* a save carries a version, a test send emails Shane: never repeat by itself */
@@ -473,7 +482,7 @@ async function call(route, fields){
   const retry = callRetryable(route, fields);
   let last;
   for (let i = 0; i < (retry ? CALL_RETRY_MAX : 1); i++){
-    try{ return await callOnce(route, path, fields, (route === RT.planRead || route === RT.onsite) ? 120000 : CALL_TIMEOUT_MS); }
+    try{ return await callOnce(route, path, fields, (route === RT.planRead || route === RT.onsite || route === RT.mudmap) ? 120000 : CALL_TIMEOUT_MS); }
     catch(e){
       last = e;
       if (e instanceof Off || !retry) throw e;
@@ -632,16 +641,18 @@ const RT = {
   planStatus: "Unleash App: plan reading status",
   brief: "Unleash App: expiries + Monday brief (reads only)",
   tiling: "Dashboard - Roof Tiling Snapshot",
+  mudmap: "Unleash App: Mud Map requests",   /* n8n: Drop the plan -> Drive "Mud Map inbox" + mud_map_requests -> Mud Map bot (signed) -> callback. Off until Shane says yes */
   qd: "Unleash App: quote drafts (test mode)"   /* n8n K2cCPOTqleAbOW5j: Quote Assistant drafts, edits, checks, prices and customer match. TEST MODE on the server (Shane's yes, 4 Dec) */
 };
 /* Steps that reach Simpro, Xero, email or Google stay off in the page itself until Shane says yes.
    To allow one later, add "route|op" (or "route|*") to SEND_OK. Empty on purpose. */
-const SEND_OK = [RT.planRead + "|read", RT.onsite + "|diary", RT.onsite + "|signoff", RT.onsite + "|upload", RT.onsite + "|measure", RT.po + "|createpo", RT.po + "|sendpo", RT.po + "|status"];   /* plan reader: Shane said yes 4 Dec, switched on after a signed-in test */
+const SEND_OK = [RT.planRead + "|read", RT.onsite + "|diary", RT.onsite + "|signoff", RT.onsite + "|upload", RT.onsite + "|measure", RT.po + "|createpo", RT.po + "|sendpo", RT.po + "|status"].concat(MUDMAP_ON ? [RT.mudmap + "|*"] : []);   /* plan reader: Shane said yes 4 Dec, switched on after a signed-in test */
 const GATED = {
   [RT.data + "|*"]: "this sends to Simpro, suppliers or email",
   [RT.bg + "|*"]: "this sends to Simpro and emails the office or supplier",
   [RT.onsite + "|*"]: "this writes to Simpro",
   [RT.planRead + "|*"]: "only reading a plan is switched on for the plan reader",
+  [RT.mudmap + "|*"]: "sending plans to the Mud Map bot",
   [RT.checklists + "|jobnote"]: "this writes to Simpro", [RT.checklists + "|jobstatus"]: "this writes to Simpro",
   [RT.checklists + "|quotestatus"]: "this writes to Simpro", [RT.checklists + "|followtask"]: "this writes to Simpro",
   [RT.checklists + "|followfield"]: "this writes to Simpro"
@@ -1277,7 +1288,7 @@ const PAGES = [
      fields:[JOBQ, {id:"note", label:"Note for the job", type:"area"}, {id:"photos", label:"Photos or PDFs", type:"file", accept:"image/*,application/pdf"}]})},
   {key:"quick_order", title:"Quick Order", group:"orders", min_role:"field", blurb:"Screws, blanket or a flashing photo. Office logins send the PO straight to the supplier; crew orders go to the office for approval first", render: quickOrderPage},
   {key:"material_order", title:"Roof Materials Order", group:"orders", min_role:"office", blurb:"Full roof take-off. One Simpro PO per supplier, emailed with the PDF", render: materialOrderPage},
-  {key:"mud_map", title:"Mud Map", group:"orders", min_role:"field", blurb:"Drop in the plans PDF: draws the roof with every gutter, fascia, ridge, hip and valley length (qty@length) and sheet estimates, then saves the A3 mud map to the Simpro job", render: mudPage},
+  {key:"mud_map", title:"Mud Map", group:"orders", min_role:"office", blurb:"Drop the plan, or a photo of a rough sketch: the Mud Map bot draws the 2D mud map with every gutter, fascia, ridge, hip and valley length, and it shows here as a DRAFT to check on site", render: mudTabsPage},
   {key:"plan_view", title:"Plan view", group:"orders", min_role:"office", blurb:"Tidy 2D plan from plan data: pitches, flashings, unclear items marked", render: planViewPage},
   {key:"roof_guide", title:"Victorian Roofing Field Guide", group:"guides", min_role:"field", blurb:"Build Profiles, falls, flashings and code/regs notes", render: guidePage},
   {key:"roof_calc", title:"Roof Calculators", group:"guides", min_role:"field", blurb:"Roof calculator (area, sheets, gutter length), roof pitch from rise and run, and gutter flow rate: downpipes, sumps, box gutter depth with green/red checks", render: calcPage},
@@ -1768,7 +1779,7 @@ const OT = {
                  note:"Sign off & email from this screen isn't connected yet (it writes to Simpro and emails). To send a sign-off today, tap App version."},
   swms:         {f:"swms", lvl:1, hooks:["auth","gw","swms"], reads:{"216510":["signoff"]}},
   simpro_link:  {f:"simpro", lvl:1, hooks:[]},
-  mud_map:      {f:"mud-map", lvl:2, hooks:["auth","gw"], reads:{"222846":["roofplan-att"]},
+  mud_map:      {f:"mud-map", lvl:2, appFirst:true, hooks:["auth","gw"], reads:{"222846":["roofplan-att"]},
                  note:"Reading a plan and saving the mud map to Simpro aren't connected on this screen yet. The plan reader (Estimator) is in App version."},
   roof_guide:   {f:"roofing-field-guide", lvl:1, hooks:[], watch:true},
   roof_calc:    {f:"roof-calculators", lvl:1, hooks:[], watch:true},
@@ -1800,7 +1811,8 @@ function otView(p){
   if (!p.otAlt) return "orig";
   if (OT_FORCE_APP) return "app";
   if (lvl() < c.lvl) return "app";   /* the original page itself is for a higher login: show the version this login can use */
-  return store.get(otViewKey(p.key)) === "app" ? "app" : "orig";
+  const sv = store.get(otViewKey(p.key));
+  return (sv === "app" || (c.appFirst && sv !== "orig")) ? "app" : "orig";
 }
 function otSetView(key, v){ store.set(otViewKey(key), v); openPage(key); }
 let otCur = null;   /* {key, frame} of the original page on screen */
@@ -2036,6 +2048,168 @@ function mudPage(p){
     $("mbg").addEventListener("change", e => { const f = e.target.files[0]; if (!f) return; const img = new Image(); img.onload = () => { bg = img; draw(); }; img.src = URL.createObjectURL(f); });
     list();
   }};
+}
+
+/* ---------- Mud Map: drop a plan (PDF or photo) or a photo of a rough hand sketch. The Mud Map bot draws the clean 2D mud map and it comes back here.
+   Operations, Office and Owner. n8n (RT.mudmap) saves the file to the Drive "Mud Map inbox", makes a mud_map_requests row and sends it to Mud Map, signed.
+   The map shown here is Mud Map's reading (schema v1.1, allowance-free lengths), drawn by the Plan view renderer. Nothing goes to Simpro from here. ---------- */
+/* MUDMAP_ON is set near APP_BUILD (it gates RT.mudmap in SEND_OK at load time). */
+const MM_IMG_MAX = 2400000, MM_PDF_MAX = 9000000, MM_NOTE_MAX = 1000;
+const mmKey = () => "unleash-app-mudmap:" + slug(session && session.name);
+const mmRecent = () => { const a = store.get(mmKey()); return Array.isArray(a) ? a.filter(x => x && /^mm[a-z0-9]{8,40}$/.test(String(x.id || ""))).slice(0, 6) : []; };
+function mmRemember(id, job, kind){ store.set(mmKey(), [{id, job:String(job || "").slice(0, 40), kind, at:new Date().toISOString()}].concat(mmRecent().filter(x => x.id !== id)).slice(0, 6)); }
+const MM_STATUS = {queued:"Waiting to go to Mud Map", drawing:"Mud Map is drawing it", done:"Map ready", failed:"Mud Map couldn't draw it"};
+function mmReadFile(f){
+  return new Promise((res, rej) => {
+    const isPdf = f.type === "application/pdf" || /\.pdf$/i.test(f.name || "");
+    const isImg = /^image\/(png|jpe?g|webp|heic|heif)$/i.test(f.type || "");
+    if (!isPdf && !isImg) return rej(new Error("Use a PDF, or a photo (JPG, PNG or WEBP)."));
+    if (isPdf){
+      if (f.size > MM_PDF_MAX) return rej(new Error("That PDF is too big (9 MB limit). Send just the roof plan page."));
+      const rd = new FileReader(); rd.onload = () => res({name:String(f.name || "plan.pdf").slice(0, 120), type:"application/pdf", data:String(rd.result).replace(/^data:[^,]*,/, "")}); rd.onerror = () => rej(new Error("Couldn't read that file.")); rd.readAsDataURL(f); return;
+    }
+    /* photos: shrink to 2400 px on the long side as JPEG so a phone photo goes quickly; small PNG sketches go as they are */
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const s = Math.min(1, 2400 / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+      if (s === 1 && f.size <= MM_IMG_MAX && /png|jpe?g|webp/i.test(f.type)){ const rd = new FileReader(); rd.onload = () => res({name:String(f.name || "photo").slice(0, 120), type:f.type.toLowerCase().replace("jpg", "jpeg"), data:String(rd.result).replace(/^data:[^,]*,/, "")}); rd.onerror = () => rej(new Error("Couldn't read that photo.")); rd.readAsDataURL(f); return; }
+      const cv = document.createElement("canvas"); cv.width = Math.round(img.naturalWidth * s); cv.height = Math.round(img.naturalHeight * s);
+      const cx = cv.getContext("2d"); cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(img, 0, 0, cv.width, cv.height);
+      let q = .85, d = cv.toDataURL("image/jpeg", q); while (d.length * .75 > MM_IMG_MAX && q > .4){ q -= .15; d = cv.toDataURL("image/jpeg", q); }
+      if (d.length * .75 > MM_IMG_MAX) return rej(new Error("That photo is too big. Take it again a bit further back."));
+      res({name:String(f.name || "photo").replace(/\.[a-z0-9]+$/i, "").slice(0, 110) + ".jpg", type:"image/jpeg", data:d.replace(/^data:[^,]*,/, "")});
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("Couldn't open that photo. Try a JPG or PNG.")); };
+    img.src = url;
+  });
+}
+function mmUnclearList(u){
+  const a = Array.isArray(u) ? u : [];
+  const rows = a.slice(0, 60).map(x => {
+    if (x && typeof x === "object") return `<li><b>${esc(pvTxt(x.item || x.id || "Item"))}</b>${x.missing ? ": " + esc(pvTxt(x.missing)) : ""}${x.check_on_site ? " <i>Check on site:</i> " + esc(pvTxt(x.check_on_site)) : ""}</li>`;
+    return `<li>${esc(pvTxt(x))}</li>`;
+  }).join("");
+  return rows ? `<div class="mmunclear"><h4>Unclear: check on site</h4><ul>${rows}</ul></div>` : `<p class="note">Mud Map listed nothing as unclear. Still check on site.</p>`;
+}
+function mmResultHtml(r){
+  /* r = status answer: {status, version, revision, job_no, reading, unclear, reason, versions} */
+  const st = String(r.status || "");
+  const head = `<p class="mmstat mm-${esc(st || "x")}" id="mmstat" role="status"><b>${esc(MM_STATUS[st] || "Checking…")}</b>${r.job_no ? " · Job/Quote " + esc(r.job_no) : ""}${r.version ? " · Version " + esc(r.version) : ""}${r.revision ? " · Redraw " + esc(r.revision) + " asked" : ""}</p>`;
+  if (st === "failed"){
+    return head + `<p class="err" id="mmfail">${esc(pvTxt(r.reason || "Mud Map couldn't read that plan."))}</p><p class="note">Use <b>Redraw / fix</b> below to tell Mud Map what to change, or <a href="#" id="mmagain">drop a clearer plan or a photo of a rough sketch</a>.</p>` + mmFixBox();
+  }
+  if (st !== "done") return head + `<p class="note" id="mmwait">${st === "queued" && r.held ? "Sending to Mud Map is switched off for now, so this is waiting." : "This page checks every few seconds. You can lock your phone; the drawing carries on."}</p>`;
+  let reading = unwrap(r.reading); if (typeof reading === "string"){ try{ reading = JSON.parse(reading); }catch(e){ reading = null; } }
+  const parsed = reading && typeof reading === "object" ? pvParse(JSON.stringify(reading)) : {error:"Mud Map's reading didn't come back."};
+  const vers = Array.isArray(r.versions) ? r.versions.slice(-10) : [];
+  const files = vers.map(v => `<li>Version ${esc(v.version)}${v.at ? " · " + esc(new Date(v.at).toLocaleString("en-AU", {day:"numeric", month:"short", hour:"numeric", minute:"2-digit"})) : ""}${v.note ? " · after: " + esc(pvTxt(v.note).slice(0, 80)) : ""} <button type="button" class="ghost mmfile" data-v="${esc(v.version)}" data-k="pdf">PDF</button><button type="button" class="ghost mmfile" data-v="${esc(v.version)}" data-k="png">Picture</button></li>`).join("");
+  return head + `<p class="mmdraft" id="mmdraft">DRAFT – check on site before ordering. Lengths are plan and true lengths only, no allowances added.</p>`
+    + mmUnclearList(r.unclear)
+    + (parsed.error ? `<p class="err">${esc(parsed.error)}</p>` : `<div class="mmmap" id="mmmap">${pvRender(parsed.plan, parsed.problems).replace(/\bEstimator\b/g, "Mud Map")}</div>`)
+    + (files ? `<details class="mmvers"><summary>Versions from Mud Map (${vers.length})</summary><ul>${files}</ul></details>` : "")
+    + mmFixBox();
+}
+const mmFixBox = () => `<div class="mmfix" id="mmfixbox"><h4>Redraw / fix</h4><label>Tell Mud Map what to change (it redraws; nothing is changed by hand here)<textarea id="mmnote" maxlength="${MM_NOTE_MAX}" rows="3" placeholder="e.g. The back gutter is 9.6 m, not 6.9 m. Leave the carport out."></textarea></label><div class="acts"><button class="primary" type="button" id="mmfixsend">Send to Mud Map</button></div><p class="err" id="mmfixmsg" role="alert"></p></div>`;
+function mudDropPage(p){
+  if (!session || !canSee({key:"mud_map", min_role:"office"}, session)) return {html:`<div class="pg"><p class="note" id="mmdeny">Mud Map is for Operations, Office and Owner logins.</p></div>`, init(){}};
+  const off = gateReason(RT.mudmap, "new");
+  const html = `<div class="pg mm"><p class="note">Drop the plan (PDF or a photo of it), or a <b>photo of a rough hand sketch</b> with the lengths written on it. The Mud Map bot draws the clean 2D mud map and it comes back here, marked DRAFT.</p>
+    ${off ? `<p class="flag" id="mmoff"><b>Not switched on yet.</b> Sending to the Mud Map bot is off until Shane says yes. Nothing is sent from this page.</p>` : ""}
+    <div id="mmform"><div class="row2"><label>Job / Quote no.<input id="mmjob" autocomplete="off" inputmode="text" maxlength="40" placeholder="e.g. 4521"></label></div>
+    <div class="seg" id="mmkind" role="radiogroup" aria-label="What are you sending"><button type="button" class="ghost on" data-k="plan" aria-pressed="true">Plan (PDF or photo)</button><button type="button" class="ghost" data-k="sketch" aria-pressed="false">Photo of a rough sketch</button></div>
+    <label class="pvdrop" id="mmdrop" for="mmfile"><b id="mmdroptxt">Drop the plan here</b><span>or tap to pick a PDF, or take a photo</span></label>
+    <input id="mmfile" class="pvfile" type="file" accept="application/pdf,image/*" aria-label="Choose the plan or sketch photo">
+    <p class="note" id="mmpicked" hidden></p>
+    <div class="acts"><button class="primary" type="button" id="mmsend">Send to Mud Map</button></div></div>
+    <p class="err" id="mmmsg" role="alert"></p>
+    <div id="mmout"></div>
+    <div id="mmrecent"></div></div>`;
+  return {html, init(){
+    let kind = "plan", file = null, cur = null, pollTok = 0;
+    const cj = curJob(); if (cj) $("mmjob").value = cj.no;
+    const setKind = k => { kind = k; document.querySelectorAll("#mmkind button").forEach(b => { const on = b.dataset.k === k; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); }); $("mmdroptxt").textContent = k === "sketch" ? "Drop the sketch photo here" : "Drop the plan here"; };
+    $("mmkind").addEventListener("click", e => { const b = e.target.closest("button[data-k]"); if (b) setKind(b.dataset.k); });
+    const pick = f => { file = f || null; const el = $("mmpicked"); el.hidden = !file; el.textContent = file ? "Picked: " + file.name + " (" + Math.max(1, Math.round(file.size / 1024)) + " KB)" : ""; if (file && /^image\//.test(file.type) && kind === "plan" && /sketch/i.test(file.name)) setKind("sketch"); };
+    $("mmfile").addEventListener("change", e => pick(e.target.files[0]));
+    const dz = $("mmdrop"); ["dragenter", "dragover"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add("over"); })); ["dragleave", "drop"].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove("over"); }));
+    dz.addEventListener("drop", e => { if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) pick(e.dataTransfer.files[0]); });
+    const recent = () => { const a = mmRecent(); $("mmrecent").innerHTML = a.length ? `<details class="mmrec"><summary>Recent from this phone (${a.length})</summary><ul>${a.map(x => `<li><button type="button" class="ghost" data-id="${esc(x.id)}">${esc(x.job || "No job no.")} · ${esc(x.kind === "sketch" ? "sketch" : "plan")} · ${esc(new Date(x.at).toLocaleString("en-AU", {day:"numeric", month:"short", hour:"numeric", minute:"2-digit"}))}</button></li>`).join("")}</ul></details>` : ""; };
+    $("mmrecent").addEventListener("click", e => { const b = e.target.closest("button[data-id]"); if (b) watch(b.dataset.id); });
+    function paint(r){
+      cur = Object.assign({}, r, {id: r.id || (cur && cur.id)});
+      $("mmout").innerHTML = mmResultHtml(r);
+      if ($("mmagain")) $("mmagain").addEventListener("click", e => { e.preventDefault(); $("mmout").innerHTML = ""; pick(null); $("mmfile").value = ""; $("mmform").scrollIntoView({behavior:"smooth"}); });
+      if ($("mmfixsend")) $("mmfixsend").addEventListener("click", fix);
+      document.querySelectorAll("#mmout .mmfile").forEach(b => b.addEventListener("click", () => getFile(b.dataset.v, b.dataset.k)));
+    }
+    async function watch(id){
+      const tok = ++pollTok, t0 = Date.now(); let fails = 0, n = 0;
+      cur = {id}; say("mmmsg", "");
+      for (;;){
+        if (tok !== pollTok) return;
+        let r;
+        try{ r = await api(RT.mudmap, {op:"status", id}); fails = 0; }
+        catch(e){ if (e instanceof Off || e instanceof Gated || (e && e.message === "login") || ++fails > 5){ say("mmmsg", errText(e) || "Couldn't check just now."); return; } r = null; }
+        if (tok !== pollTok) return;
+        if (r && r.ok === false){ say("mmmsg", String(r.message || "That request isn't there any more.").slice(0, 300)); return; }
+        if (r){ r.id = id; paint(r); if (r.status === "done" || r.status === "failed") return; }
+        const secs = (Date.now() - t0) / 1000;
+        if (secs > 1200){ $("mmout").insertAdjacentHTML("beforeend", `<p class="note" id="mmslow">Still drawing after 20 minutes. <button type="button" class="ghost" id="mmcheck">Check again</button></p>`); $("mmcheck").addEventListener("click", () => watch(id)); return; }
+        n++; await roSleep(n < 4 ? 10000 : n < 10 ? 20000 : 45000);   /* about 30 checks over 20 minutes, to keep n8n runs down */
+        if (typeof waitUntilAwake === "function") await waitUntilAwake();
+      }
+    }
+    async function send(){
+      say("mmmsg", "");
+      const job = $("mmjob").value.trim();
+      if (!/^[A-Za-z0-9._-]{1,40}$/.test(job)){ say("mmmsg", "Type the Job or Quote no. (letters, numbers, dot or dash)."); return; }
+      if (!file){ say("mmmsg", kind === "sketch" ? "Pick or take a photo of the sketch first." : "Pick the plan PDF or a photo of it first."); return; }
+      const why = gateReason(RT.mudmap, "new"); if (why){ say("mmmsg", errText(new Gated(why))); return; }
+      $("mmsend").disabled = true; say("mmmsg", "Sending…");
+      try{
+        const f = await mmReadFile(file);
+        const r = await api(RT.mudmap, {op:"new", job, kind, file:JSON.stringify(f)});
+        if (!r || r.ok !== true || !r.id){ say("mmmsg", String((r && r.message) || "Mud Map didn't take that one. Try again.").slice(0, 300)); return; }
+        mmRemember(String(r.id), job, kind); recent(); say("mmmsg", "");
+        paint({id:r.id, status:r.status || "queued", job_no:job, held:r.held}); watch(String(r.id));
+      }catch(e){ say("mmmsg", (e instanceof Off || e instanceof Gated || (e && e.message === "login")) ? errText(e) : String((e && e.message) || "Couldn't send that.").slice(0, 200)); }
+      finally{ $("mmsend").disabled = false; }
+    }
+    async function fix(){
+      const note = ($("mmnote").value || "").trim(); say("mmfixmsg", "");
+      if (!cur || !cur.id){ say("mmfixmsg", "Open a request first."); return; }
+      if (note.length < 3){ say("mmfixmsg", "Say what Mud Map should change."); return; }
+      const why = gateReason(RT.mudmap, "redraw"); if (why){ say("mmfixmsg", errText(new Gated(why))); return; }
+      $("mmfixsend").disabled = true;
+      try{
+        const r = await api(RT.mudmap, {op:"redraw", id:cur.id, note:note.slice(0, MM_NOTE_MAX)});
+        if (!r || r.ok !== true){ say("mmfixmsg", String((r && r.message) || "That didn't go. Try again.").slice(0, 300)); return; }
+        watch(cur.id);
+      }catch(e){ say("mmfixmsg", errText(e) || "That didn't go."); }
+      finally{ if ($("mmfixsend")) $("mmfixsend").disabled = false; }
+    }
+    async function getFile(v, k){
+      say("mmmsg", "Getting the " + (k === "pdf" ? "PDF" : "picture") + "…");
+      try{
+        const r = await api(RT.mudmap, {op:"file", id:cur.id, version:String(v), kind:k});
+        if (!r || r.ok !== true || !r.data){ say("mmmsg", String((r && r.message) || "That file isn't there.").slice(0, 200)); return; }
+        const bin = atob(String(r.data)), u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([u8], {type: k === "pdf" ? "application/pdf" : "image/png"}));
+        a.download = "mud-map-" + (slug(cur.job_no) || "job") + "-v" + v + (k === "pdf" ? ".pdf" : ".png"); a.click(); say("mmmsg", "");
+      }catch(e){ say("mmmsg", errText(e) || "Couldn't get that file."); }
+    }
+    $("mmsend").addEventListener("click", send);
+    recent();
+    const last = mmRecent()[0]; if (last && Date.now() - Date.parse(last.at) < 6 * 3600e3 && !off) watch(last.id);
+  }};
+}
+function mudTabsPage(p){
+  const a = mudDropPage(p);
+  if (!session || !canSee({key:"mud_map", min_role:"office"}, session)) return a;
+  const b = mudPage(p);
+  return {html:`<div class="seg mmtabs" id="mmtabs"><button type="button" class="ghost on" data-t="a">Drop the plan</button><button type="button" class="ghost" data-t="b">Draw by hand</button></div><div id="mmta">${a.html}</div><div id="mmtb" hidden>${b.html}</div>`,
+    init(){ a.init(); let bOn = false; $("mmtabs").addEventListener("click", e => { const x = e.target.closest("button[data-t]"); if (!x) return; const t = x.dataset.t; document.querySelectorAll("#mmtabs button").forEach(y => y.classList.toggle("on", y === x)); $("mmta").hidden = t !== "a"; $("mmtb").hidden = t !== "b"; if (t === "b" && !bOn){ bOn = true; b.init(); } }); }};
 }
 
 /* ---------- Plan view: structured plan data (JSON) -> a tidy 2D plan (SVG). Operations, Office and Owner only. Nothing is sent or saved. ---------- */

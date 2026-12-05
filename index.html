@@ -160,6 +160,14 @@ section h3 span{font:500 12px/1 var(--mono);color:var(--muted);letter-spacing:.0
 /* pages (toolbox pages inside the app) */
 .pg{display:grid;gap:14px}
 .pg .row2{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.pg .diaryblk{display:grid;gap:8px;margin:0 0 2px}
+.pg .diaryblk .lbl{font:600 13px/1.2 var(--body)}
+.pg .wxchips,.pg .statchips,.pg .daysrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pg .wxchip,.pg .statchip{min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font:600 14px/1.2 var(--body);cursor:pointer}
+.pg .wxchip[aria-pressed=true],.pg .statchip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pg .daysrow input{flex:1 1 90px;min-width:90px;max-width:140px}
+.pg .daysrow .statchip{flex:0 0 auto}
+.pg #f_daysLeft_old{font:500 12px/1.3 var(--body);color:var(--muted)}
 .pg label{display:grid;gap:6px;font:600 13px/1.2 var(--body)}
 .pg input,.pg select,.pg textarea{width:100%;min-width:0;font:500 16px/1.3 var(--body);padding:11px 12px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .pg textarea{min-height:88px;resize:vertical}
@@ -383,7 +391,7 @@ const AUTH_ROUTE = "Unleash App: logins, job search, alerts";
 /* Workflows that are switched on in n8n (checked by API 4 Dec 2026). Only used to word a failed call: add a route here when its workflow goes live. */
 const LIVE_ROUTES = ["Unleash App: send PO in background", "Unleash App: on-site writes", "Unleash App: Leave requests (Simpro + Xero)", "Unleash App: logins, job search, alerts", "Unleash App: ask Regs Safety", "Dashboard - Serve Jobs JSON", "Dashboard - Serve Schedules JSON", "Dashboard - Roof Tiling Snapshot", "Dashboard - Serve Catalogue JSON",
   "Unleash App: crew order approvals", "Unleash App: job hours (and $ for Owner)", "Unleash App: job checklists", "Unleash App: data and Simpro actions", "Unleash App: SWMS data (cost centres, scope, crew)", "Unleash App: SWMS prepared by the office", "Unleash App: one-on-one notes (Owner only)", "Unleash App: Team Vote (best & worst play)", "Unleash App: Toolbox Talk records", "Unleash - Weekly Check page (read + checklist)", "Unleash App: expiries + Monday brief (reads only)", "Unleash App: plan reading (Estimator)", "Unleash App: plan reading status", "Unleash App: quote drafts (test mode)", "Unleash App: Mud Map requests", "Unleash App: Business money feed (read-only, Owner)", "Unleash App: SWMS sign-on"];
-const APP_BUILD = "2026-12-05-swms-signon-staged";
+const APP_BUILD = "2026-12-05-site-diary-weather-staged";
 const MUDMAP_ON = true;   /* Mud Map tile sending: off until Shane says yes (then true, and switch on n8n "Unleash App: Mud Map requests") */
 const SECTIONS = [{"key": "quotes", "title": "Quotes", "status": "wired", "min_role": "office_only", "hub": "Unleash App - quoting", "members": 21, "blurb": "Quote Assistant, quote desk, photos, send and sign links", "routes": [{"what": "Search Simpro quotes", "wf": "Unleash App: data and Simpro actions"}, {"what": "Add quote to Simpro (validation gate runs first)", "wf": "Unleash App: data and Simpro actions"}, {"what": "Aerial photo", "wf": "Unleash App: data and Simpro actions"}, {"what": "Simpro quote photo folder", "wf": "Unleash App: data and Simpro actions"}, {"what": "Quote list (read)", "wf": "Dashboard - Serve Quotes JSON"}]}, {"key": "jobs", "title": "Jobs board", "status": "wired", "min_role": "field", "hub": "Unleash App - Dashboard", "members": 6, "blurb": "Open jobs, checklists and job hours", "routes": [{"what": "Find a job", "wf": "Unleash App: logins, job search, alerts"}, {"what": "Open jobs list (money stripped unless Owner)", "wf": "Dashboard - Serve Jobs JSON"}, {"what": "Job checklists / start dates", "wf": "Unleash App: job checklists"}, {"what": "Job hours ($ Owner only)", "wf": "Unleash App: job hours (and $ for Owner)"}]}, {"key": "pos", "title": "POs", "status": "wired", "min_role": "office", "hub": "Unleash App - POs", "members": 6, "blurb": "Create, send and track purchase orders", "routes": [{"what": "Create Simpro PO", "wf": "Unleash App: data and Simpro actions"}, {"what": "Mark PO sent to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Email PO to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Send PO in background", "wf": "Unleash App: send PO in background"}]}, {"key": "materials", "title": "Materials", "status": "wired", "min_role": "field", "hub": "Unleash App - materials", "members": 4, "blurb": "Quick and photo orders, crew order approvals", "routes": [{"what": "Crew order approvals (Office approves)", "wf": "Unleash App: crew order approvals"}, {"what": "Quick / photo order send", "wf": "Unleash App: background steps (keeps going if the phone locks)"}, {"what": "Catalogue (read)", "wf": "Dashboard - Serve Catalogue JSON"}]}, {"key": "suppliers", "title": "Suppliers", "status": "wired", "min_role": "office_only", "hub": "Unleash App - suppliers", "members": 5, "blurb": "Supplier invoices, receipts and statements", "routes": []}, {"key": "leads", "title": "Leads", "status": "wired", "min_role": "office_only", "hub": "Unleash App - leads", "members": 3, "blurb": "Leads board and lead sources", "routes": [{"what": "Leads board", "wf": "Unleash App: leads & quotes"}]}, {"key": "enquiries", "title": "Enquiries", "status": "coming-soon", "min_role": "office", "hub": "Unleash App - enquiries", "members": 0, "blurb": "New enquiries in one place", "routes": []}, {"key": "social", "title": "Social media", "status": "coming-soon", "min_role": "office_only", "hub": "Unleash App - social media", "members": 0, "blurb": "Facebook and Instagram posts and leads", "routes": []}, {"key": "staff", "title": "Staff", "status": "wired", "min_role": "office", "hub": "Unleash App - Staff", "members": 10, "blurb": "Leave, calendar, Toolbox Talks, team vote", "routes": [{"what": "Leave requests", "wf": "Unleash App: Leave requests (Simpro + Xero)"}, {"what": "Calendar add/remove", "wf": "Unleash App: calendar add/remove (Office)"}, {"what": "Toolbox Talk records", "wf": "Unleash App: Toolbox Talk records"}, {"what": "Team Vote", "wf": "Unleash App: Team Vote (best & worst play)"}, {"what": "One-on-ones (Owner)", "wf": "Unleash App: one-on-one notes (Owner only)"}]}, {"key": "dashboard", "title": "Dashboard", "status": "wired", "min_role": "office", "hub": "Unleash App - Dashboard", "members": 18, "blurb": "Schedules, roof tiling and live Simpro lists", "routes": [{"what": "Schedules / calendar", "wf": "Dashboard - Serve Schedules JSON"}, {"what": "Roof tiling (Owner + tiling subbie)", "wf": "Dashboard - Roof Tiling Snapshot"}, {"what": "Roof tiling page", "wf": "Unleash App: roof tiling dashboard (read-only)"}]}, {"key": "finance", "title": "Finance", "status": "wired", "min_role": "owner", "hub": "Unleash App - Xero/finance", "members": 7, "blurb": "Invoices, retentions, Business $$", "routes": [{"what": "Invoices (read)", "wf": "Dashboard - Serve Invoices JSON"}, {"what": "Retentions", "wf": "Dashboard - Retentions Snapshot"}, {"what": "Expiries + Monday brief", "wf": "Unleash App: expiries + Monday brief (Owner $)"}]}];            /* from section-map.json */
 const SESSION_KEY = "unleash-app-session", NOHINT_KEY = "unleash-app-nohint"; /* separate from /toolbox keys (same site) */
@@ -694,17 +702,279 @@ const RAD = d => d * Math.PI / 180;
 const f2 = n => (Math.round(n * 100) / 100).toFixed(2);
 
 /* form helpers */
+/* Site Diary field helpers (weather chips, days left / stage complete, headcount, what's left, job-at status).
+   Pure functions: also run under Node for tests. */
+(function (root) {
+  const WX_CHIPS = [
+    { id: "Sunny", label: "Sunny ☀️" },
+    { id: "Cloudy", label: "Cloudy ☁️" },
+    { id: "Rainy", label: "Rainy 🌧️" },
+    { id: "Windy", label: "Windy 💨" },
+    { id: "Hot", label: "Hot 🥵" },
+    { id: "Cold", label: "Cold 🥶" }
+  ];
+  const WX_OLD = {
+    "Fine": { chips: ["Sunny"], note: "" },
+    "Hot": { chips: ["Hot"], note: "" },
+    "Windy": { chips: ["Windy"], note: "" },
+    "Rain, kept working": { chips: ["Rainy"], note: "kept working" },
+    "Rain, stopped work": { chips: ["Rainy"], note: "stopped work" }
+  };
+  const WX_ALLOWED_OLD = ["Fine", "Hot", "Windy", "Rain, kept working", "Rain, stopped work"];
+  const ST_PRESETS = [
+    "Stage complete, waiting on customer",
+    "Waiting for next bid",
+    "On hold",
+    "In progress"
+  ];
+  const ST_ALLOWED_OLD = ["No change", "Ready to sign off", "Waiting on materials", "Waiting on customer", "Weather delay"];
+  const STAGE_COMPLETE = "Stage complete";
+  const EXTRAS_MARK = "[Diary extras]";
+
+  function wxFormat(chips, note) {
+    const a = (chips || []).filter(Boolean).join(", ");
+    const n = String(note || "").trim();
+    return n ? (a ? a + " — " + n : n) : a;
+  }
+  function wxParse(s) {
+    s = String(s || "").trim();
+    if (!s) return { chips: [], note: "" };
+    if (WX_OLD[s]) return { chips: WX_OLD[s].chips.slice(), note: WX_OLD[s].note };
+    let note = "", head = s;
+    const cut = s.indexOf(" — ");
+    if (cut >= 0) { note = s.slice(cut + 3).trim(); head = s.slice(0, cut).trim(); }
+    const names = WX_CHIPS.map(c => c.id);
+    const chips = [];
+    const leftover = [];
+    head.split(/,\s*/).forEach(p => {
+      p = p.replace(/[\uFE0F\u200D]/g, "").replace(/[\u2600-\u27BF\u{1F300}-\u{1FAFF}]/gu, "").trim();
+      if (!p) return;
+      const m = names.find(n => n.toLowerCase() === p.toLowerCase());
+      if (m) { if (!chips.includes(m)) chips.push(m); }
+      else leftover.push(p);
+    });
+    if (leftover.length) note = (leftover.join(", ") + (note ? " — " + note : "")).trim();
+    return { chips, note };
+  }
+
+  function daysParse(s) {
+    s = String(s || "").trim();
+    if (!s) return { complete: false, num: "", leftover: "" };
+    if (/^stage complete$/i.test(s)) return { complete: true, num: "", leftover: "" };
+    if (/^\d{1,3}$/.test(s)) return { complete: false, num: s, leftover: "" };
+    return { complete: false, num: "", leftover: s };
+  }
+  function daysFormat(complete, num) {
+    if (complete) return STAGE_COMPLETE;
+    return String(num || "").trim();
+  }
+
+  function statusFormat(preset, custom, note) {
+    const n = String(note || "").trim();
+    if (preset === "custom") {
+      const c = String(custom || "").trim();
+      if (c && n && c !== n) return c + ". " + n;
+      return c || n;
+    }
+    if (preset && n) return preset + ". " + n;
+    return preset || n || "";
+  }
+  function statusParse(s) {
+    s = String(s || "").trim();
+    if (!s || s === "No change") return { preset: "", custom: "", note: "" };
+    if (ST_PRESETS.includes(s)) return { preset: s, custom: "", note: "" };
+    for (let i = 0; i < ST_PRESETS.length; i++) {
+      const p = ST_PRESETS[i];
+      if (s.startsWith(p + ". ")) return { preset: p, custom: "", note: s.slice(p.length + 2) };
+    }
+    if (ST_ALLOWED_OLD.includes(s)) return { preset: "", custom: "", note: s };
+    return { preset: "custom", custom: s, note: "" };
+  }
+
+  function stripExtras(issues) {
+    return String(issues || "").replace(/\n*\s*\[Diary extras\][\s\S]*$/, "").trim();
+  }
+  function prepareSend(data) {
+    const out = Object.assign({}, data);
+    const weather = String(out.weather || "").trim();
+    const status = String(out.status || "").trim();
+    const daysLeft = String(out.daysLeft || "").trim();
+    const crewNeed = String(out.crewNeed || "").replace(/[^\d]/g, "");
+    const workLeft = String(out.workLeft || "").trim();
+    out.weather = weather;
+    out.status = status;
+    out.daysLeft = daysLeft;
+    out.crewNeed = crewNeed;
+    out.workLeft = workLeft;
+    out.issues = stripExtras(out.issues);
+    const extras = [];
+    if (weather && WX_ALLOWED_OLD.indexOf(weather) < 0) extras.push("Weather: " + weather);
+    if (daysLeft) extras.push("Days left: " + daysLeft);
+    if (crewNeed) extras.push("People for next stage: " + crewNeed);
+    if (workLeft) extras.push("What's left to do: " + workLeft);
+    if (status && ST_ALLOWED_OLD.indexOf(status) < 0) extras.push("Where the job is at: " + status);
+    if (extras.length) out.issues = (out.issues ? out.issues + "\n\n" : "") + EXTRAS_MARK + "\n" + extras.join("\n");
+    return out;
+  }
+
+  const api = {
+    WX_CHIPS, WX_OLD, WX_ALLOWED_OLD, ST_PRESETS, ST_ALLOWED_OLD, STAGE_COMPLETE, EXTRAS_MARK,
+    wxFormat, wxParse, daysParse, daysFormat, statusFormat, statusParse, stripExtras, prepareSend
+  };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  root.DiaryFields = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+/* Site Diary UI: weather chips, days-left / Stage complete, people needed, what's left, job-at presets. */
+function diaryWxHtml(){
+  const chips = DiaryFields.WX_CHIPS.map(c => `<button type="button" class="wxchip" data-wx="${esc(c.id)}" aria-pressed="false">${esc(c.label)}</button>`).join("");
+  return `<div class="diaryblk" id="diary-wx"><span class="lbl">Weather</span>
+    <div class="wxchips" id="f_weather_chips" role="group" aria-label="Weather">${chips}</div>
+    <input type="hidden" id="f_weather" value="">
+    <input type="text" id="f_weather_note" placeholder="Optional note, e.g. cleared in the afternoon" autocomplete="off" aria-label="Weather note"></div>`;
+}
+function diaryDaysHtml(f){
+  return `<label class="diarydays">${esc(f.label || "Days left to finish")}
+    <span class="daysrow">
+      <input id="f_daysLeft_num" type="number" inputmode="numeric" min="0" step="1" placeholder="Days" autocomplete="off" aria-label="Days left to finish">
+      <button type="button" class="statchip" id="f_daysLeft_done" aria-pressed="false">Stage complete ✅</button>
+    </span>
+    <input type="hidden" id="f_daysLeft" value="">
+    <span class="muted" id="f_daysLeft_old" hidden></span>
+  </label>`;
+}
+function diaryPeopleHtml(f){
+  return `<label>${esc(f.label || "How many people to finish the next stage?")}<input id="f_crewNeed" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 2" autocomplete="off"></label>`;
+}
+function diaryWorkHtml(f){
+  return `<label>${esc(f.label || "What's left to do")}<textarea id="f_workLeft" placeholder="${esc(f.ph || "e.g. Finish ridge capping, downpipes, clean up")}"></textarea></label>`;
+}
+function diaryJobAtHtml(f){
+  const chips = DiaryFields.ST_PRESETS.map(p => `<button type="button" class="statchip" data-st="${esc(p)}" aria-pressed="false">${esc(p)}</button>`).join("") +
+    `<button type="button" class="statchip" data-st="custom" aria-pressed="false">Custom…</button>`;
+  return `<div class="diaryblk" id="diary-jobat"><span class="lbl">${esc(f.label || "Where the job is at")}</span>
+    <div class="statchips" id="f_status_chips" role="group" aria-label="Where the job is at">${chips}</div>
+    <input type="text" id="f_status_custom" placeholder="Type a custom status sentence" autocomplete="off" aria-label="Custom status sentence" hidden>
+    <input type="text" id="f_status_note" placeholder="More detail (optional)" autocomplete="off" aria-label="Status note">
+    <input type="hidden" id="f_status" value=""></div>`;
+}
+function diaryFlush(){
+  const D = DiaryFields;
+  const wx = $("f_weather"), note = $("f_weather_note");
+  if (wx && $("f_weather_chips")) {
+    const chips = D.WX_CHIPS.map(c => c.id).filter(id => {
+      const b = $("f_weather_chips").querySelector(".wxchip[data-wx='"+id+"']");
+      return b && b.getAttribute("aria-pressed") === "true";
+    });
+    const formatted = D.wxFormat(chips, note ? note.value : "");
+    const cur = D.wxParse(wx.value);
+    const same = cur.chips.join("\0") === chips.join("\0") && cur.note === String(note && note.value || "").trim();
+    if (!same) wx.value = formatted;
+  }
+  const hid = $("f_daysLeft"), num = $("f_daysLeft_num"), done = $("f_daysLeft_done");
+  if (hid && num && done) hid.value = D.daysFormat(done.getAttribute("aria-pressed") === "true", num.value);
+  const crew = $("f_crewNeed");
+  if (crew) crew.value = String(crew.value || "").replace(/[^\d]/g, "");
+  const st = $("f_status"), chipsEl = $("f_status_chips");
+  if (st && chipsEl) {
+    const on = chipsEl.querySelector(".statchip[aria-pressed='true']");
+    const preset = on ? on.getAttribute("data-st") : "";
+    st.value = D.statusFormat(preset, $("f_status_custom") && $("f_status_custom").value, $("f_status_note") && $("f_status_note").value);
+  }
+}
+function diarySync(){
+  const D = DiaryFields;
+  const wx = $("f_weather"), chipsEl = $("f_weather_chips"), note = $("f_weather_note");
+  if (wx && chipsEl) {
+    const p = D.wxParse(wx.value);
+    chipsEl.querySelectorAll(".wxchip").forEach(b => b.setAttribute("aria-pressed", p.chips.includes(b.getAttribute("data-wx")) ? "true" : "false"));
+    if (note) note.value = p.note;
+  }
+  const hid = $("f_daysLeft"), num = $("f_daysLeft_num"), done = $("f_daysLeft_done"), old = $("f_daysLeft_old");
+  if (hid && num && done) {
+    const p = D.daysParse(hid.value);
+    done.setAttribute("aria-pressed", p.complete ? "true" : "false");
+    num.value = p.complete ? "" : p.num;
+    num.disabled = p.complete;
+    if (old) { if (p.leftover) { old.hidden = false; old.textContent = "Saved as: " + p.leftover; } else { old.hidden = true; old.textContent = ""; } }
+  }
+  const st = $("f_status"), stChips = $("f_status_chips"), custom = $("f_status_custom"), stNote = $("f_status_note");
+  if (st && stChips) {
+    const p = D.statusParse(st.value);
+    stChips.querySelectorAll(".statchip").forEach(b => b.setAttribute("aria-pressed", b.getAttribute("data-st") === p.preset ? "true" : "false"));
+    if (custom) { custom.hidden = p.preset !== "custom"; custom.value = p.custom; }
+    if (stNote) stNote.value = p.note;
+  }
+}
+function diaryBind(){
+  if (diaryBind._on) { diarySync(); return; }
+  diaryBind._on = true;
+  const chipsEl = $("f_weather_chips"), note = $("f_weather_note");
+  if (chipsEl) chipsEl.addEventListener("click", ev => {
+    const b = ev.target.closest(".wxchip"); if (!b) return;
+    b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+    diaryFlush();
+  });
+  if (note) note.addEventListener("input", diaryFlush);
+  const num = $("f_daysLeft_num"), done = $("f_daysLeft_done");
+  if (done) done.addEventListener("click", () => {
+    const on = done.getAttribute("aria-pressed") !== "true";
+    done.setAttribute("aria-pressed", on ? "true" : "false");
+    if (on && num) { num.value = ""; num.disabled = true; }
+    else if (num) num.disabled = false;
+    const old = $("f_daysLeft_old"); if (old) { old.hidden = true; old.textContent = ""; }
+    diaryFlush();
+  });
+  if (num) num.addEventListener("input", () => {
+    if (String(num.value || "").trim()) {
+      if (done) done.setAttribute("aria-pressed", "false");
+      num.disabled = false;
+      const old = $("f_daysLeft_old"); if (old) { old.hidden = true; old.textContent = ""; }
+    }
+    diaryFlush();
+  });
+  const stChips = $("f_status_chips"), custom = $("f_status_custom"), stNote = $("f_status_note");
+  if (stChips) stChips.addEventListener("click", ev => {
+    const b = ev.target.closest(".statchip"); if (!b) return;
+    const was = b.getAttribute("aria-pressed") === "true";
+    stChips.querySelectorAll(".statchip").forEach(x => x.setAttribute("aria-pressed", "false"));
+    if (!was) b.setAttribute("aria-pressed", "true");
+    const preset = !was ? b.getAttribute("data-st") : "";
+    if (custom) {
+      custom.hidden = preset !== "custom";
+      if (preset === "custom") setTimeout(() => custom.focus(), 0);
+    }
+    diaryFlush();
+  });
+  if (custom) custom.addEventListener("input", diaryFlush);
+  if (stNote) stNote.addEventListener("input", diaryFlush);
+  diarySync();
+}
+function diaryPrepareSend(data){ return DiaryFields.prepareSend(data); }
+function formFieldsHtml(fs){
+  const kind = f => f.type === "check" ? "check" : (f.type === "area" || f.type === "file" || f.type === "wx" || f.type === "workleft" || f.type === "jobat") ? "block" : "grid";
+  const parts = []; let buf = [], k = null;
+  const flush = () => { if (!buf.length) return; if (k === "grid" || k === "check") parts.push(`<div class="row2">${buf.map(fld).join("")}</div>`); else parts.push(buf.map(fld).join("")); buf = []; };
+  fs.forEach(f => { const n = kind(f); if (k && n !== k) flush(); k = n; buf.push(f); });
+  flush();
+  return parts.join("");
+}
 function fld(f){
   const id = "f_" + f.id, ph = esc(f.ph || "");
   if (f.type === "check") return `<label class="check"><input type="checkbox" id="${id}"> ${esc(f.label)}</label>`;
   if (f.type === "select") return `<label>${esc(f.label)}<select id="${id}">${f.opts.map(o => `<option>${esc(o)}</option>`).join("")}</select></label>`;
   if (f.type === "area") return `<label>${esc(f.label)}<textarea id="${id}" placeholder="${ph}"></textarea></label>`;
   if (f.type === "file") return `<label>${esc(f.label)}<input id="${id}" type="file" accept="${esc(f.accept || "image/*")}" multiple></label>`;
+  if (f.type === "wx") return diaryWxHtml();
+  if (f.type === "daysleft") return diaryDaysHtml(f);
+  if (f.type === "peopleneed") return diaryPeopleHtml(f);
+  if (f.type === "workleft") return diaryWorkHtml(f);
+  if (f.type === "jobat") return diaryJobAtHtml(f);
   const num = f.type === "number";
   return `<label>${esc(f.label)}<input id="${id}" type="${f.type || "text"}"${num ? ` inputmode="decimal" step="${f.step || "any"}" min="0"` : ""} placeholder="${ph}" value="${esc(f.val ?? "")}" autocomplete="off"></label>`;
 }
 const grid = fs => `<div class="row2">${fs.map(fld).join("")}</div>`;
 function readForm(fs){
+  if (typeof diaryFlush === "function") diaryFlush();
   const o = {};
   fs.forEach(f => { const el = $("f_" + f.id); if (!el) return;
     if (f.type === "check") o[f.id] = el.checked;
@@ -716,6 +986,7 @@ function fillForm(fs, o){
   if (!o) return;
   fs.forEach(f => { const el = $("f_" + f.id); if (!el || !(f.id in o) || f.type === "file") return;
     if (f.type === "check") el.checked = !!o[f.id]; else el.value = o[f.id]; });
+  if (typeof diarySync === "function") diarySync();
 }
 function say(id, text){ const el = $(id); if (el) el.textContent = text; }
 function flagBox(text){ return text ? `<p class="flag"><b>Off for now.</b> ${esc(text)}</p>` : ""; }
@@ -750,9 +1021,7 @@ function sigPad(cv){
 function formPage(p, o){
   const fs = o.fields;
   const html = `<div class="pg">${o.intro ? `<p class="note">${esc(o.intro)}</p>` : ""}
-    ${grid(fs.filter(f => f.type !== "area" && f.type !== "check" && f.type !== "file"))}
-    ${fs.filter(f => f.type === "check").length ? `<div class="row2">${fs.filter(f => f.type === "check").map(fld).join("")}</div>` : ""}
-    ${fs.filter(f => f.type === "area" || f.type === "file").map(fld).join("")}
+    ${formFieldsHtml(fs)}
     ${o.extra || ""}
     ${o.sign ? `<label>Signature<canvas class="sig" id="sigpad"></canvas></label><div class="acts"><button class="ghost" type="button" id="sigclear">Clear signature</button></div>` : ""}
     ${flagBox(gateReason(o.route, o.op) ? (o.flag || gateReason(o.route, o.op)) : "")}
@@ -761,6 +1030,7 @@ function formPage(p, o){
     <p class="ok" id="pgmsg" role="status"></p></div>`;
   return { html, init(){
     fillForm(fs, Object.assign({}, o.defaults || {}, store.get(dkey(p.key)) || {}));
+    if (p.key === "site_diary" && typeof diaryBind === "function") diaryBind();
     const pad = o.sign ? sigPad($("sigpad")) : null;
     if (pad) $("sigclear").addEventListener("click", () => pad.clear());
     if (o.init) o.init();
@@ -824,6 +1094,7 @@ async function onsiteSubmit(p, o, fs, v, pad){
     const fileEl = $("f_photos");
     const files = await onsiteFiles(fileEl && fileEl.files, o.op === "upload");
     const data = {}; fs.forEach(f => { if (f.type !== "file" && f.id !== "job") data[f.id] = v[f.id]; });
+    if (o.op === "diary" && typeof diaryPrepareSend === "function") Object.assign(data, diaryPrepareSend(data));
     say("pgmsg", "Sending…");
     if (!onsiteIds[p.key]) onsiteIds[p.key] = rid();
     const r = await api(RT.onsite, {op: o.op, id: onsiteIds[p.key], job: m[1], data: JSON.stringify(data), files: JSON.stringify(files), sig: pad ? pad.data() : ""});
@@ -1275,9 +1546,11 @@ const PAGES = [
    render: p => formPage(p, {route:RT.onsite, op:"diary", sendLabel:"Send to the office", required:["job","done"],
      intro:"One entry per job per day. It goes on the Simpro job and the office gets a copy. Photos are visible to the customer in Simpro.",
      defaults:{date: today()},
-     fields:[JOBQ, {id:"date", label:"Date", type:"date"}, {id:"weather", label:"Weather", type:"select", opts:["Fine","Hot","Windy","Rain, kept working","Rain, stopped work"]},
+     fields:[JOBQ, {id:"date", label:"Date", type:"date"}, {id:"weather", label:"Weather", type:"wx"},
        {id:"crew", label:"Who was on site"}, {id:"hours", label:"Hours on site", type:"number"},
-       {id:"status", label:"Job status", type:"select", opts:["No change","Ready to sign off","Waiting on materials","Waiting on customer","Weather delay"]},
+       {id:"daysLeft", label:"Days left to finish", type:"daysleft"}, {id:"crewNeed", label:"How many people to finish the next stage?", type:"peopleneed"},
+       {id:"workLeft", label:"What's left to do", type:"workleft", ph:"e.g. Finish ridge capping, downpipes, clean up"},
+       {id:"status", label:"Where the job is at", type:"jobat"},
        {id:"done", label:"Work done today", type:"area"}, {id:"issues", label:"Delays, problems or variations", type:"area"}, {id:"photos", label:"Photos", type:"file"}]})},
   {key:"job_signoff", title:"Job Sign-Off", group:"onsite", min_role:"field", blurb:"Checklist and signature. Files it in Simpro and sets the job status", gate:RT.onsite, gateOp:"signoff",
    render: p => formPage(p, {route:RT.onsite, op:"signoff", sendLabel:"Sign off the job", required:["job"], sign:"required",

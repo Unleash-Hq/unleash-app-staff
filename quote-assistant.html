@@ -313,11 +313,11 @@ body.startmode .tabs button[data-tab=measure],body.startmode .tabs button[data-t
 <div class="top">
   <div class="bar">
     <div class="hwrap"><h1 id="hdr">New quote</h1><span id="syncState" class="sync off">On this device only</span></div>
-    <button class="ghost" id="priceBtn">Prices</button><button class="ghost" id="setBtn">Settings</button><button class="ghost" id="jobsBtn">Jobs</button>
+    <button class="ghost" id="priceBtn">Prices</button><button class="ghost" id="setBtn">Settings</button>
   </div>
   <div class="qtest" id="qtest"><b>Test mode.</b> Drafts save. Nothing goes to customers or Simpro.</div>
   <div class="tabs" role="tablist">
-    <button role="tab" data-tab="job" aria-selected="true">Job</button>
+    <button role="tab" data-tab="job" aria-selected="true">Site</button>
     <button role="tab" data-tab="quote" aria-selected="false">Quote</button>
     <button role="tab" data-tab="photos" aria-selected="false">Photos</button>
     <button role="tab" data-tab="send" aria-selected="false">Send</button>
@@ -1990,7 +1990,7 @@ const blobToDataUrl=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f
 let photoUrls=[],photoBusy=0,photoDel=null;
 const photoCache={};let photoGen=0;
 const photoSig=a=>a.map(p=>p.id+':'+(p.blob&&p.blob.size)).join('|');
-function renderPhotos(){const j=J();const c=photoCache[j.id];paintPhotos(j,c||[],!c);const g=++photoGen;
+function renderPhotos(){ const _pt = (typeof qaPhotoTargetHtml === "function") ? qaPhotoTargetHtml(J()) : ""; if (_pt){ const _run = () => { const el = document.getElementById("main"); if (el && !document.getElementById("qa-phototarget")) el.insertAdjacentHTML("afterbegin", _pt); }; setTimeout(_run, 0); } const j=J();const c=photoCache[j.id];paintPhotos(j,c||[],!c);const g=++photoGen;
   photosFor(j.id).then(all=>{const old=photoCache[j.id];photoCache[j.id]=all;if(tab!=='photos'||g!==photoGen||J().id!==j.id)return;if(old&&photoSig(old)===photoSig(all)&&c)return;paintPhotos(j,all,false)}).catch(()=>{})}
 function paintPhotos0(j,all,loading){const list=all.filter(p=>p.kind!=='file');let docs=all.filter(p=>p.kind==='file');if(docs.some(p=>drawIds(j).includes(p.id))&&!all._merged){mergeDrawPairs(j,docs).then(m=>{if(tab!=='photos'||J().id!==j.id)return;const a2=list.concat(m);a2._merged=1;paintPhotos(j,a2,loading)}).catch(()=>{})}photoUrls.forEach(u=>URL.revokeObjectURL(u));photoUrls=list.map(p=>URL.createObjectURL(p.blob));const inSim=new Set((j.simpro&&j.simpro.files)||[]);
   main.innerHTML=`${IN_ANDROID_APP?`<div class="note"><b>Photos can’t be added inside the Claude app on Android</b> – the app doesn’t open the camera or gallery for pages like this one. Open the Quote Assistant in <b>Chrome</b> instead (same jobs, same prices):<br><span style="user-select:all;word-break:break-all;font-family:var(--f-mono)">${APP_URL}</span><br>In Chrome, tap ⋮ → <b>Add to Home screen</b> so it opens like an app.</div>`:''}${drawCardHtml(j)}<section class="card"><h2>Photos</h2>
@@ -2929,7 +2929,7 @@ document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.cl
 document.getElementById('nextBtn').onclick=()=>{const k=ORDER.indexOf(tab);if(k>=0&&k<ORDER.length-1){tab=ORDER[k+1];sendView=null;render();window.scrollTo(0,0)}};
 document.getElementById('priceBtn').onclick=()=>{tab='prices';priceDel=null;if(sheetMsg.ok||sheetMsg.error)sheetMsg={};render();window.scrollTo(0,0);if(D.price.sheetAt&&Date.now()-D.price.sheetAt>10*60e3)loadPriceSheet(true)};
 document.getElementById('setBtn').onclick=()=>{tab='settings';render();window.scrollTo(0,0)};
-document.getElementById('jobsBtn').onclick=()=>{tab='drafts';render();window.scrollTo(0,0)};
+/* Jobs link removed (quotes only, Shane 5 Dec 2026). Drafts stay on the My drafts tab. */
 document.addEventListener('input',e=>{const el=e.target;const j=J();
   if(el.dataset.j){j[el.dataset.j]=el.value;touch();updateBars();return}
   if(el.id==='said'){ai.draft=el.value;return}
@@ -3207,7 +3207,133 @@ async function loadPriceSheet(silent){
   if (tab === 'prices') renderPrices(); else if (tab === 'job') softRender();
 }
 /* ---------- things that need Claude, Make, Gmail, Calendar: switched off, said in plain words ---------- */
-function bookingsHtml(){ return ''; }
+/* ---------- Pick from your calendar + Search Simpro quotes (restored from the old Quote Assistant, Shane 5 Dec 2026).
+   1. Today / Tomorrow from the sales calendar; tick the quotes you're doing.
+   2. Under each picked booking, search Simpro quotes (street, suburb or quote no.) and pick one.
+   3. The site address is filled from the booking and can be edited.
+   4. Photos on the Photos tab go on that Simpro quote (existing "Site quote pictures" send path; still off until Shane says yes).
+   5. Search has a Quotes / Jobs toggle. Each result shows client name, customer phone and customer email (Office and Owner only, no dollar figures).
+   No Job tab and no Jobs link: jobs are only searched here, to pick one. Read-only calendar and search. ---------- */
+let calPick = {}, calQs = {}, calAddr = {};
+(function(){ try{ const st = document.createElement('style'); st.textContent = '.bkp{display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;padding:12px 14px}.bkp .bkt{flex:1;display:flex;flex-direction:column;gap:3px}.bkp .bkt span{font-weight:400;font-size:14px;color:var(--muted)}.bkp i{font-style:normal;font-weight:700;min-width:22px;height:22px;border:2px solid var(--muted);border-radius:5px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}.bkp[aria-pressed=true]{border-color:var(--accent)}.bkp[aria-pressed=true] i{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.bkp.had{opacity:.75}.cal-sub{margin:0 0 10px;padding:0 4px 8px 36px}.cal-sub .row{margin-top:8px}.cal-sub input[type=text],.cal-sub input[type=search]{flex:1;min-width:0}'; document.head.appendChild(st); }catch(e){} })();
+const calHad = b => openJobFor(b.quoteNo, b.id);
+const calPicked = () => (cal.list || []).filter(b => calPick[b.id]);
+const qsHint = addr => strOf(addr).replace(/^\s*\d+[A-Za-z]?\s*/, '').replace(/\b(VIC|NSW|QLD|SA|WA|TAS|NT|ACT)\b.*$/i, '').replace(/,\s*$/, '').trim();
+function qsState(id){ return calQs[id] || (calQs[id] = {q:'', busy:false, list:null, error:'', picked:null, kind:'quotes', listKind:'quotes'}); }
+const qsTel = v => strOf(v).replace(/[^\d+]/g, '');
+function qsContactHtml(x){
+  const bits = [];
+  if (strOf(x.phone)) bits.push('Phone ' + esc(x.phone));
+  if (strOf(x.email)) bits.push(esc(x.email));
+  if (!bits.length) bits.push(x.contact === 'error' ? 'Phone and email couldn’t be read from Simpro' : 'No phone or email on file');
+  return bits.join(' · ');
+}
+function qsRowHtml(x, i, bid){
+  const lbl = qsState(bid).listKind === 'jobs' ? 'Job' : 'Quote';
+  return `<button type="button" class="bk" data-sq="${i}" data-sqb="${esc(bid)}"><b>${lbl} ${esc(x.id)} · ${esc(x.site || x.name)}</b><span>${esc([x.name && x.name !== (x.site || '') ? x.name.replace(/^.*?\s-\s/, '') : '', x.client, x.status].filter(Boolean).join(' · '))}</span><span>${qsContactHtml(x)}</span></button>`;
+}
+function calSearchHtml(b){
+  const r = qsState(b.id);
+  const addr = calAddr[b.id] != null ? calAddr[b.id] : b.address;
+  const pk = r.picked;
+  return `<div class="cal-sub" data-calq="${esc(b.id)}">
+    <div class="row" style="margin:0 0 6px"><button type="button" class="chip" data-qk="quotes" data-qkb="${esc(b.id)}" aria-pressed="${r.kind !== 'jobs'}">Quotes</button><button type="button" class="chip" data-qk="jobs" data-qkb="${esc(b.id)}" aria-pressed="${r.kind === 'jobs'}">Jobs</button></div>
+    <div class="field"><label>Search Simpro ${r.kind === 'jobs' ? 'jobs' : 'quotes'}</label>
+     <div class="row" style="flex-wrap:nowrap"><input type="search" data-qsin="${esc(b.id)}" value="${esc(r.q)}" placeholder="Street, suburb or quote no." enterkeyhint="search" autocomplete="off"><button type="button" class="primary" data-qsgo="${esc(b.id)}" ${r.busy ? 'disabled' : ''}>${r.busy ? 'Searching…' : 'Search'}</button></div></div>
+    ${r.error ? `<div class="note">${esc(r.error)}</div>` : ''}
+    ${pk ? `<p class="muted" style="margin:8px 0 0;font-size:14px"><span class="qchip qc-green">${pk.kind === 'jobs' ? 'Job' : 'Quote'} ${esc(pk.id)}${pk.site ? ' · ' + esc(pk.site) : ''}</span> ${pk.kind === 'jobs' ? 'Picked this Simpro job.' : 'Photos will go on this quote.'}</p>
+      <p class="muted" style="margin:4px 0 0;font-size:14px" data-qsc="${esc(b.id)}">${pk.client ? esc(pk.client) + ' · ' : ''}${strOf(pk.phone) ? `<a href="tel:${esc(qsTel(pk.phone))}">${esc(pk.phone)}</a>` : 'No phone'} · ${strOf(pk.email) ? `<a href="mailto:${esc(pk.email)}">${esc(pk.email)}</a>` : 'No email'}</p>` : ''}
+    ${r.list && !pk ? (r.list.length ? r.list.map((x, i) => qsRowHtml(x, i, b.id)).join('') : '<p class="muted" style="margin:8px 0 0">No Simpro ' + (r.listKind === 'jobs' ? 'jobs' : 'quotes') + ' match that.</p>') : ''}
+    <div class="field" style="margin-top:8px"><label for="cal-addr-${esc(b.id)}">Site address</label><input type="text" id="cal-addr-${esc(b.id)}" data-caladdr="${esc(b.id)}" value="${esc(addr)}" autocomplete="street-address"></div>
+   </div>`;
+}
+function bookingsHtml(){
+  const c = cal; const day = c.offset === 1 ? 'Tomorrow' : 'Today';
+  const n = c.list ? calPicked().length : 0;
+  const rows = c.list ? c.list.map((b, i) => { const had = calHad(b); const on = !!calPick[b.id];
+    return `<button type="button" class="bkp${had ? ' had' : ''}" data-bkp="${i}" aria-pressed="${on}"><i>${on ? '✓' : ''}</i><span class="bkt"><b>${esc(b.start && /T/.test(b.start) ? new Date(b.start).toLocaleTimeString('en-AU', {hour:'numeric', minute:'2-digit', timeZone:'Australia/Melbourne'}) : 'All day')} · ${esc(b.address)}</b><span>${esc([b.quoteNo && 'Quote ' + b.quoteNo, b.client, b.what].filter(Boolean).join(' · '))}${had ? ' · already in your quotes' : ''}</span></span></button>${on ? calSearchHtml(b) : ''}`; }).join('') : '';
+  return `<section class="card" id="qa-cal"><div class="row"><h2 style="flex:1">${c.list ? day + "'s bookings" : 'Pick from your calendar'}</h2><button class="chip" data-cal="0" ${c.offset !== 1 && c.list ? 'aria-pressed="true"' : ''}>Today</button><button class="chip" data-cal="1" ${c.offset === 1 ? 'aria-pressed="true"' : ''}>Tomorrow</button></div>
+   ${c.busy ? '<p class="muted" style="margin:0">Loading your calendar…</p>' : c.error ? `<div class="note">${esc(c.error)}</div>` : c.list ? (c.list.length ? rows + `<div class="row"><button type="button" class="primary" id="calGo" ${n ? '' : 'disabled'}>${n > 1 ? 'Start ' + n + ' quotes' : n === 1 ? 'Start this quote' : 'Tick the quotes you’re doing'}</button>${c.list.length > 1 ? `<button type="button" class="ghost" id="calAll">${n === c.list.length ? 'Untick all' : 'Tick all'}</button>` : ''}</div>` : '<p class="muted" style="margin:0">No bookings with an address.</p>') : '<p class="muted" style="margin:0;font-size:15px">Tap Today to fill the address, client, phone, email and quote number from your booking.</p>'}</section>`;
+}
+async function loadBookings(offset = 0){
+  offset = offset === 1 ? 1 : 0;
+  if (!BRIDGE_ON){ cal = {offset, error:'Calendar is not available on this device.'}; return render(); }
+  cal = {busy:true, offset}; calPick = {}; calQs = {}; calAddr = {}; render();
+  try{
+    const r = await bridge('bookings', {offset});
+    if (r && r.ok && Array.isArray(r.list)) cal = {offset, list:r.list.filter(b => b && strOf(b.address)).map(b => ({id:strOf(b.id), start:strOf(b.start), address:strOf(b.address), quoteNo:strOf(b.quoteNo).replace(/\D/g, ''), client:strOf(b.client), email:strOf(b.email), phone:strOf(b.phone), what:strOf(b.what), note:strOf(b.note)})), at:Date.now()};
+    else cal = {offset, error:r && r.err === 'login' ? 'Sign in again on the staff page to see your calendar.' : r && r.err === 'off' ? 'The calendar isn’t switched on in the app yet.' : (r && r.message) || 'Could not load the calendar just now.'};
+  }catch(err){ const m = String(err && err.message || ''); cal = {offset, error:/switched on|not connected|inactive/i.test(m) ? 'The calendar isn’t switched on in the app yet. Type the site and client below.' : m || 'Could not load the calendar just now.'}; }
+  render();
+}
+async function searchQuotesFor(id){
+  const r = qsState(id); const q = strOf(r.q);
+  const kind = r.kind === 'jobs' ? 'jobs' : 'quotes';
+  if (q.length < 2){ r.error = 'Type at least 2 letters, or a ' + (kind === 'jobs' ? 'job' : 'quote') + ' number.'; r.list = null; return render(); }
+  r.busy = true; r.error = ''; r.list = null; r.picked = r.picked && r.picked.id ? r.picked : null; render();
+  try{
+    const res = await bridge('qsearch', {q, kind});
+    if (res && res.ok && Array.isArray(res.list)){ r.listKind = kind; r.list = res.list.filter(x => x && x.id).slice(0, 25).map(x => ({id:String(x.id).replace(/\D/g, ''), kind, name:strOf(x.name), site:strOf(x.site), client:strOf(x.client), phone:strOf(x.phone), email:strOf(x.email), contact:strOf(x.contact), status:strOf(x.status), stage:strOf(x.stage)})); }
+    else r.error = res && res.err === 'login' ? 'Sign in again on the staff page to search.' : res && res.err === 'role' ? 'Search is for Office and Owner logins.' : res && res.err === 'off' ? 'Search isn’t switched on in the app yet.' : (res && res.message) || 'Couldn’t search Simpro just now.';
+  }catch(err){ const m = String(err && err.message || ''); r.error = /switched on|not connected|inactive/i.test(m) ? 'Search isn’t switched on in the app yet.' : m || 'Couldn’t search Simpro just now.'; }
+  r.busy = false; render();
+}
+function useQuoteFor(id, x){
+  const r = qsState(id); r.picked = x; r.list = null; r.error = '';
+  if (x && x.site && (calAddr[id] == null || calAddr[id] === '' || calAddr[id] === ((cal.list || []).find(b => b.id === id) || {}).address)) {
+    /* keep the booking address as the default; only fill a blank address from the Simpro site */
+  }
+  render();
+}
+function calFill(j, b){
+  const r = qsState(b.id); const pk = r.picked;
+  const addr = strOf(calAddr[b.id] != null ? calAddr[b.id] : b.address);
+  const isJob = !!(pk && pk.kind === 'jobs');
+  Object.assign(j, {address:addr, quoteNo:(!isJob && strOf(pk && pk.id)) || b.quoteNo, client:strOf(pk && pk.client) || b.client, email:strOf(b.email) || strOf(pk && pk.email), phone:strOf(b.phone) || strOf(pk && pk.phone), bookingNote:[b.what, b.note].filter(Boolean).join(' - '), booking:b.id});
+  if (pk && pk.id && !isJob) j.simproQuote = {no:pk.id, site:pk.site, name:pk.name};
+  if (isJob) j.simproJob = {no:pk.id, site:pk.site, name:pk.name};
+  j.updated = Date.now();
+}
+function calStart(){
+  const picks = calPicked(); if (!picks.length) return;
+  const made = [], had = [];
+  picks.forEach(b => {
+    const old = calHad(b); if (old){ had.push(old); return; }
+    let j = made.length ? null : J();
+    if (!j || j.address || j.sections.length || j.said){ j = newJob(); D.jobs.push(j); }
+    calFill(j, b); made.push(j);
+  });
+  const first = made[0] || had[0]; if (!first) return;
+  D.cur = first.id; ai = {}; calPick = {}; save(); tab = 'photos'; render(); window.scrollTo(0, 0);
+  const qn = first.quoteNo;
+  qaNote(made.length > 1 ? 'Started ' + made.length + ' quotes from your calendar. Now on photos for ' + (first.address || 'the first one') + (qn ? ', going on Simpro quote ' + qn : '') + '. The others are in My drafts.'
+    : made.length === 1 ? 'Filled in ' + (first.address || 'the booking') + '.' + (qn ? ' Photos will go on Simpro quote ' + qn + '.' : ' Pick a Simpro quote if you want these photos on an existing quote.') + (had.length ? ' ' + had.length + ' already in your quotes.' : '')
+    : 'Already in your quotes, opened ' + (first.address || 'it') + '.');
+}
+function qaPhotoTargetHtml(j){
+  const qn = strOf(j.quoteNo);
+  if (!qn && j.simproJob && j.simproJob.no) return `<section class="card" id="qa-phototarget"><p class="muted" style="margin:0;font-size:15px">Simpro <b>job ${esc(j.simproJob.no)}</b> is picked${j.address ? ' · ' + esc(j.address) : ''}. These photos stay on this phone: sending photos to a job isn't switched on here. Pick a Simpro quote to put them on a quote.</p></section>`;
+  if (qn) return `<section class="card" id="qa-phototarget"><p class="muted" style="margin:0;font-size:15px">These photos go on <b>Simpro quote ${esc(qn)}</b>${j.address ? ' · ' + esc(j.address) : ''}. They stay on this phone until Shane switches on sending to the quote's photos folder.</p></section>`;
+  return `<section class="card" id="qa-phototarget"><p class="muted" style="margin:0;font-size:15px">No Simpro quote is picked yet, so these photos stay on this phone. Go back to Site, pick a quote, then come back here.</p></section>`;
+}
+main.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  if (b.dataset.bkp != null){ const bk = cal.list && cal.list[+b.dataset.bkp]; if (!bk) return; if (calPick[bk.id]) delete calPick[bk.id]; else { calPick[bk.id] = 1; const st = qsState(bk.id); if (!st.q) st.q = qsHint(bk.address); if (calAddr[bk.id] == null) calAddr[bk.id] = bk.address; } render(); return; }
+  if (b.id === 'calAll'){ const all = (cal.list || []).length && calPicked().length === cal.list.length; calPick = {}; if (!all) (cal.list || []).forEach(x => { calPick[x.id] = 1; const st = qsState(x.id); if (!st.q) st.q = qsHint(x.address); if (calAddr[x.id] == null) calAddr[x.id] = x.address; }); render(); return; }
+  if (b.id === 'calGo'){ calStart(); return; }
+  if (b.dataset.qsgo != null){ const id = b.dataset.qsgo; const inp = document.querySelector('[data-qsin="'+id+'"]'); if (inp) qsState(id).q = inp.value; searchQuotesFor(id); return; }
+  if (b.dataset.qk != null){ const st = qsState(b.dataset.qkb); const k = b.dataset.qk === 'jobs' ? 'jobs' : 'quotes'; if (st.kind !== k){ st.kind = k; st.list = null; st.error = ''; st.picked = null; } render(); return; }
+  if (b.dataset.sq != null){ const id = b.dataset.sqb; const st = qsState(id); const x = st.list && st.list[+b.dataset.sq]; if (x) useQuoteFor(id, x); return; }
+});
+main.addEventListener('input', e => {
+  const el = e.target;
+  if (el && el.dataset && el.dataset.qsin){ qsState(el.dataset.qsin).q = el.value; return; }
+  if (el && el.dataset && el.dataset.caladdr){ calAddr[el.dataset.caladdr] = el.value; return; }
+});
+main.addEventListener('keydown', e => {
+  const el = e.target;
+  if (el && el.dataset && el.dataset.qsin && e.key === 'Enter'){ e.preventDefault(); qsState(el.dataset.qsin).q = el.value; searchQuotesFor(el.dataset.qsin); }
+});
 function quoteSearchHtml(){ return ''; }
 function chatHtml(){ return '<section class="card chat"><h2>Change it</h2><p class="muted" style="margin:0;font-size:14px">The Claude helper isn’t in the app yet. Change any name, quantity, price or wording straight on the lines below; the totals work themselves out.</p></section>'; }
 /* ---------- helpers on the old job model ---------- */
@@ -3424,11 +3550,11 @@ window.addEventListener('resize', qaStick);
 const qaRenderJob0 = renderJob0;
 function renderJob(){
   qaRenderJob0();
-  const j = J(); main.insertAdjacentHTML('afterbegin', qaJobCard(j)); qaJobPaint(); if (qaJobs.list == null && !qaJobs.busy && BRIDGE_ON) qaLoadJobs(false);
+  const j = J();   /* quotes only (Shane 5 Dec 2026): no Simpro jobs card; calendar + quote search is first */
   const secs = main.querySelectorAll('section.card');
   const say = [...secs].find(s => /Say the job/.test(s.textContent.slice(0, 40)));
   if (say){ const h = document.createElement('div'); h.innerHTML = qaSaidExtra(j); say.append(...h.childNodes); }
-  const site = secs[1]; if (site){ site.insertAdjacentHTML('afterend', qaCustomerCard(j)); }
+  const site = [...secs].find(s => { const t = s.querySelector('h2'); return t && t.textContent.trim() === 'Site'; }); if (site){ site.insertAdjacentHTML('afterend', qaCustomerCard(j)); }
   const notes = [...main.querySelectorAll('section.card')].find(s => /^Notes/.test(s.textContent.trim())); if (notes) notes.insertAdjacentHTML('afterend', qaRoofCard(j));
 }
 const qaRenderQuote0 = renderQuote0;
@@ -3598,7 +3724,7 @@ main.addEventListener('change', e => {
   const area = fp > 0 ? Math.round(fp / Math.cos(pitch * Math.PI / 180) * (1 + waste / 100) * 10) / 10 : 0;
   const o = document.getElementById('qaRoofOut'); if (o) o.textContent = area ? 'Roof area ' + r1(area) + ' m² (footprint ÷ cos ' + pitch + '° + ' + waste + '% waste)' : 'Roof area: type the footprint.';
 });
-document.getElementById('jobsBtn').hidden = true;
+/* jobsBtn removed */
 /* the staff page tells us who is signed in for the header; nothing else is shared with this page */
 window.__qa = {sell:itemSell, mk:mkPct, labEx:labSellEx, modeSet, pickItem, newLine, newSection, setMode, price:() => D.price, items:() => qaItems(), tierOf, jump:qaJumpTo, J:() => J(), D:() => D, totals:() => totals(J()), grand:() => grand(J()), state:() => qaState, save:qaSaveDraft, gate:qaLineGate, checks:() => qaChecksHtml(J()), parse:qaParseText, itemsLoaded:() => qaItems().length};
 if (BRIDGE_ON){ loadPriceSheet(true); qaSetState('', ''); }

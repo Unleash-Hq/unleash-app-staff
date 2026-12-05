@@ -2374,25 +2374,20 @@ async function queueSimpro(auto){const j=auto||J();const R=()=>{if(!auto||(J().i
   catch(e){if(e&&(e.code==='not_granted'||e.code==='server_not_connected')){j.simpro=prevSim;touch();simproMsg={error:e.code==='not_granted'?'Make access was not allowed for this page.':'Make isn’t connected for this account.'}}
     else simproMsg={error:`Simpro is still working on it – it can take a minute. Check ${SALES_EMAIL} for the “Added to Simpro” email before sending again; sending again adds the cost centres a second time.`}}
   R()}
-/* ---------- client sign link: a public page served by the Make scenario "Unleash quote sign link".
-   The quote travels in the link (#compressed JSON.HMAC), Make checks the HMAC before emailing sales@ ---------- */
-const SIGN_HOOK='';const SIGN_SAVE_SCENARIO=8061989;/* links go out on our own website (WordPress page 8944 forwards to the Make sign page) so Gmail trusts them */const SIGN_PAGE='https://unleashplumbing.com.au/quote/';const SIGN_KEY='ad1f0ff47d0adba422b8c08b069438f63bd8c2104bd5c16b';
+/* ---------- client sign link: a public page served by n8n. The quote is signed on the server ("Unleash App: Quote sign link"); this page holds no signing key. ---------- */
 function signData(j){const t=totals(j);const sel=sellerOf(j);
   const dp=defPicks(j);const secs=j.sections.map((s,i)=>({n:(s.opt?'Optional extra: ':grpOf(s)?'Option: ':'')+s.name,opt:!!s.opt,grp:grpOf(s)||'',def:!!dp[i],inc:t.incs[i],lines:s.lines.filter(l=>strOf(l.scope)||strOf(l.name)).map(l=>noWT(strOf(l.scope)||l.name)),excl:s.excl}));
   return {v:2,qn:j.quoteNo||'',addr:j.address||'',client:j.client||'',email:strOf(j.email),seller:sel.name||'',sphone:'0431 113 468',date:dateNum(new Date()),total:t.inc,war:strOf(warrantyOf(j)),
     sections:secs,st:secs.map(s=>`${s.n} - ${money(s.inc)} inc GST`).join('\n')+`\nAs it starts (default options, no extras) - ${money(pickedTotal(j,dp))} inc GST`}}
-async function signLink(j){const J1=JSON.stringify(signData(j));if(j.signLink&&j.signLink.j===J1&&String(j.signLink.url).startsWith(SIGN_PAGE+'?q='))return j.signLink.url;
-  if(!window.CompressionStream||!crypto.subtle)throw new Error('This browser can’t make sign links.');
-  const enc=new TextEncoder();const k=await crypto.subtle.importKey('raw',enc.encode(SIGN_KEY),{name:'HMAC',hash:'SHA-256'},false,['sign']);
-  const sig=[...new Uint8Array(await crypto.subtle.sign('HMAC',k,enc.encode(J1)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function signLink(j){const J1=JSON.stringify(signData(j));if(j.signLink&&j.signLink.j===J1&&/[?&]q=/.test(String(j.signLink.url)))return j.signLink.url;
+  if(!window.CompressionStream)throw new Error('This browser can’t make sign links.');
   const z=new Uint8Array(await new Response(new Blob([J1]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
   let bin='';z.forEach(b=>bin+=String.fromCharCode(b));const b64=btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-  /* short link: the quote data is saved in Make ("Quote sign links" data store) and the link only carries its key.
-     Long links set off Gmail's "Redirect notice" page. Falls back to the long link if saving fails. */
-  let url=`${SIGN_PAGE}?d=${b64}.${sig}`;
-  if(MCP){try{const key='q'+String(j.quoteNo||'').replace(/\D/g,'')+Math.random().toString(36).slice(2,5);
-    const r=await MCP.callTool('Make','scenarios_run',{scenarioId:SIGN_SAVE_SCENARIO,data:{payload:JSON.stringify({key,d:b64+'.'+sig,meta:JSON.stringify({qn:String(j.quoteNo||'').replace(/\D/g,''),addr:strOf(j.address),client:[strOf(j.client),strOf(j.phone)].filter(Boolean).join(' · '),email:strOf(j.email)})})},responsive:true},{cache:false});
-    const res=(r&&(r.payload||r))||{};const st=res.result?res.result.status:res.status;if(st===1||st==='1'||st===2)url=`${SIGN_PAGE}?q=${key}`}catch(e){}}{const ok=signKeyOf(j);if(ok)j.signKeys=[...new Set([...(j.signKeys||[]),ok])].slice(-20)}j.signLink={j:J1,url,at:Date.now(),total:totals(j).inc};touch();return url}
+  /* the staff page passes this to n8n, which signs it, saves it and sends back the link. No fallback link is made here: a link nobody saved would not open. */
+  const r=await bridge('sign',{j:J1,d:b64,meta:{qn:String(j.quoteNo||'').replace(/\D/g,''),addr:strOf(j.address),client:[strOf(j.client),strOf(j.phone)].filter(Boolean).join(' · ')}});
+  if(!r||!r.ok||!r.url)throw new Error((r&&r.message)||'Could not make the link.');
+  const url=String(r.url);
+  {const ok=signKeyOf(j);if(ok)j.signKeys=[...new Set([...(j.signKeys||[]),ok])].slice(-20)}j.signLink={j:J1,url,at:Date.now(),total:totals(j).inc};touch();return url}
 
 /* Client email: Simpro wording (service promise, reviews, finance, Colorbond visualiser) in a branded HTML layout,
    with a quote summary card and a one-tap "Accept" reply button. The message box edits the personal note only. */

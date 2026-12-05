@@ -146,6 +146,7 @@ td small{display:block;color:var(--muted);font-size:12px}
 .why{color:var(--no);font-size:12.5px}
 tr.flag td:first-child{box-shadow:inset 4px 0 0 var(--no)}
 .msg{padding:12px 14px;border-radius:8px;margin:0 0 12px;font-weight:600;background:var(--no-soft);color:var(--no)}
+.msg.info{background:var(--wait-soft);color:var(--wait)}
 .info{padding:10px 14px;border-radius:8px;margin:0 0 12px;background:var(--soft);font-size:14px}
 .empty{color:var(--muted);text-align:center;padding:16px 8px;margin:0}
 .gate{text-align:center}.gate a{color:var(--accent);font-weight:600}
@@ -310,7 +311,9 @@ details summary{cursor:pointer;font:700 17px var(--display);text-transform:upper
     try { const r = await fetch(HOOK, {method: "POST", body: new URLSearchParams(Object.assign({t: S.t}, fields))}); text = (await r.text()).trim(); }
     catch (e) { throw new Error("Couldn't reach the server. Check your signal and try again."); }
     if (text === "login") throw new Error("Your login has expired. Go back to the Toolbox home, log in again and retry.");
-    if (text === "Accepted") throw new Error("Xero or Simpro didn't answer. Try again in a minute. If it keeps happening, Make's Xero connection needs reconnecting.");
+    if (text === "Accepted") throw new Error("Xero or Simpro didn't answer. Try again in a minute.");
+    if (text.charAt(0) === "{") { let j = null; try { j = JSON.parse(text); } catch (e) {}
+      if (j && j.ok === false) { if (j.err === "login" || j.code === "login") throw new Error("Your login has expired. Sign in to the app again and retry."); throw new Error(j.message || "Xero or Simpro didn't answer properly. Try again in a minute."); } }
     if (text.slice(0, 3) !== "ok|") throw new Error("Xero or Simpro didn't answer properly. Try again in a minute.");
     try { return JSON.parse(text.slice(3)); } catch (e) { throw new Error("The answer came back incomplete. Try again."); }
   }
@@ -329,7 +332,8 @@ details summary{cursor:pointer;font:700 17px var(--display);text-transform:upper
   const pct = v => v == null || !isFinite(v) ? "–" : (v < 0 ? "−" : "") + Math.abs(v).toFixed(1) + "%";
   const N = x => { const n = parseFloat(String(x == null ? "" : x).replace(/,/g, "")); return isNaN(n) ? 0 : n; };
   const stamp = () => "Updated " + new Date().toLocaleTimeString("en-AU", {hour: "numeric", minute: "2-digit"}) + " " + new Date().toLocaleDateString("en-AU", {day: "numeric", month: "short"});
-  const showMsg = (id, t) => { $(id).innerHTML = t ? '<div class="msg">' + esc(t) + "</div>" : ""; };
+  const showMsg = (id, t, info) => { $(id).innerHTML = t ? '<div class="msg' + (info ? " info" : "") + '">' + esc(t) + "</div>" : ""; };
+  const NEEDS = (x, key) => !!(x && x.missing && x.missing[key] === "needs_xero_access");
 
   /* ---------- Xero report parsing ---------- */
   function rows(rep) {
@@ -500,7 +504,7 @@ details summary{cursor:pointer;font:700 17px var(--display);text-transform:upper
     h += `<table><thead><tr><th></th><th class="r">So far</th><th class="r">Budget</th><th class="r">Target</th></tr></thead><tbody>
       <tr><td>Gross margin</td><td class="r ${gmA >= 40 ? "pos" : "neg"}">${pct(gmA)}</td><td class="r">${pct(b.gp / b.inc * 100)}</td><td class="r">40%</td></tr>
       <tr><td>Net margin</td><td class="r ${nmA >= 20 ? "pos" : "neg"}">${pct(nmA)}</td><td class="r">${pct(b.np / b.inc * 100)}</td><td class="r">20%</td></tr>
-      <tr><td>Cash at month end</td><td class="r">${k(cashTot)} <small>today</small></td><td class="r">${k(b.cash)}</td><td class="r"></td></tr></tbody></table>`;
+      <tr><td>Cash at month end</td><td class="r">${cashTot == null ? "–" : k(cashTot) + " <small>today</small>"}</td><td class="r">${k(b.cash)}</td><td class="r"></td></tr></tbody></table>`;
     /* budget to date: full months since Nov 2026 plus this month pro rata */
     const done = D.filter(d => !d.partial && budOf(d.d));
     if (done.length) {
@@ -531,11 +535,11 @@ details summary{cursor:pointer;font:700 17px var(--display);text-transform:upper
       t("Net margin, 12 months", pct(nm12), "Net profit " + k(NP12) + " · target 20%", nm12 >= 20 ? "good" : "bad") +
       t("Profit without rebate", k(NP12 - REB12), "12 months · rebate " + k(REB12), NP12 - REB12 > 0 ? "warn" : "bad") +
       t("Monthly break-even", k(be), "Average sales " + k(avg) + (avg > be ? " · " + k(avg - be) + " headroom" : " · no headroom"), avg > be * 1.1 ? "good" : "warn") +
-      t("Owed to you", k(owed), k(overdue) + " overdue", o30 > 0 ? "bad" : overdue > 0 ? "warn" : "good") +
-      t("Cash in the bank", k(cashTot), accts.length + " account" + (accts.length === 1 ? "" : "s"), "") +
+      (X.inv ? t("Owed to you", k(owed), k(overdue) + " overdue", o30 > 0 ? "bad" : overdue > 0 ? "warn" : "good") : t("Owed to you", "–", NEEDS(X, "inv") ? "Needs Xero access" : "Didn't load", "")) +
+      (X.bank ? t("Cash in the bank", k(cashTot), accts.length + " account" + (accts.length === 1 ? "" : "s"), "") : t("Cash in the bank", "–", NEEDS(X, "bank") ? "Needs Xero access" : "Didn't load", "")) +
       t("Sales, 12 months", k(R12), LR12 ? chg(R12, LR12) + " on the year before" : "", R12 >= LR12 ? "good" : "warn");
 
-    renderBudget(cur, cashTot);
+    renderBudget(cur, X.bank ? cashTot : null);
     drawGM();
     const rmax = niceMax(Math.max(...D.map(d => Math.max(d.rev, budOf(d.d) ? budOf(d.d).inc : 0)), 1));
     bars("revchart", {max: rmax, ticks: [0, rmax / 2, rmax], tick: k, label: "Sales by month", vals: (d) => [{v: d.rev, fill: d.partial ? "hatch" : "var(--accent-soft)", label: d.partial || d.rev === Math.max(...D.map(z => z.rev)) ? k(d.rev) : ""}],
@@ -563,7 +567,9 @@ details summary{cursor:pointer;font:700 17px var(--display);text-transform:upper
     $("worth-sub").textContent = `Last 12 full months: ${k(R12)} sales at ${pct(gm12)} gross`;
     $("worth").innerHTML = `<div class="tiles" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin:0"><div class="tile"><span>Extra gross profit a year at 40%</span><b>${extra > 0 ? "+" + k(extra) : "On target"}</b></div><div class="tile"><span>Every 1 point of margin</span><b>+${k(R12 / 100)}</b><small>a year</small></div><div class="tile"><span>Break-even at 40%</span><b>${k(be40)}</b><small>a month, vs ${k(be)} now</small></div></div>`;
     renderAR({inv, notDue, u30, o30, credits, late, owed});
-    $("bank").innerHTML = accts.length ? `<table><tbody>${accts.map(a => `<tr><td>${esc(a.name)}</td><td class="r ${a.v[a.v.length - 1] < 0 ? "neg" : ""}">${money(a.v[a.v.length - 1])}</td></tr>`).join("")}<tr><td><b>Total</b></td><td class="r"><b>${money(cashTot)}</b></td></tr></tbody></table><p class="note">Closing balances in Xero, as reconciled.</p>` : `<p class="empty">No bank accounts came back from Xero.</p>`;
+    $("bank").innerHTML = accts.length ? `<table><tbody>${accts.map(a => `<tr><td>${esc(a.name)}</td><td class="r ${a.v[a.v.length - 1] < 0 ? "neg" : ""}">${money(a.v[a.v.length - 1])}</td></tr>`).join("")}<tr><td><b>Total</b></td><td class="r"><b>${money(cashTot)}</b></td></tr></tbody></table><p class="note">${X.bankFrom === "balance_sheet" ? "Bank balances from the Xero balance sheet, as at today." : "Closing balances in Xero, as reconciled."}</p>` : `<p class="empty">No bank accounts came back from Xero.</p>`;
+    if (!X.bank) $("bank").innerHTML = `<p class="note">${NEEDS(X, "bank") ? "Needs Xero access. Bank balances will show here once it's switched on." : "Xero didn't send the bank balances just now. Try Refresh in a minute."}</p>`;
+    if (!X.inv) { $("ar-sub").textContent = ""; $("ar").innerHTML = `<p class="note">${NEEDS(X, "inv") ? "Needs Xero access. Money owed to you will show here once it's switched on." : "Xero didn't send the open invoices just now. Try Refresh in a minute."}</p>`; }
     /* actions, worked out from the numbers */
     const acts = [];
     if (r3 && fp3 / r3 > 0.05) acts.push(["Put fall protection on every quote", `It's ${pct(fp3 / r3 * 100)} of sales over the last 3 months (${k(fp3)}). Price it as a line with a hire period and charge extensions.`]);
@@ -583,10 +589,12 @@ details summary{cursor:pointer;font:700 17px var(--display);text-transform:upper
       document.querySelectorAll("#t-dash .grid > .card").forEach(c => c.hidden = noRep && !c.contains($("ar")));
       $("d-tiles").hidden = noRep;
       if (noRep) {
-        if (!X.inv) throw new Error("Xero didn't answer. Try again in a minute.");
-        showMsg("d-msg", "Xero isn't letting Make read reports yet, so sales, margins and cash can't load. Reconnect Xero in Make and tick reports access. Debtors below are live.");
+        if (!X.inv) throw new Error(NEEDS(X, "pl") || NEEDS(X, "inv") ? "Xero needs more access before these figures can show." : "Xero didn't answer. Try again in a minute.");
+        showMsg("d-msg", (NEEDS(X, "pl") || NEEDS(X, "mtd") ? "Sales, margins and cash need Xero access to the Profit & Loss report, which isn't switched on yet." : "Xero didn't send the Profit & Loss just now, so sales, margins and cash can't load. Try Refresh in a minute.") + " Debtors below are live.", true);
         renderAR(recvOf(X)); $("d-upd").textContent = stamp() + " · debtors only";
-      } else { D = build(X); renderDash(); $("d-upd").textContent = stamp() + " · from Xero"; } }
+      } else { D = build(X); renderDash(); $("d-upd").textContent = stamp() + " · from Xero";
+        const gone = [["inv", "money owed to you"], ["bank", "cash in the bank"], ["ply", "last year's months"], ["lymtd", "last year's month to date"]].filter(p => !X[p[0]]);
+        if (gone.length) showMsg("d-msg", "Everything else is live. Not showing: " + gone.map(p => p[1]).join(", ") + (gone.some(p => NEEDS(X, p[0])) ? ". That needs Xero access that isn't switched on yet." : ". Xero didn't send it just now. Try Refresh in a minute."), true); } }
     catch (e) { showMsg("d-msg", e.message); $("d-upd").textContent = ""; }
     finally { dashBusy = false; $("d-ref").disabled = false; }
   }
@@ -674,8 +682,8 @@ details summary{cursor:pointer;font:700 17px var(--display);text-transform:upper
     if (svxBusy) return; svxBusy = true; $("s-ref").disabled = true; $("s-upd").textContent = "Getting Simpro jobs and the Xero P&L…"; showMsg("s-msg", "");
     try {
       const [f, t] = sRange();
-      const [x, jobs] = await Promise.all([call(xeroFields(f, t)), getJobs(f, t)]);
-      const R = rows(x.rng); if (!R) throw new Error("Xero isn't letting Make read the Profit & Loss yet. Reconnect Xero in Make and tick reports access, then refresh.");
+      const [x, jobs] = await Promise.all([call(Object.assign(xeroFields(f, t), {parts: "rng"})), getJobs(f, t)]);
+      const R = rows(x.rng); if (!R) throw new Error(NEEDS(x, "rng") ? "The Xero Profit & Loss needs Xero access that isn't switched on yet." : "Xero didn't send the Profit & Loss just now. Try Refresh in a minute.");
       const xr = pick(R, 0);
       const s = jobs.reduce((a, j) => { a.inc += j.inv; a.mat += j.matA; a.lab += j.labA; a.oh += j.ohA; a.np += j.npA; return a; }, {inc: 0, mat: 0, lab: 0, oh: 0, np: 0});
       s.cos = s.mat + s.lab; s.gp = s.inc - s.cos;

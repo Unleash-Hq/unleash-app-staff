@@ -376,13 +376,14 @@ const ROUTES = {
  "Unleash App: plan reading status": "app/plan-read-status",
  "Unleash App: expiries + Monday brief (reads only)": "app/brief-expiries",
  "Unleash App: quote drafts (test mode)": "app/quote-drafts",
- "Unleash App: Mud Map requests": "71987cc8-599b-4330-84c0-78ad204a76fb"
+ "Unleash App: Mud Map requests": "71987cc8-599b-4330-84c0-78ad204a76fb",
+ "Unleash App: Business money feed (read-only, Owner)": "app/business-money"
 };             /* n8n workflow name -> webhook path (inactive workflows) */
 const AUTH_ROUTE = "Unleash App: logins, job search, alerts";
 /* Workflows that are switched on in n8n (checked by API 4 Dec 2026). Only used to word a failed call: add a route here when its workflow goes live. */
 const LIVE_ROUTES = ["Unleash App: send PO in background", "Unleash App: on-site writes", "Unleash App: Leave requests (Simpro + Xero)", "Unleash App: logins, job search, alerts", "Unleash App: ask Regs Safety", "Dashboard - Serve Jobs JSON", "Dashboard - Serve Schedules JSON", "Dashboard - Roof Tiling Snapshot", "Dashboard - Serve Catalogue JSON",
-  "Unleash App: crew order approvals", "Unleash App: job hours (and $ for Owner)", "Unleash App: job checklists", "Unleash App: data and Simpro actions", "Unleash App: SWMS data (cost centres, scope, crew)", "Unleash App: SWMS prepared by the office", "Unleash App: one-on-one notes (Owner only)", "Unleash App: Team Vote (best & worst play)", "Unleash App: Toolbox Talk records", "Unleash - Weekly Check page (read + checklist)", "Unleash App: expiries + Monday brief (reads only)", "Unleash App: plan reading (Estimator)", "Unleash App: plan reading status", "Unleash App: quote drafts (test mode)", "Unleash App: Mud Map requests"];
-const APP_BUILD = "2026-12-05-mudmap-wiring";
+  "Unleash App: crew order approvals", "Unleash App: job hours (and $ for Owner)", "Unleash App: job checklists", "Unleash App: data and Simpro actions", "Unleash App: SWMS data (cost centres, scope, crew)", "Unleash App: SWMS prepared by the office", "Unleash App: one-on-one notes (Owner only)", "Unleash App: Team Vote (best & worst play)", "Unleash App: Toolbox Talk records", "Unleash - Weekly Check page (read + checklist)", "Unleash App: expiries + Monday brief (reads only)", "Unleash App: plan reading (Estimator)", "Unleash App: plan reading status", "Unleash App: quote drafts (test mode)", "Unleash App: Mud Map requests", "Unleash App: Business money feed (read-only, Owner)"];
+const APP_BUILD = "2026-12-05-business-money";
 const MUDMAP_ON = true;   /* Mud Map tile sending: off until Shane says yes (then true, and switch on n8n "Unleash App: Mud Map requests") */
 const SECTIONS = [{"key": "quotes", "title": "Quotes", "status": "wired", "min_role": "office_only", "hub": "Unleash App - quoting", "members": 21, "blurb": "Quote Assistant, quote desk, photos, send and sign links", "routes": [{"what": "Search Simpro quotes", "wf": "Unleash App: data and Simpro actions"}, {"what": "Add quote to Simpro (validation gate runs first)", "wf": "Unleash App: data and Simpro actions"}, {"what": "Aerial photo", "wf": "Unleash App: data and Simpro actions"}, {"what": "Simpro quote photo folder", "wf": "Unleash App: data and Simpro actions"}, {"what": "Quote list (read)", "wf": "Dashboard - Serve Quotes JSON"}]}, {"key": "jobs", "title": "Jobs board", "status": "wired", "min_role": "field", "hub": "Unleash App - Dashboard", "members": 6, "blurb": "Open jobs, checklists and job hours", "routes": [{"what": "Find a job", "wf": "Unleash App: logins, job search, alerts"}, {"what": "Open jobs list (money stripped unless Owner)", "wf": "Dashboard - Serve Jobs JSON"}, {"what": "Job checklists / start dates", "wf": "Unleash App: job checklists"}, {"what": "Job hours ($ Owner only)", "wf": "Unleash App: job hours (and $ for Owner)"}]}, {"key": "pos", "title": "POs", "status": "wired", "min_role": "office", "hub": "Unleash App - POs", "members": 6, "blurb": "Create, send and track purchase orders", "routes": [{"what": "Create Simpro PO", "wf": "Unleash App: data and Simpro actions"}, {"what": "Mark PO sent to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Email PO to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Send PO in background", "wf": "Unleash App: send PO in background"}]}, {"key": "materials", "title": "Materials", "status": "wired", "min_role": "field", "hub": "Unleash App - materials", "members": 4, "blurb": "Quick and photo orders, crew order approvals", "routes": [{"what": "Crew order approvals (Office approves)", "wf": "Unleash App: crew order approvals"}, {"what": "Quick / photo order send", "wf": "Unleash App: background steps (keeps going if the phone locks)"}, {"what": "Catalogue (read)", "wf": "Dashboard - Serve Catalogue JSON"}]}, {"key": "suppliers", "title": "Suppliers", "status": "wired", "min_role": "office_only", "hub": "Unleash App - suppliers", "members": 5, "blurb": "Supplier invoices, receipts and statements", "routes": []}, {"key": "leads", "title": "Leads", "status": "wired", "min_role": "office_only", "hub": "Unleash App - leads", "members": 3, "blurb": "Leads board and lead sources", "routes": [{"what": "Leads board", "wf": "Unleash App: leads & quotes"}]}, {"key": "enquiries", "title": "Enquiries", "status": "coming-soon", "min_role": "office", "hub": "Unleash App - enquiries", "members": 0, "blurb": "New enquiries in one place", "routes": []}, {"key": "social", "title": "Social media", "status": "coming-soon", "min_role": "office_only", "hub": "Unleash App - social media", "members": 0, "blurb": "Facebook and Instagram posts and leads", "routes": []}, {"key": "staff", "title": "Staff", "status": "wired", "min_role": "office", "hub": "Unleash App - Staff", "members": 10, "blurb": "Leave, calendar, Toolbox Talks, team vote", "routes": [{"what": "Leave requests", "wf": "Unleash App: Leave requests (Simpro + Xero)"}, {"what": "Calendar add/remove", "wf": "Unleash App: calendar add/remove (Office)"}, {"what": "Toolbox Talk records", "wf": "Unleash App: Toolbox Talk records"}, {"what": "Team Vote", "wf": "Unleash App: Team Vote (best & worst play)"}, {"what": "One-on-ones (Owner)", "wf": "Unleash App: one-on-one notes (Owner only)"}]}, {"key": "dashboard", "title": "Dashboard", "status": "wired", "min_role": "office", "hub": "Unleash App - Dashboard", "members": 18, "blurb": "Schedules, roof tiling and live Simpro lists", "routes": [{"what": "Schedules / calendar", "wf": "Dashboard - Serve Schedules JSON"}, {"what": "Roof tiling (Owner + tiling subbie)", "wf": "Dashboard - Roof Tiling Snapshot"}, {"what": "Roof tiling page", "wf": "Unleash App: roof tiling dashboard (read-only)"}]}, {"key": "finance", "title": "Finance", "status": "wired", "min_role": "owner", "hub": "Unleash App - Xero/finance", "members": 7, "blurb": "Invoices, retentions, Business $$", "routes": [{"what": "Invoices (read)", "wf": "Dashboard - Serve Invoices JSON"}, {"what": "Retentions", "wf": "Dashboard - Retentions Snapshot"}, {"what": "Expiries + Monday brief", "wf": "Unleash App: expiries + Monday brief (Owner $)"}]}];            /* from section-map.json */
 const SESSION_KEY = "unleash-app-session", NOHINT_KEY = "unleash-app-nohint"; /* separate from /toolbox keys (same site) */
@@ -482,7 +483,7 @@ async function call(route, fields){
   const retry = callRetryable(route, fields);
   let last;
   for (let i = 0; i < (retry ? CALL_RETRY_MAX : 1); i++){
-    try{ return await callOnce(route, path, fields, (route === RT.planRead || route === RT.onsite || route === RT.mudmap) ? 120000 : CALL_TIMEOUT_MS); }
+    try{ return await callOnce(route, path, fields, (route === RT.planRead || route === RT.onsite || route === RT.mudmap) ? 120000 : route === RT.money ? 60000 : CALL_TIMEOUT_MS); }
     catch(e){
       last = e;
       if (e instanceof Off || !retry) throw e;
@@ -642,6 +643,7 @@ const RT = {
   brief: "Unleash App: expiries + Monday brief (reads only)",
   tiling: "Dashboard - Roof Tiling Snapshot",
   mudmap: "Unleash App: Mud Map requests",   /* n8n: Drop the plan -> Drive "Mud Map inbox" + mud_map_requests -> Mud Map bot (signed) -> callback. Off until Shane says yes */
+  money: "Unleash App: Business money feed (read-only, Owner)",   /* n8n fb1cGjFrUHwEGEHp: Business $$ tile, Owner only, Xero + Simpro GET only (Shane: "Connect it so it works", 5 Dec) */
   qd: "Unleash App: quote drafts (test mode)"   /* n8n K2cCPOTqleAbOW5j: Quote Assistant drafts, edits, checks, prices and customer match. TEST MODE on the server (Shane's yes, 4 Dec) */
 };
 /* Steps that reach Simpro, Xero, email or Google stay off in the page itself until Shane says yes.
@@ -1312,7 +1314,7 @@ const PAGES = [
   {key:"sop_job", title:"Job SOP: Enquiry to Paid", group:"rules", min_role:"field", status:"stub", stub:"Not in the app yet. Use the SOP in the Toolbox for now.", blurb:"Every step from accepted quote to payment", render: stubPage},
   {key:"sop_followup", title:"Quote & Invoice Follow-Up SOP", group:"rules", min_role:"office", status:"stub", stub:"Not in the app yet. Use the SOP in the Toolbox for now.", blurb:"When and how to chase quotes and invoices", render: stubPage},
   {key:"money_dash", title:"Business $$ Dashboard", group:"money", min_role:"owner", white:true, status:"stub", stub:"Not in the app yet. Use Business $$ Dashboard from the Toolbox.", blurb:"Revenue, profit and cash at a glance", render: stubPage},
-  {key:"business_money", title:"Business $$", group:"money", min_role:"owner", status:"stub", stub:"Not in the app yet. Use Business $$ in the Toolbox for now.", blurb:"Live Xero and Simpro: sales, margins, debtors, cash, job profit and Simpro v Xero. Updates every time you open it", render: stubPage},
+  {key:"business_money", title:"Business $$", group:"money", min_role:"owner", blurb:"Live Xero and Simpro: sales, margins, debtors, cash, job profit and Simpro v Xero. Updates every time you open it", render: stubPage},
   {key:"monday_brief", title:"Monday Brief", group:"money", min_role:"owner", blurb:"The week on one screen: jobs booked, quotes out, money owed, jobs to invoice, expiries", render: mondayBriefPage},
   {key:"website_login", title:"Website login", group:"links", white:true, min_role:"office", status:"stub", stub:"The link isn't set in the app yet. Use the Toolbox link for now.", blurb:"Log in to the unleashplumbing.com.au WordPress back end", render: stubPage},
   {key:"marketing_hub", title:"Marketing Hub – Paid Ads", group:"links", white:true, min_role:"office", status:"link", href:"https://update.readytorank.com.au/unleash-plumbing-hub/", stub:"Opens the ReadyToRank paid ads reporting hub.", blurb:"ReadyToRank reporting hub: paid ads results for Unleash Plumbing", render: stubPage}
@@ -1794,7 +1796,7 @@ const OT = {
   expiries:     {f:"expiries", lvl:2, hooks:["exp"], note:"The list reads from the Expiries sheet. Adding, renewing or removing an expiry isn't connected yet."},
   money_dash:   {f:"money-dashboard", lvl:3, hooks:[]},
   leaves:       {f:"leave", lvl:1, hooks:["leave"]},
-  business_money:{f:"business-money", lvl:3, hooks:["money"], note:"Live Xero and Simpro figures aren't connected yet (the money reader needs Shane's yes)."}
+  business_money:{f:"business-money", lvl:3, hooks:["money"]}
 };
 const OT_OPS = {
   ck:   {quotes_list:["quotes","followups","get","sync","followfield","followtask","quotestatus"], roof_tiling:["get","put","followups","sync","followfield","followtask","jobnote"]},
@@ -1901,7 +1903,17 @@ async function otRoute(key, hook, f){
     const rows = (Array.isArray(r.items) ? r.items : []).map(x => [x.row || "", x.what || "", "", x.who || "", "", x.expires || x.expiresText || "", "", x.notes || ""].map(otEnc).join("|"));
     return {raw: "ok|list|" + rows.length + "|" + rows.join("~")};
   }
-  if (hook === "money") return otNC("live Xero and Simpro figures (the money reader needs Shane's yes)");
+  if (hook === "money"){
+    const w = String(f.w || "");
+    if (w !== "xero" && w !== "jobs") return otNC("that");
+    if (lv < 3) return otNo("not_granted", "Business $$ is for the Owner login.");
+    const q = {w}, D = /^20[0-9]{2}-[0-9]{2}-[0-9]{2}$/;
+    (w === "xero" ? ["a1","a2","b1","b2","c1","c2","d1","d2","r1","r2"] : ["f","t2"]).forEach(k => { if (D.test(String(f[k] || ""))) q[k] = String(f[k]); });
+    if (w === "xero" && /^[a-z,]{1,60}$/.test(String(f.parts || ""))) q.parts = String(f.parts);
+    const r = await api(RT.money, q);   /* read-only: Xero and Simpro GETs on the server, Owner checked there too */
+    if (r && typeof r.raw === "string" && r.raw.indexOf("ok|") === 0) return {raw: r.raw};
+    return {ok:false, code:(r && r.err) || "upstream_error", message:(r && r.message) || "Xero or Simpro didn't answer properly. Try again in a minute."};
+  }
   if (hook === "sdbg") return otNC("sending the diary from this screen. Tap App version to send it");
   return otNC("that");
 }

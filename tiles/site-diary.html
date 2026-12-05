@@ -336,10 +336,29 @@ button:focus-visible,.chk:focus-within{outline:2px solid var(--brand);outline-of
 .done .item small{display:block;color:var(--muted);font-size:.85rem}
 .tick{color:var(--ok);font-weight:700;margin-right:6px}
 .seg{display:flex;gap:8px;flex-wrap:wrap}
-.wxchips,.statchips,.daysrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.wxchip,.statchip{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--field);color:var(--fg);font:600 14px/1.2 var(--body);cursor:pointer}
-.wxchip[aria-pressed=true],.statchip[aria-pressed=true]{border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
-.daysrow input{flex:1 1 90px;min-width:90px;max-width:140px}
+.wxchips,.daysrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.wxchip{min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--field);color:var(--fg);font:600 14px/1.2 var(--body);cursor:pointer}
+.wxchip[aria-pressed=true]{border-color:var(--brand);background:var(--brand);color:var(--brand-ink)}
+.jobatblock{display:grid;gap:8px;min-width:0;max-width:100%;width:100%;box-sizing:border-box}
+.daysrow{min-width:0;max-width:100%}
+.daysrow input{flex:1 1 80px;min-width:72px;max-width:110px;box-sizing:border-box}
+.daychip{flex:0 1 auto;min-height:44px;padding:8px 11px;border:1px solid var(--line);border-radius:999px;background:var(--field);color:var(--fg);font:600 13px/1.2 var(--body);cursor:pointer;white-space:normal;max-width:100%;box-sizing:border-box}
+.daychip.day-continue[aria-pressed=true]{background:#1e6ea8;color:#fff;border-color:#1e6ea8}
+.daychip.day-complete[aria-pressed=true]{background:#2f7a4f;color:#fff;border-color:#2f7a4f}
+.sensors{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch;min-width:0;max-width:100%}
+.sensor{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;background:var(--field);color:var(--fg);font:600 12px/1.25 var(--body);cursor:pointer;max-width:100%;min-width:0;white-space:normal;text-align:left;box-sizing:border-box;overflow-wrap:anywhere}
+.sensordot{width:8px;height:8px;border-radius:50%;flex:none;background:#8a93a0}
+.sensor.s-grey .sensordot{background:#8a93a0}
+.sensor.s-green .sensordot{background:#2f7a4f}
+.sensor.s-amber .sensordot{background:#c47b16}
+.sensor.s-blue .sensordot{background:#1e6ea8}
+.sensor.s-red .sensordot{background:#b42318}
+.sensor.s-grey[aria-pressed=true]{background:#eef0f3;border-color:#8a93a0}
+.sensor.s-green[aria-pressed=true]{background:#e7f4ec;border-color:#2f7a4f;color:#1d4d32}
+.sensor.s-amber[aria-pressed=true]{background:#f8eedc;border-color:#c47b16;color:#7a4a0a}
+.sensor.s-blue[aria-pressed=true]{background:#e6f1f8;border-color:#1e6ea8;color:#134868}
+.sensor.s-red[aria-pressed=true]{background:#f8e6e4;border-color:#b42318;color:#7a1710}
+.sensorhint{margin:0;font:500 12px/1.35 var(--body);color:var(--muted)}
 #daysLeftOld,#wxOld{font-size:.85rem;color:var(--muted)}
 .seg label{flex:1 1 120px;display:flex;gap:8px;align-items:center;justify-content:center;padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--field);cursor:pointer;font-weight:600}
 .seg label:has(input:checked){border-color:var(--brand);background:var(--brand-soft)}
@@ -429,52 +448,50 @@ button:focus-visible,.chk:focus-within{outline:2px solid var(--brand);outline-of
 
     <section class="card">
       <h2><span class="n">3</span>Left to finish</h2>
-      <div class="grid2">
-        <div class="fld"><label for="daysLeftNum">Days left to finish</label>
-          <span class="daysrow">
-            <input id="daysLeftNum" type="number" inputmode="numeric" min="0" step="1" placeholder="Days" autocomplete="off">
-            <button type="button" class="statchip" id="daysLeftDone" aria-pressed="false">Stage complete ✅</button>
-          </span>
-          <input type="hidden" id="daysLeft" value="">
-          <span id="daysLeftOld" hidden></span>
+      <div class="fld jobatblock" id="diary-jobat-block">
+        <label for="daysLeftNum">Days left to finish</label>
+        <span class="daysrow">
+          <input id="daysLeftNum" type="number" inputmode="numeric" min="0" step="1" placeholder="Days" autocomplete="off">
+          <button type="button" class="daychip day-continue" id="daysLeftContinue" data-day="Continuing tomorrow" aria-pressed="false">📅 Continuing tomorrow</button>
+          <button type="button" class="daychip day-complete" id="daysLeftDone" data-day="Stage complete" aria-pressed="false">✅ Stage complete</button>
+        </span>
+        <input type="hidden" id="daysLeft" value="">
+        <span id="daysLeftOld" hidden></span>
+        <span class="lbl">Where the job's at</span>
+        <div class="sensors" id="jobAtChips" role="radiogroup" aria-label="Where the job's at">
+          <button type="button" class="sensor s-grey" data-st="" aria-pressed="true"><span class="sensordot" aria-hidden="true"></span>Leave it as it is</button>
+          <button type="button" class="sensor s-amber" data-st="finish" aria-pressed="false"><span class="sensordot" aria-hidden="true"></span>Still needs finishing</button>
+          <button type="button" class="sensor s-green" data-st="tidy" aria-pressed="false"><span class="sensordot" aria-hidden="true"></span>Needs a small tidy-up</button>
+          <button type="button" class="sensor s-blue" data-st="signoff" aria-pressed="false"><span class="sensordot" aria-hidden="true"></span>Ready to sign off</button>
+          <button type="button" class="sensor s-green" data-st="complete" aria-pressed="false"><span class="sensordot" aria-hidden="true"></span>Job complete</button>
+          <button type="button" class="sensor s-blue" data-st="compliance" aria-pressed="false"><span class="sensordot" aria-hidden="true"></span>Job complete – compliance cert needed</button>
+          <button type="button" class="sensor s-red" data-st="customer" aria-pressed="false"><span class="sensordot" aria-hidden="true"></span>Waiting on customer</button>
+          <button type="button" class="sensor s-amber" data-st="materials" aria-pressed="false"><span class="sensordot" aria-hidden="true"></span>Waiting on materials or weather</button>
+          <button type="button" class="sensor s-blue" data-st="stage" aria-pressed="false"><span class="sensordot" aria-hidden="true"></span>Stage complete – more to follow</button>
         </div>
-        <div class="fld"><label for="crewNeed">How many people to finish the next stage?</label><input id="crewNeed" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 2" autocomplete="off"></div>
+        <p class="sensorhint" id="jobAtHint">Most days. The status doesn't change.</p>
+        <input type="text" id="jobAtNote" placeholder="More detail (optional)" autocomplete="off">
+        <input type="hidden" id="jobAtText" value="">
+        <div id="statusOpts" hidden>
+          <input type="radio" name="st" value="" checked>
+          <input type="radio" name="st" value="finish">
+          <input type="radio" name="st" value="tidy">
+          <input type="radio" name="st" value="signoff">
+          <input type="radio" name="st" value="complete">
+          <input type="radio" name="st" value="compliance">
+          <input type="radio" name="st" value="customer">
+          <input type="radio" name="st" value="materials">
+          <input type="radio" name="st" value="stage">
+        </div>
       </div>
+      <div class="fld"><label for="crewNeed">How many people to finish the next stage?</label><input id="crewNeed" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 2" autocomplete="off"></div>
       <div class="fld"><label for="workLeft">What's left to do</label><textarea id="workLeft" placeholder="e.g. Finish ridge capping, downpipes, clean up"></textarea>
         <p class="hint">Optional. Helps the office plan the next days on this job.</p></div>
     </section>
 
-    <section class="card">
-      <h2><span class="n">4</span>Where is the job at?</h2>
-      <div class="fld" id="jobAtSentence">
-        <span class="lbl">Status sentence</span>
-        <div class="statchips" id="jobAtChips" role="group" aria-label="Status sentence">
-          <button type="button" class="statchip" data-st="Stage complete, waiting on customer" aria-pressed="false">Stage complete, waiting on customer</button>
-          <button type="button" class="statchip" data-st="Waiting for next bid" aria-pressed="false">Waiting for next bid</button>
-          <button type="button" class="statchip" data-st="On hold" aria-pressed="false">On hold</button>
-          <button type="button" class="statchip" data-st="In progress" aria-pressed="false">In progress</button>
-          <button type="button" class="statchip" data-st="custom" aria-pressed="false">Custom…</button>
-        </div>
-        <input type="text" id="jobAtCustom" placeholder="Type a custom status sentence" autocomplete="off" hidden>
-        <input type="text" id="jobAtNote" placeholder="More detail (optional)" autocomplete="off">
-        <input type="hidden" id="jobAtText" value="">
-      </div>
-      <p class="hint">To change the job status in Simpro (once this screen is connected), pick one below. Leave it as it is on most days.</p>
-      <div class="opts" id="statusOpts" role="radiogroup" aria-label="Change the job status in Simpro">
-        <label class="opt"><input type="radio" name="st" value="" checked><span><b>Leave it as it is</b><small>Most days. The status doesn't change.</small></span></label>
-        <label class="opt"><input type="radio" name="st" value="finish"><span><b>Still needs finishing</b><small>Work is under way. Sets the job to In Progress.</small></span></label>
-        <label class="opt"><input type="radio" name="st" value="tidy"><span><b>Needs a small tidy-up</b><small>Nearly done, a few small things left.</small></span></label>
-        <label class="opt"><input type="radio" name="st" value="signoff"><span><b>Ready to sign off</b><small>Work finished. Makes a task for Shane and Nick to sign it off today.</small></span></label>
-        <label class="opt"><input type="radio" name="st" value="complete"><span><b>Job complete</b><small>All done. Ready to be fully invoiced.</small></span></label>
-        <label class="opt"><input type="radio" name="st" value="compliance"><span><b>Job complete – compliance cert needed</b><small>Done, but the compliance certificate still has to go in.</small></span></label>
-        <label class="opt"><input type="radio" name="st" value="customer"><span><b>Waiting on customer</b><small>Can't go on until the customer does something.</small></span></label>
-        <label class="opt"><input type="radio" name="st" value="materials"><span><b>Waiting on materials or weather</b><small>Status stays the same, the office gets an email.</small></span></label>
-        <label class="opt"><input type="radio" name="st" value="stage"><span><b>Stage complete – more to follow</b><small>This stage is done, more work to come later. Sets the job to Stage Complete. Put what's next in 'What's left to do'.</small></span></label>
-      </div>
-    </section>
-
     <section class="card send">
-      <h2><span class="n">5</span>Send</h2>
+      <h2><span class="n">4</span>Send</h2>
+
       <ul id="plan"></ul>
       <p class="msg" id="msg" hidden role="status"></p>
       <div class="row">
@@ -531,23 +548,18 @@ const wxPaint=v=>{v=String(v||''); const mapped=WX_OLD[v]; let chips=[], note=''
   head.split(/,\s*/).forEach(p=>{p=p.replace(/[\uFE0F\u200D]/g,'').replace(/[\u2600-\u27BF]/g,'').trim(); if(WX_ORDER.includes(p)&&!chips.includes(p)) chips.push(p); else if(p) n=(p+(n?' — '+n:''));}); note=n;}
  document.querySelectorAll('#wxSeg .wxchip').forEach(b=>b.setAttribute('aria-pressed',chips.includes(b.getAttribute('data-wx'))?'true':'false'));
  if($('wxNote'))$('wxNote').value=note; if($('wxVal'))$('wxVal').value=v; wxFlush(); if(mapped && $('wxVal'))$('wxVal').value=v;};
-const daysFlush=()=>{const done=$('daysLeftDone')&&$('daysLeftDone').getAttribute('aria-pressed')==='true'; const num=($('daysLeftNum')&&$('daysLeftNum').value||'').trim(); if($('daysLeft'))$('daysLeft').value=done?'Stage complete':num;};
-const daysPaint=v=>{v=String(v||''); const done=/^stage complete$/i.test(v); const num=/^\d{1,3}$/.test(v)?v:'';
- if($('daysLeftDone'))$('daysLeftDone').setAttribute('aria-pressed',done?'true':'false');
- if($('daysLeftNum')){$('daysLeftNum').value=done?'':num; $('daysLeftNum').disabled=!!done;}
- if($('daysLeft'))$('daysLeft').value=done||num? (done?'Stage complete':num):v;
- const old=$('daysLeftOld'); if(old){ if(v && !done && !num){old.hidden=false; old.textContent='Saved as: '+v;} else {old.hidden=true; old.textContent='';}}};
-const ST_PRESETS=['Stage complete, waiting on customer','Waiting for next bid','On hold','In progress'];
-const jobAtFlush=()=>{const on=document.querySelector('#jobAtChips .statchip[aria-pressed="true"]'); const preset=on?on.getAttribute('data-st'):'';
- const custom=(($('jobAtCustom')&&$('jobAtCustom').value)||'').trim(); const note=(($('jobAtNote')&&$('jobAtNote').value)||'').trim();
- let s=''; if(preset==='custom') s=custom&&note&&custom!==note?custom+'. '+note:(custom||note); else if(preset&&note) s=preset+'. '+note; else s=preset||note||'';
- if($('jobAtText'))$('jobAtText').value=s; return s;};
-const jobAtPaint=s=>{s=String(s||''); let preset='', custom='', note='';
- if(ST_PRESETS.includes(s)) preset=s;
- else {const hit=ST_PRESETS.find(p=>s.startsWith(p+'. ')); if(hit){preset=hit; note=s.slice(hit.length+2);} else if(s){preset='custom'; custom=s;}}
- document.querySelectorAll('#jobAtChips .statchip').forEach(b=>b.setAttribute('aria-pressed',b.getAttribute('data-st')===preset?'true':'false'));
- if($('jobAtCustom')){$('jobAtCustom').hidden=preset!=='custom'; $('jobAtCustom').value=custom;}
- if($('jobAtNote'))$('jobAtNote').value=note; if($('jobAtText'))$('jobAtText').value=s;};
+const CONTINUE='Continuing tomorrow',STAGE_COMPLETE='Stage complete';
+const JOB_SENSORS=[{value:'',label:'Leave it as it is',hint:'Most days. The status doesn\'t change.'},{value:'finish',label:'Still needs finishing',hint:'Work is under way. Sets the job to In Progress.'},{value:'tidy',label:'Needs a small tidy-up',hint:'Nearly done, a few small things left.'},{value:'signoff',label:'Ready to sign off',hint:'Work finished. Makes a task for Shane and Nick to sign it off today.'},{value:'complete',label:'Job complete',hint:'All done. Ready to be fully invoiced.'},{value:'compliance',label:'Job complete – compliance cert needed',hint:'Done, but the compliance certificate still has to go in.'},{value:'customer',label:'Waiting on customer',hint:'Can\'t go on until the customer does something.'},{value:'materials',label:'Waiting on materials or weather',hint:'Status stays the same, the office gets an email.'},{value:'stage',label:'Stage complete – more to follow',hint:'This stage is done, more work to come later. Sets the job to Stage Complete. Put what\'s next in \'What\'s left to do\'.'}];
+const daysFlush=()=>{const on=document.querySelector('#diary-jobat-block .daychip[aria-pressed="true"]'); const stage=on?on.getAttribute('data-day'):''; const num=($('daysLeftNum')&&$('daysLeftNum').value||'').trim(); let s=''; if(stage===STAGE_COMPLETE)s=STAGE_COMPLETE; else if(stage===CONTINUE)s=num?CONTINUE+', '+num+' days left':CONTINUE; else s=num; if($('daysLeft'))$('daysLeft').value=s;};
+const daysPaint=v=>{v=String(v||''); let stage='',num='',leftover=''; if(/^stage complete$/i.test(v)) stage=STAGE_COMPLETE; else {const m=v.match(/^continuing tomorrow(?:,\s*(\d{1,3})\s*days?\s*left)?$/i); if(m){stage=CONTINUE;num=m[1]||'';} else if(/^\d{1,3}$/.test(v)) num=v; else if(v) leftover=v;}
+ document.querySelectorAll('#diary-jobat-block .daychip').forEach(b=>b.setAttribute('aria-pressed',b.getAttribute('data-day')===stage?'true':'false'));
+ if($('daysLeftNum')){$('daysLeftNum').value=stage===STAGE_COMPLETE?'':num; $('daysLeftNum').disabled=stage===STAGE_COMPLETE;}
+ if($('daysLeft'))$('daysLeft').value=v;
+ const old=$('daysLeftOld'); if(old){ if(leftover){old.hidden=false; old.textContent='Saved as: '+leftover;} else {old.hidden=true; old.textContent='';}}};
+const stPaint=()=>{const val=st(); document.querySelectorAll('#jobAtChips .sensor').forEach(b=>b.setAttribute('aria-pressed',(b.getAttribute('data-st')||'')===val?'true':'false')); const hit=JOB_SENSORS.find(x=>x.value===val)||JOB_SENSORS[0]; if($('jobAtHint'))$('jobAtHint').textContent=hit.hint;};
+const jobAtFlush=()=>{const on=document.querySelector('#jobAtChips .sensor[aria-pressed="true"]'); const val=on?on.getAttribute('data-st'):''; const r=document.querySelector('#statusOpts input[name=st][value="'+val+'"]')||document.querySelector('#statusOpts input[name=st][value=""]'); if(r)r.checked=true; const hit=JOB_SENSORS.find(x=>x.value===val)||JOB_SENSORS[0]; if($('jobAtHint'))$('jobAtHint').textContent=hit.hint; const note=(($('jobAtNote')&&$('jobAtNote').value)||'').trim(); let s=''; if(!val) s=note; else s=note?hit.label+'. '+note:hit.label; if($('jobAtText'))$('jobAtText').value=s; return s;};
+const jobAtPaint=s=>{s=String(s||''); let val='',note=''; const exact=JOB_SENSORS.find(x=>x.label===s); if(exact) val=exact.value; else {const hit=JOB_SENSORS.find(x=>x.label&&s.startsWith(x.label+'. ')); if(hit){val=hit.value; note=s.slice(hit.label.length+2);} else if(s==='No change') val=''; else if(s==='Waiting on materials'||s==='Weather delay') val='materials'; else if(s) note=s;}
+ const r=document.querySelector('#statusOpts input[name=st][value="'+val+'"]'); if(r)r.checked=true; if($('jobAtNote'))$('jobAtNote').value=note; if($('jobAtText'))$('jobAtText').value=s; stPaint();};
 
 const st=()=>{const r=document.querySelector('input[name=st]:checked');return r?r.value:'';};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
@@ -556,10 +568,10 @@ let mcp=null,db=null;
 $('date').value=today();
 document.getElementById('wxSeg').addEventListener('click',e=>{const b=e.target.closest('.wxchip'); if(!b)return; b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true'); wxFlush();});
 if($('wxNote'))$('wxNote').addEventListener('input',wxFlush);
-if($('daysLeftDone'))$('daysLeftDone').addEventListener('click',()=>{const on=$('daysLeftDone').getAttribute('aria-pressed')!=='true'; $('daysLeftDone').setAttribute('aria-pressed',on?'true':'false'); if(on){$('daysLeftNum').value=''; $('daysLeftNum').disabled=true;} else $('daysLeftNum').disabled=false; const old=$('daysLeftOld'); if(old){old.hidden=true; old.textContent='';} daysFlush();});
-if($('daysLeftNum'))$('daysLeftNum').addEventListener('input',()=>{if(String($('daysLeftNum').value||'').trim()){$('daysLeftDone').setAttribute('aria-pressed','false'); $('daysLeftNum').disabled=false; const old=$('daysLeftOld'); if(old){old.hidden=true; old.textContent='';}} daysFlush();});
-if($('jobAtChips'))$('jobAtChips').addEventListener('click',e=>{const b=e.target.closest('.statchip'); if(!b)return; const was=b.getAttribute('aria-pressed')==='true'; document.querySelectorAll('#jobAtChips .statchip').forEach(x=>x.setAttribute('aria-pressed','false')); if(!was)b.setAttribute('aria-pressed','true'); const preset=!was?b.getAttribute('data-st'):''; if($('jobAtCustom')){$('jobAtCustom').hidden=preset!=='custom'; if(preset==='custom') setTimeout(()=>$('jobAtCustom').focus(),0);} jobAtFlush();});
-if($('jobAtCustom'))$('jobAtCustom').addEventListener('input',jobAtFlush);
+const daysRow=document.querySelector('#diary-jobat-block .daysrow');
+if(daysRow)daysRow.addEventListener('click',e=>{const b=e.target.closest('.daychip'); if(!b)return; const was=b.getAttribute('aria-pressed')==='true'; document.querySelectorAll('#diary-jobat-block .daychip').forEach(x=>x.setAttribute('aria-pressed','false')); if(!was)b.setAttribute('aria-pressed','true'); const stage=!was?b.getAttribute('data-day'):''; if(stage===STAGE_COMPLETE){$('daysLeftNum').value=''; $('daysLeftNum').disabled=true;} else $('daysLeftNum').disabled=false; const old=$('daysLeftOld'); if(old){old.hidden=true; old.textContent='';} daysFlush();});
+if($('daysLeftNum'))$('daysLeftNum').addEventListener('input',()=>{const on=document.querySelector('#diary-jobat-block .daychip[aria-pressed="true"]'); const stage=on?on.getAttribute('data-day'):''; if(stage===STAGE_COMPLETE && String($('daysLeftNum').value||'').trim()){document.querySelectorAll('#diary-jobat-block .daychip').forEach(x=>x.setAttribute('aria-pressed','false')); $('daysLeftNum').disabled=false;} const old=$('daysLeftOld'); if(old){old.hidden=true; old.textContent='';} daysFlush();});
+if($('jobAtChips'))$('jobAtChips').addEventListener('click',e=>{const b=e.target.closest('.sensor'); if(!b)return; const was=b.getAttribute('aria-pressed')==='true'; const val=b.getAttribute('data-st')||''; document.querySelectorAll('#jobAtChips .sensor').forEach(x=>x.setAttribute('aria-pressed','false')); if(was && val){const leave=document.querySelector('#jobAtChips .sensor[data-st=""]'); if(leave)leave.setAttribute('aria-pressed','true');} else b.setAttribute('aria-pressed','true'); jobAtFlush();});
 if($('jobAtNote'))$('jobAtNote').addEventListener('input',jobAtFlush);
 try{const n=localStorage.getItem(NAME_KEY);if(n)$('who').value=n;}catch(e){}
 function draft(){try{const d={};FIELDS.forEach(f=>d[f]=$(f).value);d.wx=wx();d.st=st();localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
@@ -740,7 +752,7 @@ try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){FIELDS.forEach(f
  if(d.wx) wxPaint(d.wx);
  if(d.daysLeft) daysPaint(d.daysLeft);
  if(d.jobAtText) jobAtPaint(d.jobAtText);
- if(d.st&&JOBAT[d.st]){const r=document.querySelector(`input[name=st][value="${d.st}"]`);if(r)r.checked=true;}}}catch(e){}
+ if(d.st&&(JOBAT[d.st]||d.st==='')){const r=document.querySelector('#statusOpts input[name=st][value="'+d.st+'"]');if(r)r.checked=true;} if(typeof stPaint==='function')stPaint();}}catch(e){}
 plan();showJobFilter();
 </script>
 

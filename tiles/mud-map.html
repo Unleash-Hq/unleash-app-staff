@@ -381,7 +381,7 @@ let MCP=null;
 (async()=>{try{MCP=window.claude&&await window.claude.use('mcp')}catch(e){}})();
 
 /* ---------- rules (Shane, 30 Nov 2026) ---------- */
-const STD={gutterAdd:300,fasciaAdd:100,ridgeAdd:0,hipAdd:0,valleyAdd:0,bargeAdd:0,maxLen:8200,round:100,cover:762,overhang:50};
+const STD={gutterAdd:600,fasciaAdd:400,ridgeAdd:0,hipAdd:0,valleyAdd:0,bargeAdd:0,maxLen:8200,round:100,cover:762,overhang:50};
 const RULE_LABELS={gutterAdd:'Add to every gutter length (mm)',fasciaAdd:'Add to every fascia length (mm)',ridgeAdd:'Add to every ridge length (mm)',hipAdd:'Add to every hip length (mm)',valleyAdd:'Add to every valley length (mm)',bargeAdd:'Add to every barge length (mm)',maxLen:'Max length before splitting (mm)',round:'Round up to the next (mm)',cover:'Roof sheet cover width (mm)',overhang:'Sheet overhang into gutter (mm)'};
 let R=Object.assign({},STD);
 try{const s=JSON.parse(localStorage.getItem('mudmap-rules')||'null');if(s&&s.v===1)R=Object.assign({},STD,s.r)}catch(e){}

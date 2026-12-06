@@ -7,7 +7,7 @@
   var P = window.parent, IN = !!P && P !== window, S = null;
   window.__OT_ERRS = []; window.addEventListener("error", function(e){ if (window.__OT_ERRS.length < 20) window.__OT_ERRS.push(String(e && e.message || "error")); });
   try { S = IN && typeof P.otSess === "function" ? P.otSess(window) : null; } catch (e) { S = null; }
-  window.__OT_IN = IN; window.__OT_SESS = S;
+  window.__OT_IN = IN; window.__OT_SESS = S; if (IN) document.documentElement.classList.add("ot-in");
   /* the page's own login check reads its old session key: answer it from the app login (name and level only, no token) */
   var SK = "unleash-toolbox-session";
   try {
@@ -63,7 +63,7 @@
     if (/^https?:\/\//i.test(h) && h.indexOf(location.origin + "/") !== 0){ e.preventDefault(); try { window.open(h, "_blank", "noopener"); } catch (x) {} }
   }, true);
 })();
-</script><style>#tb-top,#gw-back,#gw-gate a,#tbRefreshBtn{display:none!important}</style><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+</script><style>html.ot-in #tb-top,html.ot-in #gw-back,html.ot-in #gw-gate a,html.ot-in #tbRefreshBtn{display:none!important}</style><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <style>
 #tb-top{position:sticky;top:0;z-index:9000;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1b232b;color:#fff;
   padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));
@@ -75,7 +75,14 @@
 #tb-top span{font:700 14px/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media print{#tb-top{display:none!important}}
 </style>
-<nav id="tb-top" aria-label="Unleash Team"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Home</a><span>Unleash Team</span></nav>
+<nav id="tb-top" aria-label="Unleash Team"><a href="../" onclick="try{if(document.referrer.indexOf(location.origin)===0&&history.length>1){history.back();return false}}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back to app</a><span>Unleash Team</span></nav><style id="ua-bigback">/* Big Back button, standalone view only (inside the app the app's own bar shows, so this one hides). */
+html body #tb-top{position:sticky!important;top:0!important;z-index:2147483000!important;display:flex!important;align-items:center;gap:12px;margin:0!important;background:#14202b!important;box-shadow:0 3px 10px rgba(0,0,0,.28);padding:calc(6px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px))!important;min-height:0!important;height:auto!important}
+html body #tb-top a{flex:1 1 auto!important;display:flex!important;align-items:center;gap:14px;min-height:60px!important;height:auto!important;padding:0 14px 0 7px!important;border-radius:16px!important;background:linear-gradient(180deg,#2a8fd0,#1e6ea8)!important;color:#fff!important;text-decoration:none!important;font:800 24px/1 system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:.01em}
+html body #tb-top a svg{box-sizing:border-box;width:46px!important;height:46px!important;padding:8px;border-radius:50%;background:#fff;color:#1e6ea8;flex:none}
+html body #tb-top a:active{transform:scale(.985)}
+html body #tb-top span{display:none!important}
+html.ot-in body #tb-top{display:none!important}
+@media print{html body #tb-top{display:none!important}}</style>
 
 <script>window.GW_CFG={"level": "field", "dbPrefix": "signoff", "storeKeys": {"222845": ["open-jobs"], "216510": ["signoff"]}}</script>
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
@@ -90,7 +97,7 @@
 #gw-gate input{font:500 17px ui-monospace,Menlo,Consolas,monospace;padding:11px;border:2px solid #d3dade;border-radius:6px;width:100%;box-sizing:border-box}
 #gw-gate button{font:600 16px system-ui,sans-serif;padding:12px;border:0;border-radius:6px;background:#1f5c8a;color:#fff;cursor:pointer}
 #gw-gate .err{color:#b4471b;font-weight:600;min-height:1.4em}
-#gw-back{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:50;font:600 13px system-ui,sans-serif;background:#1b232b;color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px;opacity:.85}
+#gw-back{display:none!important}   /* bottom back pill removed: the big top Back is the only back control */
 @media print{#gw-back,#gw-gate{display:none!important}}
 </style>
 <script>
@@ -277,7 +284,7 @@
   --bg:#0f161d; --surface:#17212b; --fg:#e7edf2; --muted:#93a1ae; --line:#2a3743; --field:#1d2935;
   --brand:#3aa8dc; --brand-ink:#06141c; --brand-soft:#142f3f; --ok:#5cc08a; --warn:#f08a62; color-scheme:dark }
 body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.45}
-.wrap{max-width:720px;margin:0 auto;padding-inline:16px;padding-block:18px 60px;display:grid;gap:16px}
+.wrap{max-width:720px;margin:0 auto;padding-inline:16px;padding-block:18px 24px;display:grid;gap:16px;padding-bottom:24px}
 header.app{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 header.app img{height:44px;width:auto;background:#fff;border-radius:8px;padding:4px 8px}
 header.app h1{font-family:var(--display);font-weight:700;font-size:1.9rem;line-height:1;margin:0;text-wrap:balance}
@@ -465,6 +472,12 @@ ul.t.cols{grid-template-columns:1fr 1fr;column-gap:26px;row-gap:3px;font-size:12
       </div>
     </section>
 
+    <section class="card ua-card" id="closeoutCard">
+      <h2>Close-out compliance</h2>
+      <p class="hint" id="closeoutSwms">Pick a job to check the SWMS sign-on status.</p>
+      <div id="closeoutItems" class="checks"></div>
+    </section>
+
     <section class="card" id="compCard">
       <h2><span class="n">4</span>Compliance certificate</h2>
       <div class="fld"><span class="lbl" id="compQ">Does this job need a compliance certificate?</span>
@@ -502,14 +515,14 @@ ul.t.cols{grid-template-columns:1fr 1fr;column-gap:26px;row-gap:3px;font-size:12
       <h2><span class="n">6</span>Send</h2>
       <ul id="plan"></ul>
       <p class="msg" id="msg" hidden role="status"></p>
-      <div class="row">
-        <button type="submit" class="primary" id="sendBtn">Sign off & email</button>
-        <button type="button" id="saveBtn">Save PDFs instead</button>
-        <button type="button" id="retryBtn" hidden>Try Simpro again</button>
-        <button type="button" id="newBtn" hidden>Start a new job</button>
-      </div>
       <p class="hint" id="fromHint">Emails go to the office from sales@.</p>
     </section>
+    <div class="ua-sticky" id="uaSticky">
+      <button type="submit" class="primary ua-btn ua-btn-primary" id="sendBtn">Sign off & email</button>
+      <button type="button" class="ua-btn" id="saveBtn">Save PDFs instead</button>
+      <button type="button" class="ua-btn" id="retryBtn" hidden>Try Simpro again</button>
+      <button type="button" class="ua-btn" id="newBtn" hidden>Start a new job</button>
+    </div>
   </div>
   </form>
 
@@ -568,9 +581,175 @@ function sigImage(){/* trim to ink */const w=cv.width,h=cv.height,d=ctx.getImage
  for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2){if(d[(y*w+x)*4+3]>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}}
  if(x1<=x0)return null;const p=8,c=document.createElement('canvas');c.width=x1-x0+p*2;c.height=y1-y0+p*2;c.getContext('2d').drawImage(cv,x0-p,y0-p,c.width,c.height,0,0,c.width,c.height);return c.toDataURL('image/png');}
 
+
+/* Close-out compliance (confirmed by Shane 6 Dec 2026). Saved as closeout on the draft and on the signed record.
+   The existing compliance field (certificate yes/no) is unchanged. */
+const CLOSEOUT_ITEMS = [
+  {key:"swms_signon", label:"SWMS signed on for this job", swms:true},
+  {key:"site_safe", label:"Site made safe and clean"},
+  {key:"hazards", label:"Hazards or incidents to report", note:"What happened, or what needs a follow-up", noteWhen:"needed"},
+  {key:"pressure_test", label:"Pressure or flow test done (where relevant)"},
+  {key:"coc", label:"Compliance certificate or Notice of Work needed (Fair Trading plumbing CoC)", ref:"Reference or certificate number", refWhen:["done","needed"]},
+  {key:"completion_photos", label:"Required completion photos attached"},
+  {key:"walkthrough", label:"Customer walkthrough done"}
+];
+const CLOSEOUT_CHOICES = [
+  {val:"done", label:"Done", cls:"ua-chip-done"},
+  {val:"n/a", label:"N/A", cls:"ua-chip-na"},
+  {val:"needed", label:"Needed", cls:"ua-chip-needed"}
+];
+function closeoutVal(key){
+  const b = document.querySelector('#closeoutItems .ua-chip[data-co="'+key+'"][aria-pressed="true"]');
+  return b ? b.getAttribute("data-val") : "";
+}
+function closeoutSet(key, val){
+  document.querySelectorAll('#closeoutItems .ua-chip[data-co="'+key+'"]').forEach(b => {
+    b.setAttribute("aria-pressed", b.getAttribute("data-val") === val ? "true" : "false");
+  });
+  const it = CLOSEOUT_ITEMS.find(x => x.key === key);
+  if (!it) return;
+  const note = document.getElementById("co_note_"+key);
+  const ref = document.getElementById("co_ref_"+key);
+  if (note) note.hidden = val !== it.noteWhen;
+  if (ref){
+    const when = it.refWhen || [];
+    ref.hidden = when.indexOf(val) < 0;
+  }
+}
+function closeoutCollect(){
+  const items = {};
+  CLOSEOUT_ITEMS.forEach(it => {
+    const row = {value: closeoutVal(it.key)};
+    if (it.note){
+      const el = document.getElementById("co_note_"+it.key);
+      row.note = el ? String(el.value || "").trim() : "";
+    }
+    if (it.ref){
+      const el = document.getElementById("co_ref_"+it.key);
+      row.reference = el ? String(el.value || "").trim() : "";
+    }
+    if (it.swms){
+      const st = document.getElementById("closeoutSwms");
+      row.status = st ? String(st.textContent || "").trim() : "";
+    }
+    items[it.key] = row;
+  });
+  return {draft:true, items:items};
+}
+function closeoutFill(c){
+  if (!c || !c.items) return;
+  CLOSEOUT_ITEMS.forEach(it => {
+    const row = c.items[it.key] || {};
+    if (row.value) closeoutSet(it.key, row.value);
+    if (it.note && row.note){
+      const el = document.getElementById("co_note_"+it.key);
+      if (el) el.value = row.note;
+    }
+    if (it.ref && row.reference){
+      const el = document.getElementById("co_ref_"+it.key);
+      if (el) el.value = row.reference;
+    }
+  });
+}
+function closeoutClear(){
+  CLOSEOUT_ITEMS.forEach(it => {
+    closeoutSet(it.key, "");
+    const note = document.getElementById("co_note_"+it.key);
+    const ref = document.getElementById("co_ref_"+it.key);
+    if (note){ note.value = ""; note.hidden = true; }
+    if (ref){ ref.value = ""; ref.hidden = true; }
+  });
+  const st = document.getElementById("closeoutSwms");
+  if (st) st.textContent = "Pick a job to check the SWMS sign-on status.";
+}
+function closeoutMissing(){
+  const miss = [];
+  CLOSEOUT_ITEMS.forEach(it => {
+    if (!closeoutVal(it.key)) miss.push(it.label);
+  });
+  if (closeoutVal("hazards") === "needed"){
+    const el = document.getElementById("co_note_hazards");
+    if (!el || !String(el.value || "").trim()) miss.push("a short note for the hazard or incident");
+  }
+  if (closeoutVal("coc") === "needed" || closeoutVal("coc") === "done"){
+    /* reference required when Needed or Done */
+    const el = document.getElementById("co_ref_coc");
+    if (closeoutVal("coc") === "needed" && (!el || !String(el.value || "").trim())) miss.push("the certificate or Notice of Work reference, or mark N/A");
+  }
+  return miss;
+}
+function closeoutSummaryHtml(){
+  const rows = CLOSEOUT_ITEMS.map(it => {
+    const v = closeoutVal(it.key) || "not answered";
+    const lab = v === "done" ? "Done" : v === "n/a" ? "N/A" : v === "needed" ? "Needed" : v;
+    const extra = [];
+    const note = document.getElementById("co_note_"+it.key);
+    const ref = document.getElementById("co_ref_"+it.key);
+    if (note && note.value) extra.push(note.value.trim());
+    if (ref && ref.value) extra.push(ref.value.trim());
+    return "<li><b>"+it.label+":</b> "+lab+(extra.length ? " — "+extra.join(" — ") : "")+"</li>";
+  }).join("");
+  return "<p><b>Close-out compliance:</b></p><ul>"+rows+"</ul>";
+}
+function closeoutJobDigits(){
+  const m = String((document.getElementById("job") || {}).value || "").match(/^\s*(\d{1,7})\b/);
+  return m ? m[1] : "";
+}
+async function closeoutLoadSwms(){
+  const status = document.getElementById("closeoutSwms");
+  if (!status) return;
+  const job = closeoutJobDigits();
+  if (!job){ status.textContent = "Pick a job to check the SWMS sign-on status."; return; }
+  let fn = null;
+  try{ if (window.parent && window.parent !== window && typeof window.parent.swmsSrvFull === "function") fn = window.parent.swmsSrvFull; }catch(e){}
+  if (!fn){ status.textContent = "SWMS status is shown when this page is open in the Unleash App."; return; }
+  status.textContent = "Checking SWMS sign-on for job "+job+"…";
+  try{
+    const rec = await fn(job);
+    if (!rec){ status.textContent = "No SWMS record found for job "+job+"."; return; }
+    const day = (typeof today === "function") ? today() : new Date().toLocaleDateString("en-CA");
+    const todayOn = (rec.signons || []).filter(x => x.date === day);
+    const names = todayOn.map(x => x.name).filter(Boolean);
+    const st = rec._status ? String(rec._status) : "";
+    if (names.length){
+      status.textContent = "SWMS on file"+(st ? " ("+st+")" : "")+". Signed on today: "+names.join(", ")+".";
+      if (!closeoutVal("swms_signon")) closeoutSet("swms_signon", "done");
+    } else {
+      const prior = (rec.signons || []).length;
+      status.textContent = "SWMS on file"+(st ? " ("+st+")" : "")+(prior ? ", but nobody has signed on today." : ". No sign-ons recorded yet.");
+    }
+  }catch(e){
+    status.textContent = "Could not load SWMS status for this job.";
+  }
+}
+function closeoutInit(){
+  const box = document.getElementById("closeoutItems");
+  if (!box) return;
+  box.innerHTML = CLOSEOUT_ITEMS.map(it => {
+    const chips = CLOSEOUT_CHOICES.map(c =>
+      '<button type="button" class="ua-chip '+c.cls+'" data-co="'+it.key+'" data-val="'+c.val+'" aria-pressed="false">'+c.label+"</button>"
+    ).join("");
+    const note = it.note ? '<input class="ua-input" id="co_note_'+it.key+'" type="text" placeholder="'+it.note+'" hidden autocomplete="off">' : "";
+    const ref = it.ref ? '<input class="ua-input" id="co_ref_'+it.key+'" type="text" placeholder="'+it.ref+'" hidden autocomplete="off">' : "";
+    return '<div class="fld" data-co-item="'+it.key+'"><div class="lbl">'+it.label+'</div><div class="ua-chips">'+chips+"</div>"+note+ref+"</div>";
+  }).join("");
+  box.addEventListener("click", ev => {
+    const b = ev.target.closest && ev.target.closest(".ua-chip[data-co]");
+    if (!b) return;
+    closeoutSet(b.getAttribute("data-co"), b.getAttribute("data-val"));
+    if (typeof draft === "function") draft();
+  });
+  const job = document.getElementById("job");
+  if (job){
+    job.addEventListener("change", closeoutLoadSwms);
+    job.addEventListener("blur", closeoutLoadSwms);
+  }
+  closeoutLoadSwms();
+}
+
 /* draft kept in this browser only */
 const KEY='unleash-signoff-draft';
-function draft(){try{const d={};FIELDS.forEach(f=>d[f]=$(f).value);d.sup=SUP.map((_,i)=>$('s'+i).checked);d.comp=comp();d.st=st();d.stTouched=stTouched;localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
+function draft(){try{const d={};FIELDS.forEach(f=>d[f]=$(f).value);d.sup=SUP.map((_,i)=>$('s'+i).checked);d.comp=comp();d.st=st();d.stTouched=stTouched;d.closeout=closeoutCollect();localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
 if(!$('date').value)$('date').value=new Date().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'});
 $('form').addEventListener('input',()=>{draft();plan();});$('form').addEventListener('change',draft);
 
@@ -642,6 +821,7 @@ function check(){document.querySelectorAll('.fld.bad').forEach(x=>x.classList.re
  [['job','job number'],['date','date'],['customer','customer name'],['address','site address'],['work','work completed'],['supervisor','supervisor']].forEach(([f,n])=>{if(!v(f)){miss.push(n);$(f).closest('.fld').classList.add('bad');}});
  const supUn=unticked().length;if(supUn&&!KEEP_OPEN.includes(st()))miss.push(`${supUn} supervisor check${supUn>1?'s':''} (or pick “Needs a small tidy up” or “Stage complete”)`);
  if(!signed)miss.push('the supervisor signature');
+ const coMiss=closeoutMissing();coMiss.forEach(n=>miss.push(n));
  if(!comp()){miss.push('whether a compliance certificate is needed');$('compSeg').classList.add('bad');}
  else if(comp()==='yes'){
   if(certAsset)[['certNo','compliance certificate number'],['certDate','certificate date'],['plumber','licensed plumber'],['licence','licence number']].forEach(([f,n])=>{if(!v(f)){miss.push(n);$(f).closest('.fld').classList.add('bad');}});
@@ -659,7 +839,7 @@ function signoffSheet(sig){return `<div class="sheet" id="sheetA">${sheetTop()}
  <div class="s-main">
   <section><h2>Job details</h2><div class="s-fields">${field('Customer',v('customer'))}${field('Job no.',v('job'))}${field('Site address',v('address'),1)}${field('Compliance certificate',comp()==='yes'?(certAsset?`No. ${v('certNo')} · ${v('certDate')} · ${v('plumber')} (licence ${v('licence')})`:'Needed – not lodged yet'):'Not required',1)}</div></section>
   <section><h2>Work completed</h2><p class="s-text">${esc(v('work'))}</p></section>
-  <section><h2>Supervisor checks</h2><ul class="t cols">${SUP.map((c,i)=>$('s'+i).checked?`<li>${esc(c)}</li>`:`<li class="no">${esc(c)} (outstanding)</li>`).join('')}</ul></section>
+  <section><h2>Supervisor checks</h2><ul class="t cols">${SUP.map((c,i)=>$('s'+i).checked?`<li>${esc(c)}</li>`:`<li class="no">${esc(c)} (outstanding)</li>`).join('')}</ul></section><section><h2>Close-out compliance</h2><ul class="t">${CLOSEOUT_ITEMS.map(it=>{const v=closeoutVal(it.key)||'not answered';const lab=v==='done'?'Done':v==='n/a'?'N/A':v==='needed'?'Needed':v;const note=(document.getElementById('co_note_'+it.key)||{}).value||'';const ref=(document.getElementById('co_ref_'+it.key)||{}).value||'';return `<li>${esc(it.label)}: ${esc(lab)}${note||ref?` — ${esc([note,ref].filter(Boolean).join(' — '))}`:''}</li>`;}).join('')}</ul></section>
   <section><h2>Supervisor sign-off</h2><p class="s-stmt">I have inspected the completed work and confirm it meets Unleash Plumbing's standard, the checklist above is complete and the site has been left clean.</p>
    <p class="s-text" style="margin:0 0 6px"><b>Job status in Simpro:</b> ${esc(STATUSES[st()]||'')}${st()==='11'?` – invoice ${esc(v('stagePct'))}% of the job`:''}${photos.length?` · ${photos.length} completion photo${photos.length>1?'s':''} attached in Simpro`:''}</p>
    ${st()==='716'?`<p class="s-text" style="margin:0 0 6px"><b>Needs tidying up:</b> ${esc(v('tidy'))}</p>`:''}
@@ -843,7 +1023,7 @@ async function setJobStatus(){
 }
 async function markSigned(simpro){
  if(!db)return false;const id=v('job').replace(/[^\w\-]/g,'');if(!id)return false;
- try{await db.collection('signed').doc(id).set({job:v('job'),name:pickedJob?pickedJob.Name:'',address:v('address'),customer:v('customer'),supervisor:v('supervisor'),date:v('date'),invoice:v('invoice'),simpro:simpro||'',status:STATUSES[st()]||'',compliance:comp()==='yes'?(v('certNo')||'yes'):'not required',at:new Date().toISOString()});return true;}
+ try{await db.collection('signed').doc(id).set({job:v('job'),name:pickedJob?pickedJob.Name:'',address:v('address'),customer:v('customer'),supervisor:v('supervisor'),date:v('date'),invoice:v('invoice'),simpro:simpro||'',status:STATUSES[st()]||'',compliance:comp(),closeout:closeoutCollect()==='yes'?(v('certNo')||'yes'):'not required',at:new Date().toISOString()});return true;}
  catch(e){return false;}
 }
 (async()=>{try{mcp=await window.claude?.use?.('mcp');}catch(e){}
@@ -871,13 +1051,14 @@ $('form').addEventListener('submit',async e=>{e.preventDefault();
  /* each Gmail call must stay under about 1 MB, so big file sets go in two emails */
  const all=[att(files.signoff)].concat(files.warranty?[att(files.warranty)]:files.cert?[att(files.cert)]:[]),parts=[[]];let size=0;
  for(const a of all){if(size&&size+a.content.length>900000){parts.push([]);size=0;}parts[parts.length-1].push(a);size+=a.content.length;}
- const compLine=comp()==='yes'?`<p><b>Compliance certificate:</b> no. ${esc(v('certNo'))}, issued ${esc(v('certDate'))} by ${esc(v('plumber'))} (licence ${esc(v('licence'))}). A copy is on the end of the warranty PDF.</p>`:'<p><b>Compliance certificate:</b> not required.</p>';
+ const closeoutLine=closeoutSummaryHtml();
+const compLine=comp()==='yes'?`<p><b>Compliance certificate:</b> no. ${esc(v('certNo'))}, issued ${esc(v('certDate'))} by ${esc(v('plumber'))} (licence ${esc(v('licence'))}). A copy is on the end of the warranty PDF.</p>`:'<p><b>Compliance certificate:</b> not required.</p>';
  const stLine=`<p><b>Job status in Simpro:</b> ${esc(STATUSES[st()]||'')}</p>`+(st()==='11'?`<p><b>Stage complete – invoice ${esc(v('stagePct'))}% of the job.</b> No warranty was sent; it goes out when the whole job is finished.</p>`:'')+(st()==='716'?`<p><b>Needs tidying up:</b> ${esc(v('tidy')).replace(/\n/g,'<br>')}</p>`:'')+(unticked().length?`<p><b>Supervisor checks still outstanding:</b><br>${unticked().map(esc).join('<br>')}</p>`:'')+(photos.length?`<p>${photos.length} completion photo${photos.length>1?'s are':' is'} attached to the job in Simpro.</p>`:'');
  try{
   for(let i=sentParts;i<parts.length;i++){btn.textContent='Emailing office…';
    const pt=parts.length>1?` (part ${i+1} of ${parts.length})`:'';
    await mcp.callTool('Gmail','send_message',{to:[ADMIN],subject:`Job ${v('job')} ${st()==='11'?`stage complete – invoice ${v('stagePct')}%`:st()==='716'?'needs a small tidy up':st()==='67'?'signed off – compliance needed':'signed off'} – ${v('customer')}${pt}`,
-    htmlBody:body(i===0?`<p>Job ${esc(v('job'))} at ${esc(v('address'))} was signed off by supervisor ${esc(v('supervisor'))} on ${esc(v('date'))}. Customer: ${esc(v('customer'))}.</p><p><b>Before final invoice:</b> ${v('invoice')?esc(v('invoice')).replace(/\n/g,'<br>'):'Nothing noted'}</p>${compLine}${stLine}${files.warranty?`<p>The customer's warranty is attached, filled in and ready to send to them.`:'<p>'}${parts.length>1?' The files were too big for one email, so the rest follow in a second one.':''}</p>`:`<p>The rest of the sign-off files for job ${esc(v('job'))}.</p>`),
+    htmlBody:body(i===0?`<p>Job ${esc(v('job'))} at ${esc(v('address'))} was signed off by supervisor ${esc(v('supervisor'))} on ${esc(v('date'))}. Customer: ${esc(v('customer'))}.</p><p><b>Before final invoice:</b> ${v('invoice')?esc(v('invoice')).replace(/\n/g,'<br>'):'Nothing noted'}</p>${compLine}${closeoutLine}${stLine}${files.warranty?`<p>The customer's warranty is attached, filled in and ready to send to them.`:'<p>'}${parts.length>1?' The files were too big for one email, so the rest follow in a second one.':''}</p>`:`<p>The rest of the sign-off files for job ${esc(v('job'))}.</p>`),
     attachments:parts[i]});sentParts=i+1;}
   btn.textContent='Attaching to Simpro…';show('info',`Emailed. Now attaching ${files.cert?'the three files':'both PDFs'} to the job in Simpro…`);
   lastFiles=files;const a=await attachToJob(files);
@@ -903,13 +1084,151 @@ $('retryBtn').addEventListener('click',async e=>{const b=e.currentTarget;if(!las
  if(a.ok&&s.ok){b.hidden=true;show('ok',[a.msg,s.msg].filter(Boolean).join(' '));if(db){try{await db.collection('signed').doc(v('job').replace(/[^\w\-]/g,'')).update({simpro:'attached'});}catch(err){}}}
  else show('err',[a.ok?a.msg:a.msg+' Add them to the job in Simpro by hand from the email to '+ADMIN+'.',s.msg].filter(Boolean).join(' '));});
 $('newBtn').addEventListener('click',()=>{lastFiles=null;$('retryBtn').hidden=true;pickedJob=null;$('picked').hidden=true;$('jobQ').closest('.findrow').hidden=false;FIELDS.forEach(f=>$(f).value='');SUP.forEach((_,i)=>$('s'+i).checked=false);supProgress();
- $('sigClear').click();sentParts=0;statusDone=false;stTouched=false;photos.forEach(p=>URL.revokeObjectURL(p.url));photos=[];renderThumbs();$('tidyWrap').hidden=true;['485','67','716','11'].forEach(k=>$('st'+k).checked=false);$('pctWrap').hidden=true;$('compYes').checked=$('compNo').checked=false;$('compWrap').hidden=true;$('certFile').value='';certAsset=null;certMsg('','Take a photo of it, or pick the PDF you downloaded after lodging.');$('date').value=new Date().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'});
+ $('sigClear').click();sentParts=0;statusDone=false;stTouched=false;photos.forEach(p=>URL.revokeObjectURL(p.url));photos=[];renderThumbs();$('tidyWrap').hidden=true;['485','67','716','11'].forEach(k=>$('st'+k).checked=false);$('pctWrap').hidden=true;$('compYes').checked=$('compNo').checked=false;closeoutClear();closeoutLoadSwms();$('compWrap').hidden=true;$('certFile').value='';certAsset=null;certMsg('','Take a photo of it, or pick the PDF you downloaded after lodging.');$('date').value=new Date().toLocaleDateString('en-AU',{day:'numeric',month:'long',year:'numeric'});
  $('sendBtn').hidden=!mcp;$('sendBtn').disabled=false;$('sendBtn').textContent='Sign off & email';$('saveBtn').hidden=!downloads;$('newBtn').hidden=true;$('msg').hidden=true;suggestStatus();plan();scrollTo(0,0);});
+closeoutInit();
 /* restore an unsent draft once everything above is set up */
-try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){FIELDS.forEach(f=>{if(d[f])$(f).value=d[f];});(d.sup||[]).forEach((v,i)=>{if($('s'+i))$('s'+i).checked=v;});supProgress();if(d.comp)setComp(d.comp);if(d.st&&d.stTouched){stTouched=true;setSt(d.st);}}}catch(e){}
+try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){FIELDS.forEach(f=>{if(d[f])$(f).value=d[f];});(d.sup||[]).forEach((v,i)=>{if($('s'+i))$('s'+i).checked=v;});supProgress();if(d.comp)setComp(d.comp);if(d.st&&d.stTouched){stTouched=true;setSt(d.st);}if(d.closeout)closeoutFill(d.closeout);}}catch(e){}
 suggestStatus();
 if(comp()==='yes'){const y=$('certDate');if(!y.value)y.value=v('date');}
 plan();
 </script>
 
+
+<style id="ua-theme">
+/* Unleash App shared look (staged 6 Dec 2026).
+   Reuse these tokens and classes on other screens later.
+   Chip colours match the original Toolbox site diary (green / amber / blue / red / grey bubbles). */
+
+:root{
+  --ua-bg:#eef2f5;
+  --ua-card:#ffffff;
+  --ua-ink:#14202b;
+  --ua-muted:#5b6876;
+  --ua-line:#d3dbe2;
+  --ua-field:#f6f9fb;
+  --ua-accent:#2f5d6e;
+  --ua-accent-ink:#ffffff;
+  --ua-brand:#1e93c8;
+  --ua-brand-ink:#ffffff;
+  --ua-brand-soft:#e3f2fa;
+  --ua-ok:#2f7a4f;
+  --ua-ok-soft:#e7f4ec;
+  --ua-ok-ink:#1d4d32;
+  --ua-amber:#c47b16;
+  --ua-amber-soft:#f8eedc;
+  --ua-amber-ink:#7a4a0a;
+  --ua-blue:#1e6ea8;
+  --ua-blue-soft:#e6f1f8;
+  --ua-blue-ink:#134868;
+  --ua-red:#b42318;
+  --ua-red-soft:#f8e6e4;
+  --ua-red-ink:#7a1710;
+  --ua-grey:#8a93a0;
+  --ua-grey-soft:#eef0f3;
+  --ua-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --ua-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ua-tap:44px;
+  --ua-radius:12px;
+  --ua-space:16px;
+}
+
+.ua-card{
+  background:var(--ua-card);
+  border:1px solid var(--ua-line);
+  border-top:4px solid var(--ua-accent);
+  border-radius:var(--ua-radius);
+  padding:18px 16px;
+  display:grid;
+  gap:14px;
+  min-width:0;
+}
+.ua-btn{
+  font:600 16px/1.2 var(--ua-body);
+  min-height:var(--ua-tap);
+  padding:12px 18px;
+  border-radius:10px;
+  border:1.5px solid var(--ua-line);
+  background:var(--ua-card);
+  color:var(--ua-ink);
+  cursor:pointer;
+}
+.ua-btn-primary,button.ua-btn-primary{
+  background:var(--ua-brand);
+  border-color:var(--ua-brand);
+  color:var(--ua-brand-ink);
+}
+.ua-btn:focus-visible{outline:3px solid var(--ua-brand);outline-offset:2px}
+
+.ua-chip{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:var(--ua-tap);
+  padding:8px 14px;
+  border:1.5px solid var(--ua-line);
+  border-radius:999px;
+  background:var(--ua-field);
+  color:var(--ua-ink);
+  font:600 15px/1.2 var(--ua-body);
+  cursor:pointer;
+  box-sizing:border-box;
+}
+.ua-chip[aria-pressed="true"].ua-chip-done,
+.ua-chip[aria-pressed="true"].ua-ok{
+  background:var(--ua-ok);color:#fff;border-color:var(--ua-ok);
+}
+.ua-chip[aria-pressed="true"].ua-chip-na,
+.ua-chip[aria-pressed="true"].ua-grey{
+  background:var(--ua-grey-soft);color:var(--ua-ink);border-color:var(--ua-grey);
+}
+.ua-chip[aria-pressed="true"].ua-chip-needed,
+.ua-chip[aria-pressed="true"].ua-amber{
+  background:var(--ua-amber);color:#fff;border-color:var(--ua-amber);
+}
+.ua-chip.ua-blue[aria-pressed="true"]{background:var(--ua-blue);color:#fff;border-color:var(--ua-blue)}
+.ua-chip.ua-red[aria-pressed="true"]{background:var(--ua-red);color:#fff;border-color:var(--ua-red)}
+.ua-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+.ua-sticky{
+  position:sticky;
+  bottom:0;
+  z-index:30;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  background:var(--ua-card);
+  border-top:1px solid var(--ua-line);
+  box-shadow:0 -6px 16px rgba(20,32,43,.08);
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));
+  margin-inline:-16px;
+}
+.ua-sticky .ua-btn{flex:1 1 140px}
+.ua-draft{
+  margin:0;
+  padding:8px 12px;
+  border:1px dashed var(--ua-brand);
+  border-radius:8px;
+  background:var(--ua-brand-soft);
+  color:var(--ua-ink);
+  font:600 14px/1.35 var(--ua-body);
+}
+.ua-input,.ua-field input,.ua-field textarea,.ua-field select{
+  min-height:var(--ua-tap);
+  font-size:16px;
+}
+
+/* Light polish for existing Toolbox cards, chips and fields (no layout change). */
+.card{border-top:4px solid var(--ua-accent);padding:18px 16px;gap:14px}
+.card h2{font-size:1.2rem}
+.fld input,.fld textarea,.fld select,button.small,.chk input{min-height:var(--ua-tap)}
+.chk{min-height:var(--ua-tap);align-items:center;padding:12px 4px}
+.seg label,.opt{min-height:var(--ua-tap);padding:12px}
+button.primary,button[type=submit]{min-height:var(--ua-tap);font-size:16px;padding:13px 22px}
+.wxchip,.daychip,.dq-chip,.sensor{min-height:var(--ua-tap)}
+.wxchip[aria-pressed=true]{background:var(--ua-brand);border-color:var(--ua-brand);color:var(--ua-brand-ink)}
+
+</style>
 </body></html>

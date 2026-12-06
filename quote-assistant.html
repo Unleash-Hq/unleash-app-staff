@@ -21,6 +21,29 @@
 .qjob em{font-style:normal}
 #qa-job .field input{min-height:48px}
 </style></head><body>
+<script>if (window.parent && window.parent !== window) document.documentElement.classList.add("ot-in");</script>
+<style>
+html.ot-in #tb-top{display:none!important}
+#tb-top{position:sticky;top:0;z-index:9000;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1b232b;color:#fff;
+  padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));
+  font:600 15px/1.2 system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#tb-top a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 18px 0 14px;border-radius:12px;background:#2f8fc6;color:#fff;text-decoration:none;font-size:17px;font-weight:700;letter-spacing:.01em}
+#tb-top a:active{transform:scale(.97)}
+#tb-top a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#tb-top svg{width:22px;height:22px;flex:none}
+#tb-top span{font:700 14px/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html:not(.ot-in) .top{top:calc(72px + env(safe-area-inset-top,0px))}
+@media print{#tb-top{display:none!important}}
+</style>
+<nav id="tb-top" aria-label="Back to app"><a href="./" onclick="try{if(document.referrer.indexOf(location.origin)===0&&history.length>1){history.back();return false}}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back to app</a><span>Unleash Team</span></nav><style id="ua-bigback">/* Big Back button, standalone view only (inside the app the app's own bar shows, so this one hides). */
+html body #tb-top{position:sticky!important;top:0!important;z-index:2147483000!important;display:flex!important;align-items:center;gap:12px;margin:0!important;background:#14202b!important;box-shadow:0 3px 10px rgba(0,0,0,.28);padding:calc(6px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px))!important;min-height:0!important;height:auto!important}
+html body #tb-top a{flex:1 1 auto!important;display:flex!important;align-items:center;gap:14px;min-height:60px!important;height:auto!important;padding:0 14px 0 7px!important;border-radius:16px!important;background:linear-gradient(180deg,#2a8fd0,#1e6ea8)!important;color:#fff!important;text-decoration:none!important;font:800 24px/1 system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:.01em}
+html body #tb-top a svg{box-sizing:border-box;width:46px!important;height:46px!important;padding:8px;border-radius:50%;background:#fff;color:#1e6ea8;flex:none}
+html body #tb-top a:active{transform:scale(.985)}
+html body #tb-top span{display:none!important}
+html.ot-in body #tb-top{display:none!important}
+@media print{html body #tb-top{display:none!important}}</style>
+
 <title>Quote Assistant</title><meta name="qa-build" content="2026-12-06-qa-wording">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
@@ -1792,9 +1815,9 @@ function gpEditHtml(){if(DE.tool!=='gpsel')return '';const st=DE.sel!=null?DE.st
   const k=gpStKind(st);const n=st.t==='gpa'?st.p.length/2:0;const nl=st.t==='gpl'?st.p.length/2:0;
   return `<div class="gp-ed"><div class="gp-edh"><b>${esc(gpStName(st))}</b><span>${esc(gpStQty(st))}</span></div>
     <div class="dr-row" style="flex-wrap:wrap"><label class="muted" style="font-size:13px">Change to</label><select id="drGpChg" class="dr-sel">${st.t==='sym'?'<option value="" selected>'+esc(gpStName(st))+'</option>':''}${gpOpts(k,gpStVal(st),st.t==='gpl')}</select>${st.t==='gpl'?'<button class="dr-t primary" data-gpcont="1">▶ Continue this line</button>':''}${nl>2&&DE.selV!=null?'<button class="dr-t" data-gpdelv="1">Remove point</button>':''}
-    ${st.t==='gpa'&&n>3&&DE.selV!=null?'<button class="dr-t" data-gpdelv="1">Remove corner</button>':''}<button class="dr-t" data-gpdel="1">Delete</button><button class="dr-t" data-gpdone="1">← Back</button></div>
+    ${st.t==='gpa'&&n>3&&DE.selV!=null?'<button class="dr-t" data-gpdelv="1">Remove corner</button>':''}<button class="dr-t" data-gpdel="1">Delete</button><button class="dr-t" data-gpdone="1">Done</button></div>
     <div class="muted" style="font-size:12.5px">${st.t==='gpa'?'Drag a white corner to move it. Drag a small dot on an edge to add a corner.':st.t==='gpl'?'Drag a white point to move it. Drag a small dot to add a bend. Continue this line to add more to its end.':st.t==='line'?'Drag either end to change the length.':'Drag it to move it.'}</div></div>`}
-function gpSwapHtml(it){if(!it)return '';const k=gpKind(it);return `<div class="gp-ed"><div class="dr-row" style="flex-wrap:wrap"><button class="dr-t" data-gpswap="1">← Back</button><label class="muted" style="font-size:13px">Replace “${esc(it[2])}” everywhere on this plan with</label><select id="drGpSwap" class="dr-sel"><option value="">Choose…</option>${gpOpts(k,'')}</select></div></div>`}
+function gpSwapHtml(it){if(!it)return '';const k=gpKind(it);return `<div class="gp-ed"><div class="dr-row" style="flex-wrap:wrap"><button class="dr-t" data-gpswap="1">Cancel</button><label class="muted" style="font-size:13px">Replace “${esc(it[2])}” everywhere on this plan with</label><select id="drGpSwap" class="dr-sel"><option value="">Choose…</option>${gpOpts(k,'')}</select></div></div>`}
 function gpSwapAll(fromIt,val){const from=gpKey(fromIt);const r=gpResolve(val);if(!r)return;drPush();let n=0;
   DE.strokes=DE.strokes.map(st=>{if(st.gk!==from)return st;n++;return gpConvert(st,val)});
   if(r.gk&&GP_TPL[DE.gpT]){const t=GP_TPL[DE.gpT][2];const base=t.find(it=>gpKey(it)===from||gpKey((DE.d.gpRep||{})[gpKey(it)]||it)===from);if(base){DE.d.gpRep=DE.d.gpRep||{};const to=gpFind(DE.d,r.gk);if(gpKey(base)===r.gk)delete DE.d.gpRep[gpKey(base)];else if(to)DE.d.gpRep[gpKey(base)]=to}}
@@ -1842,7 +1865,7 @@ function gpResHtml(q){const sym=k=>k==='l'?'▬':k==='a'?'◩':'●';const W=Str
   const R=gpAddOpts().filter(([,it])=>{const h=(String(it[2])+' '+it[1]).toLowerCase();return W.every(w=>h.includes(w))});
   const rows=R.slice(0,40).map(([v,it,g])=>`<button class="gp-ri" data-gpaddv="${esc(v)}"><span>${sym(gpKind(it))} ${esc(it[2])}</span><em>${g}${it[3]?' · '+esc(it[3]):''}</em></button>`).join('');
   return (rows||`<div class="muted" style="font-size:13px;padding:4px">No match. Add it as a new item below.</div>`)+(R.length>40?`<div class="muted" style="font-size:12px;padding:4px">${R.length-40} more – keep typing to narrow it down.</div>`:'')}
-function gpAddHtml(){return `<div class="gp-ed"><div class="dr-row" style="flex-wrap:wrap"><button class="dr-t" data-gpaddx="1">← Back</button>
+function gpAddHtml(){return `<div class="gp-ed"><div class="dr-row" style="flex-wrap:wrap"><button class="dr-t" data-gpaddx="1">Cancel</button>
     <input type="search" id="drGpQ" class="dr-sel" placeholder="Type to search Groundplan and price-list items…" autocomplete="off" style="min-height:38px;font-size:14px;max-width:none"></div>
     <div class="gp-res" id="drGpRes">${gpResHtml('')}</div>
     <div class="dr-row" style="flex-wrap:wrap"><label class="muted" style="font-size:13px">Or a new item</label><input type="text" id="drGpNew" class="dr-sel" placeholder="Item name, e.g. Whirlybird" style="min-height:38px;font-size:14px"><select id="drGpNewU" class="dr-sel" style="flex:0 0 auto;min-width:0;width:auto"><option value="m">Length (m)</option><option value="m2">Area (m²)</option><option value="ea">Count (each)</option></select><button class="dr-t primary" data-gpnew="1">Add</button></div>
@@ -2286,7 +2309,7 @@ async function sendOffice(){const j=J();if(!MCP){officeMsg={error:`Email isn't a
     officeMsg={sent:true};j.officeSent=Date.now();touch()}
   catch(e){officeMsg={error:MAILERR[e&&e.code]||'The email did not send.'}}render()}
 function renderSimpro(){const j=J();const p=simproPayload(j);const s=j.simpro;const m=simproMsg;const stale=s&&s.at&&Math.abs((s.total||0)-p.totals.inc)>0.004;
-  main.innerHTML=`<div class="row"><button class="ghost" id="sendBack">← Back</button></div>
+  main.innerHTML=`<div class="row"><button class="ghost" id="sendBack">✎ Edit quote</button></div>
    <section class="card"><h2>Add to Simpro</h2><div class="okbox" style="font-size:14px"><b>Goes to Simpro:</b> the cost centres; your Job notes and Site notes into the quote’s <b>Notes</b> box, under the office’s notes; and into the quote’s Files: the client quote PDF${j.signed?' (signed)':''}, the costing breakdown PDF, the price spreadsheet and the job notes (job and site notes, what you said, how it was priced, roof plan measurements). Every photo and the roof plans go in a <b>Site quote pictures</b> folder; everything else goes in a <b>Quote files</b> folder. Anything already sent isn’t sent twice.</div><p class="muted" style="margin:0;font-size:14px">One cost centre per section. Totals are worked out the way Simpro does it (inc GST per line, rounded to the cent), so each cost centre in Simpro shows exactly the figure below, and the GP uses Simpro’s costs. After sending, the confirmation email to ${SALES_EMAIL} checks every cost centre against Simpro (✓ or ✗).</p>
     ${(()=>{const u=unlinked(j);return u.length?`<div class="note"><b>${u.length} line${u.length===1?'':'s'} not linked to a Simpro item.</b> ${u.length===1?'It goes':'They go'} in as one-off lines at the exact price, but without Simpro’s item, minutes or stock link:<ul style="margin:6px 0 0;padding-left:18px">${u.map(x=>`<li>${esc(x.l.name||'(no name)')} <small class="muted">· ${esc(x.s.name)}${x.neg?' · price is below Simpro’s labour for its minutes':''}</small></li>`).join('')}</ul><span style="font-size:14px">To link one, open the Quote tab and change the line’s name to the matching item from the list (prebuilds, flashings and materials from the pricing sheet).</span></div>`:`<div class="okbox">Every line is a real Simpro prebuild or catalogue item.</div>`})()}
     ${(()=>{const ps=priceSet(j);const n=j.sections.reduce((a,s)=>a+simLines(s,modeOf(j)).filter(x=>x.path&&x.path!=='labor').length,0);if(!n)return '';
@@ -2478,7 +2501,7 @@ function attListHtml(j,m){if(!m.files){loadMailFiles(j,m);return '<p class="mute
 function renderClientMail(){const j=J();if(j.sections.length&&!clientMail.linkTried){clientMail.linkTried=true;signLink(j).then(()=>{if(sendView==='client'){const f=document.getElementById('cm-prev');if(f)f.srcdoc=clientMailHtml(J(),clientMail.body)}}).catch(()=>{})}if(clientMail.jobId!==j.id)clientMail={jobId:j.id};const m=clientMail;
   if(m.subject==null){m.subject=`${j.quoteNo?'Quote no. '+j.quoteNo+' for project at ':'Quote for '}${j.address||'your property'}`;m.body=clientNote(j);m.cc=true}
   if(!m.sel){m.sel={};m.pdf=true}
-  main.innerHTML=`<div class="row"><button class="ghost" id="sendBack">← Back</button></div>
+  main.innerHTML=`<div class="row"><button class="ghost" id="sendBack">✎ Edit quote</button></div>
    <section class="card"><h2>Email the client</h2>
     <div class="field"><label for="cm-to">Client email</label><input type="text" id="cm-to" data-j="email" value="${esc(j.email)}" placeholder="Paste the client's email" autocomplete="off" inputmode="email"></div>
     <label style="display:flex;gap:10px;align-items:center;font-size:15px"><input type="checkbox" id="cm-cc" ${m.cc?'checked':''} style="width:22px;height:22px;margin:0"><span>CC ${ADMIN_EMAIL}</span></label>
@@ -3742,6 +3765,34 @@ window.__qa = {sell:itemSell, mk:mkPct, labEx:labSellEx, qaMat, sellAtGp, setMod
 if (BRIDGE_ON){ loadPriceSheet(true); qaSetState('', ''); }
 else qaSetState('', '');
 
+/* ---------- Turn into quote: lead pickup (go-live 6 Dec 2026, Shane typed yes 12:38 AEDT) ----------
+   The Jobs Board Leads tab saves the lead under localStorage "unleash-app-qa-lead:<signed-in name slug>" and opens this page.
+   Prefill only: client, phone, email, site address, job type and notes go into a new quote. Nothing is sent, no lines or cost
+   centres are added (Simpro adds the $200 delivery cost centre itself). Used once, within 30 minutes, then marked used. */
+function qaLeadPickup(){
+  const slug = s => String(s || '').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 30);
+  let who = ''; try{ const s = JSON.parse(localStorage.getItem('unleash-app-session') || 'null'); who = s && s.name ? String(s.name) : ''; }catch(e){}
+  if (!who) return false;
+  const k = 'unleash-app-qa-lead:' + slug(who);
+  let pre = null; try{ pre = JSON.parse(localStorage.getItem(k) || 'null'); }catch(e){}
+  if (!pre || typeof pre !== 'object' || pre.used) return false;
+  const at = Date.parse(pre.at || ''); if (!at || Date.now() - at > 30 * 60 * 1000 || at - Date.now() > 5 * 60 * 1000) return false;
+  const str = v => String(v == null ? '' : v).trim();
+  pre.used = new Date().toISOString(); try{ localStorage.setItem(k, JSON.stringify(pre)); }catch(e){}
+  const lead = str(pre.lead).slice(0, 40);
+  const had = lead && D.jobs.find(x => !x.archived && x.lead === lead);
+  if (had){ D.cur = had.id; tab = 'job'; save(); setTimeout(() => qaNote('This lead is already in your quotes. Opened ' + (had.address || had.client || 'it') + '.'), 60); return true; }
+  const TYPES = {small:'Small jobs', big:'Re-roofs & bigger jobs', build:'Builders & extensions'};
+  let j = J(); const empty = !strOf(j.address) && !j.sections.length && !strOf(j.said) && !strOf(j.client);
+  if (!empty){ j = newJob(); D.jobs.push(j); D.cur = j.id; }
+  const jt = TYPES[str(pre.jobtype)] || '';
+  Object.assign(j, {client: str(pre.name).slice(0, 80), phone: str(pre.phone).slice(0, 20), email: str(pre.email).slice(0, 80), address: str(pre.site).slice(0, 160),
+    jobScope: str(pre.notes).slice(0, 2000), bookingNote: ['From the Leads tab' + (jt ? ', job type: ' + jt : ''), ''].filter(Boolean).join(''), lead, leadJobType: str(pre.jobtype)});
+  tab = 'job'; touch();
+  setTimeout(() => { qaNote('Filled in from the lead' + (j.client ? ' for ' + j.client : '') + '. Check the details. Nothing has been sent.'); document.getElementById('j-address')?.scrollIntoView({block:'center'}); }, 60);
+  return true;
+}
+try{ qaLeadPickup(); }catch(e){}
 render();
 })();
 </script>

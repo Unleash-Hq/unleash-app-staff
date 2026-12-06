@@ -21,7 +21,7 @@
 .qjob em{font-style:normal}
 #qa-job .field input{min-height:48px}
 </style></head><body>
-<title>Quote Assistant</title><meta name="qa-build" content="2026-12-05-quote-assistant-pricing">
+<title>Quote Assistant</title><meta name="qa-build" content="2026-12-06-qa-wording">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap">
 <style>
@@ -510,7 +510,7 @@ const DEF_RULES=`UNLEASH QUOTING RULE BOOK v17 (Shane Crompton, combined 21 Oct 
 
 LABOUR AND MARGIN
 - Labour, hours per day and target GP are in the PRICE LIST below. "2 men 1.2 days" = 2 x 1.2 x hours per day.
-- Labour sells at the JOB TYPE labour sell rate in the PRICE LIST; materials with only a cost sell at cost / (1 - GP). Itemise cost (labour + materials) on every line. Repairs: $200/hr inc, GP 50-60%. Re-roofs, gutter replacement, new builds: $175.50/hr inc, GP 35-45% (never above 45 on a new build).
+- Labour sells at the JOB TYPE labour sell rate in the PRICE LIST (ex GST). Materials with only a cost sell at cost plus the job-type markup (repairs and small jobs 55%, so cost x 1.55; re-roof and re-gutter 40%, so cost x 1.40). This is a markup, not a margin. Itemise cost (labour + materials) on every line. Rates: Re-roof $200, Re-gutter $250, Maintenance $300, Small jobs $350, all ex GST. GST is added once at the end.
 - Prices must look calculated, never round: build them from itemised costs so the cents fall out (e.g. $746.82, not $750). Only use a round figure when Shane gives an exact price.
 - If Shane names a target price ("needs to be $500-800"), bring hours or scope down to fit (move non-essential items to an optional section) instead of dropping the margin, and say the GP.
 - Small add-ons done while on site carry minimal labour (0.25 hr).
@@ -650,13 +650,14 @@ function migPrice(){const P=D.price;if(typeof D.rules==='string'&&!D.rules.start
   if(typeof D.rules==='string'&&!/UNLEASH QUOTING RULE BOOK/.test(D.rules)&&D.rules.includes('- Example: "Remove and dispose of the existing gutters." / "')){const a5=D.rules.indexOf('- Example: "Remove and dispose of the existing gutters." / "'),b5=D.rules.indexOf('\n',a5);D.rules=D.rules.slice(0,a5)+'- Example (3 fuller lines, not 5 short ones): "Remove and dispose of the existing gutters, then supply and install new <b>COLORBOND quad gutter</b> with brackets at 900 mm centres, set to fall to the downpipes, approx. <b>42.6 m</b>." / "Seal all joins and stop ends to ensure a watertight finish." / "Remove all old materials from site and leave the work area clean and tidy."'+(b5<0?'':D.rules.slice(b5))}
   if(typeof D.rules==='string'&&!/UNLEASH QUOTING RULE BOOK/.test(D.rules))D.rules=D.rules.replace('- One task per line, in a consistent formal style. Start with a verb:','- FEWER dot points with MORE in each (Shane, 20 Oct): group related tasks into one fuller line instead of many short ones. Consistent formal style. Start with a verb:');
   if(!P.pbEx){P.pbEx=1;if(numOf(P.labour)===68)P.labour=68.18;(P.items||[]).forEach(x=>{if(isSheet(x)&&x.g==='prebuild')x.cost=String(+(numOf(x.cost)/1.1).toFixed(4))});P.sheetAt=0}
-  if(typeof D.rules==='string'&&!/UNLEASH QUOTING RULE BOOK/.test(D.rules)&&D.rules.includes('- Sell ex GST = cost / (1 - GP). Itemise cost (labour + materials) on every line.'))D.rules=D.rules.replace('- Sell ex GST = cost / (1 - GP). Itemise cost (labour + materials) on every line.','- Labour sells at the JOB TYPE labour sell rate in the PRICE LIST; materials with only a cost sell at cost / (1 - GP). Itemise cost (labour + materials) on every line.')}
+  if(typeof D.rules==='string'&&!/UNLEASH QUOTING RULE BOOK/.test(D.rules)&&D.rules.includes('- Sell ex GST = cost / (1 - GP). Itemise cost (labour + materials) on every line.'))D.rules=D.rules.replace('- Sell ex GST = cost / (1 - GP). Itemise cost (labour + materials) on every line.','- Labour sells at the JOB TYPE labour sell rate in the PRICE LIST (ex GST). Materials with only a cost sell at cost plus the job-type markup (a markup, not a margin). Itemise cost (labour + materials) on every line.')}
 const defPrice=()=>({labour:68,hoursDay:8,gp:55,pbEx:1,nm1:1,tierRepairs:55,tierBuilders:40,waste:5,pitch:22.5,minJob:2000,modes:defModes(),items:DEF_ITEMS.map(([g,name,unit,sell,cost],n)=>({id:'d'+n,g,name,unit,sell:sell===''?'':String(sell.toFixed(2)),cost:String(cost.toFixed(2))}))});
 const gpRate=m=>Math.min(95,Math.max(0,numOf(modeSet(m).gp)))/100;
 const tierOf=(m=modeOf())=>{const t=modeSet(m).tier;return t==='repairs'||t==='sheet'?t:'builders'};
 const mkPct=(m=modeOf())=>{const t=tierOf(m),P=D.price;if(t==='sheet')return null;const v=t==='repairs'?P.tierRepairs:P.tierBuilders;return (v==null||String(v).trim()==='')?(t==='repairs'?55:40):numOf(v)};
 const mkTxt=(m=modeOf())=>{const p=mkPct(m);return p==null?'sheet markups':'+'+(+p.toFixed(2))+'% on cost'};
-const sellAtGp=c=>{const p=mkPct();return Math.round(numOf(c)*(1+(p==null?40:p)/100)*100)/100};
+/* 55% and 40% are MARKUPS on cost (sell = cost x 1.55 / 1.40), not margins (not cost / 0.45). Confirmed 5 Dec 2026. Unit prices then use Simpro rounding (x110/110) so inc GST is a whole cent; line and quote totals round to the cent. */
+const sellAtGp=c=>{const p=mkPct();return Math.round(numOf(c)*(1+(p==null?40:p)/100)*110)/110};
 const labHrs=x=>{const v=numOf(x.lab);return x.labU==='hr'?v:v/60};
 const labCost=x=>Math.round(labHrs(x)*numOf(D.price.labour)*100)/100;
 const itemCost=x=>Math.round((numOf(x.cost)+labCost(x))*100)/100;
@@ -668,9 +669,9 @@ const labTxt=x=>numOf(x.lab)>0?`${strOf(x.lab)} ${x.labU==='hr'?'hr':'min'}/${x.
 function priceText(){const P=D.price;const m=modeOf(),M=MODES[m],ms=modeSet(m),LS=labSellEx(m),LC=numOf(P.labour);const out=[`PRICE LIST (Shane keeps this up to date - use these figures exactly)`,
   `- JOB TYPE: ${M.name.toUpperCase()}. These job-type figures override anything in the house rules about labour rate or GP.`,
   `- Labour COST $${LC.toFixed(2)}/hr per person (Simpro wage cost, excluding overhead). 1 day = ${numOf(P.hoursDay)} hrs per person.`,
-  `- Labour SELLS at $${LS.toFixed(2)}/hr per person ex GST ($${numOf(ms.labEx).toFixed(2)} inc GST). Never apply the GP formula to labour.`,
+  `- Labour SELLS at $${LS.toFixed(2)}/hr per person ex GST (inc GST is $${(LS*1.1).toFixed(2)}, added at the end). Never apply a margin or GP formula to labour.`,
   `- Each line: cost = materials cost + hrs x $${LC.toFixed(2)}; sell = materials sell + hrs x $${LS.toFixed(2)}.`,
-  M.matAll?`- SMALL JOB: EVERY material (price-list, sheet and one-off) sells at cost / ${(1-gpRate()).toFixed(2)} ex GST, a ${Math.round(gpRate()/(1-gpRate())*100)}% markup on cost. Ignore the material sells in the price list.`:`- Materials with only a cost: sell ex GST = cost / ${(1-gpRate()).toFixed(2)} (target ${numOf(ms.gp)}% GP).`,
+  M.matAll?`- SMALL JOB: EVERY material (price-list, sheet and one-off) sells at cost x (1 + markup/100) ex GST. Small jobs use the repairs markup (default 55%, so cost x 1.55). Ignore the material sells in the price list.`:`- Materials with only a cost: sell ex GST = cost x (1 + markup/100) (${mkTxt(m)}, a markup not a margin).`,
   ...(M.max?[`- The whole job must come in under $${M.max.toLocaleString('en-AU')} inc GST. If it goes over, say so and suggest Maintenance instead.`]:[]),
   `- Whole-job GP should land between ${M.lo}% and ${M.hi}%. Say the GP in the message and flag it if it falls outside.`,
   `- New sections default to the "${M.cc}" cost centre unless the work clearly belongs in another.`];
@@ -2844,7 +2845,7 @@ function priceRow(x){if(isSheet(x))return sheetRow(x);const sell=strOf(x.sell)!=
    <div class="psum" data-psum="${x.id}">${psum(x)}</div></div>`}
 function psum(x){const u=esc(x.unit||'ea');return numOf(x.lab)>0?`Labour ${money(labCost(x))} + material ${money(numOf(x.cost))} = cost <b>${money(itemCost(x))}</b>/${u} · sells <b>${money(itemSell(x))}</b>/${u}`:`Cost <b>${money(itemCost(x))}</b>/${u} · sells <b>${money(itemSell(x))}</b>/${u}`}
 function renderPrices(){const P=D.price;const q=priceQ.toLowerCase();
-  main.innerHTML=`<section class="card"><h2>Prices</h2><p class="muted" style="margin:0;font-size:14px">These are the rules every price in this quote follows (test mode). The Drive pricing sheet is the master for item costs and minutes; Load from sheet reads it. Materials sell at cost plus the job type's markup. Labour sells at the job type's hourly rate, ex GST, and is costed at the labour cost rate below. GST is added on top and shown separately. Change a figure and the next line you add uses it; lines already on the quote keep their price.</p>
+  main.innerHTML=`<section class="card"><h2>Prices</h2><p class="muted" style="margin:0;font-size:14px">These are the rules every price in this quote follows (test mode). The Drive pricing sheet is the master for item costs and minutes; Load from sheet reads it. Materials sell at cost plus the job-type markup. Labour sells at the job type's hourly rate, ex GST, and is costed at the labour cost rate below. GST is added on top and shown separately. Change a figure and the next line you add uses it; lines already on the quote keep their price.</p>
     <div class="lng l2"><div class="mf"><label>Labour cost <i>$/hr</i></label><input type="text" inputmode="decimal" data-pset="labour" value="${esc(P.labour)}"></div>
      <div class="mf"><label>Hrs <i>/day</i></label><input type="text" inputmode="decimal" data-pset="hoursDay" value="${esc(P.hoursDay)}"></div></div>
     ${qaModeSets()}
@@ -3159,7 +3160,7 @@ const QA_TEST = true;
 /* pricing rules in force (Shane, 4-5 Dec 2026). Stored in the price settings so they can be edited on the Prices screen. */
 const qaPv = (k, d) => { const v = D && D.price && D.price[k]; return v == null || String(v).trim() === '' ? d : numOf(v); };
 const qaMin = () => qaPv('minJob', 2000), qaWaste = () => qaPv('waste', 5), qaPitch = () => qaPv('pitch', 22.5);
-const QA_TIERS_NOTE = 'Repairs markup 50 to 60% (default 55%), builders 40%, on cost. Hourly rates $200, $250, $300, $350 ex GST are from Eden and not confirmed. $68/hr labour cost basis.';
+const QA_TIERS_NOTE = '55% is a markup on cost (cost x 1.55), not a margin, and it applies to Maintenance and to Small jobs. Re-roof and Re-gutter use a 40% markup on cost (cost x 1.40). Hourly rates $200, $250, $300, $350 are ex GST; GST is added once at the end. $68/hr labour cost basis. Simpro adds a $200 delivery charge on each new cost centre, so this quote does not add one.';
 /* one-time move of saved price settings from the old page's maths to the new rules (flag nm1) */
 (function qaMigratePricing(){
   const P = D.price; if (!P || P.nm1) return;
@@ -3380,7 +3381,7 @@ function qaChecksHtml(j){
   const gate = red ? 'red' : amb ? 'amber' : 'green';
   const mk = mkPct(modeOf(j));
   const basis = `<p class="muted qbasis" style="margin:0;font-size:14px"><b>Priced as ${esc(M.name)}:</b> materials ${esc(mkTxt(modeOf(j)))}; labour ${money(labSellEx(modeOf(j))).replace('.00', '')}/hr ex GST (rate not confirmed); labour cost ${money(numOf(D.price.labour)).replace('.00', '')}/hr. ${money(t.ex)} ex GST + ${money(t.gst)} GST = ${money(t.inc)}.</p>
-   <p class="muted qcc200" style="margin:0;font-size:14px"><span class="qchip qc-amber">$200.00 cost centre</span> On a <b>new</b> quote Simpro adds its own $200.00 cost centre. It is <b>not</b> in the total above and nothing is created in Simpro in test mode (our reading of your answer, not confirmed).</p>`;
+   <p class="muted qcc200" style="margin:0;font-size:14px"><span class="qchip qc-amber">$200 delivery not added</span> Simpro automatically adds a generic $200 delivery charge every time it creates a new cost centre. This quote does <b>not</b> add $200, so it is not in the total above (adding it here would double it). Confirmed 5 Dec 2026. Nothing is created in Simpro in test mode.</p>`;
   return `<section class="card qchecks" id="qa-checks"><div class="row"><h2 style="flex:1">Checks</h2><span class="qchip qc-${gate}">${gate === 'green' ? 'All OK' : gate === 'amber' ? 'Check' : 'Needs fixing'}</span></div>
    ${warn.map(w => `<div class="note">${esc(w)}</div>`).join('')}${basis}
    ${bad.length ? `<ul class="qbad">${bad.slice(0, 14).map(b => `<li><span class="qchip qc-${b.g.g}">${b.g.g === 'red' ? 'Fix' : 'Check'}</span> ${esc(b.l.name || '(no name)')} <small class="muted">· ${esc(b.s.name)} · ${esc(b.g.why)}</small></li>`).join('')}${bad.length > 14 ? `<li class="muted">and ${bad.length - 14} more</li>` : ''}</ul>` : `<p class="muted" style="margin:0;font-size:14px">${all.length ? 'Every line has a name, quantity and a price from the sheet.' : 'No lines yet.'}</p>`}</section>`;
@@ -3536,7 +3537,7 @@ function qaModeSets(){
     <div class="mf"><label>Default pitch <i>°</i></label><input type="text" inputmode="decimal" data-pset="pitch" value="${esc(P.pitch == null ? 22.5 : P.pitch)}"></div></div>
    <div class="lng l2"><div class="mf"><label>Minimum job <i>$ inc GST, warning only</i></label><input type="text" inputmode="decimal" data-pset="minJob" value="${esc(P.minJob == null ? 2000 : P.minJob)}"></div>
     <div class="mf"><label>Labour cost <i>$/hr (the Labour cost box above)</i></label><div class="pgp">${money(numOf(P.labour)).replace('.00', '')}</div></div></div>
-   <p class="muted" style="margin:0;font-size:13px">Repairs default 55%, builders 40%. The old page's materials GP (40, 40, 55, 50) is gone. Hourly rates $200, $250, $300, $350 are from Eden and <b>not confirmed</b>; they are ex GST here and GST is added on top.</p></div>`;
+   <p class="muted" style="margin:0;font-size:13px">55% is a <b>markup</b> on cost (cost x 1.55), not a margin, and it applies to Maintenance and Small jobs. Re-roof and Re-gutter use a 40% markup (cost x 1.40). Hourly rates $200, $250, $300, $350 are ex GST; GST is added once at the end. Unit prices use Simpro's cents rounding (so inc GST is a whole cent); line and quote totals round to the cent. No $5 or $10 rounding. Simpro adds a $200 delivery charge on each new cost centre, so this quote does not add one.</p></div>`;
   const per = MODE_ORDER.map(m => { const ms = modeSet(m);
     return `<div class="modeset"><div class="row"><b>${esc(MODES[m].name)}</b><span class="spacer"></span><span class="muted" style="font-size:13px">${esc(mkTxt(m))}</span></div>
      <div class="lng l3"><div class="mf"><label>Labour sells <i>$/hr ex GST</i></label><input type="text" inputmode="decimal" data-mset="${m}:labEx" value="${esc(ms.labEx)}"></div>
@@ -3583,7 +3584,7 @@ function renderSend(){
   Object.keys(off).forEach(id => { const b = document.getElementById(id); if (!b) return; b.disabled = true; b.className = ''; b.innerHTML = off[id] + '<span>Off while we are in test mode. Nothing goes to the client or Simpro until Shane says go.</span>'; });
   const act = dq('.actions'); if (!act) return;
   act.insertAdjacentHTML('beforebegin', `<section class="card" id="qa-sendnotes"><h2>Before this can go live</h2>
-   <p class="muted" style="margin:0;font-size:14px"><span class="qchip qc-amber">$200.00 cost centre</span> Simpro adds its own $200.00 cost centre when a new quote is created. It is not in this quote's total and nothing is created in Simpro in test mode. This is our reading of your answer and is not confirmed.</p>
+   <p class="muted qcc200" style="margin:0;font-size:14px"><span class="qchip qc-amber">$200 delivery not added</span> Simpro automatically adds a generic $200 delivery charge every time it creates a new cost centre. This quote does not add $200, so it is not in this total (adding it here would double it). Confirmed 5 Dec 2026. Nothing is created in Simpro in test mode.</p>
    <p class="muted" style="margin:0;font-size:14px"><span class="qchip qc-amber">Sign link</span> Staff can press Email the sign link. The server decides: a test copy to Shane, a preview only, or the link was not found. The customer is not emailed until Shane switches that on. Make stays on. Accept emails to sales@ and Simpro steps are still off.</p>
    <p class="muted" style="margin:0;font-size:14px"><span class="qchip qc-amber">Simpro push</span> The pricing sheet on Drive is the master. It is updated first, then pushed to Simpro. Nothing is pushed to Simpro from here yet.</p></section>`);
   const sc = document.getElementById('showClientPreview');
@@ -3595,8 +3596,8 @@ function renderSettings(){
   [...main.querySelectorAll('section.card')].forEach(s => { if (/House rules for Claude|Pricing speed|Shared storage/.test(s.textContent.slice(0, 40))) s.remove(); });
   const P = D.price;
   main.insertAdjacentHTML('afterbegin', `<section class="card" id="qa-setrules"><h2>Pricing rules in force</h2>
-   <p class="muted" style="margin:0;font-size:14px">Materials: cost plus <b>${esc(P.tierRepairs == null ? 55 : P.tierRepairs)}%</b> for repairs (Shane's range 50 to 60) and <b>${esc(P.tierBuilders == null ? 40 : P.tierBuilders)}%</b> for builders. Labour cost <b>${money(numOf(P.labour)).replace('.00', '')}/hr</b>. Waste <b>${qaWaste()}%</b>, default pitch <b>${qaPitch()}°</b>, minimum job <b>${money(qaMin()).replace('.00', '')}</b> inc GST (a warning only).</p>
-   <p class="muted" style="margin:0;font-size:14px">Hourly rates ex GST (not confirmed): ${MODE_ORDER.map(m => esc(MODES[m].short) + ' ' + money(labSellEx(m)).replace('.00', '')).join(' · ')}. GST is added on top and shown separately.</p>
+   <p class="muted" style="margin:0;font-size:14px">Materials: cost plus <b>${esc(P.tierRepairs == null ? 55 : P.tierRepairs)}%</b> markup for repairs and Small jobs (cost x 1.55; Shane's range 50 to 60) and <b>${esc(P.tierBuilders == null ? 40 : P.tierBuilders)}%</b> markup for Re-roof and Re-gutter (cost x 1.40). This is a markup, not a margin. Labour cost <b>${money(numOf(P.labour)).replace('.00', '')}/hr</b>. Waste <b>${qaWaste()}%</b>, default pitch <b>${qaPitch()}°</b>, minimum job <b>${money(qaMin()).replace('.00', '')}</b> inc GST (a warning only).</p>
+   <p class="muted" style="margin:0;font-size:14px">Hourly rates ex GST: ${MODE_ORDER.map(m => esc(MODES[m].short) + ' ' + money(labSellEx(m)).replace('.00', '')).join(' · ')}. GST is added once at the end and shown separately. Unit prices use Simpro's cents rounding; line and quote totals round to the cent. Simpro adds a $200 delivery charge on each new cost centre, so this quote does not add one.</p>
    <button type="button" class="wide" id="qaToPrices">Change these on the Prices screen</button></section>`);
 }
 const qaRenderJobs0 = renderJobs0;
@@ -3659,7 +3660,7 @@ function qaMap(j){
     notes:[strOf(j.jobScope), strOf(j.siteNotes) ? 'Site: ' + strOf(j.siteNotes) : ''].filter(Boolean).join('\n').slice(0, 3900),
     settings:{tier:tierOf(modeOf(j)) === 'sheet' ? 'standard' : tierOf(modeOf(j)), repairsPct:qaPv('tierRepairs', 55), buildersPct:qaPv('tierBuilders', 40), hourly:+labSellEx(modeOf(j)).toFixed(2), waste:j.roof && j.roof.waste !== '' && j.roof.waste != null ? numOf(j.roof.waste) : qaWaste(), pitch:j.roof && j.roof.pitch !== '' && j.roof.pitch != null ? numOf(j.roof.pitch) : qaPitch(), minJob:qaMin(), gpPerHour:numOf(D.price.labour) || 68, finalInc:''},
     roof:{footprint:j.roof && j.roof.fp !== '' ? numOf(j.roof.fp) : '', pitch:j.roof && j.roof.pitch !== '' && j.roof.pitch != null ? numOf(j.roof.pitch) : qaPitch(), waste:j.roof && j.roof.waste !== '' && j.roof.waste != null ? numOf(j.roof.waste) : qaWaste(), area:'', method:j.roof && j.roof.fp ? 'manual' : '', rects:[]},
-    assumptions:['Quote Assistant (tabs). Total is as it starts: default options, no extras.', 'Pricing: ' + mkTxt(modeOf(j)) + ' for materials; labour $' + labSellEx(modeOf(j)) + '/hr ex GST (' + MODES[modeOf(j)].name + ', rate not confirmed); labour cost $' + numOf(D.price.labour) + '/hr.', 'Simpro adds its own $200.00 cost centre on a new quote. Not added to this total (switched off, reading not confirmed).'].concat(j.simproJob && j.simproJob.no ? ['Simpro job ' + j.simproJob.no + (j.simproJob.name ? ' (' + String(j.simproJob.name).slice(0, 80) + ')' : '') + ' picked from the open jobs list (read only).'] : []), lines, job, jobv:1};
+    assumptions:['Quote Assistant (tabs). Total is as it starts: default options, no extras.', 'Pricing: ' + mkTxt(modeOf(j)) + ' for materials; labour $' + labSellEx(modeOf(j)) + '/hr ex GST (' + MODES[modeOf(j)].name + ', rate not confirmed); labour cost $' + numOf(D.price.labour) + '/hr.', 'Simpro automatically adds a $200 delivery charge on each new cost centre, so this quote does not add $200 (adding it would double it). Confirmed 5 Dec 2026.'].concat(j.simproJob && j.simproJob.no ? ['Simpro job ' + j.simproJob.no + (j.simproJob.name ? ' (' + String(j.simproJob.name).slice(0, 80) + ')' : '') + ' picked from the open jobs list (read only).'] : []), lines, job, jobv:1};
 }
 function qaWorth(j){ return !!(strOf(j.address) || strOf(j.client) || strOf(j.email) || strOf(j.phone) || strOf(j.said) || j.sections.length); }
 function qaQueueFlush(){
@@ -3737,7 +3738,7 @@ main.addEventListener('change', e => {
 });
 /* jobsBtn removed */
 /* the staff page tells us who is signed in for the header; nothing else is shared with this page */
-window.__qa = {sell:itemSell, mk:mkPct, labEx:labSellEx, modeSet, pickItem, newLine, newSection, setMode, price:() => D.price, items:() => qaItems(), tierOf, jump:qaJumpTo, J:() => J(), D:() => D, totals:() => totals(J()), grand:() => grand(J()), state:() => qaState, save:qaSaveDraft, gate:qaLineGate, checks:() => qaChecksHtml(J()), parse:qaParseText, itemsLoaded:() => qaItems().length};
+window.__qa = {sell:itemSell, mk:mkPct, labEx:labSellEx, qaMat, sellAtGp, setMode, modeSet, pickItem, newLine, newSection, price:() => D.price, items:() => qaItems(), tierOf, jump:qaJumpTo, J:() => J(), D:() => D, totals:() => totals(J()), grand:() => grand(J()), state:() => qaState, save:qaSaveDraft, gate:qaLineGate, checks:() => qaChecksHtml(J()), parse:qaParseText, itemsLoaded:() => qaItems().length};
 if (BRIDGE_ON){ loadPriceSheet(true); qaSetState('', ''); }
 else qaSetState('', '');
 

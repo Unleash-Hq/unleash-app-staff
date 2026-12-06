@@ -1001,9 +1001,11 @@ async function dSaveOutput(j,d){const ns=isClaudeDraw(d);const blob=await dExpor
 
 /* aerial from the site address */
 let aerialMsg={};
-async function fetchAerial(j,zoom=20,silent=false){const addr=strOf(j.address);if(!addr||!MCP)return null;
+async function fetchAerial(j,zoom=20,silent=false){const addr=strOf(j.address);if(!addr)return null;if(!(typeof BRIDGE_ON!=='undefined'&&BRIDGE_ON)&&!MCP)return null;
   const reqId='a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);if(!silent){aerialMsg={jobId:j.id,busy:true};if(tab==='photos')renderPhotos()}
-  try{await MCP.callTool('Make','scenarios_run',{scenarioId:AERIAL_SCENARIO,responsive:true,data:{payload:JSON.stringify({address:/\b(VIC|Victoria)\b/i.test(addr)?addr:addr+' VIC',zoom,requestId:reqId})}},{cache:false});
+  const address=/\b(VIC|Victoria)\b/i.test(addr)?addr:addr+' VIC';
+  try{if(typeof BRIDGE_ON!=='undefined'&&BRIDGE_ON){const r=await bridge('aerial',{address,zoom,requestId:reqId});if(!r||!r.ok||!r.jpeg_base64)throw {code:(r&&(r.err==='too_large'||r.err==='timeout'))?r.err:'maps'};aerialMsg={};return {url:'data:'+(r.mime||'image/jpeg')+';base64,'+r.jpeg_base64,zoom:r.zoom||zoom}}
+  await MCP.callTool('Make','scenarios_run',{scenarioId:AERIAL_SCENARIO,responsive:true,data:{payload:JSON.stringify({address,zoom,requestId:reqId})}},{cache:false});
     let got=null;for(let t=0;t<8&&!got;t++){if(t)await new Promise(r=>setTimeout(r,1000));const res=await MCP.callTool('Make','data-store-records_list',{dataStoreId:AERIAL_STORE,limit:3},{cache:false});const p=res&&(res.payload||res);
       const recs=Array.isArray(p)?p:p&&Array.isArray(p.records)?p.records:p&&Array.isArray(p.result)?p.result:[];const rec=recs.find(r=>r&&r.key==='aerial');const raw=rec&&rec.data&&strOf(rec.data.json);if(raw&&raw.startsWith(reqId+'|'))got=raw}
     if(!got)throw {code:'timeout'};const a=got.indexOf('|'),b=got.indexOf('|',a+1);if(got.slice(a+1,b)!=='200')throw {code:'maps',detail:got.slice(b+1,b+200)};
@@ -3125,6 +3127,7 @@ function toastMsg(t){try{let el=document.getElementById('qaToast');if(!el){el=do
 /* ---------- every button shows it was pressed; repeat taps on buttons that open or make something are ignored ---------- */
 /* the plan buttons always respond: if something is missing they say what, instead of sitting greyed out */
 async function planBlocked(j,needAI){if(!strOf(j.address))return 'Add the site address on the Job tab first, then tap this again.';
+  if(BRIDGE_ON && !needAI)return '';   /* aerial photo: the staff page asks n8n; Mud map still needs Claude */
   if(!MCP){try{MCP=await window.claude?.use?.('mcp')}catch(e){}}if(!MCP)return 'Quote Assistant can’t reach Make right now. Close it, open it again and try once more.';
   if(needAI&&!SAMPLE){try{SAMPLE=await window.claude?.use?.('sample')}catch(e){}if(!SAMPLE)return 'Claude isn’t available on this screen right now. Close Quote Assistant, open it again and try once more.'}return ''}
 function qaNote(t){toastMsg(t);clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>{const el=document.getElementById('qaToast');if(el)el.hidden=true},3500)}
@@ -3148,7 +3151,7 @@ window.addEventListener('pageshow',()=>setTimeout(resumeTasks,1500));
 (function waitMcp(n){if(MCP)return setTimeout(resumeTasks,1500);if(n<20)setTimeout(()=>waitMcp(n+1),500)})(0);
 /* ===================== Staff-page additions (5 Dec 2026). TEST MODE: nothing goes to a customer or Simpro. =====================
    The old page's own screens and wording are kept. Everything below is added on top:
-   - one bridge to the staff page (postMessage), which asks the n8n gateway for: pricing sheet, customer match, save / list / open drafts, test send to shane@
+   - one bridge to the staff page (postMessage), which asks the n8n gateway for: pricing sheet, customer match, save / list / open drafts, test send to shane@, aerial photo
    - tabs: "My drafts"; edited markers; checks (green / amber / red, $2,000 minimum as a warning); roof area (Solar off); customer finder
    - everything that used Claude, Make, Gmail, Calendar, Sheets, Speak, sign links or the PDF library is switched off */
 const BRIDGE_ON = (window.parent && window.parent !== window);
@@ -3513,9 +3516,10 @@ function qaMakeLines(){
 function paintPhotos(j, all, loading){
   paintPhotos0(j, all, loading);
   const sec = [...main.querySelectorAll('section.card')].find(x => /Roof plans/.test(x.textContent.slice(0, 40))); if (!sec) return;
-  ['[data-dnew="aerial"]', '[data-dnew="mud"]'].forEach(q => { const b = sec.querySelector(q); if (b) b.disabled = true; });
+  const aerialBtn = sec.querySelector('[data-dnew="aerial"]'); if (aerialBtn) aerialBtn.disabled = !BRIDGE_ON;
+  const mudBtn = sec.querySelector('[data-dnew="mud"]'); if (mudBtn) mudBtn.disabled = true;
   const pic = sec.querySelector('#picPlan'); if (pic){ pic.disabled = true; const lb = pic.closest('label'); if (lb){ lb.style.opacity = '.5'; lb.style.pointerEvents = 'none'; } }
-  const h = sec.querySelector('h2'); if (h) h.insertAdjacentHTML('afterend', '<div class="note" style="font-size:14px">Roof area from Google Solar is off until Shane adds the key. The aerial plan, Mud map and picture-to-plan buttons need Claude and are not in the app yet (they are greyed out). <b>Blank sketch</b> works: trace the roof by hand. Or type the footprint on the Job tab.</div>');
+  const h = sec.querySelector('h2'); if (h) h.insertAdjacentHTML('afterend', '<div class="note" style="font-size:14px">' + (BRIDGE_ON ? 'Aerial photo is ready: add the site address on the Job tab, then tap Aerial photo. Mud map, picture-to-plan and Google Solar roof-area still need a later yes. <b>Blank sketch</b> still works.' : 'Roof area from Google Solar is off until Shane adds the key. The aerial plan, Mud map and picture-to-plan buttons need Claude and are not in the app yet (they are greyed out). <b>Blank sketch</b> works: trace the roof by hand. Or type the footprint on the Job tab.') + '</div>');
 }
 /* ---------- gp tag: no per-type GP target any more (those targets belonged to the old GP maths) ---------- */
 function gpTag(gp, j = J()){

@@ -7,7 +7,7 @@
   var P = window.parent, IN = !!P && P !== window, S = null;
   window.__OT_ERRS = []; window.addEventListener("error", function(e){ if (window.__OT_ERRS.length < 20) window.__OT_ERRS.push(String(e && e.message || "error")); });
   try { S = IN && typeof P.otSess === "function" ? P.otSess(window) : null; } catch (e) { S = null; }
-  window.__OT_IN = IN; window.__OT_SESS = S;
+  window.__OT_IN = IN; window.__OT_SESS = S; if (IN) document.documentElement.classList.add("ot-in");
   /* the page's own login check reads its old session key: answer it from the app login (name and level only, no token) */
   var SK = "unleash-toolbox-session";
   try {
@@ -63,7 +63,7 @@
     if (/^https?:\/\//i.test(h) && h.indexOf(location.origin + "/") !== 0){ e.preventDefault(); try { window.open(h, "_blank", "noopener"); } catch (x) {} }
   }, true);
 })();
-</script><style>#tb-top,#gw-back,#gw-gate a,#tbRefreshBtn{display:none!important}</style><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+</script><style>html.ot-in #tb-top,html.ot-in #gw-back,html.ot-in #gw-gate a,html.ot-in #tbRefreshBtn{display:none!important}</style><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <style>
 #tb-top{position:sticky;top:0;z-index:9000;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1b232b;color:#fff;
   padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));
@@ -75,7 +75,14 @@
 #tb-top span{font:700 14px/1 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media print{#tb-top{display:none!important}}
 </style>
-<nav id="tb-top" aria-label="Unleash Team"><a href="./"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Home</a><span>Unleash Team</span></nav>
+<nav id="tb-top" aria-label="Unleash Team"><a href="../" onclick="try{if(document.referrer.indexOf(location.origin)===0&&history.length>1){history.back();return false}}catch(e){}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>Back to app</a><span>Unleash Team</span></nav><style id="ua-bigback">/* Big Back button, standalone view only (inside the app the app's own bar shows, so this one hides). */
+html body #tb-top{position:sticky!important;top:0!important;z-index:2147483000!important;display:flex!important;align-items:center;gap:12px;margin:0!important;background:#14202b!important;box-shadow:0 3px 10px rgba(0,0,0,.28);padding:calc(6px + env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) 6px max(10px,env(safe-area-inset-left,0px))!important;min-height:0!important;height:auto!important}
+html body #tb-top a{flex:1 1 auto!important;display:flex!important;align-items:center;gap:14px;min-height:60px!important;height:auto!important;padding:0 14px 0 7px!important;border-radius:16px!important;background:linear-gradient(180deg,#2a8fd0,#1e6ea8)!important;color:#fff!important;text-decoration:none!important;font:800 24px/1 system-ui,-apple-system,"Segoe UI",sans-serif!important;letter-spacing:.01em}
+html body #tb-top a svg{box-sizing:border-box;width:46px!important;height:46px!important;padding:8px;border-radius:50%;background:#fff;color:#1e6ea8;flex:none}
+html body #tb-top a:active{transform:scale(.985)}
+html body #tb-top span{display:none!important}
+html.ot-in body #tb-top{display:none!important}
+@media print{html body #tb-top{display:none!important}}</style>
 
 <script>window.GW_CFG={"level": "field", "storeKeys": {"222845": ["open-jobs"], "216510": ["signoff"]}}</script>
 <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
@@ -90,7 +97,7 @@
 #gw-gate input{font:500 17px ui-monospace,Menlo,Consolas,monospace;padding:11px;border:2px solid #d3dade;border-radius:6px;width:100%;box-sizing:border-box}
 #gw-gate button{font:600 16px system-ui,sans-serif;padding:12px;border:0;border-radius:6px;background:#1f5c8a;color:#fff;cursor:pointer}
 #gw-gate .err{color:#b4471b;font-weight:600;min-height:1.4em}
-#gw-back{position:fixed;left:max(10px,env(safe-area-inset-left,0px));bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:50;font:600 13px system-ui,sans-serif;background:#1b232b;color:#fff;text-decoration:none;padding:8px 12px;border-radius:999px;opacity:.85}
+#gw-back{display:none!important}   /* bottom back pill removed: the big top Back is the only back control */
 @media print{#gw-back,#gw-gate{display:none!important}}
 </style>
 <script>
@@ -1143,4 +1150,141 @@ if(!navigator.onLine)setTimeout(()=>{if(!jobs||!jobs.length)tbJobsFromCache();},
 function tbJobsFromCache(){try{const c=JSON.parse(localStorage.getItem('unleash-diary-jobs')||'null');if(!c||!Array.isArray(c.j))return false;
  jobs=c.j;jobsUpdated=c.u||'';jobMsg(`No signal – showing the job list saved on this phone${jobsUpdated?' ('+when(jobsUpdated)+')':''}.`);renderSelect();return true;}catch(e){return false;}}
 </script>
+
+<style id="ua-theme">
+/* Unleash App shared look (staged 6 Dec 2026).
+   Reuse these tokens and classes on other screens later.
+   Chip colours match the original Toolbox site diary (green / amber / blue / red / grey bubbles). */
+
+:root{
+  --ua-bg:#eef2f5;
+  --ua-card:#ffffff;
+  --ua-ink:#14202b;
+  --ua-muted:#5b6876;
+  --ua-line:#d3dbe2;
+  --ua-field:#f6f9fb;
+  --ua-accent:#2f5d6e;
+  --ua-accent-ink:#ffffff;
+  --ua-brand:#1e93c8;
+  --ua-brand-ink:#ffffff;
+  --ua-brand-soft:#e3f2fa;
+  --ua-ok:#2f7a4f;
+  --ua-ok-soft:#e7f4ec;
+  --ua-ok-ink:#1d4d32;
+  --ua-amber:#c47b16;
+  --ua-amber-soft:#f8eedc;
+  --ua-amber-ink:#7a4a0a;
+  --ua-blue:#1e6ea8;
+  --ua-blue-soft:#e6f1f8;
+  --ua-blue-ink:#134868;
+  --ua-red:#b42318;
+  --ua-red-soft:#f8e6e4;
+  --ua-red-ink:#7a1710;
+  --ua-grey:#8a93a0;
+  --ua-grey-soft:#eef0f3;
+  --ua-display:"Barlow Condensed","Arial Narrow",system-ui,sans-serif;
+  --ua-body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --ua-tap:44px;
+  --ua-radius:12px;
+  --ua-space:16px;
+}
+
+.ua-card{
+  background:var(--ua-card);
+  border:1px solid var(--ua-line);
+  border-top:4px solid var(--ua-accent);
+  border-radius:var(--ua-radius);
+  padding:18px 16px;
+  display:grid;
+  gap:14px;
+  min-width:0;
+}
+.ua-btn{
+  font:600 16px/1.2 var(--ua-body);
+  min-height:var(--ua-tap);
+  padding:12px 18px;
+  border-radius:10px;
+  border:1.5px solid var(--ua-line);
+  background:var(--ua-card);
+  color:var(--ua-ink);
+  cursor:pointer;
+}
+.ua-btn-primary,button.ua-btn-primary{
+  background:var(--ua-brand);
+  border-color:var(--ua-brand);
+  color:var(--ua-brand-ink);
+}
+.ua-btn:focus-visible{outline:3px solid var(--ua-brand);outline-offset:2px}
+
+.ua-chip{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:var(--ua-tap);
+  padding:8px 14px;
+  border:1.5px solid var(--ua-line);
+  border-radius:999px;
+  background:var(--ua-field);
+  color:var(--ua-ink);
+  font:600 15px/1.2 var(--ua-body);
+  cursor:pointer;
+  box-sizing:border-box;
+}
+.ua-chip[aria-pressed="true"].ua-chip-done,
+.ua-chip[aria-pressed="true"].ua-ok{
+  background:var(--ua-ok);color:#fff;border-color:var(--ua-ok);
+}
+.ua-chip[aria-pressed="true"].ua-chip-na,
+.ua-chip[aria-pressed="true"].ua-grey{
+  background:var(--ua-grey-soft);color:var(--ua-ink);border-color:var(--ua-grey);
+}
+.ua-chip[aria-pressed="true"].ua-chip-needed,
+.ua-chip[aria-pressed="true"].ua-amber{
+  background:var(--ua-amber);color:#fff;border-color:var(--ua-amber);
+}
+.ua-chip.ua-blue[aria-pressed="true"]{background:var(--ua-blue);color:#fff;border-color:var(--ua-blue)}
+.ua-chip.ua-red[aria-pressed="true"]{background:var(--ua-red);color:#fff;border-color:var(--ua-red)}
+.ua-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+.ua-sticky{
+  position:sticky;
+  bottom:0;
+  z-index:30;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  background:var(--ua-card);
+  border-top:1px solid var(--ua-line);
+  box-shadow:0 -6px 16px rgba(20,32,43,.08);
+  padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));
+  margin-inline:-16px;
+}
+.ua-sticky .ua-btn{flex:1 1 140px}
+.ua-draft{
+  margin:0;
+  padding:8px 12px;
+  border:1px dashed var(--ua-brand);
+  border-radius:8px;
+  background:var(--ua-brand-soft);
+  color:var(--ua-ink);
+  font:600 14px/1.35 var(--ua-body);
+}
+.ua-input,.ua-field input,.ua-field textarea,.ua-field select{
+  min-height:var(--ua-tap);
+  font-size:16px;
+}
+
+/* Light polish for existing Toolbox cards, chips and fields (no layout change). */
+.card{border-top:4px solid var(--ua-accent);padding:18px 16px;gap:14px}
+.card h2{font-size:1.2rem}
+.fld input,.fld textarea,.fld select,button.small,.chk input{min-height:var(--ua-tap)}
+.chk{min-height:var(--ua-tap);align-items:center;padding:12px 4px}
+.seg label,.opt{min-height:var(--ua-tap);padding:12px}
+button.primary,button[type=submit]{min-height:var(--ua-tap);font-size:16px;padding:13px 22px}
+.wxchip,.daychip,.dq-chip,.sensor{min-height:var(--ua-tap)}
+.wxchip[aria-pressed=true]{background:var(--ua-brand);border-color:var(--ua-brand);color:var(--ua-brand-ink)}
+
+</style>
 </body></html>

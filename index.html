@@ -429,6 +429,290 @@ body.jbt-noscroll{overflow:hidden}
 /* phones: only the Back bar, job bar and tab bar stay stuck; the search and chip rows scroll away to save room */
 @media (max-width:700px),(max-height:700px){.jbt-sticky{position:static;z-index:auto}}
 </style>
+<style id="pcx-css">
+.pcx{display:grid;gap:8px;min-width:0}
+.pcx-row{display:flex;gap:8px;flex-wrap:wrap}
+.pcx-row button{min-height:48px;padding:10px 14px;border-radius:10px;font:600 15px/1.1 var(--body,system-ui,-apple-system,sans-serif);cursor:pointer}
+.pcx-cam{background:var(--accent,#2f5d6e);color:var(--accent-ink,#fff);border:0}
+.pcx-gal,.pcx-nat{background:none;border:1px solid var(--line,#d3d8db);color:var(--ink,#1f2629)}
+.pcx-msg{margin:0;font:13px/1.35 var(--body,system-ui,-apple-system,sans-serif);color:var(--muted,#5d686d);min-height:1em}
+.pcx-msg.bad{color:var(--warn,#b4471b)}
+.pcx-prog{width:100%;height:10px;accent-color:var(--accent,#2f5d6e)}
+.pcx-prog[hidden]{display:none}
+.pcx-tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.pcx-tray:empty{display:none}
+.pcx-th{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#e7ebed;border:2px solid transparent;max-width:100%}
+.pcx-th img{width:100%;height:100%;object-fit:cover;display:block}
+.pcx-th .pcx-pdf{display:grid;place-items:center;height:100%;font:700 13px/1.2 var(--body,system-ui,-apple-system,sans-serif);color:#44525a;padding:4px;text-align:center;word-break:break-all}
+.pcx-th button{position:absolute;top:3px;right:3px;width:30px;height:30px;padding:0;border-radius:50%;border:0;background:rgba(20,32,43,.78);color:#fff;font-size:18px;line-height:30px;cursor:pointer}
+.pcx-th.sent{border-color:#2e8b57}
+.pcx-th.sent::after{content:"Sent";position:absolute;left:0;right:0;bottom:0;background:rgba(46,139,87,.92);color:#fff;font:700 11px/16px var(--body,system-ui,-apple-system,sans-serif);text-align:center}
+.pcx-th.failed{border-color:#b4471b}
+.pcx-th.sending{opacity:.6}
+.pcx-ov{position:fixed;left:0;top:0;right:0;bottom:0;height:100vh;height:100dvh;z-index:100000;background:#000;color:#fff;display:flex;flex-direction:column;font-family:inherit;touch-action:manipulation}
+.pcx-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top))}
+.pcx-top button{min-width:48px;min-height:48px;border-radius:24px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:15px;font-weight:600;padding:0 14px;cursor:pointer}
+.pcx-top .pcx-count{font:700 16px/1 inherit}
+.pcx-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#111}
+.pcx-stage video{width:100%;height:100%;object-fit:contain;background:#000}
+.pcx-flash{position:absolute;left:0;top:0;right:0;bottom:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+.pcx-flash.on{opacity:.75;transition:none}
+.pcx-status{position:absolute;left:12px;right:12px;top:12px;text-align:center;background:rgba(0,0,0,.65);padding:8px 10px;border-radius:8px;font:14px/1.3 inherit}
+.pcx-status:empty{display:none}
+.pcx-strip{display:flex;gap:8px;overflow-x:auto;padding:8px 10px;min-height:76px;-webkit-overflow-scrolling:touch}
+.pcx-strip:empty::before{content:"Photos you take show here. Tap one to remove it.";color:#aab4ba;font-size:13px;align-self:center}
+.pcx-strip .pcx-sth{position:relative;flex:0 0 auto;width:60px;height:60px;border-radius:8px;overflow:hidden;border:2px solid #fff;padding:0;background:#222;cursor:pointer}
+.pcx-strip .pcx-sth img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.pcx-strip .pcx-sth i{color:#fff;position:absolute;right:0;top:0;width:20px;height:20px;background:rgba(0,0,0,.75);font:700 14px/20px var(--body,system-ui,-apple-system,sans-serif);text-align:center;font-style:normal}
+.pcx-bot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.pcx-bot .pcx-done{flex:1;min-height:52px;border-radius:26px;border:0;background:#2e8b57;color:#fff;font:700 16px/1.1 var(--body,system-ui,-apple-system,sans-serif);padding:0 14px;cursor:pointer}
+.pcx-bot .pcx-done:disabled{background:#444;color:#aaa}
+.pcx-bot .pcx-side{flex:1;display:flex;justify-content:flex-start}
+.pcx-bot .pcx-side button{min-height:48px;min-width:48px;border-radius:24px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:600;padding:0 14px;cursor:pointer}
+.pcx-shutter{flex:0 0 auto;width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25);padding:0;cursor:pointer}
+.pcx-shutter:active{background:#fff}
+.pcx-shutter:disabled{opacity:.4}
+.pcx-undo{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.8);padding:8px 12px;border-radius:8px;font-size:14px}
+.pcx-undo button{background:none;border:0;color:#9fd3ff;font-weight:700;font-size:15px;min-height:40px;cursor:pointer}
+.pcwrap{display:grid;gap:6px}.pcwrap>.pcl{font:600 13px/1.2 var(--body,system-ui,sans-serif)}
+</style>
+<script id="pcx-js">
+/* PhotoCam: in-app camera that stays open, multi-select gallery, thumbnail tray (Unleash App, 9 Dec 2026).
+   mount(host, opts) puts "Take photos" + "Choose from gallery" + a tray into host and returns a controller.
+   Photos are compressed to JPEG the moment they are taken (long edge opts.edge, quality opts.q, shrunk further if over opts.maxBytes), so the tray stays light.
+   No network of its own: the page decides when and how the items are sent. */
+(function(){
+  if (window.PhotoCam) return;
+  var NEXT = 1, OPEN = null;
+  var CONSTRAINTS_HI = function(face){ return {audio:false, video:{facingMode:{ideal:face}, width:{ideal:4096}, height:{ideal:3072}}}; };
+  var CONSTRAINTS_LO = function(face){ return {audio:false, video:{facingMode:{ideal:face}}}; };
+  function h(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function canStream(){ return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext !== false; }
+  function blobB64(b){ return new Promise(function(res, rej){ var fr = new FileReader(); fr.onload = function(){ var d = String(fr.result || ""); res(d.slice(d.indexOf(",") + 1)); }; fr.onerror = function(){ rej(new Error("read")); }; fr.readAsDataURL(b); }); }
+  function loadImg(blob){ return new Promise(function(res, rej){ var u = URL.createObjectURL(blob), im = new Image();
+    im.onload = function(){ res({el: im, w: im.naturalWidth, h: im.naturalHeight, done: function(){ URL.revokeObjectURL(u); }}); };
+    im.onerror = function(){ URL.revokeObjectURL(u); rej(new Error("read")); }; im.src = u; }); }
+  /* source: Blob/File (photo) or a playing <video>. Returns a JPEG Blob, long edge <= edge. */
+  async function toJpeg(src, edge, q, maxBytes){
+    var w, hh, draw, done = function(){};
+    if (src && src.videoWidth){ w = src.videoWidth; hh = src.videoHeight; draw = function(g, a, b){ g.drawImage(src, 0, 0, a, b); }; }
+    else {
+      var bmp = null;
+      if (typeof createImageBitmap === "function"){ try{ bmp = await createImageBitmap(src); }catch(e){ bmp = null; } }
+      if (bmp){ w = bmp.width; hh = bmp.height; draw = function(g, a, b){ g.drawImage(bmp, 0, 0, a, b); }; done = function(){ try{ bmp.close(); }catch(e){} }; }
+      else { var im = await loadImg(src); w = im.w; hh = im.h; draw = function(g, a, b){ g.drawImage(im.el, 0, 0, a, b); }; done = im.done; }
+    }
+    try{
+      var k = Math.min(1, edge / Math.max(w, hh)), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(hh * k));
+      var c = document.createElement("canvas"); c.width = cw; c.height = ch; var g = c.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, cw, ch); draw(g, cw, ch);
+      var out = null, qs = [q, Math.min(q, 0.7), Math.min(q, 0.6), 0.5];
+      for (var i = 0; i < qs.length; i++){
+        out = await new Promise(function(r){ c.toBlob(r, "image/jpeg", qs[i]); });
+        if (!out) throw new Error("read");
+        if (!maxBytes || out.size <= maxBytes) break;
+      }
+      return out;
+    } finally { done(); }
+  }
+
+  function mount(host, o){
+    o = Object.assign({keepBytes: false, max: 30, edge: 1600, q: 0.8, maxBytes: 1200000, pdf: false, pdfMax: 4000000, accept: "image/*", noun: "photo"}, o || {});
+    var id = NEXT++, items = [], seq = 0, undoTimer = 0, ctl = {}, fp = {};
+    host.textContent = ""; host.classList.add("pcx");
+    var row = h("div", "pcx-row"), bCam = h("button", "pcx-cam", "Take photos"), bGal = h("button", "pcx-gal", "Choose from gallery");
+    bCam.type = bGal.type = "button"; bCam.id = host.id ? host.id + "_cam" : ""; bGal.id = host.id ? host.id + "_gal" : "";
+    var bNat = h("button", "pcx-nat", "Use the phone camera (one photo at a time)"); bNat.type = "button"; bNat.hidden = true;
+    row.appendChild(bCam); row.appendChild(bGal); row.appendChild(bNat);
+    var msg = h("p", "pcx-msg"); msg.setAttribute("role", "status");
+    var prog = h("progress", "pcx-prog"); prog.max = 100; prog.value = 0; prog.hidden = true;
+    var tray = h("div", "pcx-tray");
+    var inGal = h("input"); inGal.type = "file"; inGal.accept = o.accept; inGal.multiple = true; inGal.hidden = true;
+    var inNat = h("input"); inNat.type = "file"; inNat.accept = "image/*"; inNat.setAttribute("capture", "environment"); inNat.hidden = true;
+    [row, msg, prog, tray, inGal, inNat].forEach(function(e){ host.appendChild(e); });
+
+    function say(t, bad){ msg.textContent = t || ""; msg.className = "pcx-msg" + (bad ? " bad" : ""); }
+    function changed(){ render(); if (o.onChange) try{ o.onChange(ctl); }catch(e){} }
+    function render(){
+      tray.textContent = "";
+      items.forEach(function(it, i){
+        var d = h("div", "pcx-th" + (it.state === "sent" ? " sent" : it.state === "failed" ? " failed" : it.state === "sending" ? " sending" : "")); d.setAttribute("data-pc", it.id);
+        if (it.kind === "pdf"){ d.appendChild(h("div", "pcx-pdf", "PDF " + it.name.slice(0, 18))); }
+        else { var im = h("img"); im.src = it.url; im.alt = "Photo " + (i + 1); d.appendChild(im); }
+        if (it.state !== "sent"){ var x = h("button", "", "\u00d7"); x.type = "button"; x.setAttribute("data-pcrm", it.id); x.setAttribute("aria-label", "Remove " + o.noun + " " + (i + 1)); d.appendChild(x); }
+        tray.appendChild(d);
+      });
+    }
+    function find(i){ for (var k = 0; k < items.length; k++) if (items[k].id === i) return k; return -1; }
+    function removeAt(k){ var it = items.splice(k, 1)[0]; if (it){ if (it.fp) delete fp[it.fp]; } return it; }
+    ctl.items = function(){ return items.slice(); };
+    ctl.pending = function(){ return items.filter(function(x){ return x.state !== "sent"; }); };
+    ctl.count = function(){ return items.length; };
+    ctl.setState = function(ids, st){ items.forEach(function(x){ if (ids.indexOf(x.id) >= 0) x.state = st; }); render(); };
+    ctl.setProgress = function(text, pct, bad){ say(text, bad); if (pct == null){ prog.hidden = true; } else { prog.hidden = false; prog.value = pct; } };
+    ctl.say = say;
+    ctl.b64 = function(it){ return it.b64 ? Promise.resolve(it.b64) : blobB64(it.blob).then(function(s){ it.b64 = s; return s; }); };
+    ctl.dropSent = function(){ items = items.filter(function(x){ if (x.state === "sent"){ if (x.url) URL.revokeObjectURL(x.url); return false; } return true; }); render(); };
+    ctl.clear = function(){ items.forEach(function(x){ if (x.url) URL.revokeObjectURL(x.url); }); items = []; fp = {}; render(); if (o.onChange) try{ o.onChange(ctl); }catch(e){} };
+    ctl.destroy = function(){ closeCam(true); ctl.clear(); };
+    function addBlob(blob, kind, name, key){
+      if (items.length >= o.max){ say("That is the limit of " + o.max + " " + o.noun + "s for one send.", true); return false; }
+      var it = {id: id + "-" + (++seq), kind: kind, blob: blob, name: name || (kind === "pdf" ? "file.pdf" : "photo.jpg"), bytes: blob.size, state: "ready", fp: key || ""};
+      it.url = kind === "pdf" ? "" : URL.createObjectURL(blob);
+      if (key) fp[key] = 1;
+      items.push(it); return it;
+    }
+    ctl.addFiles = async function(files){
+      var list = Array.prototype.slice.call(files || []), added = 0, dup = 0, bad = 0, over = false;
+      say("Getting the " + o.noun + "s ready\u2026");
+      for (var i = 0; i < list.length; i++){
+        var f = list[i], key = [f.name, f.size, f.lastModified].join("|");
+        if (fp[key]){ dup++; continue; }
+        if (items.length >= o.max){ over = true; break; }
+        try{
+          if (o.pdf && f.type === "application/pdf"){ if (f.size > o.pdfMax){ bad++; continue; } if (addBlob(f, "pdf", f.name, key)) added++; continue; }
+          if (!/^image\//.test(f.type || "") && !/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name || "")){ bad++; continue; }
+          var jb = await toJpeg(f, o.edge, o.q, o.maxBytes);
+          var nb = addBlob(jb, "image", "photo.jpg", key); if (nb){ if (o.keepBytes) nb.bytes8 = new Uint8Array(await jb.arrayBuffer()); added++; }
+        }catch(e){ bad++; }
+      }
+      changed();
+      var t = added + " " + o.noun + (added === 1 ? "" : "s") + " added.";
+      if (dup) t += " " + dup + " already in the list, skipped.";
+      if (bad) t += " " + bad + " couldn't be read.";
+      if (over) t += " That's the limit of " + o.max + ".";
+      say(added || dup || bad || over ? t : "", bad > 0 && !added);
+      return added;
+    };
+    ctl.addCaptured = async function(src){
+      var jb = await toJpeg(src, o.edge, o.q, o.maxBytes);
+      var it = addBlob(jb, "image", "camera.jpg", "");
+      if (it && o.keepBytes) it.bytes8 = new Uint8Array(await jb.arrayBuffer());
+      if (it && cam) it.sid = cam.sid;
+      return it;
+    };
+    tray.addEventListener("click", function(e){ var b = e.target.closest("[data-pcrm]"); if (!b) return; var k = find(b.getAttribute("data-pcrm")); if (k < 0) return; var it = removeAt(k); if (it && it.url) URL.revokeObjectURL(it.url); changed(); say(it ? "Removed. " + items.length + " left." : ""); });
+    bGal.addEventListener("click", function(){ inGal.click(); });
+    inGal.addEventListener("change", function(){ var fs = inGal.files; var a = Array.prototype.slice.call(fs || []); inGal.value = ""; ctl.addFiles(a); });
+    inNat.addEventListener("change", function(){ var a = Array.prototype.slice.call(inNat.files || []); inNat.value = ""; ctl.addFiles(a); });
+    bNat.addEventListener("click", function(){ inNat.click(); });
+
+    /* ---------- live camera ---------- */
+    var cam = null;
+    function closeCam(quiet){
+      if (!cam) return;
+      var c = cam; cam = null; OPEN = null;
+      try{ document.removeEventListener("visibilitychange", c.vis); document.removeEventListener("keydown", c.key); }catch(e){}
+      stopStream(c);
+      if (c.ov.parentNode) c.ov.parentNode.removeChild(c.ov);
+      if (c.prevOverflow != null) document.documentElement.style.overflow = c.prevOverflow;
+      if (!quiet) changed();
+    }
+    function stopStream(c){ try{ if (c.stream) c.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} c.stream = null; c.ic = null; if (c.video) c.video.srcObject = null; }
+    async function startStream(c){
+      stopStream(c);
+      var s = null, err = null, tries = [CONSTRAINTS_HI(c.face), CONSTRAINTS_LO(c.face), {audio:false, video:true}];
+      for (var i = 0; i < tries.length && !s; i++){
+        try{ s = await navigator.mediaDevices.getUserMedia(tries[i]); }
+        catch(e){ err = e; if (e && (e.name === "NotAllowedError" || e.name === "SecurityError" || e.name === "NotFoundError" || e.name === "NotReadableError")) break; }
+      }
+      if (!s) throw err || new Error("camera");
+      if (!cam || cam !== c){ s.getTracks().forEach(function(t){ t.stop(); }); return; }
+      c.stream = s; c.video.srcObject = s;
+      try{ await c.video.play(); }catch(e){}
+      var tr = s.getVideoTracks()[0];
+      c.ic = (tr && typeof window.ImageCapture === "function") ? new window.ImageCapture(tr) : null;
+      c.icOK = !!c.ic;
+      tr.addEventListener("ended", function(){ if (cam === c && c.stream === s){ c.status.textContent = "The camera stopped. Tap the shutter to restart it."; c.stream = null; } });
+      try{ var devs = await navigator.mediaDevices.enumerateDevices(); c.sw.hidden = devs.filter(function(d){ return d.kind === "videoinput"; }).length < 2; }catch(e){ c.sw.hidden = true; }
+      c.status.textContent = "";
+    }
+    function why(e){
+      var n = e && e.name;
+      if (n === "NotAllowedError" || n === "SecurityError") return "The camera is blocked. Allow it for this site in the browser settings, or use the phone camera button below.";
+      if (n === "NotFoundError") return "No camera found on this device.";
+      if (n === "NotReadableError") return "The camera is busy in another app. Close it and try again.";
+      return "The camera couldn't start.";
+    }
+    function strip(c){
+      c.strip.textContent = "";
+      items.forEach(function(it, i){
+        if (it.kind !== "image" || it.state === "sent" || it.sid !== c.sid) return;
+        var b = h("button", "pcx-sth"); b.type = "button"; b.setAttribute("data-pcs", it.id); b.setAttribute("aria-label", "Remove photo " + (i + 1));
+        var im = h("img"); im.src = it.url; im.alt = ""; b.appendChild(im); b.appendChild(h("i", "", "\u00d7")); c.strip.appendChild(b);
+      });
+      c.strip.scrollLeft = c.strip.scrollWidth;
+      var n = items.filter(function(x){ return x.sid === c.sid; }).length;
+      c.count.textContent = n + " taken";
+      c.done.textContent = n > 0 ? "Done, add " + n + " photo" + (n === 1 ? "" : "s") : "Done";
+      c.shutter.disabled = items.length >= o.max;
+    }
+    async function openCam(){
+      if (cam) return;
+      if (!canStream()){ say(window.isSecureContext === false ? "The live camera needs a secure (https) page. Use the phone camera button." : "This browser can't open the live camera. Use the phone camera button.", true); bNat.hidden = false; inNat.click(); return; }
+      if (items.length >= o.max){ say("That is the limit of " + o.max + " " + o.noun + "s for one send.", true); return; }
+      var c = {face: "environment", sid: "s" + (++seq), busy: false, icOK: false};
+      var ov = h("div", "pcx-ov"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Camera"); c.ov = ov;
+      var top = h("div", "pcx-top"), bClose = h("button", "", "Close"); bClose.type = "button"; bClose.setAttribute("aria-label", "Close the camera");
+      c.count = h("span", "pcx-count", "0 taken"); c.sw = h("button", "", "Flip"); c.sw.type = "button"; c.sw.hidden = true; c.sw.setAttribute("aria-label", "Switch camera");
+      top.appendChild(bClose); top.appendChild(c.count); top.appendChild(c.sw);
+      var stage = h("div", "pcx-stage"); c.video = h("video"); c.video.setAttribute("playsinline", ""); c.video.setAttribute("autoplay", ""); c.video.muted = true; c.video.setAttribute("muted", "");
+      c.flash = h("div", "pcx-flash"); c.status = h("div", "pcx-status", "Starting the camera\u2026"); c.status.setAttribute("role", "status");
+      stage.appendChild(c.video); stage.appendChild(c.flash); stage.appendChild(c.status);
+      c.strip = h("div", "pcx-strip");
+      var bot = h("div", "pcx-bot"); var side = h("div", "pcx-side"); c.shutter = h("button", "pcx-shutter"); c.shutter.type = "button"; c.shutter.setAttribute("aria-label", "Take a photo");
+      c.done = h("button", "pcx-done", "Done"); c.done.type = "button";
+      side.appendChild(h("span")); bot.appendChild(side); bot.appendChild(c.shutter); bot.appendChild(c.done);
+      ov.appendChild(top); ov.appendChild(stage); ov.appendChild(c.strip); ov.appendChild(bot);
+      c.prevOverflow = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden";
+      document.body.appendChild(ov); cam = c; OPEN = ctl;
+      c.vis = function(){ if (!cam || cam !== c) return; if (document.hidden) stopStream(c); else if (!c.stream) startStream(c).catch(function(e){ c.status.textContent = why(e); }); };
+      c.key = function(e){ if (e.key === "Escape") closeCam(); };
+      document.addEventListener("visibilitychange", c.vis); document.addEventListener("keydown", c.key);
+      bClose.addEventListener("click", function(){ closeCam(); });
+      c.done.addEventListener("click", function(){ var n = items.filter(function(x){ return x.sid === c.sid; }).length; closeCam(); say(n ? n + " " + o.noun + (n === 1 ? "" : "s") + " added." : ""); });
+      c.sw.addEventListener("click", function(){ c.face = c.face === "environment" ? "user" : "environment"; c.status.textContent = "Switching camera\u2026"; startStream(c).catch(function(e){ c.status.textContent = why(e); }); });
+      c.strip.addEventListener("click", function(e){
+        var b = e.target.closest("[data-pcs]"); if (!b) return; var k = find(b.getAttribute("data-pcs")); if (k < 0) return;
+        var it = removeAt(k); if (!it) return; strip(c);
+        var u = h("div", "pcx-undo"); u.appendChild(h("span", "", "Photo removed")); var ub = h("button", "", "Undo"); ub.type = "button"; u.appendChild(ub);
+        var old = stage.querySelector(".pcx-undo"); if (old) old.remove(); stage.appendChild(u);
+        clearTimeout(undoTimer); undoTimer = setTimeout(function(){ if (u.parentNode){ u.remove(); } if (it.url) URL.revokeObjectURL(it.url); it.dead = true; }, 4500);
+        ub.addEventListener("click", function(){ if (it.dead) return; clearTimeout(undoTimer); items.splice(Math.min(k, items.length), 0, it); if (it.fp) fp[it.fp] = 1; u.remove(); strip(c); });
+      });
+      c.shutter.addEventListener("click", async function(){
+        if (c.busy) return;
+        if (!c.stream){ c.status.textContent = "Starting the camera\u2026"; try{ await startStream(c); }catch(e){ c.status.textContent = why(e); } return; }
+        if (items.length >= o.max){ c.status.textContent = "That is the limit of " + o.max + " photos."; return; }
+        c.busy = true; c.shutter.disabled = true;
+        c.flash.classList.add("on"); setTimeout(function(){ c.flash.classList.remove("on"); }, 60);
+        try{
+          var src = null;
+          if (c.ic && c.icOK){ try{ src = await c.ic.takePhoto(); if (!src || !src.size) src = null; }catch(e){ c.icOK = false; src = null; } }
+          if (!src) src = c.video;
+          if (src === c.video && !c.video.videoWidth) throw new Error("noframe");
+          var it = await ctl.addCaptured(src);
+          if (it){ c.status.textContent = ""; }
+        }catch(e){ c.status.textContent = "That one didn't save. Try again."; }
+        c.busy = false; strip(c);
+      });
+      strip(c);
+      try{ await startStream(c); }
+      catch(e){
+        var m = why(e); closeCam(true); say(m, true); bNat.hidden = false; changed(); return;
+      }
+    }
+    bCam.addEventListener("click", function(){ openCam(); });
+    /* no live camera possible at all: show the native one-at-a-time button straight away */
+    if (!canStream()) bNat.hidden = false;
+    ctl.openCamera = openCam; ctl.closeCamera = function(){ closeCam(); };
+    ctl.host = host; ctl.opts = o;
+    render();
+    return ctl;
+  }
+  window.PhotoCam = {mount: mount, isOpen: function(){ return !!OPEN; }, backClose: function(){ if (OPEN){ OPEN.closeCamera(); return true; } return false; }, blobB64: blobB64, version: "2026-12-09"};
+})();
+</script>
 </head>
 <body class="signin">
 <nav id="uaBack" aria-label="Back" hidden><button type="button" id="uaBackBtn"><span class="uab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></span><span class="uab-lbl">Back</span><span class="uab-to"></span></button></nav>
@@ -540,7 +824,7 @@ const AUTH_ROUTE = "Unleash App: logins, job search, alerts";
 /* Workflows that are switched on in n8n (checked by API 4 Dec 2026). Only used to word a failed call: add a route here when its workflow goes live. */
 const LIVE_ROUTES = ["Unleash App: supplier closures", "Unleash App: board tabs (leads, follow-ups, chase, invoices, expiries)", "Unleash App: job converted (roof order drafts)", "Unleash App: quote bookings (sales calendar, read-only)", "Unleash App: search Simpro quotes and jobs (read-only)", "Unleash App: send PO in background", "Unleash App: on-site writes", "Unleash App: Leave requests (Simpro + Xero)", "Unleash App: logins, job search, alerts", "Unleash App: ask Regs Safety", "Dashboard - Serve Jobs JSON", "Dashboard - Serve Schedules JSON", "Dashboard - Roof Tiling Snapshot", "Dashboard - Serve Catalogue JSON",
   "Unleash App: crew order approvals", "Unleash App: job hours (and $ for Owner)", "Unleash App: job checklists", "Unleash App: data and Simpro actions", "Unleash App: SWMS data (cost centres, scope, crew)", "Unleash App: SWMS prepared by the office", "Unleash App: one-on-one notes (Owner only)", "Unleash App: Team Vote (best & worst play)", "Unleash App: Toolbox Talk records", "Unleash - Weekly Check page (read + checklist)", "Unleash App: expiries + Monday brief (reads only)", "Unleash App: plan reading (Estimator)", "Unleash App: plan reading status", "Unleash App: quote drafts (test mode)", "Unleash App: Mud Map requests", "Unleash App: Business money feed (read-only, Owner)", "Unleash App: SWMS sign-on", "Unleash App: site diary list (read-only)", "Unleash App: Quote sign link"];
-const APP_BUILD = "2026-12-08-supplier-closures";
+const APP_BUILD = "2026-12-09-qa-autofill-camera";
 const MUDMAP_ON = true;   /* Mud Map tile sending: off until Shane says yes (then true, and switch on n8n "Unleash App: Mud Map requests") */
 const SECTIONS = [{"key": "quotes", "title": "Quotes", "status": "wired", "min_role": "office_only", "hub": "Unleash App - quoting", "members": 21, "blurb": "Quote Assistant, quote desk, photos, send and sign links", "routes": [{"what": "Search Simpro quotes", "wf": "Unleash App: data and Simpro actions"}, {"what": "Add quote to Simpro (validation gate runs first)", "wf": "Unleash App: data and Simpro actions"}, {"what": "Aerial photo", "wf": "Unleash App: data and Simpro actions"}, {"what": "Simpro quote photo folder", "wf": "Unleash App: data and Simpro actions"}, {"what": "Quote list (read)", "wf": "Dashboard - Serve Quotes JSON"}]}, {"key": "jobs", "title": "Jobs board", "status": "wired", "min_role": "field", "hub": "Unleash App - Dashboard", "members": 6, "blurb": "Open jobs, checklists and job hours", "routes": [{"what": "Find a job", "wf": "Unleash App: logins, job search, alerts"}, {"what": "Open jobs list (money stripped unless Owner)", "wf": "Dashboard - Serve Jobs JSON"}, {"what": "Job checklists / start dates", "wf": "Unleash App: job checklists"}, {"what": "Job hours ($ Owner only)", "wf": "Unleash App: job hours (and $ for Owner)"}]}, {"key": "pos", "title": "POs", "status": "wired", "min_role": "office", "hub": "Unleash App - POs", "members": 6, "blurb": "Create, send and track purchase orders", "routes": [{"what": "Create Simpro PO", "wf": "Unleash App: data and Simpro actions"}, {"what": "Mark PO sent to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Email PO to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Send PO in background", "wf": "Unleash App: send PO in background"}]}, {"key": "materials", "title": "Materials", "status": "wired", "min_role": "field", "hub": "Unleash App - materials", "members": 4, "blurb": "Quick and photo orders, crew order approvals", "routes": [{"what": "Crew order approvals (Office approves)", "wf": "Unleash App: crew order approvals"}, {"what": "Quick / photo order send", "wf": "Unleash App: background steps (keeps going if the phone locks)"}, {"what": "Catalogue (read)", "wf": "Dashboard - Serve Catalogue JSON"}]}, {"key": "suppliers", "title": "Suppliers", "status": "wired", "min_role": "office_only", "hub": "Unleash App - suppliers", "members": 5, "blurb": "Supplier invoices, receipts and statements", "routes": []}, {"key": "leads", "title": "Leads", "status": "wired", "min_role": "office_only", "hub": "Unleash App - leads", "members": 3, "blurb": "Leads board and lead sources", "routes": [{"what": "Leads board", "wf": "Unleash App: leads & quotes"}]}, {"key": "enquiries", "title": "Enquiries", "status": "coming-soon", "min_role": "office", "hub": "Unleash App - enquiries", "members": 0, "blurb": "New enquiries in one place", "routes": []}, {"key": "social", "title": "Social media", "status": "coming-soon", "min_role": "office_only", "hub": "Unleash App - social media", "members": 0, "blurb": "Facebook and Instagram posts and leads", "routes": []}, {"key": "staff", "title": "Staff", "status": "wired", "min_role": "office", "hub": "Unleash App - Staff", "members": 10, "blurb": "Leave, calendar, Toolbox Talks, team vote", "routes": [{"what": "Leave requests", "wf": "Unleash App: Leave requests (Simpro + Xero)"}, {"what": "Calendar add/remove", "wf": "Unleash App: calendar add/remove (Office)"}, {"what": "Toolbox Talk records", "wf": "Unleash App: Toolbox Talk records"}, {"what": "Team Vote", "wf": "Unleash App: Team Vote (best & worst play)"}, {"what": "One-on-ones (Owner)", "wf": "Unleash App: one-on-one notes (Owner only)"}]}, {"key": "dashboard", "title": "Dashboard", "status": "wired", "min_role": "office", "hub": "Unleash App - Dashboard", "members": 18, "blurb": "Schedules, roof tiling and live Simpro lists", "routes": [{"what": "Schedules / calendar", "wf": "Dashboard - Serve Schedules JSON"}, {"what": "Roof tiling (Owner + tiling subbie)", "wf": "Dashboard - Roof Tiling Snapshot"}, {"what": "Roof tiling page", "wf": "Unleash App: roof tiling dashboard (read-only)"}]}, {"key": "finance", "title": "Finance", "status": "wired", "min_role": "owner", "hub": "Unleash App - Xero/finance", "members": 7, "blurb": "Invoices, retentions, Business $$", "routes": [{"what": "Invoices (read)", "wf": "Dashboard - Serve Invoices JSON"}, {"what": "Retentions", "wf": "Dashboard - Retentions Snapshot"}, {"what": "Expiries + Monday brief", "wf": "Unleash App: expiries + Monday brief (Owner $)"}]}];            /* from section-map.json */
 const SESSION_KEY = "unleash-app-session", NOHINT_KEY = "unleash-app-nohint"; /* separate from /toolbox keys (same site) */
@@ -1548,7 +1832,7 @@ function fld(f){
   if (f.type === "check") return `<label class="check"><input type="checkbox" id="${id}"> ${esc(f.label)}</label>`;
   if (f.type === "select") return `<label>${esc(f.label)}<select id="${id}">${f.opts.map(o => `<option>${esc(o)}</option>`).join("")}</select></label>`;
   if (f.type === "area") return `<label>${esc(f.label)}<textarea id="${id}" placeholder="${ph}"></textarea></label>`;
-  if (f.type === "file") return `<label>${esc(f.label)}<input id="${id}" type="file" accept="${esc(f.accept || "image/*")}" multiple></label>`;
+  if (f.type === "file") return `<div class="pcwrap"><span class="pcl">${esc(f.label)}</span><div id="${id}" data-accept="${esc(f.accept || "image/*")}"></div></div>`;
   if (f.type === "wx") return diaryWxHtml();
   if (f.type === "daysleft") return diaryDaysHtml(f);
   if (f.type === "peopleneed") return diaryPeopleHtml(f);
@@ -1618,6 +1902,9 @@ function formPage(p, o){
     if (p.key === "site_diary" && typeof diaryBind === "function") diaryBind();
     const pad = o.sign ? sigPad($("sigpad")) : null;
     if (pad) $("sigclear").addEventListener("click", () => pad.clear());
+    fs.filter(f => f.type === "file").forEach(f => { const host = $("f_" + f.id); if (host && window.PhotoCam){
+      if (PCBOX[p.key]) try{ PCBOX[p.key].destroy(); }catch(e){}
+      PCBOX[p.key] = PhotoCam.mount(host, {max: o.op === "measure" ? 8 : PHOTO_BOX_MAX, edge: 1600, q: 0.8, maxBytes: 1200000, accept: host.getAttribute("data-accept") || "image/*", pdf: o.op === "upload", noun: o.op === "upload" ? "file" : "photo"}); } });
     if (o.init) o.init();
     const keep = () => { const v = readForm(fs); if (o.collect) Object.assign(v, o.collect()); store.set(dkey(p.key), v); return v; };
     $("pgdraft").addEventListener("click", () => { keep(); say("pgmsg", "Saved on this phone."); });
@@ -1669,25 +1956,72 @@ async function onsiteFiles(list, allowPdf){
   }
   return out;
 }
+const PCBOX = {};   /* page key -> PhotoCam box (camera, gallery, tray) of the form on screen */
+const PHOTO_BOX_MAX = 30;   /* photos or files kept on one form before sending */
+const onsiteSent = {};      /* page key -> {job, primary}: the note/sign-off itself already went in, so a retry sends only the photos still to go */
+/* The server takes at most 8 files and about 9 MB a request (checked in the on-site writes workflow), so a long list goes in several requests, in order. */
+function onsiteChunks(items){
+  const out = []; let cur = [], b64 = 0;
+  items.forEach(it => { const n = Math.ceil(it.blob.size * 4 / 3);
+    if (cur.length && (cur.length >= 8 || b64 + n > 8000000)){ out.push(cur); cur = []; b64 = 0; }
+    cur.push(it); b64 += n; });
+  if (cur.length) out.push(cur);
+  return out;
+}
 async function onsiteSubmit(p, o, fs, v, pad){
   const m = String(v.job || "").match(/^\s*(\d{1,7})\b/);
   if (!m){ say("pgmsg", "Use the Simpro job number (pick the job in the bar at the top)."); return; }
   const btn = $("pgsend"); if (!btn) return;
   const held = btn.disabled; btn.disabled = true;
+  const box = PCBOX[p.key];
+  const say2 = (t, pct, bad) => { if (box) box.setProgress(t, pct, bad); else say("pgmsg", t); };
   try{
-    say("pgmsg", "Getting the photos ready…");
-    const fileEl = $("f_photos");
-    const files = await onsiteFiles(fileEl && fileEl.files, o.op === "upload");
+    let st = onsiteSent[p.key]; if (!st || st.job !== m[1]) st = onsiteSent[p.key] = {job: m[1], primary: false};
+    const pend = box ? box.pending() : [];
+    const chunks = onsiteChunks(pend);
+    const reqs = [];
+    if (!st.primary) reqs.push({primary: true, items: chunks.length ? chunks.shift() : []});
+    chunks.forEach(c => reqs.push({primary: false, items: c}));
     const data = {}; fs.forEach(f => { if (f.type !== "file" && f.id !== "job") data[f.id] = v[f.id]; });
     if (o.op === "diary" && typeof diaryPrepareSend === "function") Object.assign(data, diaryPrepareSend(data));
-    say("pgmsg", "Sending…");
-    if (!onsiteIds[p.key]) onsiteIds[p.key] = rid();
-    const r = await api(RT.onsite, {op: o.op, id: onsiteIds[p.key], job: m[1], data: JSON.stringify(data), files: JSON.stringify(files), sig: pad ? pad.data() : ""});
-    say("pgmsg", onsiteMsg(r));
-    if (r && r.ok){ store.del(dkey(p.key)); delete onsiteIds[p.key]; if (fileEl) fileEl.value = ""; if (pad) pad.clear(); }
+    const total = pend.length; let done = 0, last = null;
+    for (let i = 0; i < reqs.length; i++){
+      const rq = reqs[i], ids = rq.items.map(x => x.id);
+      const label = reqs.length > 1 ? `Sending part ${i + 1} of ${reqs.length}` : "Sending";
+      say2(`${label}${rq.items.length ? " (" + rq.items.length + " file" + (rq.items.length > 1 ? "s" : "") + ")" : ""}\u2026 keep the app open.`, Math.round(100 * i / reqs.length));
+      if (box) box.setState(ids, "sending");
+      const files = [];
+      for (const it of rq.items) files.push({type: it.kind === "pdf" ? "application/pdf" : "image/jpeg", data: await box.b64(it)});
+      const idKey = p.key + "|" + (rq.primary ? "p" : "c") + "|" + ids.join(",");
+      if (!onsiteIds[idKey]) onsiteIds[idKey] = rid();
+      const body = rq.primary ? {op: o.op, id: onsiteIds[idKey], job: m[1], data: JSON.stringify(data), files: JSON.stringify(files), sig: pad ? pad.data() : ""}
+                              : {op: "upload", id: onsiteIds[idKey], job: m[1], data: "{}", files: JSON.stringify(files), sig: ""};
+      let r = null, lastErr = null;
+      for (let tries = 0; tries < 2 && !r; tries++){
+        try{ r = await api(RT.onsite, body); }
+        catch(e){ lastErr = e; if (e instanceof Gated || e instanceof Off || (e && e.message === "login")) break; if (tries === 0) await new Promise(res => setTimeout(res, 1500)); }
+      }
+      if (!r || !r.ok){
+        if (box) box.setState(ids, r ? "failed" : "ready");
+        const rest = reqs.slice(i).reduce((a, x) => a + x.items.length, 0);
+        const why = r ? onsiteMsg(r) : errText(lastErr);
+        const extra = done ? ` ${done} of ${total} ${total === 1 ? "file is" : "files are"} already in Simpro (shown with a green Sent tag). Tap the button again to send the other ${rest}; nothing goes in twice.` : (rest ? ` Tap the button again to try the ${rest === 1 ? "file" : rest + " files"} again; nothing goes in twice.` : "");
+        say2(why + extra, null, true);
+        return;
+      }
+      last = r; done += rq.items.length; if (rq.primary) st.primary = true;
+      if (box) box.setState(ids, "sent");
+    }
+    const parts = reqs.length;
+    say2(onsiteMsg(last) + (total ? ` ${total} ${total === 1 ? "photo" : "photos"} sent${parts > 1 ? " in " + parts + " parts" : ""}.` : ""), null);
+    store.del(dkey(p.key)); Object.keys(onsiteIds).forEach(k => { if (k === p.key || k.indexOf(p.key + "|") === 0) delete onsiteIds[k]; });
+    delete onsiteSent[p.key];
+    if (box){ const keepMsg = box.host.querySelector(".pcx-msg").textContent; box.clear(); box.say(keepMsg); }
+    if (pad) pad.clear();
   }catch(e){
     const k = e && e.message;
-    say("pgmsg", k === "toobig" ? ONSITE_ERR.file_too_big : k === "many" ? ONSITE_ERR.too_many_files : k === "type" ? ONSITE_ERR.bad_file_type : k === "read" ? ONSITE_ERR.bad_file_data : errText(e));
+    const t = k === "read" ? ONSITE_ERR.bad_file_data : errText(e);
+    say2(t, null, true);
   }finally{ if (!held) btn.disabled = false; }
 }
 
@@ -2259,6 +2593,8 @@ function uaBackRender(){
 $("uaBackBtn").addEventListener("click", () => { if ($("uaBackBtn").getAttribute("aria-disabled") !== "true") uaGoBack(); });
 window.addEventListener("popstate", () => {
   if (!session || document.body.classList.contains("signin")) return;
+  if (window.PhotoCam && PhotoCam.backClose()){ uaPush(); return; }   /* back with the camera open closes the camera, not the page */
+  try{ const ow = otCur && otCur.frame && otCur.frame.contentWindow; if (ow && ow.PhotoCam && ow.PhotoCam.backClose()){ uaPush(); return; } }catch(e){}
   if (uaNav.cur) uaGoBack();
   uaPush();   /* keep one spare entry so the next phone back also stays in the app */
 });
@@ -2635,7 +2971,7 @@ function roofTilingPage(p){
    things: pricing sheet, customer match, list / open / save drafts, and a test copy to Shane. This page asks the n8n quote drafts route, which checks
    the login, refuses Field logins, and stays in TEST MODE on the server (nothing to customers, nothing written to Simpro). Office and Owner only. ---------- */
 const QA_FRAME = "quote-assistant.html";
-const QA_OPS = {prices:1, match:1, list:1, get:1, save:1, testsend:1, sign:1, send:1, bookings:1, qsearch:1, aerial:1};   /* quotes only (Shane 5 Dec 2026): no jobs list in the Quote Assistant; send = staff sign-link send (Shane yes 6 Dec); aerial = roof photo via n8n */
+const QA_OPS = {prices:1, match:1, list:1, get:1, save:1, testsend:1, sign:1, send:1, bookings:1, qsearch:1, qget:1, dstatus:1, aerial:1};   /* quotes only (Shane 5 Dec 2026): no jobs list in the Quote Assistant; send = staff sign-link send (Shane yes 6 Dec); aerial = roof photo via n8n */
 /* the job picker is the Roof Materials Order one: the same open-jobs list (Dashboard - Serve Jobs JSON, read only), the same cache-first read, the same kept job */
 const qaRecentKey = () => "unleash-app-qa-recent:" + slug(session && session.name);
 const qaCust = j => { const c = j && j.Customer; return c ? (c.CompanyName || [c.GivenName, c.FamilyName].filter(Boolean).join(" ")) : ""; };
@@ -2680,6 +3016,12 @@ function qaHostInit(){
       try{ return reply(await api(RT.qsearch, {op:"search", payload:JSON.stringify({q, kind})})); }
       catch(err){ return reply(null, errText(err) || "The server didn't answer. Try again."); }
     }
+    if (m.op === "qget"){   /* one full read of a quote or job by number (read-only), to fill the quote in when a booking is tapped */
+      const id = String(pl.id || "").replace(/\D/g, "").slice(0, 7);
+      const kind = pl.kind === "jobs" ? "jobs" : "quotes";
+      try{ return reply(await api(RT.qsearch, {op:"get", payload:JSON.stringify({id, kind})})); }
+      catch(err){ return reply(null, errText(err) || "The server didn't answer. Try again."); }
+    }
     if (m.op === "sign"){
       const mt = pl.meta && typeof pl.meta === "object" ? pl.meta : {};
       const body = {j:typeof pl.j === "string" ? pl.j.slice(0, 100000) : "", d:typeof pl.d === "string" ? pl.d.slice(0, 120000) : "", meta:{qn:String(mt.qn || "").slice(0, 20), addr:String(mt.addr || "").slice(0, 300), client:String(mt.client || "").slice(0, 200)}};
@@ -2711,9 +3053,10 @@ function qaHostInit(){
     let payload = {};
     if (m.op === "match") payload = {email:String(pl.email || "").slice(0, 200), phone:String(pl.phone || "").slice(0, 40), id:String(pl.id || "").replace(/\D/g, "").slice(0, 12)};
     else if (m.op === "get" || m.op === "testsend") payload = {key:String(pl.key || "").slice(0, 40)};
+    else if (m.op === "dstatus") payload = {key:String(pl.key || "").slice(0, 40), to:["archived", "draft", "deleted"].includes(pl.to) ? pl.to : ""};
     else if (m.op === "save") payload = {key:String(pl.key || "").slice(0, 40), version:Number(pl.version) || 0, draft:pl.draft, edits:(Array.isArray(pl.edits) ? pl.edits : []).slice(0, 180).map(x => ({field:String(x && x.field || "").slice(0, 120), old:String(x && x.old == null ? "" : x.old).slice(0, 600), new:String(x && x.new == null ? "" : x.new).slice(0, 600)}))};
     try{
-      const f = m.op === "prices" || m.op === "list" ? {op:m.op} : {op:m.op, payload:JSON.stringify(payload)};
+      const f = m.op === "prices" ? {op:m.op} : m.op === "list" ? {op:"list", payload:JSON.stringify({archived:pl.archived === true})} : {op:m.op, payload:JSON.stringify(payload)};
       reply(await api(RT.qd, f));
     }catch(err){ reply(null, errText(err) || "The server didn't answer. Try again."); }
   };
@@ -2787,7 +3130,7 @@ function otRender(p){
   const src = OT_DIR + c.f + ".html?b=" + encodeURIComponent(APP_BUILD);
   const bar = p.key === "toolbox_talk" ? "" : `<div class="otbar"><span>Original Toolbox look</span>${p.otAlt ? `<button type="button" class="ghost" id="otapp">App version</button>` : ""}</div>`;
   const note = c.note ? `<p class="flag otnote"><b>Not connected yet.</b> ${esc(c.note)}</p>` : "";
-  return {html:`<div class="pg ot" id="ot">${bar}${note}<p class="flag" id="otmsg" role="status" hidden></p><iframe id="otframe" class="otframe" title="${esc(p.title)}" src="${esc(src)}"></iframe>${c.watch ? watchPanel() : ""}</div>`, cj: false,
+  return {html:`<div class="pg ot" id="ot">${bar}${note}<p class="flag" id="otmsg" role="status" hidden></p><iframe id="otframe" class="otframe" title="${esc(p.title)}" allow="camera" src="${esc(src)}"></iframe>${c.watch ? watchPanel() : ""}</div>`, cj: false,
     init(){ if ($("otapp")) $("otapp").addEventListener("click", () => otSetView(p.key, "app")); otHostInit(p); if (c.watch) watchInit(); }};
 }
 function otSay(text){ const el = $("otmsg"); if (!el) return; el.hidden = !text; el.textContent = text || ""; }

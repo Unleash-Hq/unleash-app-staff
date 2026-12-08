@@ -63,7 +63,291 @@
     if (/^https?:\/\//i.test(h) && h.indexOf(location.origin + "/") !== 0){ e.preventDefault(); try { window.open(h, "_blank", "noopener"); } catch (x) {} }
   }, true);
 })();
-</script><style>html.ot-in #tb-top,html.ot-in #gw-back,html.ot-in #gw-gate a,html.ot-in #tbRefreshBtn{display:none!important}</style><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+</script><style>html.ot-in #tb-top,html.ot-in #gw-back,html.ot-in #gw-gate a,html.ot-in #tbRefreshBtn{display:none!important}</style><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style id="pcx-css">
+.pcx{display:grid;gap:8px;min-width:0}
+.pcx-row{display:flex;gap:8px;flex-wrap:wrap}
+.pcx-row button{min-height:48px;padding:10px 14px;border-radius:10px;font:600 15px/1.1 var(--body,system-ui,-apple-system,sans-serif);cursor:pointer}
+.pcx-cam{background:var(--accent,#2f5d6e);color:var(--accent-ink,#fff);border:0}
+.pcx-gal,.pcx-nat{background:none;border:1px solid var(--line,#d3d8db);color:var(--ink,#1f2629)}
+.pcx-msg{margin:0;font:13px/1.35 var(--body,system-ui,-apple-system,sans-serif);color:var(--muted,#5d686d);min-height:1em}
+.pcx-msg.bad{color:var(--warn,#b4471b)}
+.pcx-prog{width:100%;height:10px;accent-color:var(--accent,#2f5d6e)}
+.pcx-prog[hidden]{display:none}
+.pcx-tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.pcx-tray:empty{display:none}
+.pcx-th{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#e7ebed;border:2px solid transparent;max-width:100%}
+.pcx-th img{width:100%;height:100%;object-fit:cover;display:block}
+.pcx-th .pcx-pdf{display:grid;place-items:center;height:100%;font:700 13px/1.2 var(--body,system-ui,-apple-system,sans-serif);color:#44525a;padding:4px;text-align:center;word-break:break-all}
+.pcx-th button{position:absolute;top:3px;right:3px;width:30px;height:30px;padding:0;border-radius:50%;border:0;background:rgba(20,32,43,.78);color:#fff;font-size:18px;line-height:30px;cursor:pointer}
+.pcx-th.sent{border-color:#2e8b57}
+.pcx-th.sent::after{content:"Sent";position:absolute;left:0;right:0;bottom:0;background:rgba(46,139,87,.92);color:#fff;font:700 11px/16px var(--body,system-ui,-apple-system,sans-serif);text-align:center}
+.pcx-th.failed{border-color:#b4471b}
+.pcx-th.sending{opacity:.6}
+.pcx-ov{position:fixed;left:0;top:0;right:0;bottom:0;height:100vh;height:100dvh;z-index:100000;background:#000;color:#fff;display:flex;flex-direction:column;font-family:inherit;touch-action:manipulation}
+.pcx-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;padding-top:max(8px,env(safe-area-inset-top))}
+.pcx-top button{min-width:48px;min-height:48px;border-radius:24px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:15px;font-weight:600;padding:0 14px;cursor:pointer}
+.pcx-top .pcx-count{font:700 16px/1 inherit}
+.pcx-stage{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;background:#111}
+.pcx-stage video{width:100%;height:100%;object-fit:contain;background:#000}
+.pcx-flash{position:absolute;left:0;top:0;right:0;bottom:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .25s}
+.pcx-flash.on{opacity:.75;transition:none}
+.pcx-status{position:absolute;left:12px;right:12px;top:12px;text-align:center;background:rgba(0,0,0,.65);padding:8px 10px;border-radius:8px;font:14px/1.3 inherit}
+.pcx-status:empty{display:none}
+.pcx-strip{display:flex;gap:8px;overflow-x:auto;padding:8px 10px;min-height:76px;-webkit-overflow-scrolling:touch}
+.pcx-strip:empty::before{content:"Photos you take show here. Tap one to remove it.";color:#aab4ba;font-size:13px;align-self:center}
+.pcx-strip .pcx-sth{position:relative;flex:0 0 auto;width:60px;height:60px;border-radius:8px;overflow:hidden;border:2px solid #fff;padding:0;background:#222;cursor:pointer}
+.pcx-strip .pcx-sth img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.pcx-strip .pcx-sth i{color:#fff;position:absolute;right:0;top:0;width:20px;height:20px;background:rgba(0,0,0,.75);font:700 14px/20px var(--body,system-ui,-apple-system,sans-serif);text-align:center;font-style:normal}
+.pcx-bot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.pcx-bot .pcx-done{flex:1;min-height:52px;border-radius:26px;border:0;background:#2e8b57;color:#fff;font:700 16px/1.1 var(--body,system-ui,-apple-system,sans-serif);padding:0 14px;cursor:pointer}
+.pcx-bot .pcx-done:disabled{background:#444;color:#aaa}
+.pcx-bot .pcx-side{flex:1;display:flex;justify-content:flex-start}
+.pcx-bot .pcx-side button{min-height:48px;min-width:48px;border-radius:24px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:14px;font-weight:600;padding:0 14px;cursor:pointer}
+.pcx-shutter{flex:0 0 auto;width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:rgba(255,255,255,.25);padding:0;cursor:pointer}
+.pcx-shutter:active{background:#fff}
+.pcx-shutter:disabled{opacity:.4}
+.pcx-undo{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;justify-content:space-between;background:rgba(0,0,0,.8);padding:8px 12px;border-radius:8px;font-size:14px}
+.pcx-undo button{background:none;border:0;color:#9fd3ff;font-weight:700;font-size:15px;min-height:40px;cursor:pointer}
+.pcwrap{display:grid;gap:6px}.pcwrap>.pcl{font:600 13px/1.2 var(--body,system-ui,sans-serif)}
+</style>
+<script id="pcx-js">
+/* PhotoCam: in-app camera that stays open, multi-select gallery, thumbnail tray (Unleash App, 9 Dec 2026).
+   mount(host, opts) puts "Take photos" + "Choose from gallery" + a tray into host and returns a controller.
+   Photos are compressed to JPEG the moment they are taken (long edge opts.edge, quality opts.q, shrunk further if over opts.maxBytes), so the tray stays light.
+   No network of its own: the page decides when and how the items are sent. */
+(function(){
+  if (window.PhotoCam) return;
+  var NEXT = 1, OPEN = null;
+  var CONSTRAINTS_HI = function(face){ return {audio:false, video:{facingMode:{ideal:face}, width:{ideal:4096}, height:{ideal:3072}}}; };
+  var CONSTRAINTS_LO = function(face){ return {audio:false, video:{facingMode:{ideal:face}}}; };
+  function h(tag, cls, text){ var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function canStream(){ return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) && window.isSecureContext !== false; }
+  function blobB64(b){ return new Promise(function(res, rej){ var fr = new FileReader(); fr.onload = function(){ var d = String(fr.result || ""); res(d.slice(d.indexOf(",") + 1)); }; fr.onerror = function(){ rej(new Error("read")); }; fr.readAsDataURL(b); }); }
+  function loadImg(blob){ return new Promise(function(res, rej){ var u = URL.createObjectURL(blob), im = new Image();
+    im.onload = function(){ res({el: im, w: im.naturalWidth, h: im.naturalHeight, done: function(){ URL.revokeObjectURL(u); }}); };
+    im.onerror = function(){ URL.revokeObjectURL(u); rej(new Error("read")); }; im.src = u; }); }
+  /* source: Blob/File (photo) or a playing <video>. Returns a JPEG Blob, long edge <= edge. */
+  async function toJpeg(src, edge, q, maxBytes){
+    var w, hh, draw, done = function(){};
+    if (src && src.videoWidth){ w = src.videoWidth; hh = src.videoHeight; draw = function(g, a, b){ g.drawImage(src, 0, 0, a, b); }; }
+    else {
+      var bmp = null;
+      if (typeof createImageBitmap === "function"){ try{ bmp = await createImageBitmap(src); }catch(e){ bmp = null; } }
+      if (bmp){ w = bmp.width; hh = bmp.height; draw = function(g, a, b){ g.drawImage(bmp, 0, 0, a, b); }; done = function(){ try{ bmp.close(); }catch(e){} }; }
+      else { var im = await loadImg(src); w = im.w; hh = im.h; draw = function(g, a, b){ g.drawImage(im.el, 0, 0, a, b); }; done = im.done; }
+    }
+    try{
+      var k = Math.min(1, edge / Math.max(w, hh)), cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(hh * k));
+      var c = document.createElement("canvas"); c.width = cw; c.height = ch; var g = c.getContext("2d");
+      g.fillStyle = "#fff"; g.fillRect(0, 0, cw, ch); draw(g, cw, ch);
+      var out = null, qs = [q, Math.min(q, 0.7), Math.min(q, 0.6), 0.5];
+      for (var i = 0; i < qs.length; i++){
+        out = await new Promise(function(r){ c.toBlob(r, "image/jpeg", qs[i]); });
+        if (!out) throw new Error("read");
+        if (!maxBytes || out.size <= maxBytes) break;
+      }
+      return out;
+    } finally { done(); }
+  }
+
+  function mount(host, o){
+    o = Object.assign({keepBytes: false, max: 30, edge: 1600, q: 0.8, maxBytes: 1200000, pdf: false, pdfMax: 4000000, accept: "image/*", noun: "photo"}, o || {});
+    var id = NEXT++, items = [], seq = 0, undoTimer = 0, ctl = {}, fp = {};
+    host.textContent = ""; host.classList.add("pcx");
+    var row = h("div", "pcx-row"), bCam = h("button", "pcx-cam", "Take photos"), bGal = h("button", "pcx-gal", "Choose from gallery");
+    bCam.type = bGal.type = "button"; bCam.id = host.id ? host.id + "_cam" : ""; bGal.id = host.id ? host.id + "_gal" : "";
+    var bNat = h("button", "pcx-nat", "Use the phone camera (one photo at a time)"); bNat.type = "button"; bNat.hidden = true;
+    row.appendChild(bCam); row.appendChild(bGal); row.appendChild(bNat);
+    var msg = h("p", "pcx-msg"); msg.setAttribute("role", "status");
+    var prog = h("progress", "pcx-prog"); prog.max = 100; prog.value = 0; prog.hidden = true;
+    var tray = h("div", "pcx-tray");
+    var inGal = h("input"); inGal.type = "file"; inGal.accept = o.accept; inGal.multiple = true; inGal.hidden = true;
+    var inNat = h("input"); inNat.type = "file"; inNat.accept = "image/*"; inNat.setAttribute("capture", "environment"); inNat.hidden = true;
+    [row, msg, prog, tray, inGal, inNat].forEach(function(e){ host.appendChild(e); });
+
+    function say(t, bad){ msg.textContent = t || ""; msg.className = "pcx-msg" + (bad ? " bad" : ""); }
+    function changed(){ render(); if (o.onChange) try{ o.onChange(ctl); }catch(e){} }
+    function render(){
+      tray.textContent = "";
+      items.forEach(function(it, i){
+        var d = h("div", "pcx-th" + (it.state === "sent" ? " sent" : it.state === "failed" ? " failed" : it.state === "sending" ? " sending" : "")); d.setAttribute("data-pc", it.id);
+        if (it.kind === "pdf"){ d.appendChild(h("div", "pcx-pdf", "PDF " + it.name.slice(0, 18))); }
+        else { var im = h("img"); im.src = it.url; im.alt = "Photo " + (i + 1); d.appendChild(im); }
+        if (it.state !== "sent"){ var x = h("button", "", "\u00d7"); x.type = "button"; x.setAttribute("data-pcrm", it.id); x.setAttribute("aria-label", "Remove " + o.noun + " " + (i + 1)); d.appendChild(x); }
+        tray.appendChild(d);
+      });
+    }
+    function find(i){ for (var k = 0; k < items.length; k++) if (items[k].id === i) return k; return -1; }
+    function removeAt(k){ var it = items.splice(k, 1)[0]; if (it){ if (it.fp) delete fp[it.fp]; } return it; }
+    ctl.items = function(){ return items.slice(); };
+    ctl.pending = function(){ return items.filter(function(x){ return x.state !== "sent"; }); };
+    ctl.count = function(){ return items.length; };
+    ctl.setState = function(ids, st){ items.forEach(function(x){ if (ids.indexOf(x.id) >= 0) x.state = st; }); render(); };
+    ctl.setProgress = function(text, pct, bad){ say(text, bad); if (pct == null){ prog.hidden = true; } else { prog.hidden = false; prog.value = pct; } };
+    ctl.say = say;
+    ctl.b64 = function(it){ return it.b64 ? Promise.resolve(it.b64) : blobB64(it.blob).then(function(s){ it.b64 = s; return s; }); };
+    ctl.dropSent = function(){ items = items.filter(function(x){ if (x.state === "sent"){ if (x.url) URL.revokeObjectURL(x.url); return false; } return true; }); render(); };
+    ctl.clear = function(){ items.forEach(function(x){ if (x.url) URL.revokeObjectURL(x.url); }); items = []; fp = {}; render(); if (o.onChange) try{ o.onChange(ctl); }catch(e){} };
+    ctl.destroy = function(){ closeCam(true); ctl.clear(); };
+    function addBlob(blob, kind, name, key){
+      if (items.length >= o.max){ say("That is the limit of " + o.max + " " + o.noun + "s for one send.", true); return false; }
+      var it = {id: id + "-" + (++seq), kind: kind, blob: blob, name: name || (kind === "pdf" ? "file.pdf" : "photo.jpg"), bytes: blob.size, state: "ready", fp: key || ""};
+      it.url = kind === "pdf" ? "" : URL.createObjectURL(blob);
+      if (key) fp[key] = 1;
+      items.push(it); return it;
+    }
+    ctl.addFiles = async function(files){
+      var list = Array.prototype.slice.call(files || []), added = 0, dup = 0, bad = 0, over = false;
+      say("Getting the " + o.noun + "s ready\u2026");
+      for (var i = 0; i < list.length; i++){
+        var f = list[i], key = [f.name, f.size, f.lastModified].join("|");
+        if (fp[key]){ dup++; continue; }
+        if (items.length >= o.max){ over = true; break; }
+        try{
+          if (o.pdf && f.type === "application/pdf"){ if (f.size > o.pdfMax){ bad++; continue; } if (addBlob(f, "pdf", f.name, key)) added++; continue; }
+          if (!/^image\//.test(f.type || "") && !/\.(jpe?g|png|heic|heif|webp)$/i.test(f.name || "")){ bad++; continue; }
+          var jb = await toJpeg(f, o.edge, o.q, o.maxBytes);
+          var nb = addBlob(jb, "image", "photo.jpg", key); if (nb){ if (o.keepBytes) nb.bytes8 = new Uint8Array(await jb.arrayBuffer()); added++; }
+        }catch(e){ bad++; }
+      }
+      changed();
+      var t = added + " " + o.noun + (added === 1 ? "" : "s") + " added.";
+      if (dup) t += " " + dup + " already in the list, skipped.";
+      if (bad) t += " " + bad + " couldn't be read.";
+      if (over) t += " That's the limit of " + o.max + ".";
+      say(added || dup || bad || over ? t : "", bad > 0 && !added);
+      return added;
+    };
+    ctl.addCaptured = async function(src){
+      var jb = await toJpeg(src, o.edge, o.q, o.maxBytes);
+      var it = addBlob(jb, "image", "camera.jpg", "");
+      if (it && o.keepBytes) it.bytes8 = new Uint8Array(await jb.arrayBuffer());
+      if (it && cam) it.sid = cam.sid;
+      return it;
+    };
+    tray.addEventListener("click", function(e){ var b = e.target.closest("[data-pcrm]"); if (!b) return; var k = find(b.getAttribute("data-pcrm")); if (k < 0) return; var it = removeAt(k); if (it && it.url) URL.revokeObjectURL(it.url); changed(); say(it ? "Removed. " + items.length + " left." : ""); });
+    bGal.addEventListener("click", function(){ inGal.click(); });
+    inGal.addEventListener("change", function(){ var fs = inGal.files; var a = Array.prototype.slice.call(fs || []); inGal.value = ""; ctl.addFiles(a); });
+    inNat.addEventListener("change", function(){ var a = Array.prototype.slice.call(inNat.files || []); inNat.value = ""; ctl.addFiles(a); });
+    bNat.addEventListener("click", function(){ inNat.click(); });
+
+    /* ---------- live camera ---------- */
+    var cam = null;
+    function closeCam(quiet){
+      if (!cam) return;
+      var c = cam; cam = null; OPEN = null;
+      try{ document.removeEventListener("visibilitychange", c.vis); document.removeEventListener("keydown", c.key); }catch(e){}
+      stopStream(c);
+      if (c.ov.parentNode) c.ov.parentNode.removeChild(c.ov);
+      if (c.prevOverflow != null) document.documentElement.style.overflow = c.prevOverflow;
+      if (!quiet) changed();
+    }
+    function stopStream(c){ try{ if (c.stream) c.stream.getTracks().forEach(function(t){ t.stop(); }); }catch(e){} c.stream = null; c.ic = null; if (c.video) c.video.srcObject = null; }
+    async function startStream(c){
+      stopStream(c);
+      var s = null, err = null, tries = [CONSTRAINTS_HI(c.face), CONSTRAINTS_LO(c.face), {audio:false, video:true}];
+      for (var i = 0; i < tries.length && !s; i++){
+        try{ s = await navigator.mediaDevices.getUserMedia(tries[i]); }
+        catch(e){ err = e; if (e && (e.name === "NotAllowedError" || e.name === "SecurityError" || e.name === "NotFoundError" || e.name === "NotReadableError")) break; }
+      }
+      if (!s) throw err || new Error("camera");
+      if (!cam || cam !== c){ s.getTracks().forEach(function(t){ t.stop(); }); return; }
+      c.stream = s; c.video.srcObject = s;
+      try{ await c.video.play(); }catch(e){}
+      var tr = s.getVideoTracks()[0];
+      c.ic = (tr && typeof window.ImageCapture === "function") ? new window.ImageCapture(tr) : null;
+      c.icOK = !!c.ic;
+      tr.addEventListener("ended", function(){ if (cam === c && c.stream === s){ c.status.textContent = "The camera stopped. Tap the shutter to restart it."; c.stream = null; } });
+      try{ var devs = await navigator.mediaDevices.enumerateDevices(); c.sw.hidden = devs.filter(function(d){ return d.kind === "videoinput"; }).length < 2; }catch(e){ c.sw.hidden = true; }
+      c.status.textContent = "";
+    }
+    function why(e){
+      var n = e && e.name;
+      if (n === "NotAllowedError" || n === "SecurityError") return "The camera is blocked. Allow it for this site in the browser settings, or use the phone camera button below.";
+      if (n === "NotFoundError") return "No camera found on this device.";
+      if (n === "NotReadableError") return "The camera is busy in another app. Close it and try again.";
+      return "The camera couldn't start.";
+    }
+    function strip(c){
+      c.strip.textContent = "";
+      items.forEach(function(it, i){
+        if (it.kind !== "image" || it.state === "sent" || it.sid !== c.sid) return;
+        var b = h("button", "pcx-sth"); b.type = "button"; b.setAttribute("data-pcs", it.id); b.setAttribute("aria-label", "Remove photo " + (i + 1));
+        var im = h("img"); im.src = it.url; im.alt = ""; b.appendChild(im); b.appendChild(h("i", "", "\u00d7")); c.strip.appendChild(b);
+      });
+      c.strip.scrollLeft = c.strip.scrollWidth;
+      var n = items.filter(function(x){ return x.sid === c.sid; }).length;
+      c.count.textContent = n + " taken";
+      c.done.textContent = n > 0 ? "Done, add " + n + " photo" + (n === 1 ? "" : "s") : "Done";
+      c.shutter.disabled = items.length >= o.max;
+    }
+    async function openCam(){
+      if (cam) return;
+      if (!canStream()){ say(window.isSecureContext === false ? "The live camera needs a secure (https) page. Use the phone camera button." : "This browser can't open the live camera. Use the phone camera button.", true); bNat.hidden = false; inNat.click(); return; }
+      if (items.length >= o.max){ say("That is the limit of " + o.max + " " + o.noun + "s for one send.", true); return; }
+      var c = {face: "environment", sid: "s" + (++seq), busy: false, icOK: false};
+      var ov = h("div", "pcx-ov"); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Camera"); c.ov = ov;
+      var top = h("div", "pcx-top"), bClose = h("button", "", "Close"); bClose.type = "button"; bClose.setAttribute("aria-label", "Close the camera");
+      c.count = h("span", "pcx-count", "0 taken"); c.sw = h("button", "", "Flip"); c.sw.type = "button"; c.sw.hidden = true; c.sw.setAttribute("aria-label", "Switch camera");
+      top.appendChild(bClose); top.appendChild(c.count); top.appendChild(c.sw);
+      var stage = h("div", "pcx-stage"); c.video = h("video"); c.video.setAttribute("playsinline", ""); c.video.setAttribute("autoplay", ""); c.video.muted = true; c.video.setAttribute("muted", "");
+      c.flash = h("div", "pcx-flash"); c.status = h("div", "pcx-status", "Starting the camera\u2026"); c.status.setAttribute("role", "status");
+      stage.appendChild(c.video); stage.appendChild(c.flash); stage.appendChild(c.status);
+      c.strip = h("div", "pcx-strip");
+      var bot = h("div", "pcx-bot"); var side = h("div", "pcx-side"); c.shutter = h("button", "pcx-shutter"); c.shutter.type = "button"; c.shutter.setAttribute("aria-label", "Take a photo");
+      c.done = h("button", "pcx-done", "Done"); c.done.type = "button";
+      side.appendChild(h("span")); bot.appendChild(side); bot.appendChild(c.shutter); bot.appendChild(c.done);
+      ov.appendChild(top); ov.appendChild(stage); ov.appendChild(c.strip); ov.appendChild(bot);
+      c.prevOverflow = document.documentElement.style.overflow; document.documentElement.style.overflow = "hidden";
+      document.body.appendChild(ov); cam = c; OPEN = ctl;
+      c.vis = function(){ if (!cam || cam !== c) return; if (document.hidden) stopStream(c); else if (!c.stream) startStream(c).catch(function(e){ c.status.textContent = why(e); }); };
+      c.key = function(e){ if (e.key === "Escape") closeCam(); };
+      document.addEventListener("visibilitychange", c.vis); document.addEventListener("keydown", c.key);
+      bClose.addEventListener("click", function(){ closeCam(); });
+      c.done.addEventListener("click", function(){ var n = items.filter(function(x){ return x.sid === c.sid; }).length; closeCam(); say(n ? n + " " + o.noun + (n === 1 ? "" : "s") + " added." : ""); });
+      c.sw.addEventListener("click", function(){ c.face = c.face === "environment" ? "user" : "environment"; c.status.textContent = "Switching camera\u2026"; startStream(c).catch(function(e){ c.status.textContent = why(e); }); });
+      c.strip.addEventListener("click", function(e){
+        var b = e.target.closest("[data-pcs]"); if (!b) return; var k = find(b.getAttribute("data-pcs")); if (k < 0) return;
+        var it = removeAt(k); if (!it) return; strip(c);
+        var u = h("div", "pcx-undo"); u.appendChild(h("span", "", "Photo removed")); var ub = h("button", "", "Undo"); ub.type = "button"; u.appendChild(ub);
+        var old = stage.querySelector(".pcx-undo"); if (old) old.remove(); stage.appendChild(u);
+        clearTimeout(undoTimer); undoTimer = setTimeout(function(){ if (u.parentNode){ u.remove(); } if (it.url) URL.revokeObjectURL(it.url); it.dead = true; }, 4500);
+        ub.addEventListener("click", function(){ if (it.dead) return; clearTimeout(undoTimer); items.splice(Math.min(k, items.length), 0, it); if (it.fp) fp[it.fp] = 1; u.remove(); strip(c); });
+      });
+      c.shutter.addEventListener("click", async function(){
+        if (c.busy) return;
+        if (!c.stream){ c.status.textContent = "Starting the camera\u2026"; try{ await startStream(c); }catch(e){ c.status.textContent = why(e); } return; }
+        if (items.length >= o.max){ c.status.textContent = "That is the limit of " + o.max + " photos."; return; }
+        c.busy = true; c.shutter.disabled = true;
+        c.flash.classList.add("on"); setTimeout(function(){ c.flash.classList.remove("on"); }, 60);
+        try{
+          var src = null;
+          if (c.ic && c.icOK){ try{ src = await c.ic.takePhoto(); if (!src || !src.size) src = null; }catch(e){ c.icOK = false; src = null; } }
+          if (!src) src = c.video;
+          if (src === c.video && !c.video.videoWidth) throw new Error("noframe");
+          var it = await ctl.addCaptured(src);
+          if (it){ c.status.textContent = ""; }
+        }catch(e){ c.status.textContent = "That one didn't save. Try again."; }
+        c.busy = false; strip(c);
+      });
+      strip(c);
+      try{ await startStream(c); }
+      catch(e){
+        var m = why(e); closeCam(true); say(m, true); bNat.hidden = false; changed(); return;
+      }
+    }
+    bCam.addEventListener("click", function(){ openCam(); });
+    /* no live camera possible at all: show the native one-at-a-time button straight away */
+    if (!canStream()) bNat.hidden = false;
+    ctl.openCamera = openCam; ctl.closeCamera = function(){ closeCam(); };
+    ctl.host = host; ctl.opts = o;
+    render();
+    return ctl;
+  }
+  window.PhotoCam = {mount: mount, isOpen: function(){ return !!OPEN; }, backClose: function(){ if (OPEN){ OPEN.closeCamera(); return true; } return false; }, blobB64: blobB64, version: "2026-12-09"};
+})();
+</script>
+</head><body>
 <style>
 #tb-top{position:sticky;top:0;z-index:9000;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1b232b;color:#fff;
   padding:calc(8px + env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));
@@ -467,9 +751,8 @@ button:focus-visible,.chk:focus-within{outline:2px solid var(--brand);outline-of
       <div class="fld"><label for="need">Need from the office</label><textarea id="need" placeholder="e.g. 3 more ridge cappings for tomorrow, call the customer about the extra fascia"></textarea>
         <p class="hint">Anything here, or in hold-ups, also emails the office so it doesn't get missed.</p></div>
       <div class="fld"><span class="lbl">Progress photos</span>
-        <div class="row"><button type="button" class="small" id="photoBtn">Add photos</button><span class="hint" id="photoMsg">Optional. They go in the job's Site photos folder in Simpro.</span></div>
-        <input type="file" id="photoIn" accept="image/*" multiple hidden>
-        <div class="thumbs" id="thumbs"></div>
+        <div id="pcbox"></div>
+        <span class="hint" id="photoMsg">Optional. They go in the job's Site photos folder in Simpro.</span>
       </div>
     </section>
 
@@ -849,14 +1132,11 @@ async function shrinkImage(file){
   for(const q of [0.8,0.7,0.6,0.5]){const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',q));if(blob&&(blob.size<=PHOTO_BYTES||q===0.5))return new Uint8Array(await blob.arrayBuffer());}
  }finally{URL.revokeObjectURL(url);}
 }
-function renderThumbs(){$('thumbs').innerHTML=photos.map((p,i)=>`<div class="thumb"><img src="${p.url}" alt="Photo ${i+1}"><button type="button" data-rm="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join('');
+let pcBox=null;
+function syncPhotos(){photos=pcBox?pcBox.items().filter(it=>it.kind==='image').map(it=>({bytes:it.bytes8,url:it.url})):[];}
+function renderThumbs(){if(pcBox&&!photos.length&&pcBox.count())pcBox.clear();
  $('photoMsg').textContent=photos.length?`${photos.length} photo${photos.length>1?'s':''} ready.`:'Optional. They go in the job\'s Site photos folder in Simpro.';plan();}
-$('photoBtn').addEventListener('click',()=>$('photoIn').click());
-$('photoIn').addEventListener('change',async e=>{const fs=[...(e.target.files||[])];e.target.value='';
- for(const f of fs){if(photos.length>=PHOTO_MAX){$('photoMsg').textContent=`That's the limit of ${PHOTO_MAX} photos. Add any others in Simpro.`;break;}
-  try{$('photoMsg').textContent='Getting the photos ready…';const b=await shrinkImage(f);if(b)photos.push({bytes:b,url:URL.createObjectURL(new Blob([b],{type:'image/jpeg'}))});}catch(err){}}
- renderThumbs();});
-$('thumbs').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;const p=photos.splice(+b.dataset.rm,1)[0];if(p)URL.revokeObjectURL(p.url);renderThumbs();});
+if(window.PhotoCam){pcBox=PhotoCam.mount($('pcbox'),{max:PHOTO_MAX,edge:1800,q:0.8,maxBytes:PHOTO_BYTES,keepBytes:true,noun:'photo',onChange:()=>{syncPhotos();renderThumbs();}});}
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s);};
 
 /* ---------- job search (same open-jobs list as the ordering calculator) ---------- */
@@ -981,7 +1261,7 @@ $('retryBtn').addEventListener('click',async e=>{const b=e.currentTarget;b.disab
  show(r.ok?'ok':'err',r.msg);if(r.ok){b.hidden=true;try{localStorage.removeItem(KEY);}catch(err){}}});
 $('newBtn').addEventListener('click',()=>{progress=null;['crew','done','issues','need','daysLeft','crewNeed','workLeft','jobAtText'].forEach(f=>$(f).value='');$('date').value=today();
  if(typeof wxPaint==='function')wxPaint(''); if(typeof daysPaint==='function')daysPaint(''); if(typeof jobAtPaint==='function')jobAtPaint('');document.querySelector('input[name=st][value=""]').checked=true;
- photos.forEach(p=>URL.revokeObjectURL(p.url));photos=[];renderThumbs();$('job').value='';unpick();
+ photos=[];renderThumbs();$('job').value='';unpick();
  $('sendBtn').hidden=false;$('sendBtn').disabled=false;$('retryBtn').hidden=true;$('newBtn').hidden=true;$('msg').hidden=true;plan();scrollTo(0,0);});
 
 /* ---------- recent entries, shared by everyone ---------- */

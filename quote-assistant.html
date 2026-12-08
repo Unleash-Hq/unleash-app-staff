@@ -20,6 +20,21 @@
 .qjob small{font-size:13px;color:var(--muted);font-weight:500}
 .qjob em{font-style:normal}
 #qa-job .field input{min-height:48px}
+</style><style>
+.dr-row{display:flex;gap:8px;align-items:stretch;padding:8px 0;border-bottom:1px solid var(--line)}
+.dr-row:last-child{border-bottom:none}
+.dr-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;align-items:flex-start;text-align:left;background:none;border:0;padding:4px 2px;min-height:48px;color:var(--ink)}
+.dr-main b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;max-width:100%;white-space:normal;word-break:break-word}
+.dr-main small{color:var(--muted);font-size:13px}
+.dr-act{flex:0 0 auto;min-width:84px;min-height:48px;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.dr-act.pend{opacity:.55}
+.qa-undo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;background:var(--ink);color:var(--surface);padding:8px 8px 8px 14px;border-radius:10px;font-size:15px;max-width:92vw;display:flex;gap:12px;align-items:center}
+.qa-undo[hidden]{display:none}
+.qa-undo button{background:transparent;color:var(--surface);border:1.5px solid var(--surface);min-height:40px;padding:4px 14px;border-radius:8px;font-weight:700}
+.qa-confirm{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:12px}
+.qa-sheet{background:var(--surface);border-radius:12px;padding:16px;max-width:420px;width:100%;display:flex;flex-direction:column;gap:10px}
+.qa-sheet h3{margin:0;font-size:19px}.qa-sheet p{margin:0;color:var(--muted);font-size:15px}.qa-sheet .row{flex-wrap:nowrap}.qa-sheet .row button{flex:1;min-height:48px}
+.dr-row.arch{flex-wrap:wrap}.dr-row.arch .dr-main{flex:1 1 100%}.dr-row.arch .dr-act{flex:1 1 0}
 </style></head><body>
 <script>if (window.parent && window.parent !== window) document.documentElement.classList.add("ot-in");</script>
 <style>
@@ -1680,7 +1695,7 @@ function bookingsHtml(){const c=cal;const day=c.offset===1?'Tomorrow':'Today';
 function renderJob0(){const j=J();const L=sellers().filter(s=>s.name);const cur=sellerOf(j).name;
   main.innerHTML=`${bookingsHtml()}${quoteSearchHtml()}
    <section class="card"><h2>Site</h2>
-    ${fld('j-address','Site address',j.address,'data-j="address" autocomplete="street-address"')}
+    ${fld('j-address','Site address',j.address,'data-j="address" autocomplete="off" autocorrect="off" spellcheck="false"')}
     <div class="two stack">${fld('j-client','Client name',j.client,'data-j="client"')}${fld('j-phone','Phone',j.phone,'data-j="phone" inputmode="tel"')}</div>
     <div class="two stack">${fld('j-email','Client email',j.email,'data-j="email" inputmode="email"')}${fld('j-qno','Quote no.',j.quoteNo,'data-j="quoteNo" inputmode="numeric"')}</div>
     <div class="field"><label for="j-seller">Sales person</label><select id="j-seller" data-seller="1" style="${cur?'':'border-color:var(--warn);background:var(--warn-soft)'}">${cur?'':'<option value="" selected>– Pick who’s quoting –</option>'}${L.map(s=>`<option ${s.name===cur?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div>
@@ -3248,12 +3263,39 @@ async function loadPriceSheet(silent){
    4. Photos on the Photos tab go on that Simpro quote (existing "Site quote pictures" send path; still off until Shane says yes).
    5. Search has a Quotes / Jobs toggle. Each result shows client name, customer phone and customer email (Office and Owner only, no dollar figures).
    No Job tab and no Jobs link: jobs are only searched here, to pick one. Read-only calendar and search. ---------- */
-let calPick = {}, calQs = {}, calAddr = {};
-(function(){ try{ const st = document.createElement('style'); st.textContent = '.bkp{display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;padding:12px 14px}.bkp .bkt{flex:1;display:flex;flex-direction:column;gap:3px}.bkp .bkt span{font-weight:400;font-size:14px;color:var(--muted)}.bkp i{font-style:normal;font-weight:700;min-width:22px;height:22px;border:2px solid var(--muted);border-radius:5px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}.bkp[aria-pressed=true]{border-color:var(--accent)}.bkp[aria-pressed=true] i{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.bkp.had{opacity:.75}.cal-sub{margin:0 0 10px;padding:0 4px 8px 36px}.cal-sub .row{margin-top:8px}.cal-sub input[type=text],.cal-sub input[type=search]{flex:1;min-width:0}'; document.head.appendChild(st); }catch(e){} })();
+let calPick = {}, calQs = {}, calSel = '';
+(function(){ try{ const st = document.createElement('style'); st.textContent = '.bkp{display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;padding:12px 14px}.bkp .bkt{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.bkp .bkt span{font-weight:400;font-size:14px;color:var(--muted)}.bkp i{font-style:normal;font-weight:700;min-width:22px;height:22px;border:2px solid var(--muted);border-radius:5px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}.bkp[aria-pressed=true]{border-color:var(--accent)}.bkp[aria-pressed=true] i{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.bkp.had{opacity:.75}.cal-sub{margin:0 0 10px;padding:0 4px 8px 12px;border-left:3px solid var(--accent)}.cal-sub .row{margin-top:8px}.cal-sub input[type=text],.cal-sub input[type=search]{flex:1;min-width:0}.cal-st{margin:8px 0 0;font-size:15px}.cal-st.busy{color:var(--muted)}#qa-cal .row h2{flex:1 1 100%;min-width:max-content;white-space:nowrap}#qa-cal .row .chip{flex:0 0 auto}.cal-more{margin-top:10px}.cal-more summary{min-height:44px;display:flex;align-items:center;color:var(--accent);font-weight:600;cursor:pointer}'; document.head.appendChild(st); }catch(e){} })();
 const calHad = b => openJobFor(b.quoteNo, b.id);
 const calPicked = () => (cal.list || []).filter(b => calPick[b.id]);
-const qsHint = addr => strOf(addr).replace(/^\s*\d+[A-Za-z]?\s*/, '').replace(/\b(VIC|NSW|QLD|SA|WA|TAS|NT|ACT)\b.*$/i, '').replace(/,\s*$/, '').trim();
-function qsState(id){ return calQs[id] || (calQs[id] = {q:'', busy:false, list:null, error:'', picked:null, kind:'quotes', listKind:'quotes'}); }
+/* Simpro writes street types short ("32 Deering Ave, Badger Creek"), the calendar writes them long ("32 Deering Avenue"). A "contains" search for the long form can never match, so search on the number and the street name only. */
+const QS_SUF = {avenue:'ave', road:'rd', street:'st', drive:'dr', court:'ct', crescent:'cres', place:'pl', parade:'pde', boulevard:'blvd', terrace:'tce', close:'cl', highway:'hwy', circuit:'cct', esplanade:'esp', grove:'gr', lane:'ln', square:'sq', track:'trk', trail:'trl', way:'way', rise:'rise', walk:'walk', ave:'ave', rd:'rd', st:'st', dr:'dr', ct:'ct', cres:'cres', pl:'pl', pde:'pde', blvd:'blvd', tce:'tce', cl:'cl', hwy:'hwy', cct:'cct', esp:'esp', gr:'gr', ln:'ln', sq:'sq'};
+function qsParts(addr){
+  const a = strOf(addr).replace(/\s+/g, ' ').trim(); const p = a.split(',');
+  let first = (p[0] || '').trim(); let suburb = p.slice(1).join(' ').replace(/\b(VIC|NSW|QLD|SA|WA|TAS|NT|ACT|Victoria)\b.*$/i, '').replace(/\b\d{4}\b/, '').trim();
+  first = first.replace(/^(unit|apt|apartment|shop|suite|lot)\s*\w+\s*[\/,]?\s*/i, '').replace(/^\d+[A-Za-z]?\s*\/\s*/, '');
+  const m = /^(\d+[A-Za-z]?(?:\s*-\s*\d+[A-Za-z]?)?)\s+(.+)$/.exec(first); const num = m ? m[1].replace(/\s+/g, '') : ''; let street = (m ? m[2] : first).trim();
+  if (!p[1]){ const sm = /^(.*?\b(?:avenue|road|street|drive|court|crescent|place|parade|boulevard|terrace|close|highway|circuit|esplanade|grove|lane|square|track|trail|ave|rd|st|dr|ct|cres|pl|pde|blvd|tce|cl|hwy|cct|esp|gr|ln)\b)\s*(.*)$/i.exec(street); if (sm){ street = sm[1]; suburb = sm[2].replace(/\b(VIC|NSW|QLD|SA|WA|TAS|NT|ACT|Victoria)\b.*$/i, '').replace(/\b\d{4}\b/, '').trim(); } }
+  const words = street.split(/\s+/).filter(Boolean); const last = (words[words.length - 1] || '').toLowerCase().replace(/\.$/, '');
+  const hasSuf = words.length > 1 && QS_SUF[last] !== undefined;
+  return {num, core: (hasSuf ? words.slice(0, -1).join(' ') : street) || street, suffix: hasSuf ? QS_SUF[last] : '', suburb};
+}
+const qsHint = addr => { const p = qsParts(addr); return [/^\d+[A-Za-z]?$/.test(p.num) ? p.num : '', p.core].filter(Boolean).join(' ') || strOf(addr).slice(0, 40); };
+const qsLow = v => strOf(v).toLowerCase().replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+/* does a Simpro site name describe the same place as this address? (street number + street name; suburb is a bonus) */
+function qsSame(site, addr){
+  const s = ' ' + qsLow(site) + ' ', p = qsParts(addr); const core = qsLow(p.core); if (!core || s.indexOf(' ' + core + ' ') < 0 && s.indexOf(core) < 0) return false;
+  const nums = (p.num.match(/\d+[a-z]?/gi) || []); if (!nums.length) return true;
+  return nums.some(n => new RegExp('(^|[^0-9a-z])' + n.toLowerCase() + '([^0-9]|$)').test(qsLow(site)));
+}
+function qsScore(x, b){
+  let sc = 0; const p = qsParts(b.address), site = qsLow(x.site || x.name);
+  if (qsLow(p.core) && site.indexOf(qsLow(p.core)) >= 0) sc += 2;
+  const nums = (p.num.match(/\d+[a-z]?/gi) || []); if (nums.some(n => new RegExp('(^|[^0-9a-z])' + n.toLowerCase() + '([^0-9]|$)').test(site))) sc += 2;
+  if (qsLow(p.suburb) && site.indexOf(qsLow(p.suburb).split(' ')[0]) >= 0) sc += 1;
+  const sur = qsLow(b.client).split(' ').filter(Boolean).pop(); if (sur && sur.length > 2 && qsLow(x.client).indexOf(sur) >= 0) sc += 2;
+  return sc;
+}
+function qsState(id){ return calQs[id] || (calQs[id] = {q:'', busy:false, list:null, error:'', picked:null, kind:'quotes', listKind:'quotes', phase:'', msg:''}); }
 const qsTel = v => strOf(v).replace(/[^\d+]/g, '');
 function qsContactHtml(x){
   const bits = [];
@@ -3267,39 +3309,50 @@ function qsRowHtml(x, i, bid){
   return `<button type="button" class="bk" data-sq="${i}" data-sqb="${esc(bid)}"><b>${lbl} ${esc(x.id)} · ${esc(x.site || x.name)}</b><span>${esc([x.name && x.name !== (x.site || '') ? x.name.replace(/^.*?\s-\s/, '') : '', x.client, x.status].filter(Boolean).join(' · '))}</span><span>${qsContactHtml(x)}</span></button>`;
 }
 function calSearchHtml(b){
-  const r = qsState(b.id);
-  const addr = calAddr[b.id] != null ? calAddr[b.id] : b.address;
-  const pk = r.picked;
+  const r = qsState(b.id); const pk = r.picked;
+  const stMsg = r.phase === 'busy' ? `<p class="cal-st busy" role="status">${esc(r.msg || 'Looking in Simpro…')}</p>` : r.msg ? `<p class="cal-st" role="status">${esc(r.msg)}</p>` : '';
+  const open = r.phase === 'pick' || r.phase === 'new' || r.phase === 'error' || r.list || r.error;
   return `<div class="cal-sub" data-calq="${esc(b.id)}">
-    <div class="row" style="margin:0 0 6px"><button type="button" class="chip" data-qk="quotes" data-qkb="${esc(b.id)}" aria-pressed="${r.kind !== 'jobs'}">Quotes</button><button type="button" class="chip" data-qk="jobs" data-qkb="${esc(b.id)}" aria-pressed="${r.kind === 'jobs'}">Jobs</button></div>
-    <div class="field"><label>Search Simpro ${r.kind === 'jobs' ? 'jobs' : 'quotes'}</label>
-     <div class="row" style="flex-wrap:nowrap"><input type="search" data-qsin="${esc(b.id)}" value="${esc(r.q)}" placeholder="Street, suburb or quote no." enterkeyhint="search" autocomplete="off"><button type="button" class="primary" data-qsgo="${esc(b.id)}" ${r.busy ? 'disabled' : ''}>${r.busy ? 'Searching…' : 'Search'}</button></div></div>
-    ${r.error ? `<div class="note">${esc(r.error)}</div>` : ''}
+    ${stMsg}
     ${pk ? `<p class="muted" style="margin:8px 0 0;font-size:14px"><span class="qchip qc-green">${pk.kind === 'jobs' ? 'Job' : 'Quote'} ${esc(pk.id)}${pk.site ? ' · ' + esc(pk.site) : ''}</span> ${pk.kind === 'jobs' ? 'Picked this Simpro job.' : 'Photos will go on this quote.'}</p>
       <p class="muted" style="margin:4px 0 0;font-size:14px" data-qsc="${esc(b.id)}">${pk.client ? esc(pk.client) + ' · ' : ''}${strOf(pk.phone) ? `<a href="tel:${esc(qsTel(pk.phone))}">${esc(pk.phone)}</a>` : 'No phone'} · ${strOf(pk.email) ? `<a href="mailto:${esc(pk.email)}">${esc(pk.email)}</a>` : 'No email'}</p>` : ''}
-    ${r.list && !pk ? (r.list.length ? r.list.map((x, i) => qsRowHtml(x, i, b.id)).join('') : '<p class="muted" style="margin:8px 0 0">No Simpro ' + (r.listKind === 'jobs' ? 'jobs' : 'quotes') + ' match that.</p>') : ''}
-    <div class="field" style="margin-top:8px"><label for="cal-addr-${esc(b.id)}">Site address</label><input type="text" id="cal-addr-${esc(b.id)}" data-caladdr="${esc(b.id)}" value="${esc(addr)}" autocomplete="street-address"></div>
+    ${r.error ? `<div class="note" style="margin-top:8px">${esc(r.error)}</div>` : ''}
+    ${r.list && !pk ? (r.list.length ? '<p class="muted" style="margin:8px 0 4px;font-size:14px">Tap the right one:</p>' + r.list.map((x, i) => qsRowHtml(x, i, b.id)).join('') : '<p class="muted" style="margin:8px 0 0">No Simpro ' + (r.listKind === 'jobs' ? 'jobs' : 'quotes') + ' match that.</p>') : ''}
+    <details class="cal-more" ${open ? 'open' : ''}><summary>Not the right quote? Search Simpro</summary>
+     <div class="row" style="margin:0 0 6px"><button type="button" class="chip" data-qk="quotes" data-qkb="${esc(b.id)}" aria-pressed="${r.kind !== 'jobs'}">Quotes</button><button type="button" class="chip" data-qk="jobs" data-qkb="${esc(b.id)}" aria-pressed="${r.kind === 'jobs'}">Jobs</button></div>
+     <div class="field"><label>Search Simpro ${r.kind === 'jobs' ? 'jobs' : 'quotes'}</label>
+      <div class="row" style="flex-wrap:nowrap"><input type="search" data-qsin="${esc(b.id)}" value="${esc(r.q)}" placeholder="Street, suburb or quote no." enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false"><button type="button" class="primary" data-qsgo="${esc(b.id)}" ${r.busy ? 'disabled' : ''}>${r.busy ? 'Searching…' : 'Search'}</button></div></div>
+    </details>
    </div>`;
 }
 function bookingsHtml(){
   const c = cal; const day = c.offset === 1 ? 'Tomorrow' : 'Today';
   const n = c.list ? calPicked().length : 0;
   const rows = c.list ? c.list.map((b, i) => { const had = calHad(b); const on = !!calPick[b.id];
-    return `<button type="button" class="bkp${had ? ' had' : ''}" data-bkp="${i}" aria-pressed="${on}"><i>${on ? '✓' : ''}</i><span class="bkt"><b>${esc(b.start && /T/.test(b.start) ? new Date(b.start).toLocaleTimeString('en-AU', {hour:'numeric', minute:'2-digit', timeZone:'Australia/Melbourne'}) : 'All day')} · ${esc(b.address)}</b><span>${esc([b.quoteNo && 'Quote ' + b.quoteNo, b.client, b.what].filter(Boolean).join(' · '))}${had ? ' · already in your quotes' : ''}</span></span></button>${on ? calSearchHtml(b) : ''}`; }).join('') : '';
-  return `<section class="card" id="qa-cal"><div class="row"><h2 style="flex:1">${c.list ? day + "'s bookings" : 'Pick from your calendar'}</h2><button class="chip" data-cal="0" ${c.offset !== 1 && c.list ? 'aria-pressed="true"' : ''}>Today</button><button class="chip" data-cal="1" ${c.offset === 1 ? 'aria-pressed="true"' : ''}>Tomorrow</button></div>
-   ${c.busy ? '<p class="muted" style="margin:0">Loading your calendar…</p>' : c.error ? `<div class="note">${esc(c.error)}</div>` : c.list ? (c.list.length ? rows + `<div class="row"><button type="button" class="primary" id="calGo" ${n ? '' : 'disabled'}>${n > 1 ? 'Start ' + n + ' quotes' : n === 1 ? 'Start this quote' : 'Tick the quotes you’re doing'}</button>${c.list.length > 1 ? `<button type="button" class="ghost" id="calAll">${n === c.list.length ? 'Untick all' : 'Tick all'}</button>` : ''}</div>` : '<p class="muted" style="margin:0">No bookings with an address.</p>') : '<p class="muted" style="margin:0;font-size:15px">Tap Today to fill the address, client, phone, email and quote number from your booking.</p>'}</section>`;
+    return `<button type="button" class="bkp${had ? ' had' : ''}" data-bkp="${i}" aria-pressed="${on}"><i>${on ? '✓' : ''}</i><span class="bkt"><b>${esc(b.start && /T/.test(b.start) ? new Date(b.start).toLocaleTimeString('en-AU', {hour:'numeric', minute:'2-digit', timeZone:'Australia/Melbourne'}) : 'All day')} · ${esc(b.address)}</b><span>${esc([b.quoteNo ? 'Quote ' + b.quoteNo : b.jobNo ? 'Job ' + b.jobNo : '', b.client, b.what].filter(Boolean).join(' · '))}${had && !on ? ' · already in your quotes' : ''}</span></span></button>${on ? calSearchHtml(b) : ''}`; }).join('') : '';
+  return `<section class="card" id="qa-cal"><div class="row"><h2 style="flex:1 1 100%">${c.list ? day + "'s bookings" : 'Pick from your calendar'}</h2><button class="chip" data-cal="0" ${c.offset !== 1 && c.list ? 'aria-pressed="true"' : ''}>Today</button><button class="chip" data-cal="1" ${c.offset === 1 ? 'aria-pressed="true"' : ''}>Tomorrow</button></div>
+   ${c.busy ? '<p class="muted" style="margin:0">Loading your calendar…</p>' : c.error ? `<div class="note">${esc(c.error)}</div>` : c.list ? (c.list.length ? '<p class="muted" style="margin:0;font-size:14px">Tap a booking and the quote below fills in from Simpro.</p>' + rows + `<div class="row"><button type="button" class="primary" id="calGo" ${n ? '' : 'disabled'}>${n ? 'Go to photos' : 'Tap a booking above'}</button></div>` : '<p class="muted" style="margin:0">No bookings with an address.</p>') : '<p class="muted" style="margin:0;font-size:15px">Tap Today to fill the address, client, phone, email and quote number from your booking.</p>'}</section>`;
 }
+/* the calendar title is "Q4585: Name - what"; the server reads that, and this reads it too if an older server did not */
+const calNorm = b => {
+  let qn = strOf(b.quoteNo).replace(/\D/g, ''), jn = strOf(b.jobNo).replace(/\D/g, ''), what = strOf(b.what), m;
+  if (!qn && (m = /^\s*(?:Quote\s*#?\s*|Q\s*#?\s*)(\d{3,6})\b\s*[:\-]?\s*/i.exec(what))){ qn = m[1]; what = what.slice(m[0].length); }
+  else if (!qn && !jn && (m = /^\s*(?:Job\s*#?\s*|J\s*#?\s*)(\d{3,6})\b\s*[:\-]?\s*/i.exec(what))){ jn = m[1]; what = what.slice(m[0].length); }
+  what = what.replace(/^\s*[:\-]\s*/, '').replace(/^\s*[:\-]\s*/, '');
+  return {id:strOf(b.id), start:strOf(b.start), address:strOf(b.address), quoteNo:qn, jobNo:jn, client:strOf(b.client), email:strOf(b.email), phone:strOf(b.phone), what, note:strOf(b.note)};
+};
 async function loadBookings(offset = 0){
   offset = offset === 1 ? 1 : 0;
   if (!BRIDGE_ON){ cal = {offset, error:'Calendar is not available on this device.'}; return render(); }
-  cal = {busy:true, offset}; calPick = {}; calQs = {}; calAddr = {}; render();
+  cal = {busy:true, offset}; calPick = {}; calQs = {}; calSel = ''; render();
   try{
     const r = await bridge('bookings', {offset});
-    if (r && r.ok && Array.isArray(r.list)) cal = {offset, list:r.list.filter(b => b && strOf(b.address)).map(b => ({id:strOf(b.id), start:strOf(b.start), address:strOf(b.address), quoteNo:strOf(b.quoteNo).replace(/\D/g, ''), client:strOf(b.client), email:strOf(b.email), phone:strOf(b.phone), what:strOf(b.what), note:strOf(b.note)})), at:Date.now()};
+    if (r && r.ok && Array.isArray(r.list)) cal = {offset, list:r.list.filter(b => b && strOf(b.address)).map(calNorm), at:Date.now()};
     else cal = {offset, error:r && r.err === 'login' ? 'Sign in again on the staff page to see your calendar.' : r && r.err === 'off' ? 'The calendar isn’t switched on in the app yet.' : (r && r.message) || 'Could not load the calendar just now.'};
   }catch(err){ const m = String(err && err.message || ''); cal = {offset, error:/switched on|not connected|inactive/i.test(m) ? 'The calendar isn’t switched on in the app yet. Type the site and client below.' : m || 'Could not load the calendar just now.'}; }
   render();
 }
+const qsWhy = (r, dflt) => r && r.err === 'login' ? 'Sign in again on the staff page to search.' : r && r.err === 'role' ? 'Search is for Office and Owner logins.' : r && r.err === 'off' ? 'Search isn’t switched on in the app yet.' : (r && r.message) || dflt;
 async function searchQuotesFor(id){
   const r = qsState(id); const q = strOf(r.q);
   const kind = r.kind === 'jobs' ? 'jobs' : 'quotes';
@@ -3308,41 +3361,100 @@ async function searchQuotesFor(id){
   try{
     const res = await bridge('qsearch', {q, kind});
     if (res && res.ok && Array.isArray(res.list)){ r.listKind = kind; r.list = res.list.filter(x => x && x.id).slice(0, 25).map(x => ({id:String(x.id).replace(/\D/g, ''), kind, name:strOf(x.name), site:strOf(x.site), client:strOf(x.client), phone:strOf(x.phone), email:strOf(x.email), contact:strOf(x.contact), status:strOf(x.status), stage:strOf(x.stage)})); }
-    else r.error = res && res.err === 'login' ? 'Sign in again on the staff page to search.' : res && res.err === 'role' ? 'Search is for Office and Owner logins.' : res && res.err === 'off' ? 'Search isn’t switched on in the app yet.' : (res && res.message) || 'Couldn’t search Simpro just now.';
+    else r.error = qsWhy(res, 'Couldn’t search Simpro just now.');
   }catch(err){ const m = String(err && err.message || ''); r.error = /switched on|not connected|inactive/i.test(m) ? 'Search isn’t switched on in the app yet.' : m || 'Couldn’t search Simpro just now.'; }
   r.busy = false; render();
 }
-function useQuoteFor(id, x){
-  const r = qsState(id); r.picked = x; r.list = null; r.error = '';
-  if (x && x.site && (calAddr[id] == null || calAddr[id] === '' || calAddr[id] === ((cal.list || []).find(b => b.id === id) || {}).address)) {
-    /* keep the booking address as the default; only fill a blank address from the Simpro site */
-  }
-  render();
+/* ---- one full read of a quote or job (new "get" route); an older server answers err "op", then the number search is used instead (fewer fields) ---- */
+async function qaGetOne(id, kind){
+  id = String(id || '').replace(/\D/g, ''); kind = kind === 'jobs' ? 'jobs' : 'quotes'; if (!id) return null;
+  let r = null; try{ r = await bridge('qget', {id, kind}); }catch(e){ r = null; }
+  if (r && r.ok) return r.item ? Object.assign({}, r.item, {kind, id:String(r.item.id || id)}) : null;
+  if (r && r.err && r.err !== 'op' && r.err !== 'q' && r.err !== 'kind') throw {message:qsWhy(r, 'Couldn’t read Simpro just now.')};
+  const r2 = await bridge('qsearch', {q:id, kind});
+  if (r2 && r2.ok && Array.isArray(r2.list)){ const x = r2.list.find(y => String(y.id) === id); return x ? Object.assign({}, x, {kind, id}) : null; }
+  throw {message:qsWhy(r2, 'Couldn’t search Simpro just now.')};
 }
-function calFill(j, b){
-  const r = qsState(b.id); const pk = r.picked;
-  const addr = strOf(calAddr[b.id] != null ? calAddr[b.id] : b.address);
-  const isJob = !!(pk && pk.kind === 'jobs');
-  Object.assign(j, {address:addr, quoteNo:(!isJob && strOf(pk && pk.id)) || b.quoteNo, client:strOf(pk && pk.client) || b.client, email:strOf(b.email) || strOf(pk && pk.email), phone:strOf(b.phone) || strOf(pk && pk.phone), bookingNote:[b.what, b.note].filter(Boolean).join(' - '), booking:b.id});
-  if (pk && pk.id && !isJob) j.simproQuote = {no:pk.id, site:pk.site, name:pk.name};
-  if (isJob) j.simproJob = {no:pk.id, site:pk.site, name:pk.name};
+const calPlain = v => strOf(v).replace(/\r/g, '').trim();
+/* put what Simpro knows into the quote on screen: customer, site, contact details, description. Typed values are kept unless they are blank. */
+function calApplyQuote(j, b, x){
+  const isJob = x.kind === 'jobs'; const blank = k => !strOf(j[k]).trim(); const put = (k, v) => { v = calPlain(v); if (v && blank(k)) j[k] = v; };
+  if (isJob){ j.simproJob = {no:x.id, site:x.site, name:x.name}; if (x.fromQuote && blank('quoteNo')) j.quoteNo = String(x.fromQuote); }
+  else { j.quoteNo = String(x.id); j.simproQuote = {no:x.id, site:x.site, name:x.name}; }
+  if (calPlain(x.client)) j.client = calPlain(x.client);
+  put('phone', x.phone); put('email', x.email);
+  if (calPlain(x.site) && (blank('address') || !qsSame(x.site, j.address))) j.address = calPlain(x.site);
+  put('jobScope', x.description || x.notes || strOf(x.name).replace(/^.*?\s-\s/, ''));
+  if (x.cid){ j.simproCust = +x.cid || j.simproCust; j.simproCid = String(x.cid); j.newCustomer = false; }
+  if (x.siteId) j.simproSite = +x.siteId || j.simproSite;
   j.updated = Date.now();
 }
+/* no quote in Simpro: the calendar name, address, phone, email and booking text are already in the draft; look for an existing Simpro customer, never write to Simpro */
+async function calApplyNew(j, b){
+  if (strOf(j.email) || strOf(j.phone)){
+    try{ const r = await bridge('match', {email:strOf(j.email), phone:strOf(j.phone)}); const m = r && r.ok && Array.isArray(r.matches) ? r.matches : [];
+      if (m.length === 1 && m[0].id){ j.simproCid = String(m[0].id); j.newCustomer = false; if (!strOf(j.client) && m[0].name) j.client = m[0].name; return 'Simpro already has this customer (' + (m[0].name || 'found') + '), so the new quote will use them.'; } }catch(e){}
+  }
+  j.newCustomer = true; return 'It will be a new customer in Simpro when you send it.';
+}
+/* tap a booking: show it, put the calendar details in straight away, then look the quote up in Simpro and fill the rest */
+function calUse(b){
+  if (calSel === b.id && ['quote', 'new', 'pick'].includes(qsState(b.id).phase)) return;   /* already loaded: no second read */
+  calPick = {}; calPick[b.id] = 1; calSel = b.id;
+  const st = qsState(b.id);
+  let j = D.jobs.find(x => !x.archived && x.booking === b.id) || openJobFor(b.quoteNo, b.id);
+  if (!j){ j = J(); const empty = !strOf(j.address) && !j.sections.length && !strOf(j.said) && !strOf(j.client); if (!empty){ j = newJob(); D.jobs.push(j); } }
+  D.cur = j.id;
+  const blank = k => !strOf(j[k]).trim(); const put = (k, v) => { v = strOf(v).trim(); if (v && blank(k)) j[k] = v; };
+  put('address', b.address); put('client', b.client); put('phone', b.phone); put('email', b.email); if (b.quoteNo) put('quoteNo', b.quoteNo);
+  j.bookingNote = [b.what, b.note].filter(Boolean).join(' - ') || j.bookingNote; j.booking = b.id;
+  st.picked = null; st.list = null; st.error = ''; st.phase = BRIDGE_ON ? 'busy' : ''; st.msg = BRIDGE_ON ? (b.quoteNo ? 'Reading Simpro quote ' + b.quoteNo + '…' : b.jobNo ? 'Reading Simpro job ' + b.jobNo + '…' : 'Looking for a Simpro quote at this address…') : '';
+  if (!st.q) st.q = qsHint(b.address);
+  j.updated = Date.now(); save(); render();
+  if (BRIDGE_ON) calLookup(b, j.id); else { calScope(j, b); save(); render(); }
+}
+const calScope = (j, b) => { if (!strOf(j.jobScope).trim() && strOf(b.what).trim()) j.jobScope = strOf(b.what).trim(); };
+async function calLookup(b, jid){
+  const st = qsState(b.id); const tok = st.tok = (st.tok || 0) + 1; const alive = () => calSel === b.id && st.tok === tok;
+  const jobNow = () => D.jobs.find(x => x.id === jid) || J();
+  let hit = null, cands = null, why = '';
+  try{
+    if (b.quoteNo){ hit = await qaGetOne(b.quoteNo, 'quotes'); if (!hit) why = 'Simpro has no quote ' + b.quoteNo + '. '; }
+    if (!hit && b.jobNo){ hit = await qaGetOne(b.jobNo, 'jobs'); if (!hit) why += 'Simpro has no job ' + b.jobNo + '. '; }
+    if (!hit){
+      const q = qsHint(b.address);
+      if (strOf(q).length >= 2){
+        const r = await bridge('qsearch', {q, kind:'quotes'});
+        if (r && r.ok && Array.isArray(r.list)){
+          const sc = r.list.filter(x => x && x.id).map(x => ({x:Object.assign({}, x, {kind:'quotes', id:String(x.id).replace(/\D/g, '')}), s:qsScore(x, b)})).filter(c => c.s >= 3).sort((a, c) => c.s - a.s || Number(c.x.id) - Number(a.x.id));
+          if (sc.length && sc[0].s >= 4 && (sc.length === 1 || sc[0].s > sc[1].s)) hit = (await qaGetOne(sc[0].x.id, 'quotes')) || sc[0].x;
+          else if (sc.length) cands = sc.slice(0, 6).map(c => c.x);
+        } else if (r && r.err) throw {message:qsWhy(r, 'Couldn’t search Simpro just now.')};
+      }
+    }
+  }catch(e){ if (!alive()) return; st.phase = 'error'; st.msg = ''; st.error = (e && e.message) || 'Couldn’t reach Simpro just now. The booking details are filled in; try again or search below.'; calScope(jobNow(), b); save(); render(); return; }
+  if (!alive()) return;
+  const j = jobNow();
+  if (hit){
+    calApplyQuote(j, b, hit); st.picked = hit; st.phase = 'quote'; st.msg = 'Filled in below from Simpro ' + (hit.kind === 'jobs' ? 'job ' : 'quote ') + hit.id + '.';
+    save(); render(); qaNote((hit.kind === 'jobs' ? 'Job ' : 'Quote ') + hit.id + ' loaded.'); try{ const el = document.getElementById('j-address'); if (el) el.scrollIntoView({block:'nearest', behavior:'smooth'}); }catch(e){} return;
+  }
+  if (cands){ st.list = cands; st.listKind = 'quotes'; st.phase = 'pick'; st.msg = why + 'More than one Simpro quote could be this address. Tap the right one, or carry on with the calendar details.'; calScope(j, b); save(); render(); return; }
+  calScope(j, b); const note = await calApplyNew(j, b); if (!alive()) return;
+  st.phase = 'new'; st.msg = why + 'No quote in Simpro for this booking, so this is a new quote started from the calendar: ' + [b.client, b.address].filter(Boolean).join(', ') + '. ' + note + ' Nothing is created in Simpro until the quote is sent.';
+  j.updated = Date.now(); save(); render();
+}
+function useQuoteFor(id, x){
+  const r = qsState(id); const b = (cal.list || []).find(y => y.id === id); r.list = null; r.error = ''; if (!b) return;
+  r.phase = 'busy'; r.msg = 'Reading ' + (x.kind === 'jobs' ? 'job ' : 'quote ') + x.id + '…'; render();
+  const jid = (D.jobs.find(j => j.booking === id) || J()).id;
+  qaGetOne(x.id, x.kind).then(full => { const hit = full || x; const j = D.jobs.find(y => y.id === jid) || J(); calApplyQuote(j, b, hit); r.picked = hit; r.phase = 'quote'; r.msg = 'Filled in below from Simpro ' + (hit.kind === 'jobs' ? 'job ' : 'quote ') + hit.id + '.'; save(); render(); })
+    .catch(e => { r.phase = 'error'; r.msg = ''; r.error = (e && e.message) || 'Couldn’t read that from Simpro just now.'; render(); });
+}
 function calStart(){
-  const picks = calPicked(); if (!picks.length) return;
-  const made = [], had = [];
-  picks.forEach(b => {
-    const old = calHad(b); if (old){ had.push(old); return; }
-    let j = made.length ? null : J();
-    if (!j || j.address || j.sections.length || j.said){ j = newJob(); D.jobs.push(j); }
-    calFill(j, b); made.push(j);
-  });
-  const first = made[0] || had[0]; if (!first) return;
-  D.cur = first.id; ai = {}; calPick = {}; save(); tab = 'photos'; render(); window.scrollTo(0, 0);
-  const qn = first.quoteNo;
-  qaNote(made.length > 1 ? 'Started ' + made.length + ' quotes from your calendar. Now on photos for ' + (first.address || 'the first one') + (qn ? ', going on Simpro quote ' + qn : '') + '. The others are in My drafts.'
-    : made.length === 1 ? 'Filled in ' + (first.address || 'the booking') + '.' + (qn ? ' Photos will go on Simpro quote ' + qn + '.' : ' Pick a Simpro quote if you want these photos on an existing quote.') + (had.length ? ' ' + had.length + ' already in your quotes.' : '')
-    : 'Already in your quotes, opened ' + (first.address || 'it') + '.');
+  const picks = calPicked(); if (!picks.length) return; const b = picks[0];
+  const j = D.jobs.find(x => !x.archived && x.booking === b.id) || J(); D.cur = j.id; ai = {}; save(); tab = 'photos'; render(); window.scrollTo(0, 0);
+  const qn = j.quoteNo; qaNote('On photos for ' + (j.address || 'the booking') + (qn ? ', going on Simpro quote ' + qn : '. No Simpro quote yet, so these stay on this phone') + '.');
 }
 function qaPhotoTargetHtml(j){
   const qn = strOf(j.quoteNo);
@@ -3352,8 +3464,7 @@ function qaPhotoTargetHtml(j){
 }
 main.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
-  if (b.dataset.bkp != null){ const bk = cal.list && cal.list[+b.dataset.bkp]; if (!bk) return; if (calPick[bk.id]) delete calPick[bk.id]; else { calPick[bk.id] = 1; const st = qsState(bk.id); if (!st.q) st.q = qsHint(bk.address); if (calAddr[bk.id] == null) calAddr[bk.id] = bk.address; } render(); return; }
-  if (b.id === 'calAll'){ const all = (cal.list || []).length && calPicked().length === cal.list.length; calPick = {}; if (!all) (cal.list || []).forEach(x => { calPick[x.id] = 1; const st = qsState(x.id); if (!st.q) st.q = qsHint(x.address); if (calAddr[x.id] == null) calAddr[x.id] = x.address; }); render(); return; }
+  if (b.dataset.bkp != null){ const bk = cal.list && cal.list[+b.dataset.bkp]; if (!bk) return; calUse(bk); return; }
   if (b.id === 'calGo'){ calStart(); return; }
   if (b.dataset.qsgo != null){ const id = b.dataset.qsgo; const inp = document.querySelector('[data-qsin="'+id+'"]'); if (inp) qsState(id).q = inp.value; searchQuotesFor(id); return; }
   if (b.dataset.qk != null){ const st = qsState(b.dataset.qkb); const k = b.dataset.qk === 'jobs' ? 'jobs' : 'quotes'; if (st.kind !== k){ st.kind = k; st.list = null; st.error = ''; st.picked = null; } render(); return; }
@@ -3362,7 +3473,6 @@ main.addEventListener('click', e => {
 main.addEventListener('input', e => {
   const el = e.target;
   if (el && el.dataset && el.dataset.qsin){ qsState(el.dataset.qsin).q = el.value; return; }
-  if (el && el.dataset && el.dataset.caladdr){ calAddr[el.dataset.caladdr] = el.value; return; }
 });
 main.addEventListener('keydown', e => {
   const el = e.target;
@@ -3624,24 +3734,85 @@ function renderSettings(){
    <button type="button" class="wide" id="qaToPrices">Change these on the Prices screen</button></section>`);
 }
 const qaRenderJobs0 = renderJobs0;
-let qaDrafts = {list:null, busy:false, error:''};
+let qaDrafts = {list:null, busy:false, error:'', showArch:false};
 async function qaLoadDrafts(){
-  if (!BRIDGE_ON){ qaDrafts = {list:[], error:'Not connected to the staff page.'}; return; }
+  if (!BRIDGE_ON){ qaDrafts = {list:[], error:'Not connected to the staff page.', showArch:qaDrafts.showArch}; return; }
   qaDrafts.busy = true; qaDrafts.error = '';
-  try{ const r = await bridge('list', {}); if (r && r.ok) qaDrafts = {list:r.drafts || [], busy:false, error:''}; else qaDrafts = {list:qaDrafts.list || [], busy:false, error:(r && r.message) || 'Couldn’t load the drafts.'}; }
-  catch(e){ qaDrafts = {list:qaDrafts.list || [], busy:false, error:(e && e.message) || 'Couldn’t load the drafts.'}; }
+  try{ const r = await bridge('list', {archived:true}); if (r && r.ok) qaDrafts = {list:r.drafts || [], busy:false, error:'', showArch:qaDrafts.showArch}; else qaDrafts = {list:qaDrafts.list || [], busy:false, error:(r && r.message) || 'Couldn’t load the drafts.', showArch:qaDrafts.showArch}; }
+  catch(e){ qaDrafts = {list:qaDrafts.list || [], busy:false, error:(e && e.message) || 'Couldn’t load the drafts.', showArch:qaDrafts.showArch}; }
   if (tab === 'drafts') renderDrafts();
+}
+/* My drafts: tap the draft to open it. The Archive button is the only archive/delete target: one tap archives (with Undo), two quick taps delete (after asking).
+   Delete is soft: the server keeps the row, so nothing is ever truly lost. The Archive folder at the bottom lists archived drafts with Restore and Delete. */
+const qaDrTitle = x => esc(x.customer || 'No customer') + ' · ' + esc(x.site || 'no site');
+const qaDrSub = x => esc(money(x.totalInc)) + ' inc GST · saved ' + esc(fmtWhen(x.savedAt)) + ' by ' + esc(x.savedBy || '') + ' · v' + esc(x.version) + (x.needsCheck ? ' · needs a check' : '') + (x.mine ? '' : ' · ' + esc(x.createdBy || ''));
+function qaDraftRow(x){
+  return `<div class="dr-row" data-drk="${esc(x.key)}"><button type="button" class="dr-main" data-qaopen="${esc(x.key)}"><b>${qaDrTitle(x)}</b><small>${qaDrSub(x)}</small></button>
+   <button type="button" class="ghost dr-act" data-drarch="${esc(x.key)}" aria-label="Archive this draft. Tap twice quickly to delete it.">Archive</button></div>`;
+}
+function qaArchRow(x){
+  return `<div class="dr-row arch" data-drk="${esc(x.key)}"><button type="button" class="dr-main" data-qaopen="${esc(x.key)}"><b>${qaDrTitle(x)}</b><small>${qaDrSub(x)}</small></button>
+   <button type="button" class="dr-act" data-drrest="${esc(x.key)}">Restore</button><button type="button" class="ghost dr-act" data-drdel="${esc(x.key)}">Delete</button></div>`;
 }
 function renderDrafts(){
   if (qaDrafts.list == null && !qaDrafts.busy) qaLoadDrafts();
   qaRenderJobs0();
-  const d = qaDrafts;
-  const rows = (d.list || []).map(x => `<div class="job-item"><div class="t"><b>${esc(x.customer || 'No customer')} · ${esc(x.site || 'no site')}</b><small>${money(x.totalInc)} inc GST · saved ${esc(fmtWhen(x.savedAt))} by ${esc(x.savedBy || '')} · v${esc(x.version)}${x.needsCheck ? ' · needs a check' : ''}${x.mine ? '' : ' · ' + esc(x.createdBy || '')}</small></div><button data-qaopen="${esc(x.key)}">Open</button></div>`).join('');
+  const d = qaDrafts, all = d.list || [], live = all.filter(x => x.status !== 'archived' && x.status !== 'deleted'), arch = all.filter(x => x.status === 'archived');
   main.insertAdjacentHTML('afterbegin', `<section class="card" id="qa-drafts"><div class="row"><h2 style="flex:1">My drafts</h2><button class="ghost" id="qaRefresh">${d.busy ? 'Loading…' : 'Refresh'}</button></div>
-   <p class="muted" style="margin:0;font-size:14px">Saved on the server (test mode). Open one to carry on from any phone.</p>
-   ${d.error ? `<div class="note">${esc(d.error)}</div>` : ''}${d.list == null ? '<p class="muted" style="margin:0">Loading…</p>' : rows || '<p class="muted" style="margin:0">No saved drafts yet. A quote saves itself a couple of seconds after you start it.</p>'}</section>`);
+   <p class="muted" style="margin:0;font-size:14px">Saved on the server (test mode). Tap a draft to open it. Tap <b>Archive</b> once to put it away; tap it twice quickly to delete it (it asks first).</p>
+   ${d.error ? `<div class="note">${esc(d.error)}</div>` : ''}${d.list == null ? '<p class="muted" style="margin:0">Loading…</p>' : live.map(qaDraftRow).join('') || '<p class="muted" style="margin:0">No saved drafts yet. A quote saves itself a couple of seconds after you start it.</p>'}</section>`);
+  main.insertAdjacentHTML('beforeend', `<section class="card" id="qa-archived"><button type="button" class="ghost" id="qaArchToggle" aria-expanded="${!!d.showArch}" style="justify-content:space-between;display:flex;width:100%;padding:0;min-height:44px"><h2 style="margin:0">Archived drafts (${arch.length})</h2><span>${d.showArch ? 'Hide' : 'Show'}</span></button>
+   ${d.showArch ? (arch.map(qaArchRow).join('') || '<p class="muted" style="margin:0">Nothing archived.</p>') : ''}</section>`);
 }
 function renderJobs(){ renderDrafts(); }
+/* ---- archive / restore / soft delete ---- */
+const qaTapT = {};
+function qaDraftOf(key){ return ((qaDrafts.list || []).find(x => x.key === key)) || null; }
+function qaSyncLocal(key, to){
+  (D.jobs || []).forEach(j => { if (j.draftKey === key){ if (to === 'draft') delete j.archived; else j.archived = Date.now(); } }); try{ save(); }catch(e){}
+}
+function qaUndoToast(text, label, fn, ms){
+  let el = document.getElementById('qaUndo');
+  if (!el){ el = document.createElement('div'); el.id = 'qaUndo'; el.setAttribute('role', 'status'); el.className = 'qa-undo'; document.body.appendChild(el); }
+  clearTimeout(qaUndoToast.t); el.innerHTML = ''; const s = document.createElement('span'); s.textContent = text; el.appendChild(s);
+  if (label){ const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.id = 'qaUndoBtn'; b.onclick = () => { el.hidden = true; clearTimeout(qaUndoToast.t); try{ fn(); }catch(e){} }; el.appendChild(b); }
+  el.hidden = false; qaUndoToast.t = setTimeout(() => { el.hidden = true; }, ms || 6000);
+}
+async function qaDoStatus(key, to, quiet){
+  const x = qaDraftOf(key); const was = x ? x.status : 'draft'; const name = x ? (x.customer || x.site || 'draft') : 'draft';
+  if (x) x.status = to; if (tab === 'drafts') renderDrafts();
+  let r = null, err = '';
+  try{ r = await bridge('dstatus', {key, to}); }catch(e){ err = (e && e.message) || 'The server did not answer.'; }
+  if (!r || !r.ok){
+    if (x) x.status = was; if (tab === 'drafts') renderDrafts();
+    const m = err || (r && r.err === 'op' ? 'Archive isn’t switched on in the app yet.' : r && r.err === 'login' ? 'Sign in again on the staff page.' : (r && r.message) || 'That didn’t go through. Try again.');
+    qaUndoToast(m, '', null, 5000); return false;
+  }
+  qaSyncLocal(key, to);
+  if (to === 'deleted'){ if (x) qaDrafts.list = qaDrafts.list.filter(y => y.key !== key); qaUndoToast('Deleted ' + name + '. A copy is kept on the server.', '', null, 5000); }
+  else if (to === 'archived' && !quiet) qaUndoToast('Archived ' + name + '.', 'Undo', () => qaDoStatus(key, 'draft', true), 6000);
+  else if (to === 'draft' && !quiet) qaUndoToast('Restored ' + name + '.', '', null, 3500);
+  if (tab === 'drafts') renderDrafts(); return true;
+}
+function qaAskDelete(key){
+  return new Promise(res => {
+    const x = qaDraftOf(key); const name = x ? (x.customer || x.site || 'this draft') : 'this draft';
+    let el = document.getElementById('qaConfirm'); if (el) el.remove();
+    el = document.createElement('div'); el.id = 'qaConfirm'; el.className = 'qa-confirm'; el.setAttribute('role', 'alertdialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'qaConfirmH');
+    el.innerHTML = '<div class="qa-sheet"><h3 id="qaConfirmH"></h3><p></p><div class="row"><button type="button" class="ghost" id="qaConfirmNo">Cancel</button><button type="button" class="primary" id="qaConfirmYes">Delete</button></div></div>';
+    el.querySelector('h3').textContent = 'Delete ' + name + '?'; el.querySelector('p').textContent = 'It disappears from your list. A copy is kept on the server, so it can be brought back if you need it.';
+    document.body.appendChild(el); const done = v => { el.remove(); res(v); };
+    el.querySelector('#qaConfirmNo').onclick = () => done(false); el.querySelector('#qaConfirmYes').onclick = () => done(true); el.addEventListener('click', e => { if (e.target === el) done(false); });
+    el.addEventListener('keydown', e => { if (e.key === 'Escape') done(false); }); el.querySelector('#qaConfirmNo').focus();
+  }).then(yes => { if (yes) return qaDoStatus(key, 'deleted'); });
+}
+/* one tap = archive after a short wait (so the first tap of a double tap does not archive); two taps inside the wait = delete (asks first) */
+const QA_DBL_MS = 320;
+function qaArchTap(key, btn){
+  if (qaTapT[key]){ clearTimeout(qaTapT[key]); delete qaTapT[key]; if (btn) btn.classList.remove('pend'); qaAskDelete(key); return; }
+  if (btn) btn.classList.add('pend');
+  qaTapT[key] = setTimeout(() => { delete qaTapT[key]; if (btn) btn.classList.remove('pend'); qaDoStatus(key, 'archived'); }, QA_DBL_MS);
+}
 /* open a saved draft */
 async function qaOpen(key){
   qaSetState('saving', 'Opening…');
@@ -3736,6 +3907,10 @@ main.addEventListener('click', async e => {
   if (b.dataset.qj){ qaJumpTo(b.dataset.qj); return; }
   if (b.id === 'qaToPrices'){ document.getElementById('priceBtn').click(); return; }
   if (b.id === 'qaMakeLines'){ qaMakeLines(); return; }
+  if (b.dataset.drarch){ qaArchTap(b.dataset.drarch, b); return; }
+  if (b.dataset.drrest){ qaDoStatus(b.dataset.drrest, 'draft'); return; }
+  if (b.dataset.drdel){ qaAskDelete(b.dataset.drdel); return; }
+  if (b.id === 'qaArchToggle'){ qaDrafts.showArch = !qaDrafts.showArch; renderDrafts(); return; }
   if (b.id === 'qaRefresh'){ qaDrafts.list = null; qaLoadDrafts(); renderDrafts(); return; }
   if (b.dataset.qaopen){ qaOpen(b.dataset.qaopen); return; }
   if (b.id === 'qaSaveNow'){ clearTimeout(qaFlushT); await qaSaveDraft(true); if (tab === 'send') render(); return; }

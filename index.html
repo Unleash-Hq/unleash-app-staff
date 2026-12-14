@@ -3615,7 +3615,7 @@ function mmResultHtml(r){
     + mmUnclearList(r.unclear)
     + (parsed.error ? `<p class="err">${esc(parsed.error)}</p>` : `<div class="mmmap" id="mmmap">${mudrRender(parsed.plan, parsed.problems).replace(/\bEstimator\b/g, "Mud Map")}</div>`)
     + (files ? `<details class="mmvers"><summary>Versions from Mud Map (${vers.length})</summary><ul>${files}</ul></details>` : "")
-    + mmFixBox();
+    + (r.handover ? `<p class="note" id="mmhand">Handed over by the Mud Map bot. To change it, ask Mud Map for the next version.</p>` : mmFixBox());
 }
 const mmFixBox = () => `<div class="mmfix" id="mmfixbox"><h4>Redraw / fix</h4><label>Tell Mud Map what to change (it redraws; nothing is changed by hand here)<textarea id="mmnote" maxlength="${MM_NOTE_MAX}" rows="3" placeholder="e.g. The back gutter is 9.6 m, not 6.9 m. Leave the carport out."></textarea></label><div class="acts"><button class="primary" type="button" id="mmfixsend">Send to Mud Map</button></div><p class="err" id="mmfixmsg" role="alert"></p></div>`;
 function mudDropPage(p){
@@ -3631,7 +3631,8 @@ function mudDropPage(p){
     <div class="acts"><button class="primary" type="button" id="mmsend">Send to Mud Map</button></div></div>
     <p class="err" id="mmmsg" role="alert"></p>
     <div id="mmout"></div>
-    <div id="mmrecent"></div></div>`;
+    <div id="mmrecent"></div>
+    <div id="mmoffice"></div></div>`;
   return {html, init(){
     let kind = "plan", file = null, cur = null, pollTok = 0;
     const cj = curJob(); if (cj) $("mmjob").value = cj.no;
@@ -3706,6 +3707,28 @@ function mudDropPage(p){
         a.download = "mud-map-" + (slug(cur.job_no) || "job") + "-v" + v + (k === "pdf" ? ".pdf" : ".png"); a.click(); say("mmmsg", "");
       }catch(e){ say("mmmsg", errText(e) || "Couldn't get that file."); }
     }
+    /* Mud Maps from the office: finished maps kept on the server (read only). Loads when the list is first opened, so opening the tile costs no extra n8n run. */
+    const offEl = $("mmoffice");
+    offEl.innerHTML = `<details class="mmrec mmoffice" id="mmofficed"><summary>Mud Maps from the office</summary><div id="mmofficebody"><p class="note">Open this to see the finished maps.</p></div></details>`;
+    let offLoaded = false, offBusy = false;
+    async function officeLoad(){
+      if (offBusy) return; offBusy = true;
+      const body = $("mmofficebody"); body.innerHTML = `<p class="note" id="mmofficewait">Loading…</p>`;
+      let r = null, err = "";
+      try{ r = await api(RT.mudmap, {op:"list"}); }catch(e){ err = (e instanceof Off || e instanceof Gated || (e && e.message === "login")) ? errText(e) : "Couldn't load the list just now."; }
+      offBusy = false;
+      if (err){ body.innerHTML = `<p class="note" id="mmofficeerr">${esc(String(err).slice(0, 200))} <button type="button" class="ghost" id="mmofficeretry">Try again</button></p>`; $("mmofficeretry").addEventListener("click", officeLoad); return; }
+      if (!r || r.ok !== true || !Array.isArray(r.items)){ body.innerHTML = `<p class="note" id="mmofficeoff">The office list isn't switched on yet. Maps made on this phone are in <b>Recent from this phone</b>.</p>`; return; }
+      offLoaded = true;
+      const items = r.items.filter(x => x && /^mm[a-z0-9]{8,40}$/.test(String(x.id || ""))).slice(0, 50);
+      const when = t => { const d = new Date(t); return isNaN(d) ? "" : d.toLocaleString("en-AU", {day:"numeric", month:"short", hour:"numeric", minute:"2-digit"}); };
+      body.innerHTML = items.length
+        ? `<ul id="mmofficelist">${items.map(x => `<li><button type="button" class="ghost" data-oid="${esc(x.id)}">${esc(x.job_no ? "Job " + x.job_no : "No job no.")} · ${esc(x.kind === "sketch" ? "sketch" : "plan")} · version ${esc(x.version || 1)}${x.handover ? " · from Mud Map" : x.by ? " · " + esc(mudrTxt(x.by).slice(0, 30)) : ""}${x.updated ? " · " + esc(when(x.updated)) : ""}</button></li>`).join("")}</ul>${r.more ? `<p class="note">Showing the newest 50.</p>` : ""}<p><button type="button" class="ghost" id="mmofficerefresh">Refresh the list</button></p>`
+        : `<p class="note" id="mmofficenone">No finished maps from the office yet.</p><p><button type="button" class="ghost" id="mmofficerefresh">Refresh the list</button></p>`;
+      if ($("mmofficerefresh")) $("mmofficerefresh").addEventListener("click", officeLoad);
+    }
+    $("mmofficed").addEventListener("toggle", () => { if ($("mmofficed").open && !offLoaded) officeLoad(); });
+    offEl.addEventListener("click", e => { const b = e.target.closest("button[data-oid]"); if (b){ watch(b.dataset.oid); $("mmout").scrollIntoView({behavior:"smooth", block:"start"}); } });
     $("mmsend").addEventListener("click", send);
     recent();
     const last = mmRecent()[0]; if (last && Date.now() - Date.parse(last.at) < 6 * 3600e3 && !off) watch(last.id);
@@ -3969,7 +3992,7 @@ function mudrV11(raw){
     if (planMm == null) fl.push({f:"plan_length_mm", c:"unclear", n:"no plan length"}); if (trueMm == null) fl.push({f:"true_length_mm", c:"unclear", n:"no true length"});
     if (a && b && geo()){ const d = mudrDist(a, b) * 1000; if (planMm != null && d > 0 && Math.abs(planMm - d) / d > 0.05) fl.push({f:"plan_length_mm", c:"unclear", n:"stated " + Math.round(planMm) + " mm but the drawing shows " + Math.round(d) + " mm"}); }
     const og = o.order_lengths_mm && typeof o.order_lengths_mm === "object" ? o.order_lengths_mm : {};
-    plan.runs.push({id, type:MUDR_RUNTYPES.includes(type) ? type : "other", rawType:type, a:a && b && geo() ? a : null, b:a && b && geo() ? b : null, planMm, trueMm, section:mudrTxt(o.section_ref), og:og.gutter, of:og.fascia, unclear:fl.length > 0, note:mudrFlagText(fl), noGeo:!(a && b)}); });
+    plan.runs.push({id, type:MUDR_RUNTYPES.includes(type) ? type : "other", rawType:type, a:a && b && geo() ? a : null, b:a && b && geo() ? b : null, planMm, trueMm, section:mudrTxt(o.section_ref), og:og.gutter, of:og.fascia, unclear:fl.length > 0, note:mudrFlagText(fl), noGeo:!(a && b), extraMm:mudrNum(o.extra_mm), confirmed:mudrLc(o.status) === "confirmed", box:String(o.flag || "").trim().toUpperCase() === "BOX GUTTER" && (mudrLc(o.status) === "confirmed" || mudrNum(o.extra_mm) != null)}); });
   /* flashings, penetrations, downpipes */
   lst("flashings").forEach((rf, i) => { const F = mudrObj(rf); if (!F){ problems.push("Flashing " + (i + 1) + ": not an object. Skipped."); return; } const o = F.o, fl = F.fl.slice(); conf(o, fl); if (mudrNum(o.length_mm) == null) fl.push({f:"length_mm", c:"unclear", n:"no length"});
     plan.flash.push({id:"F" + (i + 1), type:mudrTxt(o.type) || "flashing", where:mudrTxt(o.location_ref), len:mudrNum(o.length_mm), unclear:fl.length > 0, note:mudrFlagText(fl)}); });
@@ -4037,7 +4060,8 @@ function mudrSvgV(plan){
   R.forEach(r => { const col = MUDR_RUNCOL[r.type] || "#566573", u = r.unclear, mx = (X(r.a) + X(r.b)) / 2, my = (Y(r.a) + Y(r.b)) / 2, per = r.type === "gutter" || r.type === "fascia";
     const t1 = r.id + " " + (MUDR_RUNNAME[r.type] || "Run") + " " + (r.trueMm != null ? (r.trueMm / 1000).toFixed(2) + " m" : (r.planMm != null ? "plan " + (r.planMm / 1000).toFixed(2) + " m" : "no length"));
     const og = r.type === "gutter" ? [r.og && r.og.length ? "Gutter " + mudrQty(r.og) : "", r.of && r.of.length ? "Fascia " + mudrQty(r.of) : ""].filter(Boolean).join(" · ") : "";
-    const lines = [t1].concat(og ? [og] : []), w = Math.max(...lines.map(s => s.length)) * fs * .56 + 14, h = lines.length * fs * 1.25 + 8;
+    const bgx = r.box ? "Box gutter" + (r.confirmed ? " (confirmed)" : "") + (r.extraMm != null ? " + " + Math.round(r.extraMm) + " mm extra" : "") : "";
+    const lines = [t1].concat(og ? [og] : []).concat(bgx ? [bgx] : []), w = Math.max(...lines.map(s => s.length)) * fs * .56 + 14, h = lines.length * fs * 1.25 + 8;
     let ax = mx, ay = my; if (per){ const vx = mx - X({x:cx, y:cy}), vy = my - Y({x:cx, y:cy}), d = Math.hypot(vx, vy) || 1; ax = mx + vx / d * (w * .5 + 70); ay = my + vy / d * (h * .5 + 60); }
     const b = place(ax, ay, w, h);
     if (per) top.push(`<line x1="${N(mx)}" y1="${N(my)}" x2="${N(b.px)}" y2="${N(b.py)}" stroke="#555" stroke-width="1.5"/>`);
@@ -4060,7 +4084,7 @@ function mudrRenderV(plan, problems){
   const rl = plan.rules, ru = rl ? ["Lengths are qty@mm" + (mudrNum(rl.round_up_to_mm) != null ? ", rounded up to the next " + rl.round_up_to_mm + " mm" : ""), mudrNum(rl.gutter_allowance_mm_per_length) != null ? "gutter +" + rl.gutter_allowance_mm_per_length : "", mudrNum(rl.fascia_allowance_mm_per_length) != null ? "fascia +" + rl.fascia_allowance_mm_per_length + " per length" : "", mudrNum(rl.max_length_mm) != null ? "over " + (rl.max_length_mm / 1000) + " m is split" + (rl.split_over_max ? " into " + String(rl.split_over_max).replace(/_/g, " ") : "") : ""].filter(Boolean).join(", ") + "." : "";
   const gr = plan.runs.filter(r => r.type === "gutter" || r.type === "fascia");
   const ot = plan.runs.filter(r => ["ridge", "hip", "valley", "barge"].includes(r.type) || r.type === "other");
-  const t1 = gr.map(r => tr([`<b style="color:${MUDR_RUNCOL[r.type]}">${esc(r.id)}</b>${r.unclear ? ' <span class="mudrq-key">?</span>' : ""}`, mudrMmTxt(r.planMm), esc(r.type === "fascia" ? "" : orderOf(r, "gutter") || "–"), esc(r.type === "fascia" ? (orderOf(r, "fascia") || "–") : (orderOf(r, "fascia") || "–"))], r.unclear)).join("");
+  const t1 = gr.map(r => tr([`<b style="color:${MUDR_RUNCOL[r.type]}">${esc(r.id)}</b>${r.unclear ? ' <span class="mudrq-key">?</span>' : ""}${r.box ? '<br><span class="mudrboxx" style="font-weight:500;color:#0b6b6b">Box gutter' + (r.confirmed ? " (confirmed)" : "") + (r.extraMm != null ? ", + " + Math.round(r.extraMm) + " mm extra" : "") + "</span>" : ""}`, mudrMmTxt(r.planMm), esc(r.type === "fascia" ? "" : orderOf(r, "gutter") || "–"), esc(r.type === "fascia" ? (orderOf(r, "fascia") || "–") : (orderOf(r, "fascia") || "–"))], r.unclear)).join("");
   const cats = MUDR_RUNTYPES.filter(c => plan.order[c] && plan.order[c].length), sheetTxt = plan.sheets.length ? plan.sheets.map(s => esc((s.section_ref ? s.section_ref + ": " : "") + mudrQty([s]))).join("<br>") : "";
   const t2 = cats.map(c => tr([`<b style="color:${MUDR_RUNCOL[c]}">${MUDR_RUNNAME[c]}</b>`, esc(mudrQty(plan.order[c]))])).join("") + (sheetTxt ? tr(['<b style="color:#1f6fb2">Sheets</b>', sheetTxt]) : "");
   const t3 = ot.map(r => tr([`<b style="color:${MUDR_RUNCOL[r.type] || "#566573"}">${esc(r.id)}</b>${r.unclear ? ' <span class="mudrq-key">?</span>' : ""}`, r.trueMm != null ? f2(r.trueMm / 1000) + " m" : "–", esc(orderOf(r, r.type) || "–")], r.unclear)).join("");

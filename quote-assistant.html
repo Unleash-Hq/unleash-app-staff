@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
+<!doctype html><html><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style><style>
 .qtest{max-width:720px;margin:0 auto;padding:5px 12px;font-size:13px;background:var(--warn-soft);color:var(--warn);border-top:1px solid var(--line)}
 .qchip{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:9px;margin:2px 4px 2px 0;background:var(--sunken);color:var(--muted)}
 .qc-green{background:var(--ok-soft);color:var(--ok)}
@@ -36,7 +36,7 @@
 .qa-sheet h3{margin:0;font-size:19px}.qa-sheet p{margin:0;color:var(--muted);font-size:15px}.qa-sheet .row{flex-wrap:nowrap}.qa-sheet .row button{flex:1;min-height:48px}
 .dr-row.arch{flex-wrap:wrap}.dr-row.arch .dr-main{flex:1 1 100%}.dr-row.arch .dr-act{flex:1 1 0}
 </style></head><body>
-<script>if (window.parent && window.parent !== window) document.documentElement.classList.add("ot-in");</script>
+<script src="vendor/jspdf-2.5.1.umd.min.js"></script><script>if (window.parent && window.parent !== window) document.documentElement.classList.add("ot-in");</script>
 <style>
 html.ot-in #tb-top{display:none!important}
 #tb-top{position:sticky;top:0;z-index:9000;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#1b232b;color:#fff;
@@ -3195,6 +3195,7 @@ window.addEventListener('pageshow',()=>setTimeout(resumeTasks,1500));
    - everything that used Claude, Make, Gmail, Calendar, Sheets, Speak, sign links or the PDF library is switched off */
 const BRIDGE_ON = (window.parent && window.parent !== window);
 const QA_TEST = true;
+const QA_SENDS = true;   /* 15 Dec 2026 (Shane: "Yes, build them"): Email quote to client, Send to office and Add to Simpro go through the staff page to n8n "Quote Assistant sends". The SERVER decides who gets what: in test mode emails go to Shane only and Simpro is only written for the one test quote. */
 /* pricing rules in force (Shane, 4-5 Dec 2026). Stored in the price settings so they can be edited on the Prices screen. */
 const qaPv = (k, d) => { const v = D && D.price && D.price[k]; return v == null || String(v).trim() === '' ? d : numOf(v); };
 const qaMin = () => qaPv('minJob', 2000), qaWaste = () => qaPv('waste', 5), qaPitch = () => qaPv('pitch', 22.5);
@@ -3714,16 +3715,51 @@ const qaRenderSend0 = renderSend0;
 function renderSend(){
   qaRenderSend0();
   if (sendView) return;
-  const off = {showClient:'Show the client', signLinkBtn:'Copy client sign link', toClientMail:'Email quote to client', sendOffice:'Send to office', toSimpro:'Add to Simpro'};
+  const off = QA_SENDS ? {showClient:'Show the client', signLinkBtn:'Copy client sign link'} : {showClient:'Show the client', signLinkBtn:'Copy client sign link', toClientMail:'Email quote to client', sendOffice:'Send to office', toSimpro:'Add to Simpro'};
   Object.keys(off).forEach(id => { const b = document.getElementById(id); if (!b) return; b.disabled = true; b.className = ''; b.innerHTML = off[id] + '<span>Off while we are in test mode. Nothing goes to the client or Simpro until Shane says go.</span>'; });
   const act = dq('.actions'); if (!act) return;
   act.insertAdjacentHTML('beforebegin', `<section class="card" id="qa-sendnotes"><h2>Before this can go live</h2>
    <p class="muted qcc200" style="margin:0;font-size:14px"><span class="qchip qc-amber">$200 delivery not added</span> Simpro automatically adds a generic $200 delivery charge every time it creates a new cost centre. This quote does not add $200, so it is not in this total (adding it here would double it). Confirmed 5 Dec 2026. Nothing is created in Simpro in test mode.</p>
    <p class="muted" style="margin:0;font-size:14px"><span class="qchip qc-amber">Sign link</span> Email the sign link is LIVE: it emails and texts the customer. When they accept online, Simpro is set to Accepted Online and sales@ gets an ACCEPTED email.</p>
+   ${QA_SENDS ? '<p class="muted" style="margin:0;font-size:14px"><span class="qchip qc-amber">Email, office, Simpro</span> Email quote to client, Send to office and Add to Simpro go through the server. While it is in test mode, client emails come to Shane only (marked TEST), Send to office comes to Shane, and Simpro is only written for the one test quote Shane picks.</p>' : ''}
    <p class="muted" style="margin:0;font-size:14px"><span class="qchip qc-amber">Simpro push</span> The pricing sheet on Drive is the master. It is updated first, then pushed to Simpro. Nothing is pushed to Simpro from here yet.</p></section>`);
   const sc = document.getElementById('showClientPreview');
   act.insertAdjacentHTML('afterbegin', `<button class="primary" id="qaTestSend">Send a test copy to Shane<span>Saves the draft, then emails one copy to shane@unleashplumbing.com.au only. ${qaState.testMsg ? esc(qaState.testMsg) : ''}</span></button><button id="qaSaveNow">Save draft now<span>${qaState.t === 'saved' ? esc(qaState.msg) : 'Drafts also save by themselves a couple of seconds after each change.'}</span></button><button id="qaPreview" ${J().sections.length ? '' : 'disabled'}>Preview what the client sees<span>Read only. Signing is off in test mode.</span></button>`);
 }
+/* ===================== Quote Assistant sends through the staff page (15 Dec 2026, staged) =====================
+   The old page sent email and Simpro steps through Claude and Make (MCP). In the app there is no MCP, so while one of these four
+   sends runs, MCP is a small stand-in that turns those calls into staff-page requests (bridge ops qemail, qoffice, qnewq, qsimpro, qstatus).
+   The n8n route decides recipients and whether Simpro is written. Anything else the old page asks MCP for is refused, as before. */
+const qaShimNewq = {raw:''};
+let qaLastMail = null;
+const qaOffErr = () => Object.assign(new Error('Not in the app yet.'), {code:'qa_off'});
+const qaMailErr = r => Object.assign(new Error((r && r.message) || 'The email did not send.'), {code:'qa_mail'});
+const QA_SHIM = {
+  async listTools(){ return {fileArgs:false}; },
+  async callTool(server, tool, args){
+    args = args || {};
+    if (server === 'Make' && tool === 'scenarios_run'){
+      const sc = +args.scenarioId; const raw = args.data && args.data.payload; let p = {}; try{ p = typeof raw === 'string' ? JSON.parse(raw) : (raw || {}); }catch(e){ p = {}; }
+      if (sc === MAIL_SCENARIO){ const r = await bridge('qemail', p); if (!r || !r.ok) throw qaMailErr(r); qaLastMail = r; if (r.test) qaNote('Test copy sent to ' + r.sentTo + ' only (it would have gone to ' + r.wouldGoTo + ').'); return {status:1, result:{status:1}}; }
+      if (sc === SIMPRO_SCENARIO){ const r = await bridge('qsimpro', {payload: typeof raw === 'string' ? raw : JSON.stringify(p)}); if (r && r.message) qaNote(r.message); return {status: r && r.ok ? 1 : 3, result:{status: r && r.ok ? 1 : 3}}; }
+      if (sc === NEWQ_SCENARIO){ const r = await bridge('qnewq', p); qaShimNewq.raw = r && r.ok && r.raw ? String(r.raw) : ''; if (r && !r.ok && r.message) qaNote(r.message); return {status: r && r.ok ? 1 : 3}; }
+      if (sc === STATUS_SCENARIO){ bridge('qstatus', p).catch(() => {}); return {status:1}; }
+      throw qaOffErr();
+    }
+    if (server === 'Make' && tool === 'data-store-records_list' && +args.dataStoreId === 224036) return {records: qaShimNewq.raw ? [{key:'newq', data:{json:qaShimNewq.raw}}] : []};
+    if (server === 'Gmail' && tool === 'send_message'){
+      const to = [].concat(args.to || []); const att = (args.attachments || []).map(a => ({name:a.filename, b64:a.content, type:a.mimeType}));
+      const op = (to.length === 1 && to[0] === SALES_EMAIL) ? 'qoffice' : 'qemail';
+      const html = args.htmlBody || ('<pre style="font-family:Arial,sans-serif;white-space:pre-wrap">' + esc(args.body || '') + '</pre>');
+      const r = await bridge(op, {to, cc:args.cc || null, subject:args.subject, html, att}); if (!r || !r.ok) throw qaMailErr(r); if (op === 'qemail') qaLastMail = r; return {ok:true};
+    }
+    throw qaOffErr();
+  }
+};
+let qaShimDepth = 0;
+function qaWithShim(fn){ return async function(...a){ qaShimDepth++; if (!MCP) MCP = QA_SHIM; try{ return await fn.apply(this, a); } finally { qaShimDepth--; if (!qaShimDepth && MCP === QA_SHIM) MCP = null; } }; }
+if (QA_SENDS && BRIDGE_ON){ const qaSendClient0 = sendClientMail;
+  sendClientMail = qaWithShim(async function(){ qaLastMail = null; const j = J(); await qaSendClient0(); if (qaLastMail && qaLastMail.test && clientMail && clientMail.sent){ const t = 'Shane only (TEST copy, would have gone to ' + qaLastMail.wouldGoTo + ')'; clientMail.sentTo = t; if (j){ j.clientSentTo = t; touch(); } renderClientMail(); } }); sendOffice = qaWithShim(sendOffice); queueSimpro = qaWithShim(queueSimpro); queueSimproFiles = qaWithShim(queueSimproFiles); }
 const qaRenderSettings0 = renderSettings0;
 function renderSettings(){
   qaRenderSettings0();

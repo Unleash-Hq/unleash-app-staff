@@ -1705,7 +1705,7 @@ function renderJob0(){const j=J();const L=sellers().filter(s=>s.name);const cur=
     <p class="muted" style="margin:0;font-size:15px">Tap the box, then the 🎤 on your keyboard, and say it like you'd tell the office: the work, sizes, how many guys and how long, what stays. Claude prices it to your rules.</p>
      ${planFacts(j)?`<div class="okbox" style="font-size:15px"><b>Roof plan measurements will be used.</b> Gutter runs by side, roof area, ridges, hips, valleys and skylights come from your plan, so just say what's being done (e.g. "gutters north and east, re-roof, 2 skylights").</div>`:''}
     <textarea id="said" rows="7" placeholder="Rescrew the main roof, about 150 m2. Replace the laserlight, 9.7 by 3.7, with flashings 3 m each side and 9.7 across the back. Replace the 12.7 and 8.7 gutters, downpipes stay. New Dektite on the flue. 2 guys, a day.">${esc(ai.draft!=null?ai.draft:j.said)}</textarea>
-    ${ai.busy&&ai.first?`<div class="okbox"><b>Pricing it…</b> <span id="aiLive">Thinking…</span></div><button id="aiStop">Stop</button>`:`<button class="primary wide bigbtn" id="build" ${SAMPLE?'':'disabled'}>${j.sections.length?'Re-price from what I said':'Price it'}</button>`}
+    ${ai.busy&&ai.first?`<div class="okbox"><b>Pricing it…</b> <span id="aiLive">Thinking…</span></div><button id="aiStop">Stop</button>`:`<button class="primary wide bigbtn" id="build" ${SAMPLE?'':'disabled'}>${j.sections.length?'Re-price from what I said':'Price it'}</button>${SAMPLE?'':'<p class="muted" style="margin:6px 0 0;font-size:14px">Price it needs Claude, which isn’t in the app yet. Use “Make lines from this” below.</p>'}`}
     
     ${ai.error&&!chatBusy?`<div class="note">${esc(ai.error)}</div>`:''}
     ${j.sections.length?'<p class="muted" style="margin:0;font-size:13px">Re-pricing replaces the whole quote. To change part of it, use “Change it” on the Quote tab.</p>':''}</section>
@@ -3631,11 +3631,12 @@ function qaParseText(text, items){
   });
   return out;
 }
-function qaMakeLines(){
+async function qaMakeLines(){
   const j = J(); const txt = (document.getElementById('said') || {}).value || j.said || '';
   if (!strOf(txt)){ qaState.said = 'Type what is needed first.'; return render(); }
   j.said = txt;
-  const items = qaItems();
+  let items = qaItems();
+  if (!items.length){ qaState.said = 'Loading the pricing sheet…'; render(); try{ if(sheetMsg.busy){ for(let i=0;i<60&&sheetMsg.busy;i++) await new Promise(r=>setTimeout(r,500)); } else await loadPriceSheet(true); }catch(e){} items = qaItems(); }
   if (!items.length){ qaState.said = 'The pricing sheet isn’t loaded yet. Open Prices and tap Load from sheet, then try again.'; return render(); }
   snapshot(j);
   const parsed = qaParseText(txt, items); const mode = MODES[modeOf(j)];

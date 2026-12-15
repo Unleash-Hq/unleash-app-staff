@@ -179,7 +179,7 @@ html.ot-in body #tb-top{display:none!important}
 <h1>Business $$</h1>
 <p class="hi">Live from Xero and Simpro every time you open it. Targets 40% gross, 20% net.</p>
 
-<div id="gate" class="card gate" hidden><p id="gateMsg">You need to log in first.</p><p><a href="./">Go to the Toolbox home</a></p></div>
+<div id="gate" class="card gate" hidden><p id="gateMsg">You need to log in first.</p><p><a href="../" target="_top">Go to the app home</a></p></div>
 
 <div id="app" hidden>
 <div class="tabs" role="group" aria-label="View">
@@ -317,7 +317,7 @@ html.ot-in body #tb-top{display:none!important}
     let text;
     try { const r = await fetch(HOOK, {method: "POST", body: new URLSearchParams(Object.assign({t: S.t}, fields))}); text = (await r.text()).trim(); }
     catch (e) { throw new Error("Couldn't reach the server. Check your signal and try again."); }
-    if (text === "login") throw new Error("Your login has expired. Go back to the Toolbox home, log in again and retry.");
+    if (text === "login") throw new Error("Your login has expired. Go back to the app home, log in again and retry.");
     if (text === "Accepted") throw new Error("Xero or Simpro didn't answer. Try again in a minute.");
     if (text.charAt(0) === "{") { let j = null; try { j = JSON.parse(text); } catch (e) {}
       if (j && j.ok === false) { if (j.err === "login" || j.code === "login") throw new Error("Your login has expired. Sign in to the app again and retry."); throw new Error(j.message || "Xero or Simpro didn't answer properly. Try again in a minute."); } }

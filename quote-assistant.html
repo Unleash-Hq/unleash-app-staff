@@ -353,7 +353,7 @@ body.startmode .tabs button[data-tab=measure],body.startmode .tabs button[data-t
     <div class="hwrap"><h1 id="hdr">New quote</h1><span id="syncState" class="sync off">On this device only</span></div>
     <button class="ghost" id="priceBtn">Prices</button><button class="ghost" id="setBtn">Settings</button>
   </div>
-  <div class="qtest" id="qtest"><b>Test mode.</b> Drafts save. Nothing goes to customers or Simpro.</div>
+  <div class="qtest" id="qtest"><b>Live sends.</b> Email quote to client goes to the customer and Add to Simpro writes to Simpro. Send to office comes to Shane. Drafts save on the server.</div>
   <div class="tabs" role="tablist">
     <button role="tab" data-tab="job" aria-selected="true">Site</button>
     <button role="tab" data-tab="quote" aria-selected="false">Quote</button>
@@ -3520,7 +3520,7 @@ function qaChecksHtml(j){
   const gate = red ? 'red' : amb ? 'amber' : 'green';
   const mk = mkPct(modeOf(j));
   const basis = `<p class="muted qbasis" style="margin:0;font-size:14px"><b>Priced as ${esc(M.name)}:</b> materials ${esc(mkTxt(modeOf(j)))}; labour ${money(labSellEx(modeOf(j))).replace('.00', '')}/hr ex GST (rate not confirmed); labour cost ${money(numOf(D.price.labour)).replace('.00', '')}/hr. ${money(t.ex)} ex GST + ${money(t.gst)} GST = ${money(t.inc)}.</p>
-   <p class="muted qcc200" style="margin:0;font-size:14px"><span class="qchip qc-amber">$200 delivery not added</span> Simpro automatically adds a generic $200 delivery charge every time it creates a new cost centre. This quote does <b>not</b> add $200, so it is not in the total above (adding it here would double it). Confirmed 5 Dec 2026. Nothing is created in Simpro in test mode.</p>`;
+   <p class="muted qcc200" style="margin:0;font-size:14px"><span class="qchip qc-amber">$200 delivery not added</span> Simpro automatically adds a generic $200 delivery charge every time it creates a new cost centre. This quote does <b>not</b> add $200, so it is not in the total above (adding it here would double it). Confirmed 5 Dec 2026.</p>`;
   return `<section class="card qchecks" id="qa-checks"><div class="row"><h2 style="flex:1">Checks</h2><span class="qchip qc-${gate}">${gate === 'green' ? 'All OK' : gate === 'amber' ? 'Check' : 'Needs fixing'}</span></div>
    ${warn.map(w => `<div class="note">${esc(w)}</div>`).join('')}${basis}
    ${bad.length ? `<ul class="qbad">${bad.slice(0, 14).map(b => `<li><span class="qchip qc-${b.g.g}">${b.g.g === 'red' ? 'Fix' : 'Check'}</span> ${esc(b.l.name || '(no name)')} <small class="muted">· ${esc(b.s.name)} · ${esc(b.g.why)}</small></li>`).join('')}${bad.length > 14 ? `<li class="muted">and ${bad.length - 14} more</li>` : ''}</ul>` : `<p class="muted" style="margin:0;font-size:14px">${all.length ? 'Every line has a name, quantity and a price from the sheet.' : 'No lines yet.'}</p>`}</section>`;

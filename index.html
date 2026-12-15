@@ -428,6 +428,19 @@ body.jbt-noscroll{overflow:hidden}
 .jbt-root .acts button,.jbt-root .ghost,.jbt-root #jcbox button,.jbt-root #jcbox input,.jbt-root #jcbox select,.jbt-root .qtpg input,.jbt-root .qtpg select{min-height:44px}
 /* phones: only the Back bar, job bar and tab bar stay stuck; the search and chip rows scroll away to save room */
 @media (max-width:700px),(max-height:700px){.jbt-sticky{position:static;z-index:auto}}
+/* send and clear: the Sent archive at the bottom of each send-to-office page */
+.scflash{border:1.5px solid var(--accent);border-radius:6px;padding:10px 12px;margin:0 0 12px;font-weight:600;color:var(--ink)}
+.scbox{border-top:1px solid var(--line);margin:18px 0 0;padding:8px 0 0}
+.scbox .sctog{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:0 4px;border:0;background:none}
+.scbox .scnote{margin:6px 0 0;font-size:14px}
+.scrow{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:4px;padding:8px 10px;margin:8px 0 0}
+.scrow>div{flex:1;min-width:0;overflow-wrap:anywhere}.scrow small{display:block;color:var(--muted)}
+.scrow .sctag{font-size:12px;font-weight:700;color:var(--accent);margin-left:6px}
+.scrow button{min-height:44px;flex:none}.scrow button.pend{outline:2px solid var(--accent)}
+.scconfirm{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:9999}
+.scconfirm .scsheet{background:var(--panel,#fff);color:var(--ink);width:100%;max-width:520px;border-radius:14px 14px 0 0;padding:16px}
+.scconfirm .scsheet h3{margin:0 0 6px}.scconfirm .acts button{min-height:44px}
+.sctoast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:8px;z-index:9999;max-width:92vw;font-size:14px}
 </style>
 <style id="pcx-css">
 .pcx{display:grid;gap:8px;min-width:0}
@@ -1889,6 +1902,152 @@ function sigPad(cv){
   return { clear(){ ctx.clearRect(0, 0, cv.width, cv.height); used = false; }, data(){ return used ? cv.toDataURL("image/png") : ""; }, used: () => used };
 }
 
+/* ---------- Send and clear (branch send-and-clear, 15 Dec 2026) ----------
+   Every page that sends something to the office. Once a send has gone through (and only then): the entry leaves the open form,
+   it is kept under "Sent" at the bottom of the page (on this phone, per login), it is locked so the same thing can't be sent twice,
+   and the page goes back to a blank form with no job picked. A failed send keeps everything and shows the error.
+   Same tap pattern as the Quote Assistant's drafts: sending files it straight into the archive; in the archive, two quick taps on
+   Delete remove it (it asks first). Delete only hides it on this phone: what was sent stays in Simpro and with the office, and the lock stays. */
+const SC_PAGES = ["site_diary", "job_signoff", "upload_job", "quick_order", "material_order", "swms", "leaves"];
+const SC_DBL_MS = 320, SC_MAX = 120;
+const scKey = k => "unleash-app-sent:" + k + ":" + slug(session && session.name);
+function scList(k){ const l = store.get(scKey(k)); return Array.isArray(l) ? l : []; }
+function scSave(k, l){ store.set(scKey(k), l.slice(0, SC_MAX)); }
+function scHash(s){ s = String(s); let h = 5381, g = 52711; for (let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); h = (Math.imul(h, 33) ^ c) | 0; g = (Math.imul(g, 31) + c) | 0; } return (h >>> 0).toString(36) + (g >>> 0).toString(36); }
+const scDay = t => new Date(t).toLocaleDateString("en-CA");
+const scWhen = t => { const d = new Date(t); return (scDay(t) === scDay(Date.now()) ? "today" : d.toLocaleDateString("en-AU", {day:"numeric", month:"short"})) + " at " + d.toLocaleTimeString("en-AU", {hour:"numeric", minute:"2-digit"}).replace(/\s/g, "").toLowerCase(); };
+/* the lock: the same thing already sent (ever = any day, otherwise today only). Deleted rows still lock. */
+function scFind(k, sig, ever, field){ if (!sig) return null; const d = scDay(Date.now()); field = field || "sig"; return scList(k).find(x => x[field] === sig && (ever || scDay(x.at) === d)) || null; }
+function scLockMsg(x){ return "Already sent " + scWhen(x.at) + (x.st === "deleted" ? "" : " (under Sent at the bottom)") + ". Nothing was sent again."; }
+function scRecord(k, e){ const l = scList(k); if (e.sig && l.some(x => x.sig === e.sig && x.st !== "deleted" && scDay(x.at) === scDay(Date.now()))) return; l.unshift(Object.assign({id: rid(), at: Date.now(), st: "sent"}, e)); scSave(k, l); }
+let scFlash = null;   /* {k, text}: shown once at the top of the page after it goes back to a blank form */
+function scFlashHtml(k){ if (!scFlash || scFlash.k !== k) return ""; const t = scFlash.text; scFlash = null; return `<p class="scflash" id="scflash" role="status">${esc(t)}</p>`; }
+function scHtml(){ return '<section class="scbox" id="scbox" aria-label="Sent from this phone"></section>'; }
+const scShow = {};
+function scRow(x){ return `<div class="scrow" data-scid="${esc(x.id)}"><div><b>${esc(x.title || "Sent")}</b><span class="sctag">Sent</span><small>${esc([scWhen(x.at), x.sub].filter(Boolean).join(" · "))}</small></div><button type="button" class="ghost" data-scdel="${esc(x.id)}" aria-label="Delete from this list. Tap twice quickly.">Delete</button></div>`; }
+function scPaint(k){
+  const el = $("scbox"); if (!el) return;
+  const all = scList(k).filter(x => x.st !== "deleted"), open = !!scShow[k];
+  el.dataset.sck = k;
+  const body = !open ? "" : all.length ? '<p class="note scnote">Sent from this phone. Each one is locked so it can’t be sent twice. Tap <b>Delete</b> twice quickly to take one off this list (it asks first).</p>' + all.map(scRow).join("")
+    : '<p class="note scnote">Nothing sent from this phone yet. Anything you send shows here and leaves the form.</p>';
+  el.innerHTML = `<button type="button" class="ghost sctog" id="sctog" aria-expanded="${open}"><h4 style="margin:0">Sent (${all.length})</h4><span>${open ? "Hide" : "Show"}</span></button>${body}`;
+  if (!el._scBound){ el._scBound = true; el.addEventListener("click", ev => {
+    const b = ev.target.closest("button"); if (!b) return; const kk = el.dataset.sck;
+    if (b.id === "sctog"){ scShow[kk] = !scShow[kk]; scPaint(kk); return; }
+    if (b.dataset.scdel) scDelTap(kk, b.dataset.scdel, b);
+  }); }
+}
+/* one tap = a reminder (it is already archived); two taps inside the wait = delete (asks first) */
+const scTapT = {};
+function scDelTap(k, id, btn){
+  if (scTapT[id]){ clearTimeout(scTapT[id]); delete scTapT[id]; btn.classList.remove("pend"); scAskDelete(k, id); return; }
+  btn.classList.add("pend");
+  scTapT[id] = setTimeout(() => { delete scTapT[id]; btn.classList.remove("pend"); scToast("It’s already archived. Tap Delete twice quickly to take it off this list."); }, SC_DBL_MS);
+}
+function scAskDelete(k, id){
+  const x = scList(k).find(y => y.id === id); if (!x) return;
+  let el = $("scConfirm"); if (el) el.remove();
+  el = document.createElement("div"); el.id = "scConfirm"; el.className = "scconfirm"; el.setAttribute("role", "alertdialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-labelledby", "scConfirmH");
+  el.innerHTML = '<div class="scsheet"><h3 id="scConfirmH"></h3><p></p><div class="acts"><button type="button" class="ghost" id="scNo">Cancel</button><button type="button" class="primary" id="scYes">Delete</button></div></div>';
+  el.querySelector("h3").textContent = "Delete " + (x.title || "this") + " from the list?";
+  el.querySelector("p").textContent = "It only comes off this list on this phone. What was sent stays in Simpro and with the office, and it still can’t be sent twice.";
+  document.body.appendChild(el);
+  const done = yes => { el.remove(); if (!yes) return; const l = scList(k), y = l.find(z => z.id === id); if (y){ y.st = "deleted"; y.delAt = Date.now(); scSave(k, l); } scPaint(k); scToast("Deleted from the list."); };
+  $("scNo").onclick = () => done(false); $("scYes").onclick = () => done(true);
+  el.addEventListener("click", e => { if (e.target === el) done(false); });
+  el.addEventListener("keydown", e => { if (e.key === "Escape") done(false); });
+  $("scNo").focus();
+}
+function scToast(t){ let el = $("scToast"); if (!el){ el = document.createElement("div"); el.id = "scToast"; el.className = "sctoast"; el.setAttribute("role", "status"); document.body.appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(scToast.t); scToast.t = setTimeout(() => { el.hidden = true; }, 4000); }
+/* after a send went through: back to a blank form (the job bar cleared), with a one-line note at the top */
+function scDone(k, text, clearJob){
+  scFlash = {k, text};
+  if (clearJob && CJ_PAGES.includes(k)) try{ setCurJob(null); }catch(e){}
+  if (uaNav.cur === k && $("detail") && !$("detail").hidden) openPage(k, "back");
+}
+function scSwmsDone(o, nm){
+  scRecord("swms", {sig: "swms|" + o.job + "|" + slug(nm) + "|" + today(), title: "Job " + o.job + (o.title ? " · " + o.title : "") + " SWMS", sub: "signed on as " + nm});
+  scDone("swms", "Signed on to the SWMS for job " + o.job + ". It’s under Sent at the bottom.", false);
+}
+function scSwmsWitDone(o, n){
+  scRecord("swms", {sig: "swmsw|" + o.job + "|" + today() + "|" + rid(), title: "Job " + o.job + (o.title ? " · " + o.title : "") + " SWMS", sub: (n || 0) + " witnessed sign-on" + (n === 1 ? "" : "s") + ", witnessed by " + (session && session.name || "")});
+  scDone("swms", "Witnessed sign-ons saved for job " + o.job + ". They’re under Sent at the bottom.", false);
+}
+/* Quick Order and Roof Materials Order are the original pages, unchanged. The app watches their sends: a PO counts as sent once n8n
+   reports the supplier email went (po.status), a crew order once it is in the office's waiting list. Then the page's own
+   "Start a new order" / "New job" (after Save job) resets it, and the job bar is cleared. */
+const scEmb = {poc:{}, send:{}, crew:null, timer:null};
+const scPageOf = kind => kind === "quick" ? "quick_order" : "material_order";
+const scPoSig = a => scHash([a.jobNo, a.vendorId, a.vendorNotes].join("|"));
+function scOrderSig(body){ try{ const o = JSON.parse(body); return scHash(JSON.stringify([o.job && o.job.ID, o.sup, o.store, o.need, o.time, o.notes, o.colour, o.items, (o.photos || []).map(p => String(p).length)])); }catch(e){ return ""; } }
+function scEmbedGuard(kind, op, a){
+  if (kind !== "quick" && kind !== "roof") return;
+  a = a || {}; const k = scPageOf(kind);
+  if (op === "po.create"){ const x = scFind(k, scPoSig(a), false, "csig"); if (x) throw roErr("already_exists", "This order was already sent " + scWhen(x.at) + (x.title ? " (" + x.title + ")" : "") + ". It’s under Sent at the bottom of the page. Nothing was sent again."); }
+  if (op === "po.send"){ const x = scFind(k, "po|" + a.poId, true); if (x && x.rid !== String(a.requestId || "")) throw roErr("already_exists", "PO " + a.poId + " was already emailed to the supplier " + scWhen(x.at) + ". Nothing was sent again."); }
+  if (kind === "quick" && op === "ap" && a.op === "put" && /^tb:order:/.test(String(a.key || ""))){ const x = scFind(k, scOrderSig(a.body), false); if (x) throw roErr("already_exists", "This order was already sent to the office " + scWhen(x.at) + ". It’s under Sent at the bottom. Nothing was sent again."); }
+}
+function scEmbedAfter(kind, op, a, data, fr){
+  if (kind !== "quick" && kind !== "roof") return;
+  a = a || {}; const k = scPageOf(kind);
+  if (op === "po.create" && data && data.ok && data.poId) scEmb.poc[String(data.poId)] = {csig: scPoSig(a), jobNo: String(a.jobNo || "")};
+  else if (op === "po.send" && data && data.ok) scEmb.send[String(a.poId)] = {rid: String(a.requestId || ""), jobNo: String(a.jobNo || ""), jobName: String(a.jobName || "")};
+  else if (op === "po.status"){
+    const d = data && data.data, id = String(a.poId || ""), s = scEmb.send[id];
+    if (s && d && d.requestId === s.rid && d.status !== "working"){
+      delete scEmb.send[id];
+      if (d.status !== "failed"){
+        const c = scEmb.poc[id] || {};
+        scRecord(k, {sig: "po|" + id, rid: s.rid, csig: c.csig || "", title: "PO " + id + " · job " + (s.jobNo || c.jobNo || ""), sub: [s.jobName, "emailed to the supplier"].filter(Boolean).join(" · ")});
+        scPaint(k); scWatchReset(kind, fr);
+      }
+    }
+  }
+  else if (kind === "quick" && op === "ap" && a.op === "put"){
+    const key = String(a.key || "");
+    if (/^tb:order:/.test(key)){ let o = {}; try{ o = JSON.parse(a.body); }catch(e){} scEmb.crew = {sig: scOrderSig(a.body), at: Date.now(), job: o.job && o.job.ID, jobName: o.job && (o.job.Name || o.job.Site) || "", sup: o.supName || "", n: (o.items || []).length, ph: (o.photos || []).length}; }
+    else if (key === "tb:order-pending" && scEmb.crew && Date.now() - scEmb.crew.at < 120000 && !(data && data.ok === false)){
+      const c = scEmb.crew; scEmb.crew = null;
+      scRecord(k, {sig: c.sig, title: "Crew order · job " + (c.job || ""), sub: [c.jobName, c.sup, c.n ? c.n + " item" + (c.n > 1 ? "s" : "") : c.ph ? c.ph + " photo" + (c.ph > 1 ? "s" : "") : "", "waiting for the office to approve"].filter(Boolean).join(" · ")});
+      scPaint(k); scWatchReset(kind, fr);
+    }
+  }
+}
+/* wait for the page to show its own finished state, give people a few seconds to read it, then reset to the list */
+const SC_RESET_MS = 6000;
+function scWatchReset(kind, fr){
+  clearInterval(scEmb.timer); let n = 0;
+  scEmb.timer = setInterval(() => {
+    const f = $("roframe"); n++;
+    if (!f || f !== fr || n > 180){ clearInterval(scEmb.timer); return; }
+    let doc = null; try{ doc = f.contentDocument; }catch(e){}
+    if (!doc) return;
+    const b = doc.getElementById(kind === "quick" ? "go" : "sendall-go");
+    const fin = b && (kind === "quick" ? (!b.disabled && b.textContent === "Start a new order") : b.textContent === "All sent");
+    if (fin){ clearInterval(scEmb.timer); setTimeout(() => scResetEmbed(kind, f), SC_RESET_MS); }
+  }, 1000);
+}
+function scResetEmbed(kind, f){
+  if ($("roframe") !== f) return;   /* they moved on to another page */
+  let doc = null; try{ doc = f.contentDocument; }catch(e){} if (!doc) return;
+  const k = scPageOf(kind);
+  const end = () => {
+    try{ if (CJ_PAGES.includes(k)) setCurJob(null); }catch(e){}
+    scPaint(k); try{ window.scrollTo(0, 0); }catch(e){}
+    scToast(kind === "quick" ? "Sent. It’s under Sent at the bottom, and the page is ready for the next order." : "All POs sent. The job is under Archived in Saved jobs, and under Sent at the bottom.");
+  };
+  try{
+    if (kind === "quick"){ const b = doc.getElementById("go"); if (b && b.textContent === "Start a new order") b.click(); end(); return; }
+    const sv = doc.getElementById("savejob"); if (sv) sv.click();   /* saves the job as all sent, so it files itself under Archived */
+    setTimeout(() => {
+      if ($("roframe") !== f) return;
+      try{ const nj = doc.getElementById("newjob"); if (nj){ nj.click(); nj.click(); } const jb = doc.getElementById("jobsbtn"); if (jb && jb.getAttribute("aria-expanded") !== "true") jb.click(); }catch(e){}
+      end();
+    }, 3000);
+  }catch(e){}
+}
+
 /* simple "fill in, keep a draft, send when allowed" page */
 function formPage(p, o){
   const fs = o.fields;
@@ -1917,11 +2076,14 @@ function formPage(p, o){
       if (miss.length){ say("pgmsg", "Fill in: " + miss.map(k => (fs.find(f => f.id === k) || {label:k}).label).join(", ")); return; }
       if (pad && o.sign === "required" && !pad.used()){ say("pgmsg", "Add a signature first."); return; }
       if (o.route === RT.onsite){ await onsiteSubmit(p, o, fs, v, pad); return; }
+      const scOn = SC_PAGES.includes(p.key), scSig = o.op + "|" + scHash(JSON.stringify(v)), scX = scOn ? scFind(p.key, scSig, false) : null;
+      if (scX){ say("pgmsg", scLockMsg(scX)); return; }   /* send and clear: the same entry can't go twice */
       say("pgmsg", "Sending…");
       try{
         if (o.send) await o.send(v, pad);
         else await api(o.route, Object.assign({op: o.op, id: rid(), steps: JSON.stringify([{kind: o.op, data: v, sig: pad ? pad.data() : ""}])}));
-        store.del(dkey(p.key)); say("pgmsg", "Sent."); }
+        store.del(dkey(p.key)); say("pgmsg", "Sent.");
+        if (scOn){ scRecord(p.key, {sig: scSig, title: p.title, sub: String(v.job || "").slice(0, 60)}); scDone(p.key, "Sent. It’s under Sent at the bottom.", true); } }
       catch(e){ say("pgmsg", errText(e)); }
     });
   }};
@@ -1974,6 +2136,15 @@ function onsiteChunks(items){
 async function onsiteSubmit(p, o, fs, v, pad){
   const m = String(v.job || "").match(/^\s*(\d{1,7})\b/);
   if (!m){ say("pgmsg", "Use the Simpro job number (pick the job in the bar at the top)."); return; }
+  /* send and clear: one sign-off per job, one diary entry per job per day, and the same upload can't go twice in a day.
+     A retry of a part-sent entry (photos still to go) is not blocked. */
+  const scOn = SC_PAGES.includes(p.key), scResume = !!(onsiteSent[p.key] && onsiteSent[p.key].job === m[1] && onsiteSent[p.key].primary);
+  const scBox = PCBOX[p.key], scEver = o.op === "signoff" || o.op === "diary";
+  const scSig = o.op === "signoff" ? "signoff|" + m[1] : o.op === "diary" ? "diary|" + m[1] + "|" + (v.date || today())
+    : o.op + "|" + m[1] + "|" + scHash(JSON.stringify([v.note || v.notes || "", scBox ? scBox.pending().map(x => x.blob && x.blob.size) : []]));
+  if (scOn && !scResume){ const x = scFind(p.key, scSig, scEver); if (x){
+    const t = scLockMsg(x) + (o.op === "signoff" ? " One sign-off per job: ring the office if it needs changing." : o.op === "diary" ? " One diary entry per job per day: ring the office to add to it." : "");
+    if (scBox) scBox.setProgress(t, null, true); else say("pgmsg", t); return; } }
   const btn = $("pgsend"); if (!btn) return;
   const held = btn.disabled; btn.disabled = true;
   const box = PCBOX[p.key];
@@ -2021,6 +2192,12 @@ async function onsiteSubmit(p, o, fs, v, pad){
     delete onsiteSent[p.key];
     if (box){ const keepMsg = box.host.querySelector(".pcx-msg").textContent; box.clear(); box.say(keepMsg); }
     if (pad) pad.clear();
+    if (scOn){   /* send and clear: file it under Sent, lock it, and go back to a blank form with no job picked */
+      const cj = curJob(), nm = cj && cj.no === m[1] ? (cj.name || cj.site || "") : "";
+      const sub = o.op === "diary" ? [v.date || today(), String(v.done || "").slice(0, 60)] : o.op === "signoff" ? [v.status && v.status !== "Leave as is" ? "status: " + v.status : "signed off"] : [String(v.note || "").slice(0, 60)];
+      scRecord(p.key, {sig: scSig, title: "Job " + m[1] + (nm ? " · " + nm : ""), sub: sub.concat(total ? [total + " " + (total === 1 ? "file" : "files")] : []).filter(Boolean).join(" · ")});
+      scDone(p.key, onsiteMsg(last) + " It’s under Sent at the bottom. Pick the next job at the top.", true);
+    }
   }catch(e){
     const k = e && e.message;
     const t = k === "read" ? ONSITE_ERR.bad_file_data : errText(e);
@@ -2612,11 +2789,12 @@ function openPage(key, nav){
   cjOnChange = null;
   const v = p.render ? p.render(p) : {html:`<div class="pg"><p class="note">${esc(p.blurb)}</p></div>`, init(){}};
   $("detail").innerHTML = `${appBackBar("Back")}<h3>${esc(p.title)}</h3>${gatewayOn() || PREVIEW || p.status === "stub" || p.status === "link" ? "" : `<p class="note"><b>Not switched on yet.</b> You can fill this in; it stays on this phone.</p>`}
-    ${CJ_PAGES.includes(p.key) && v.cj !== false ? cjBar() : ""}${v.html}`;
+    ${scFlashHtml(p.key)}${CJ_PAGES.includes(p.key) && v.cj !== false ? cjBar() : ""}${v.html}${SC_PAGES.includes(p.key) ? scHtml() : ""}`;
   $("home").hidden = true; $("find").hidden = true; $("detail").hidden = false;   /* a page fills the screen; the big Back bar goes back */
   uaBackRender();
   window.scrollTo(0, 0);
   v.init();
+  if (SC_PAGES.includes(p.key)) scPaint(p.key);   /* send and clear: the Sent archive at the bottom */
   if (p.key === "quote_desk") jcMount();   /* job converted: "Converted to jobs" card on top, in either look */
   if (CJ_PAGES.includes(p.key) && v.cj !== false){ cjInit(); cjForm(); }
 }
@@ -3202,6 +3380,13 @@ async function otRoute(key, hook, f){
     if (!OT_OPS.leave.includes(op)) return otNC("that");
     if (op === "decide" && lv < 2) return otNo("not_granted", "Only an Office or Owner login can approve leave.");
     if (op === "list" && lv < 2 && f.mine !== "1") return otNo("not_granted", "You can see your own leave.");
+    if (op === "submit"){   /* send and clear: the same request can't go twice; a sent one is kept under Sent below the page */
+      const sig = "leave|" + f.type + "|" + f.from + "|" + f.to, x = scFind("leaves", sig, false);
+      if (x) return otNo("already_exists", scLockMsg(x));
+      const r = await api(RT.leave, f);
+      if (r && (typeof r.raw === "string" ? r.raw.indexOf("ok|") === 0 : r.ok === true) && !r.err){ const n = String(f.dates || "").split(",").filter(Boolean).length; scRecord("leaves", {sig, title: (f.type || "Leave") + ": " + f.from + (f.to && f.to !== f.from ? " to " + f.to : ""), sub: n + " working day" + (n === 1 ? "" : "s") + " · waiting for the office"}); scPaint("leaves"); }
+      return r;
+    }
     return await api(RT.leave, f);
   }
   if (hook === "swms"){ if (!OT_OPS.swms.includes(op)) return otNC("that"); return await api(RT.swms, f); }
@@ -4711,7 +4896,9 @@ function roEmbedPage(kind, what, gz){
       const m = ev.data; if (!m) return;
       if (m.t === "ro-height"){ const h = Math.min(Math.max(+m.h || 0, 400), 20000); f.style.height = h + "px"; return; }
       if (m.t !== "ro-rpc") return;
-      try{ const data = await roHandle(String(m.op || ""), m.args, kind, txt => { try{ f.contentWindow.postMessage({t:"ro-rpc-p", id:m.id, text:String(txt || "").slice(0, 200)}, "*"); }catch(e){} }); f.contentWindow.postMessage({t:"ro-rpc-r", id:m.id, ok:true, data}, "*"); }
+      try{ scEmbedGuard(kind, String(m.op || ""), m.args);   /* send and clear: the same order can't go twice */
+        const data = await roHandle(String(m.op || ""), m.args, kind, txt => { try{ f.contentWindow.postMessage({t:"ro-rpc-p", id:m.id, text:String(txt || "").slice(0, 200)}, "*"); }catch(e){} }); f.contentWindow.postMessage({t:"ro-rpc-r", id:m.id, ok:true, data}, "*");
+        try{ scEmbedAfter(kind, String(m.op || ""), m.args, data, f); }catch(e){} }
       catch(e){
         let err;
         if (e instanceof Gated) err = roErr("approval_required", errText(e));
@@ -5762,7 +5949,7 @@ function swmsPage(p){
         const o = pick(); if (!canWit(o) || !wlist.length) return;
         if (!confirm("I am " + session.name + ". I watched these " + wlist.length + " people read the SWMS and sign it. Save their sign-ons?")) return;
         say("smsg", "Saving…");
-        try{ const r = await swmsSrv("sign_witnessed", {job: String(o.job), version: o._v, people: wlist.map(x => ({name: x.name, org: x.org, sig: x.sig}))}); wlist.length = 0; try{ await refresh(o.job); }catch(e){} show(); say("smsg", r.count + " sign-on" + (r.count === 1 ? "" : "s") + " saved, witnessed by " + session.name + "."); }
+        try{ const r = await swmsSrv("sign_witnessed", {job: String(o.job), version: o._v, people: wlist.map(x => ({name: x.name, org: x.org, sig: x.sig}))}); wlist.length = 0; try{ await refresh(o.job); }catch(e){} show(); say("smsg", r.count + " sign-on" + (r.count === 1 ? "" : "s") + " saved, witnessed by " + session.name + "."); scSwmsWitDone(o, r.count); }
         catch(e){ say("smsg", swmsSrvErr(e)); }
       });
       window.__swmsWSync();
@@ -5790,7 +5977,7 @@ function swmsPage(p){
       if (swmsDup(o, nm, today())){ say("smsg", nm + " has already signed on to this SWMS today. Sign on again tomorrow."); return; }
       if (SWMS_SERVER){
         say("smsg", "Signing on…");
-        try{ await swmsSrv("sign", {job: String(o.job), version: o._v, sig: pad.data(), hazard: $("shaz").value.trim().slice(0, 200)}); pad.clear(); $("shaz").value = ""; try{ await refresh(o.job); }catch(e){} show(); say("smsg", "Signed on."); }
+        try{ await swmsSrv("sign", {job: String(o.job), version: o._v, sig: pad.data(), hazard: $("shaz").value.trim().slice(0, 200)}); pad.clear(); $("shaz").value = ""; try{ await refresh(o.job); }catch(e){} show(); say("smsg", "Signed on."); scSwmsDone(o, nm); }
         catch(e){ say("smsg", swmsSrvErr(e)); }
         return;
       }
@@ -5798,7 +5985,7 @@ function swmsPage(p){
       const next = Object.assign({}, o, {signons: (o.signons || []).concat([s])});
       if (s.hazard){ next.hazards = (o.hazards || []).concat([s.hazard + " (added on site)"]); next.extras = (o.extras || []).concat([{hazard: s.hazard, name: s.name, date: s.date}]); }
       say("smsg", "Signing on…");
-      try{ await api(RT.swms, {op:"save", job: String(o.job), body: JSON.stringify(next)}); Object.assign(o, next); pad.clear(); $("shaz").value = ""; show(); say("smsg", "Signed on."); }
+      try{ await api(RT.swms, {op:"save", job: String(o.job), body: JSON.stringify(next)}); Object.assign(o, next); pad.clear(); $("shaz").value = ""; show(); say("smsg", "Signed on."); scSwmsDone(o, nm); }
       catch(e){ say("smsg", swmsSrvErr(e)); }
     });
     if (office){
@@ -5924,10 +6111,14 @@ function leavePage(p){
       const ds = days();
       if (!ds.length){ say("pgmsg", "Pick a range with at least one working day."); return; }
       if (ds.length > 60){ say("pgmsg", "That is more than 60 working days. Send it in two requests."); return; }
+      const scSig = "leave|" + v.type + "|" + ds[0] + "|" + ds[ds.length - 1], scX = scFind(p.key, scSig, false);
+      if (scX){ say("pgmsg", scLockMsg(scX)); return; }   /* send and clear: the same request can't go twice */
       sending = true; $("pgsend").disabled = true; say("pgmsg", "Sending…");
       try{
         const r = await api(RT.leave, {op:"submit", type:v.type, from:ds[0], to:ds[ds.length - 1], dates:ds.join(","), hours:v.hours, notes:v.notes});
-        if (r && r.ok){ store.del(dkey(p.key)); say("pgmsg", "Sent to the office. You will see it under My requests."); list(false); }
+        if (r && r.ok){ store.del(dkey(p.key)); say("pgmsg", "Sent to the office. You will see it under My requests.");
+          scRecord(p.key, {sig: scSig, title: (v.type || "Leave") + ": " + ds[0] + (ds.length > 1 ? " to " + ds[ds.length - 1] : ""), sub: ds.length + " working day" + (ds.length === 1 ? "" : "s") + " · waiting for the office"});
+          scDone(p.key, "Sent to the office. It’s under Sent at the bottom and under My requests.", false); }
         else say("pgmsg", "That didn't go through. Check the dates (from 2 months ago to 13 months ahead) and hours (0.5 to 12), then try again.");
       }catch(e){ say("pgmsg", errText(e)); }
       sending = false; $("pgsend").disabled = false;

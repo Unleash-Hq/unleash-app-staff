@@ -1112,7 +1112,7 @@ async function mudMap(j){if(!SAMPLE){mudMsg={jobId:j.id,error:'Claude isn’t av
     bgCache[d.id]=du;await bgPut(d,du);drs(j).push(d);await dSaveOutput(j,d);j.updated=Date.now();save();
     mudMsg={jobId:j.id,text:`Mud map drawn: ${roofs.length} roof${roofs.length===1?'':'s'} (${roofs.map(r=>r.name).join(', ')}). Saved to the job – open it and tap Save to send it to Simpro.`};renderPhotos();
     c.toBlob(b=>{if(b)showPlanPreview(b,'Mud map created',true)},'image/jpeg',0.9)}
-  catch(e){mudMsg={jobId:j.id,error:e&&e.code==='aerial'?'Couldn’t get the aerial for this address. Check the address on the Job tab and try again.':e&&e.code==='none'?'Claude couldn’t make out the roofs on the aerial. Try Picture → 2D roof plan with a clearer screenshot.':e&&e.code==='not_granted'?'Claude wasn’t allowed to look at the aerial.':e&&e.code==='rate_limited'?'Claude is busy. Try again in a minute.':'Couldn’t draw the mud map just now. Try again.'};renderPhotos()}}
+  catch(e){mudMsg={jobId:j.id,error:e&&e.code==='aerial'?'Couldn’t get the aerial for this address. Check the address on the Site tab and try again.':e&&e.code==='none'?'Claude couldn’t make out the roofs on the aerial. Try Picture → 2D roof plan with a clearer screenshot.':e&&e.code==='not_granted'?'Claude wasn’t allowed to look at the aerial.':e&&e.code==='rate_limited'?'Claude is busy. Try again in a minute.':'Couldn’t draw the mud map just now. Try again.'};renderPhotos()}}
 
 async function newAerial(j,silent){const r=await fetchAerial(j,20,silent);if(!r)return null;const d={id:uid(),name:'Roof plan – '+(addrLines(j.address)[0]||'site'),kind:'aerial',claude:true,w:1280,h:1280,zoom:r.zoom,mpp:mppFor(r.zoom,2),strokes:[],at:Date.now()};
   bgCache[d.id]=r.url;await bgPut(d,r.url);drs(j).push(d);await dSaveOutput(j,d);j.updated=Date.now();save();return d}
@@ -1286,7 +1286,7 @@ function drawCardHtml(j){const L=drs(j);const m=aerialMsg.jobId===j.id?aerialMsg
    ${picMsg.jobId===j.id&&picMsg.error?`<div class="note">${esc(picMsg.error)}</div>`:''}${picMsg.jobId===j.id&&picMsg.read&&!picMsg.busy?`<details><summary>How Claude read the picture</summary><p class="muted" style="white-space:pre-wrap;font-size:14px;margin:0">${esc(picMsg.read)}</p></details>`:''}
    ${m.error?`<div class="note">${esc(m.error)}</div>`:''}${autoMsg.jobId===j.id&&autoMsg.text?`<p class="muted" style="margin:0;font-size:14px">${esc(autoMsg.text)}</p>`:''}
    ${mapSync.jobId===j.id?`<p class="muted" style="margin:0;font-size:14px">${mapSync.busy?'Sending the roof plan to Simpro…':esc(mapSync.text||'')}</p>`:''}
-   ${!strOf(j.address)?'<p class="muted" style="margin:0;font-size:14px">Add the site address on the Job tab to get the aerial photo.</p>':''}
+   ${!strOf(j.address)?'<p class="muted" style="margin:0;font-size:14px">Add the site address on the Site tab to get the aerial photo.</p>':''}
    ${L.map(d=>{const o=takeoff(d);const m=d.mpp>0;const sum=[o.roofArea?Math.round(o.roofArea)+' m² roof':'',o.gutN?'Gutter '+(m?fmtM(o.gut):o.gutN+' runs'):'',o.fasN?'Fascia '+(m?fmtM(o.fas):o.fasN+' runs'):'',o.bargeN?'Barges '+(m?fmtM(o.barge):o.bargeN+' runs'):'',o.ridgeN?'Ridges '+(m?fmtM(o.ridge):o.ridgeN+' runs'):'',o.valleyN?'Valleys '+(m?fmtM(o.valley):o.valleyN+' runs'):'',o.boxN?'Box gutter '+(m?fmtM(o.box):o.boxN+' runs'):'',...Object.entries(o.fl||{}).map(([k,v])=>k+' '+fmtM(v)),o.dp?o.dp+' downpipe'+(o.dp===1?'':'s'):''].filter(Boolean);
     return `<div class="dwg" style="border-top:1px solid var(--line);padding:12px 0;display:flex;flex-direction:column;gap:6px">
      <b style="font-size:17px;line-height:1.25">${esc(d.name||'Drawing')}</b>
@@ -1687,7 +1687,7 @@ setInterval(()=>{const r=AI_RUN;if(r&&!document.hidden&&Date.now()-r.last>150000
 setTimeout(aiResume,4000);
 function undo(){const j=J();const s=j.undo.pop();if(!s)return;const o=JSON.parse(s);j.sections=o.sections;j.warranty=o.warranty;j.notes=o.notes;j.chat.push({role:'assistant',text:'Undone. Back to the previous version.',total:totals(j).inc,at:Date.now()});touch();render()}
 
-/* ---------- Job tab ---------- */
+/* ---------- Site tab ---------- */
 function bookingsHtml(){const c=cal;const day=c.offset===1?'Tomorrow':'Today';
   if(!MCP)return '';
   return `<section class="card"><div class="row"><h2 style="flex:1">${c.list?day+"'s bookings":'Pick from your calendar'}</h2><button class="chip" data-cal="0" ${c.offset!==1&&c.list?'aria-pressed="true"':''}>Today</button><button class="chip" data-cal="1" ${c.offset===1?'aria-pressed="true"':''}>Tomorrow</button></div>
@@ -1702,13 +1702,13 @@ function renderJob0(){const j=J();const L=sellers().filter(s=>s.name);const cur=
     ${j.bookingNote?`<p class="muted" style="margin:0;font-size:14px"><b>Booking:</b> ${esc(j.bookingNote)}</p>`:''}</section>
    <section class="card talk"><h2>Say the job</h2>
     ${modeSwitch(j)}
-    <p class="muted" style="margin:0;font-size:15px">Tap the box, then the 🎤 on your keyboard, and say it like you'd tell the office: the work, sizes, how many guys and how long, what stays. Claude prices it to your rules.</p>
+    <p class="muted" style="margin:0;font-size:15px">Tap the box, then the 🎤 on your keyboard, and say it like you'd tell the office: the work, sizes, how many guys and how long, what stays. It prices each item from the pricing sheet to your rules.</p>
      ${planFacts(j)?`<div class="okbox" style="font-size:15px"><b>Roof plan measurements will be used.</b> Gutter runs by side, roof area, ridges, hips, valleys and skylights come from your plan, so just say what's being done (e.g. "gutters north and east, re-roof, 2 skylights").</div>`:''}
     <textarea id="said" rows="7" placeholder="Rescrew the main roof, about 150 m2. Replace the laserlight, 9.7 by 3.7, with flashings 3 m each side and 9.7 across the back. Replace the 12.7 and 8.7 gutters, downpipes stay. New Dektite on the flue. 2 guys, a day.">${esc(ai.draft!=null?ai.draft:j.said)}</textarea>
-    ${ai.busy&&ai.first?`<div class="okbox"><b>Pricing it…</b> <span id="aiLive">Thinking…</span></div><button id="aiStop">Stop</button>`:`<button class="primary wide bigbtn" id="build" ${SAMPLE?'':'disabled'}>${j.sections.length?'Re-price from what I said':'Price it'}</button>${SAMPLE?'':'<p class="muted" style="margin:6px 0 0;font-size:14px">Price it needs Claude, which isn’t in the app yet. Use “Make lines from this” below.</p>'}`}
+    ${ai.busy&&ai.first?`<div class="okbox"><b>Pricing it…</b> <span id="aiLive">Thinking…</span></div><button id="aiStop">Stop</button>`:`<button class="primary wide bigbtn" id="build" ${qaPriceBusy?'disabled':''}>${qaPriceBusy?'Pricing it…':(j.sections.some(s=>s.priceIt)?'Re-price from what I said':'Price it')}</button>${typeof qaPriceHtml==='function'?qaPriceHtml(j):''}`}
     
     ${ai.error&&!chatBusy?`<div class="note">${esc(ai.error)}</div>`:''}
-    ${j.sections.length?'<p class="muted" style="margin:0;font-size:13px">Re-pricing replaces the whole quote. To change part of it, use “Change it” on the Quote tab.</p>':''}</section>
+    ${j.sections.some(s=>s.priceIt)?'<p class="muted" style="margin:0;font-size:13px">Pricing it again replaces the lines Price it made before; everything else on the quote stays. To change part of it, edit the lines on the Quote tab.</p>':''}</section>
    <section class="card"><h2>Notes</h2>
      <div class="field"><label for="j-scope">Job notes</label><textarea id="j-scope" data-j="jobScope" rows="4" placeholder="What the client wants and what we're doing">${esc(j.jobScope)}</textarea></div>
      <div class="field"><label for="j-site">Site notes</label><textarea id="j-site" data-j="siteNotes" rows="3" placeholder="Access, gate code, dogs, parking, ladders, what to watch for">${esc(j.siteNotes)}</textarea></div></section>`}
@@ -1993,7 +1993,7 @@ function secSumHtml(s){let H=0,lc=0,mc=0;(s.lines||[]).forEach(l=>{const p=lineS
   const cell=(k,v)=>`<div><span>${k}</span><b>${v}</b></div>`;
   return `<div class="ssh">Section totals · ${n} line${n===1?'':'s'}</div><div class="ssg">${cell('Labour',H>0?r1(H)+' h':'–')}${cell('Labour cost',money(lc))}${cell('Materials',money(mc))}${cell('Total cost',sc.cost>0||sc.all?money(sc.cost):'–')}${cell('Sell ex GST',money(ex))}${cell('GP',sc.all&&ex>0?pct(gpOf(ex,sc.cost)):'–')}</div>`}
 function renderQuote0(){const j=J();const t=totals(j);
-  if(!j.sections.length){main.innerHTML=`${chatHtml()}<section class="card"><h2>No quote yet</h2><p class="muted" style="margin:0">Go to the Job tab and say the job, or start one by hand.</p><button class="wide" id="secAdd">+ Add a section by hand</button>${gpTplHtml()}</section>`;return}
+  if(!j.sections.length){main.innerHTML=`${chatHtml()}<section class="card"><h2>No quote yet</h2><p class="muted" style="margin:0">Go to the Site tab and say the job, or start one by hand.</p><button class="wide" id="secAdd">+ Add a section by hand</button>${gpTplHtml()}</section>`;return}
   main.innerHTML=`${chatHtml()}
    <section class="card sumcard"><div class="row"><h2 style="flex:1">${esc(title(j))}</h2></div>${accBadge(j)?`<div class="okbox" style="font-size:15px;border:2px solid var(--ok)"><b>${esc(accBadge(j))}</b> – the client signed the online quote.${j.acceptedOnline.warn?' <b style="color:#b45309">⚠ Not verified – details changed after the link was sent, check against Simpro.</b>':''}${j.acceptedOnline.noNum?' <b style="color:#b45309">The link had no quote number, so Simpro was NOT updated – mark it accepted and convert in Simpro.</b>':''}</div>`:''}${(setTimeout(()=>refreshAllTrack(),0),openBadge(j))?`<div class="okbox" style="font-size:14px"><b>${esc(openBadge(j))}</b>${j.track&&j.track.first&&j.track.n>1?' · first '+esc(fmtWhen(Date.parse(j.track.first))):''} – the client has opened the online quote.</div>`:''}
     ${j.sections.map((s,i)=>`<div class="sumrow"><span><span class="smv"><button class="ghost" data-smv="${s.id}:top" aria-label="Move to the top" ${i===0?'disabled':''}>⤒</button><button class="ghost" data-smv="${s.id}:up" aria-label="Move up" ${i===0?'disabled':''}>▲</button><button class="ghost" data-smv="${s.id}:down" aria-label="Move down" ${i===j.sections.length-1?'disabled':''}>▼</button></span>${i+1}. ${esc(s.name)}${secTag(s)?'<span class="opttag">'+esc(secTag(s))+(grpOf(s)&&!defPicks(j)[i]?' · not default':'')+'</span>':''}</span><span>${money(t.incs[i])}</span></div>`).join('')}
@@ -2292,7 +2292,7 @@ const MAILERR={needs_reauth:'Gmail needs you to sign in again (claude.ai Setting
 let linkMsg={};
 function renderSend0(){if(linkMsg.jobId!==J().id)linkMsg={jobId:J().id};if(sendView==='client')return renderClientMail();if(sendView==='simpro')return renderSimpro();
   const j=J();const t=totals(j);const m=sendMsg;const empty=!j.sections.length;
-  main.innerHTML=`${empty?'<div class="note">There’s no quote yet. Say the job on the Job tab first.</div>':''}${sellerOf(j).name?'':'<div class="note"><b>Pick the sales person first.</b> Choose who’s quoting on the Job tab before sending. <button type="button" data-gopick="1" style="min-height:32px;padding:3px 10px;font-size:14px">Pick now</button></div>'}
+  main.innerHTML=`${empty?'<div class="note">There’s no quote yet. Say the job on the Site tab first.</div>':''}${sellerOf(j).name?'':'<div class="note"><b>Pick the sales person first.</b> Choose who’s quoting on the Site tab before sending. <button type="button" data-gopick="1" style="min-height:32px;padding:3px 10px;font-size:14px">Pick now</button></div>'}
    <section class="card sumcard"><h2>${esc(title(j))}</h2><div class="sumrow tot"><span>Total inc GST</span><span>${money(grand(j))}</span></div>${j.signed?`<div class="okbox">Signed by ${esc(j.signed.name)}, ${fmtWhen(j.signed.at)}</div>`:''}</section>
    ${j.sections.length>1?`<section class="card"><label class="check" style="border:none;padding:0"><input type="checkbox" id="j-choose" ${j.choose?'checked':''}><span><b>Client options</b> – let the client tick which sections they want when you show them the quote${j.sections.some(s=>s.opt)?' (optional extras always start unticked)':''}</span></label></section>`:''}
    <div class="actions">
@@ -2393,7 +2393,7 @@ async function waitSimproMail(qn,t0){qn=String(qn||'').replace(/\D/g,'');if(!qn)
   return null}
 async function queueSimpro(auto){const j=auto||J();const R=()=>{if(!auto||(J().id===j.id&&sendView==='simpro'))renderSimpro()};const p=simproPayload(j);
   if(!MCP){simproMsg={error:'Simpro sending isn’t available on this device.'};return R()}
-  if(!String(j.quoteNo||'').replace(/\D/g,'')){simproMsg={busy:true,prog:'No Simpro quote yet – creating one…'};R();if(!(await ensureSimproQuote(j))){simproMsg={error:'Couldn’t create a Simpro quote. Check the client name and address, or type the quote number on the Job tab.'};return R()}}
+  if(!String(j.quoteNo||'').replace(/\D/g,'')){simproMsg={busy:true,prog:'No Simpro quote yet – creating one…'};R();if(!(await ensureSimproQuote(j))){simproMsg={error:'Couldn’t create a Simpro quote. Check the client name and address, or type the quote number on the Site tab.'};return R()}}
   if(auto&&j.simpro&&j.simpro.status==='sent')return;if(j.simpro&&j.simpro.status==='sent'&&!simproMsg.confirm){simproMsg={confirm:true,error:'This quote was already sent to Simpro. Sending again adds the cost centres a second time. Tap again only if you really want that.'};return R()}
   simproMsg={busy:true,prog:'Sending workings, plans and files…'};R();
   let a0={sent:0,failed:0};try{const tag='wk:'+Math.round(p.totals.inc*100)+':';a0=await sendAttachments(j,(i,n)=>{simproMsg={busy:true,prog:`Sending quote, notes, plans and files ${i} of ${n}…`};R()},await simproExtras(j))}catch(e){}
@@ -2569,7 +2569,7 @@ async function lanaSend(j){const L=linkMsg.lana||{};const ph=document.getElement
     linkMsg.lana={sent:true,sentTo:sent,sentAt:new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})};
   }catch(e){L.busy=false;L.error='Couldn’t send: '+(e&&e.message||e)+'. Try again, or use Copy text.';linkMsg.lana=L}
   render()}
-/* Mobile found in Simpro goes onto the Job tab too, so next time it's already there */
+/* Mobile found in Simpro goes onto the Site tab too, so next time it's already there */
 function fillPhone(j,sent){if(!strOf(j.phone).trim()&&/^\+614\d{8}$/.test(sent)){const d='0'+sent.slice(3);j.phone=d.slice(0,4)+' '+d.slice(4,7)+' '+d.slice(7);touch()}}
 /* Sends through Make. to='__PHONE__' makes Make look up the client's mobile in Simpro from the quote number.
    Make writes "<req>|<status>|<phone>|<note>" to the shared store under key "lana"; returns the number texted. */
@@ -2585,12 +2585,12 @@ async function lanaPost(j,to,text){const parts=strOf(j.client).trim().split(/\s+
       const rec=recs.find(x=>x&&x.key==='lana');const raw=rec&&rec.data&&strOf(rec.data.json);if(raw&&raw.startsWith(req+'|'))got=raw}catch(e){}}
   if(!got){if(to!=='__PHONE__')return to;throw new Error('no answer from Simpro – try again')}
   const f=got.split('|');
-  if(f[1]==='nophone')throw new Error('no mobile on file in Simpro for '+(strOf(f[3]).trim()||'this customer')+' – add it on the Job tab');
+  if(f[1]==='nophone')throw new Error('no mobile on file in Simpro for '+(strOf(f[3]).trim()||'this customer')+' – add it on the Site tab');
   if(!/^2\d\d$/.test(f[1]))throw new Error('LANA didn’t accept it ('+f[1]+')');
   return f[2]||to}
 /* After the quote email goes out, text the client the sign link through LANA as well */
 async function autoLana(j,m){let to=auMobile(j.phone);const qn=String(j.quoteNo||'').replace(/\D/g,'');
-  if(!/^\+\d{9,15}$/.test(to)){if(qn)to='__PHONE__';else{m.sms='⚠ No text sent – add the client’s mobile on the Job tab, then use Send message from LANA on the Send tab.';return}}
+  if(!/^\+\d{9,15}$/.test(to)){if(qn)to='__PHONE__';else{m.sms='⚠ No text sent – add the client’s mobile on the Site tab, then use Send message from LANA on the Send tab.';return}}
   if(!(j.signLink&&j.signLink.url)){m.sms='⚠ No text sent – the sign link wasn’t ready. Use Send message from LANA on the Send tab.';return}
   m.sms='Texting the client via LANA…';if(J().id===j.id&&sendView==='client')renderClientMail();
   try{const sent=await lanaPost(j,to,lanaText(j));fillPhone(j,sent);j.lanaSent=Date.now();touch();m.sms='✓ Texted the sign link to '+sent+' via LANA'+(to==='__PHONE__'?' (mobile from Simpro)':'')+'.'}
@@ -2623,7 +2623,7 @@ async function sendClientMail(){const j=J();const m=clientMail;const to=strOf(j.
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(to)){m.error="Add the client's email address first.";return renderClientMail()}
   if(!MCP){m.error="Email isn't available from this page here.";return renderClientMail()}
   m.busy=true;m.error='';m.sent=false;m.sms='';renderClientMail();
-  if(!String(j.quoteNo||'').replace(/\D/g,'')){m.prog='Creating the Simpro quote number first…';renderClientMail();await ensureSimproQuote(j);m.prog='';if(String(j.quoteNo||'').replace(/\D/g,''))j.signLink=null;else{m.busy=false;m.error='Couldn’t create a Simpro quote number. Check the client name and address, or type the quote number on the Job tab, then send again.';return renderClientMail()}}
+  if(!String(j.quoteNo||'').replace(/\D/g,'')){m.prog='Creating the Simpro quote number first…';renderClientMail();await ensureSimproQuote(j);m.prog='';if(String(j.quoteNo||'').replace(/\D/g,''))j.signLink=null;else{m.busy=false;m.error='Couldn’t create a Simpro quote number. Check the client name and address, or type the quote number on the Site tab, then send again.';return renderClientMail()}}
   try{try{await signLink(j)}catch(e){}if(!m.files)await loadMailFiles(j,m);
     const pick=(m.files||[]).filter(p=>attOn(m,p));const att=[];
     if(m.pdf){const ph=[];for(const p of pick.filter(isPhoto)){const url=await blobToDataUrl(p.blob);if(url)ph.push({url,caption:p.caption||''})}
@@ -2647,7 +2647,7 @@ async function signSend(j){const keep={jobId:j.id,url:linkMsg.url,copied:linkMsg
   catch(err){linkMsg=Object.assign({},keep,{sendError:(err&&err.message)||'Could not send the sign link.'});}
   render()}
 function trackHtml(j){if(!j||(!j.clientSent&&!signKeyOf(j)))return '';const id=j.id;setTimeout(()=>refreshTrack(id),0);const t=j.track||{};let h='';
-  if(t.bounced)h+=`<div class="note"><b>⚠ Email bounced</b> – it couldn’t be delivered to ${esc(t.bounced)}. Check the address on the Job tab and send again.</div>`;
+  if(t.bounced)h+=`<div class="note"><b>⚠ Email bounced</b> – it couldn’t be delivered to ${esc(t.bounced)}. Check the address on the Site tab and send again.</div>`;
   if(t.n)h+=`<div class="okbox"><b>👀 Client opened the quote ${t.n}×</b> · last ${esc(fmtWhen(Date.parse(t.last)))}${t.first&&t.n>1?' · first '+esc(fmtWhen(Date.parse(t.first))):''}</div>`;
   else if(j.clientSent&&signKeyOf(j))h+=`<div class="pf">Not opened yet${t.checked?' · checked '+esc(fmtWhen(t.checked)):''}</div>`;
   return h}
@@ -2883,7 +2883,7 @@ function priceRow(x){if(isSheet(x))return sheetRow(x);const sell=strOf(x.sell)!=
    <div class="psum" data-psum="${x.id}">${psum(x)}</div></div>`}
 function psum(x){const u=esc(x.unit||'ea');return numOf(x.lab)>0?`Labour ${money(labCost(x))} + material ${money(numOf(x.cost))} = cost <b>${money(itemCost(x))}</b>/${u} · sells <b>${money(itemSell(x))}</b>/${u}`:`Cost <b>${money(itemCost(x))}</b>/${u} · sells <b>${money(itemSell(x))}</b>/${u}`}
 function renderPrices(){const P=D.price;const q=priceQ.toLowerCase();
-  main.innerHTML=`<section class="card"><h2>Prices</h2><p class="muted" style="margin:0;font-size:14px">These are the rules every price in this quote follows (test mode). The Drive pricing sheet is the master for item costs and minutes; Load from sheet reads it. Materials sell at cost plus the job-type markup. Labour sells at the job type's hourly rate, ex GST, and is costed at the labour cost rate below. GST is added on top and shown separately. Change a figure and the next line you add uses it; lines already on the quote keep their price.</p>
+  main.innerHTML=`<section class="card"><h2>Prices</h2><p class="muted" style="margin:0;font-size:14px">These are the rules every price in this quote follows. The Drive pricing sheet is the master for item costs and minutes; Load from sheet reads it. Materials sell at cost plus the job-type markup. Labour sells at the job type's hourly rate, ex GST, and is costed at the labour cost rate below. GST is added on top and shown separately. Change a figure and the next line you add uses it; lines already on the quote keep their price.</p>
     <div class="lng l2"><div class="mf"><label>Labour cost <i>$/hr</i></label><input type="text" inputmode="decimal" data-pset="labour" value="${esc(P.labour)}"></div>
      <div class="mf"><label>Hrs <i>/day</i></label><input type="text" inputmode="decimal" data-pset="hoursDay" value="${esc(P.hoursDay)}"></div></div>
     ${qaModeSets()}
@@ -2949,7 +2949,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   if(b.dataset.gopick){e.preventDefault();e.stopPropagation();goPickSeller();return}
   const gated=['showClient','signLinkBtn','signSendBtn','toClientMail','sendOffice','toSimpro','dlQuote','cmSend'].includes(b.id)||b.dataset.lanacopy;
   if(gated&&!sellerOf(J()).name){e.preventDefault();e.stopPropagation();let el=document.getElementById('micTip');if(!el){el=document.createElement('div');el.id='micTip';el.className='mictip';document.body.appendChild(el)}
-    el.textContent='Pick the sales person on the Job tab first.';el.hidden=false;setTimeout(()=>{el.hidden=true},4000);goPickSeller()}},true);
+    el.textContent='Pick the sales person on the Site tab first.';el.hidden=false;setTimeout(()=>{el.hidden=true},4000);goPickSeller()}},true);
 function render(){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));
   ({job:renderJob,quote:renderQuote,photos:renderPhotos,send:renderSend,settings:renderSettings,prices:renderPrices,jobs:renderJobs,drafts:renderDrafts})[tab]();updateBars()}
 function updateBars(){const j=J();document.getElementById('hdr').textContent=j.address||'New quote';document.getElementById('grand').textContent=money(grand(j));
@@ -3014,7 +3014,7 @@ main.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.mode){setMode(j,b.dataset.mode);render();return}
   if(b.dataset.cal!=null){loadBookings(+b.dataset.cal);return}
   if(b.dataset.bk!=null){const bk=cal.list&&cal.list[+b.dataset.bk];if(bk)useBooking(bk);return}
-  if(b.id==='build'){const v=(document.getElementById('said')||{}).value||'';ai.draft=null;askClaude(v,true);return}
+  if(b.id==='build'){const v=(document.getElementById('said')||{}).value||'';ai.draft=null;if(typeof qaPriceIt==='function')qaPriceIt(v);else askClaude(v,true);return}
   if(b.id==='chatGo'){const v=(document.getElementById('chatIn')||{}).value||'';ai.chatDraft='';askClaude(v,false);return}
   if(b.id==='aiStop'){if(ai.ctl)ai.ctl.abort();return}
   if(b.id==='undo'){undo();return}
@@ -3165,7 +3165,7 @@ function toastMsg(t){try{let el=document.getElementById('qaToast');if(!el){el=do
   el.textContent=t;el.hidden=false;clearTimeout(toastMsg.t);toastMsg.t=setTimeout(()=>{el.hidden=true},9000)}catch(e){}}
 /* ---------- every button shows it was pressed; repeat taps on buttons that open or make something are ignored ---------- */
 /* the plan buttons always respond: if something is missing they say what, instead of sitting greyed out */
-async function planBlocked(j,needAI){if(!strOf(j.address))return 'Add the site address on the Job tab first, then tap this again.';
+async function planBlocked(j,needAI){if(!strOf(j.address))return 'Add the site address on the Site tab first, then tap this again.';
   if(BRIDGE_ON && !needAI)return '';   /* aerial photo: the staff page asks n8n; Mud map still needs Claude */
   if(!MCP){try{MCP=await window.claude?.use?.('mcp')}catch(e){}}if(!MCP)return 'Quote Assistant can’t reach Make right now. Close it, open it again and try once more.';
   if(needAI&&!SAMPLE){try{SAMPLE=await window.claude?.use?.('sample')}catch(e){}if(!SAMPLE)return 'Claude isn’t available on this screen right now. Close Quote Assistant, open it again and try once more.'}return ''}
@@ -3263,7 +3263,7 @@ async function loadPriceSheet(silent){
    3. The site address is filled from the booking and can be edited.
    4. Photos on the Photos tab go on that Simpro quote (existing "Site quote pictures" send path; still off until Shane says yes).
    5. Search has a Quotes / Jobs toggle. Each result shows client name, customer phone and customer email (Office and Owner only, no dollar figures).
-   No Job tab and no Jobs link: jobs are only searched here, to pick one. Read-only calendar and search. ---------- */
+   No Site tab and no Jobs link: jobs are only searched here, to pick one. Read-only calendar and search. ---------- */
 let calPick = {}, calQs = {}, calSel = '';
 (function(){ try{ const st = document.createElement('style'); st.textContent = '.bkp{display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;padding:12px 14px}.bkp .bkt{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.bkp .bkt span{font-weight:400;font-size:14px;color:var(--muted)}.bkp i{font-style:normal;font-weight:700;min-width:22px;height:22px;border:2px solid var(--muted);border-radius:5px;display:inline-flex;align-items:center;justify-content:center;margin-top:1px}.bkp[aria-pressed=true]{border-color:var(--accent)}.bkp[aria-pressed=true] i{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.bkp.had{opacity:.75}.cal-sub{margin:0 0 10px;padding:0 4px 8px 12px;border-left:3px solid var(--accent)}.cal-sub .row{margin-top:8px}.cal-sub input[type=text],.cal-sub input[type=search]{flex:1;min-width:0}.cal-st{margin:8px 0 0;font-size:15px}.cal-st.busy{color:var(--muted)}#qa-cal .row h2{flex:1 1 100%;min-width:max-content;white-space:nowrap}#qa-cal .row .chip{flex:0 0 auto}.cal-more{margin-top:10px}.cal-more summary{min-height:44px;display:flex;align-items:center;color:var(--accent);font-weight:600;cursor:pointer}'; document.head.appendChild(st); }catch(e){} })();
 const calHad = b => openJobFor(b.quoteNo, b.id);
@@ -3480,7 +3480,7 @@ main.addEventListener('keydown', e => {
   if (el && el.dataset && el.dataset.qsin && e.key === 'Enter'){ e.preventDefault(); qsState(el.dataset.qsin).q = el.value; searchQuotesFor(el.dataset.qsin); }
 });
 function quoteSearchHtml(){ return ''; }
-function chatHtml(){ return '<section class="card chat"><h2>Change it</h2><p class="muted" style="margin:0;font-size:14px">The Claude helper isn’t in the app yet. Change any name, quantity, price or wording straight on the lines below; the totals work themselves out.</p></section>'; }
+function chatHtml(){ return '<section class="card chat"><h2>Change it</h2><p class="muted" style="margin:0;font-size:14px">Change any name, quantity, price or wording straight on the lines below; the totals work themselves out.</p></section>'; }
 /* ---------- helpers on the old job model ---------- */
 const qaItems = () => D.price.items.filter(isSheet);
 const qaEd = v => c2(v);
@@ -3520,8 +3520,8 @@ function qaChecksHtml(j){
    ${warn.map(w => `<div class="note">${esc(w)}</div>`).join('')}${basis}
    ${bad.length ? `<ul class="qbad">${bad.slice(0, 14).map(b => `<li><span class="qchip qc-${b.g.g}">${b.g.g === 'red' ? 'Fix' : 'Check'}</span> ${esc(b.l.name || '(no name)')} <small class="muted">· ${esc(b.s.name)} · ${esc(b.g.why)}</small></li>`).join('')}${bad.length > 14 ? `<li class="muted">and ${bad.length - 14} more</li>` : ''}</ul>` : `<p class="muted" style="margin:0;font-size:14px">${all.length ? 'Every line has a name, quantity and a price from the sheet.' : 'No lines yet.'}</p>`}</section>`;
 }
-/* ---------- Job tab: customer finder, roof area, say-the-job without Claude ---------- */
-/* ---------- Job tab: Find a Simpro job (the Roof Materials Order picker: same open-jobs list, read only, saved copy first) ---------- */
+/* ---------- Site tab: customer finder, roof area, say-the-job without Claude ---------- */
+/* ---------- Site tab: Find a Simpro job (the Roof Materials Order picker: same open-jobs list, read only, saved copy first) ---------- */
 let qaJobs = {list:null, busy:false, msg:'', recent:[], kept:null};
 const qaJobShort = j => ({id:String(j.id), name:j.name || '', site:j.site || '', customer:j.customer || '', stage:j.stage || '', cid:j.cid || '', email:j.email || '', phone:j.phone || ''});
 function qaFindJobs(q){
@@ -3610,7 +3610,7 @@ function qaRoofCard(j){
    <button id="qaRoofAdd" ${its.length ? '' : 'disabled'}>Add roof line</button></section>`;
 }
 function qaSaidExtra(j){
-  return `<button class="wide" id="qaMakeLines">Make lines from this (pricing sheet only)</button><p class="muted" style="margin:0;font-size:14px">Claude isn’t in the app yet. This reads sizes and items from what you typed, such as “24 m gutter, 3 downpipes”, and fills the lines from the pricing sheet. Anything it can’t match is added with no price (“needs a price”); no figure is ever made up.</p>${qaState.said ? `<div class="okbox" style="font-size:15px">${esc(qaState.said)}</div>` : ''}`;
+  return `<button class="wide" id="qaMakeLines">Make lines from this (pricing sheet only)</button><p class="muted" style="margin:0;font-size:14px">This reads sizes and items from what you typed, such as “24 m gutter, 3 downpipes”, and fills the lines from the pricing sheet. Anything it can’t match is added with no price (“needs a price”); no figure is ever made up.</p>${qaState.said ? `<div class="okbox" style="font-size:15px">${esc(qaState.said)}</div>` : ''}`;
 }
 /* text -> lines (pricing sheet only) */
 function qaParseText(text, items){
@@ -3631,6 +3631,42 @@ function qaParseText(text, items){
     out.push({desc:part, qty, unit:unit || (best && best.unit) || '', match:bestScore >= 1 && bestScore >= Math.min(2, ws.length) ? best : null});
   });
   return out;
+}
+/* ---------- Price it (n8n only, no Claude): the staff page asks the n8n flow "Quote Assistant price it", which reads the Drive pricing sheet and prices each typed item to Shane's rules. TEST: the flow is switched off until Shane says yes. ---------- */
+var qaPriceBusy = false, qaPriceOut = null;
+function qaPriceHtml(j){
+  const o = qaPriceOut; if (!o || o.jobId !== j.id) return '';
+  const li = a => (a || []).map(x => '<li>' + esc(x) + '</li>').join('');
+  return (o.error ? '<div class="note">' + esc(o.error) + '</div>' : '') +
+    (o.msg ? '<div class="okbox" style="font-size:15px">' + esc(o.msg) + '</div>' : '') +
+    (o.cant && o.cant.length ? '<div class="note"><b>Not priced:</b><ul style="margin:4px 0 0 18px;padding:0">' + li(o.cant) + '</ul>Add these by hand on the Quote tab.</div>' : '') +
+    (o.notes && o.notes.length ? '<div class="note" style="font-size:14px"><ul style="margin:0 0 0 18px;padding:0">' + li(o.notes) + '</ul></div>' : '') +
+    (o.warn && o.warn.length ? '<div class="note" style="font-size:14px"><ul style="margin:0 0 0 18px;padding:0">' + li(o.warn) + '</ul></div>' : '');
+}
+async function qaPriceIt(text){
+  const j = J(); const txt = strOf(text);
+  if (qaPriceBusy) return;
+  if (!txt){ qaPriceOut = {jobId:j.id, error:'Type what is needed first.'}; return render(); }
+  if (!BRIDGE_ON){ qaPriceOut = {jobId:j.id, error:'Not connected to the staff page. Use “Make lines from this” below.'}; return render(); }
+  j.said = txt; qaPriceBusy = true; qaPriceOut = null; render();
+  try{
+    const mode = modeOf(j);
+    const r = await bridge('priceit', {text:txt, mode, settings:{tierRepairs:qaPv('tierRepairs', 55), tierBuilders:qaPv('tierBuilders', 40), labEx:labSellEx(mode), labour:numOf(D.price.labour) || 68, minJob:qaMin()}});
+    if (!r || r.ok === false) throw {message:(r && r.message) || 'Price it could not read that just now. Use “Make lines from this” below.'};
+    const lines = Array.isArray(r.lines) ? r.lines : [];
+    if (lines.length){
+      snapshot(j);
+      j.sections = j.sections.filter(s => !s.priceIt);
+      const s = newSection((r.section && r.section.name) || 'From what I typed', (r.section && r.section.cc) || MODES[mode].cc); s.priceIt = true;
+      lines.forEach(l => s.lines.push(newLine({name:String(l.name || ''), qty:String(l.qty == null ? '' : l.qty), unit:String(l.unit || 'ea'), sell:String(l.sell == null ? '' : l.sell), cost:String(l.cost == null ? '' : l.cost), hrs:String(l.hrs == null ? '' : l.hrs), matU:l.matU, msU:l.msU, hpu:l.hpu, simpro:l.simpro || null})));
+      j.sections.push(s); touch();
+    }
+    const cant = Array.isArray(r.cantPrice) ? r.cantPrice : [];
+    qaPriceOut = {jobId:j.id, msg:lines.length ? 'Priced ' + lines.length + ' line' + (lines.length === 1 ? '' : 's') + ' from the pricing sheet' + (r.totals ? ' (about ' + money(r.totals.inc) + ' inc GST)' : '') + '. Check them on the Quote tab.' : 'Nothing could be priced from that.', cant, notes:r.notes || [], warn:r.warnings || []};
+    qaPriceBusy = false;
+    if (lines.length && !cant.length && !(r.notes && r.notes.length)){ qaPriceOut = null; tab = 'quote'; render(); window.scrollTo(0, 0); return; }
+    render();
+  }catch(e){ qaPriceBusy = false; qaPriceOut = {jobId:j.id, error:((e && e.message) || 'Price it could not answer just now.') + ' “Make lines from this” below still works.'}; render(); }
 }
 async function qaMakeLines(){
   const j = J(); const txt = (document.getElementById('said') || {}).value || j.said || '';
@@ -3655,7 +3691,7 @@ function paintPhotos(j, all, loading){
   const aerialBtn = sec.querySelector('[data-dnew="aerial"]'); if (aerialBtn) aerialBtn.disabled = !BRIDGE_ON;
   const mudBtn = sec.querySelector('[data-dnew="mud"]'); if (mudBtn) mudBtn.disabled = true;
   const pic = sec.querySelector('#picPlan'); if (pic){ pic.disabled = true; const lb = pic.closest('label'); if (lb){ lb.style.opacity = '.5'; lb.style.pointerEvents = 'none'; } }
-  const h = sec.querySelector('h2'); if (h) h.insertAdjacentHTML('afterend', '<div class="note" style="font-size:14px">' + (BRIDGE_ON ? 'Aerial photo is ready: add the site address on the Job tab, then tap Aerial photo. Mud map, picture-to-plan and Google Solar roof-area still need a later yes. <b>Blank sketch</b> still works.' : 'Roof area from Google Solar is off until Shane adds the key. The aerial plan, Mud map and picture-to-plan buttons need Claude and are not in the app yet (they are greyed out). <b>Blank sketch</b> works: trace the roof by hand. Or type the footprint on the Job tab.') + '</div>');
+  const h = sec.querySelector('h2'); if (h) h.insertAdjacentHTML('afterend', '<div class="note" style="font-size:14px">' + (BRIDGE_ON ? 'Aerial photo is ready: add the site address on the Site tab, then tap Aerial photo. Mud map, picture-to-plan and Google Solar roof-area still need a later yes. <b>Blank sketch</b> still works.' : 'Roof area from Google Solar is off until Shane adds the key. The aerial plan, Mud map and picture-to-plan buttons need Claude and are not in the app yet (they are greyed out). <b>Blank sketch</b> works: trace the roof by hand. Or type the footprint on the Site tab.') + '</div>');
 }
 /* ---------- gp tag: no per-type GP target any more (those targets belonged to the old GP maths) ---------- */
 function gpTag(gp, j = J()){
@@ -3665,7 +3701,7 @@ function gpTag(gp, j = J()){
 /* ---------- Prices screen: the rules in force, editable ---------- */
 function qaModeSets(){
   const P = D.price;
-  const rules = `<div class="modeset" id="qa-rules"><div class="row"><b>Markups on cost</b><span class="spacer"></span><span class="muted" style="font-size:13px">tiered (test mode)</span></div>
+  const rules = `<div class="modeset" id="qa-rules"><div class="row"><b>Markups on cost</b><span class="spacer"></span><span class="muted" style="font-size:13px">tiered</span></div>
    <div class="lng l2"><div class="mf"><label>Repairs <i>% on cost (50 to 60)</i></label><input type="text" inputmode="decimal" data-pset="tierRepairs" value="${esc(P.tierRepairs == null ? 55 : P.tierRepairs)}"></div>
     <div class="mf"><label>Builders <i>% on cost</i></label><input type="text" inputmode="decimal" data-pset="tierBuilders" value="${esc(P.tierBuilders == null ? 40 : P.tierBuilders)}"></div></div>
    <div class="lng l2"><div class="mf"><label>Waste <i>%</i></label><input type="text" inputmode="decimal" data-pset="waste" value="${esc(P.waste == null ? 5 : P.waste)}"></div>
@@ -3722,7 +3758,7 @@ function renderSend(){
    <p class="muted qcc200" style="margin:0;font-size:14px"><span class="qchip qc-amber">$200 delivery not added</span> Simpro automatically adds a generic $200 delivery charge every time it creates a new cost centre. This quote does not add $200, so it is not in this total (adding it here would double it). Confirmed 5 Dec 2026. Nothing is created in Simpro in test mode.</p>
    <p class="muted" style="margin:0;font-size:14px"><span class="qchip qc-amber">Sign link</span> Email the sign link is LIVE: it emails and texts the customer. When they accept online, Simpro is set to Accepted Online and sales@ gets an ACCEPTED email.</p>
    ${QA_SENDS ? '<p class="muted" style="margin:0;font-size:14px"><span class="qchip qc-amber">Email, office, Simpro</span> Email quote to client, Send to office and Add to Simpro go through the server. While it is in test mode, client emails come to Shane only (marked TEST), Send to office comes to Shane, and Simpro is only written for the one test quote Shane picks.</p>' : ''}
-   <p class="muted" style="margin:0;font-size:14px"><span class="qchip qc-amber">Simpro push</span> The pricing sheet on Drive is the master. It is updated first, then pushed to Simpro. Nothing is pushed to Simpro from here yet.</p></section>`);
+   <p class="muted" style="margin:0;font-size:14px"><span class="qchip qc-amber">Simpro push</span> The pricing sheet on Drive is the master. It is updated first, then pushed to Simpro.</p></section>`);
   const sc = document.getElementById('showClientPreview');
   act.insertAdjacentHTML('afterbegin', `<button class="primary" id="qaTestSend">Send a test copy to Shane<span>Saves the draft, then emails one copy to shane@unleashplumbing.com.au only. ${qaState.testMsg ? esc(qaState.testMsg) : ''}</span></button><button id="qaSaveNow">Save draft now<span>${qaState.t === 'saved' ? esc(qaState.msg) : 'Drafts also save by themselves a couple of seconds after each change.'}</span></button><button id="qaPreview" ${J().sections.length ? '' : 'disabled'}>Preview what the client sees<span>Read only. Signing is off in test mode.</span></button>`);
 }
@@ -3796,7 +3832,7 @@ function renderDrafts(){
   qaRenderJobs0();
   const d = qaDrafts, all = d.list || [], live = all.filter(x => x.status !== 'archived' && x.status !== 'deleted'), arch = all.filter(x => x.status === 'archived');
   main.insertAdjacentHTML('afterbegin', `<section class="card" id="qa-drafts"><div class="row"><h2 style="flex:1">My drafts</h2><button class="ghost" id="qaRefresh">${d.busy ? 'Loading…' : 'Refresh'}</button></div>
-   <p class="muted" style="margin:0;font-size:14px">Saved on the server (test mode). Tap a draft to open it. Tap <b>Archive</b> once to put it away; tap it twice quickly to delete it (it asks first).</p>
+   <p class="muted" style="margin:0;font-size:14px">Saved on the server. Tap a draft to open it. Tap <b>Archive</b> once to put it away; tap it twice quickly to delete it (it asks first).</p>
    ${d.error ? `<div class="note">${esc(d.error)}</div>` : ''}${d.list == null ? '<p class="muted" style="margin:0">Loading…</p>' : live.map(qaDraftRow).join('') || '<p class="muted" style="margin:0">No saved drafts yet. A quote saves itself a couple of seconds after you start it.</p>'}</section>`);
   main.insertAdjacentHTML('beforeend', `<section class="card" id="qa-archived"><button type="button" class="ghost" id="qaArchToggle" aria-expanded="${!!d.showArch}" style="justify-content:space-between;display:flex;width:100%;padding:0;min-height:44px"><h2 style="margin:0">Archived drafts (${arch.length})</h2><span>${d.showArch ? 'Hide' : 'Show'}</span></button>
    ${d.showArch ? (arch.map(qaArchRow).join('') || '<p class="muted" style="margin:0">Nothing archived.</p>') : ''}</section>`);
@@ -3910,7 +3946,7 @@ async function qaSaveDraft(manual){
   const sig = qaSigOf(j), edits = first ? [] : qaDiff(j, qaSnap[j.id] || {});
   try{
     const r = await bridge('save', {key:j.draftKey, version:j.draftVer || 0, draft:qaMap(j), edits});
-    if (r && r.ok){ j.draftVer = r.version; qaSnap[j.id] = qaFlat(j); qaSig[j.id] = qaSigOf(j); qaConflict[j.id] = false; qaSetState('saved', 'Saved v' + r.version + ' · test mode'); try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){} qaSaving = false; if (qaSigOf(j) !== sig) qaQueueFlush(); qaDrafts.list = null; return true; }
+    if (r && r.ok){ j.draftVer = r.version; qaSnap[j.id] = qaFlat(j); qaSig[j.id] = qaSigOf(j); qaConflict[j.id] = false; qaSetState('saved', 'Saved v' + r.version); try{ localStorage.setItem(KEY, JSON.stringify(D)); }catch(e){} qaSaving = false; if (qaSigOf(j) !== sig) qaQueueFlush(); qaDrafts.list = null; return true; }
     qaSaving = false;
     if (r && r.err === 'conflict'){ qaConflict[j.id] = true; qaSetState('conflict'); qaNoteMsg((r.message || 'This draft was saved on another screen.') + ' Your copy is kept on this phone. Open the draft from My drafts to get the latest.'); return false; }
     if (r && r.err === 'login'){ qaSetState('login'); qaNoteMsg('Your login has expired. Sign in again on the staff page. Your copy is kept on this phone.'); return false; }

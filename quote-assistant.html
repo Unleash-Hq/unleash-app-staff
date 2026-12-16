@@ -348,6 +348,15 @@ body.startmode .tabs button[data-tab=measure],body.startmode .tabs button[data-t
   .sk{max-width:none}
 }
 </style>
+<style>
+/* Phone, inside the staff app only: hide the Quote Assistant's own header rows (New quote title, Prices/Settings, banner).
+   Prices and Settings move into the app's Back bar (index.html). The tabs stay as one compact row. Desktop unchanged. */
+@media (max-width:700px){
+  html.ot-in .top .bar{display:none}
+  html.ot-in .top .qtest{display:none}
+  html.ot-in .tabs button{padding-top:9px;padding-bottom:7px;min-height:40px}
+}
+</style>
 <div class="top">
   <div class="bar">
     <div class="hwrap"><h1 id="hdr">New quote</h1><span id="syncState" class="sync off">On this device only</span></div>

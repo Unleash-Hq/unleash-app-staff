@@ -324,6 +324,11 @@ tr.mudrunc td{background:#fdf2e9}
 @media print{body{padding:0}header,.userbar,#find,#home,#foot,.install,.banner,.acts{display:none!important}.panel{border:0}}
 .pg.qa{padding:0}
 .qaframe{display:block;width:100%;border:0;background:#E9EDF0;border-radius:6px}
+/* Phone layout for the Quote Assistant (16 Dec 2026, voice request, branch only): on screens up to 700px wide the Quote Assistant fills the screen under the fixed Back bar, so the app header, install note and page title above it no longer push it down or leave it under the bar. Desktop is unchanged. */
+@media (max-width:700px){body.qa-mob-open{overflow:hidden}body.qa-mob-open .qaframe{position:fixed;left:0;right:0;width:100%;border-radius:0;z-index:4;top:0;height:100vh;height:100dvh}body.qa-mob-open.ua-hasback .qaframe{top:calc(72px + env(safe-area-inset-top,0px));height:calc(100vh - 72px - env(safe-area-inset-top,0px));height:calc(100dvh - 72px - env(safe-area-inset-top,0px))}}
+#qaBackTools{display:none}
+@media (max-width:700px){body.qa-mob-open #qaBackTools{position:fixed;top:calc(6px + env(safe-area-inset-top,0px));height:60px;right:max(18px,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:6px;z-index:9001}#qaBackTools button{min-height:44px;padding:0 11px;border:1px solid rgba(255,255,255,.45);border-radius:12px;background:rgba(255,255,255,.16);color:#fff;font:700 15px/1 system-ui,-apple-system,"Segoe UI",sans-serif;cursor:pointer}#qaBackTools button:focus-visible{outline:3px solid #fff;outline-offset:2px}}
+@media (max-width:700px){body.qa-mob-open #uaBackBtn .uab-to{display:none}}
 .ot{gap:8px}
 .otbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 8px;font-weight:600;color:var(--muted,#5b6876)}
 .otbar .ghost{min-height:40px}
@@ -730,7 +735,7 @@ body.jbt-noscroll{overflow:hidden}
 </script>
 </head>
 <body class="signin">
-<nav id="uaBack" aria-label="Back" hidden><button type="button" id="uaBackBtn"><span class="uab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></span><span class="uab-lbl">Back</span><span class="uab-to"></span></button></nav>
+<nav id="uaBack" aria-label="Back" hidden><button type="button" id="uaBackBtn"><span class="uab-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></span><span class="uab-lbl">Back</span><span class="uab-to"></span></button></nav><div id="qaBackTools"><button type="button" id="qaBackPrices">Prices</button><button type="button" id="qaBackSettings">Settings</button></div>
 
 <div class="wrap">
   <header>
@@ -3414,11 +3419,26 @@ function qaPage(p){
   if (!qaCanMoney()) return {html:`<div class="pg"><p class="note"><b>The Quote Assistant is for Office and Owner logins.</b></p></div>`, init(){}};
   return {html:`<div class="pg qa" id="qa"><iframe id="qaframe" class="qaframe" title="Quote Assistant" src="${QA_FRAME}?b=${encodeURIComponent(APP_BUILD)}"></iframe></div>`, init: qaHostInit};
 }
+(function(){ if (window.__qaToolsWired) return; window.__qaToolsWired = true; const go = id => { const fr = $("qaframe"); try { const b = fr && fr.contentDocument && fr.contentDocument.getElementById(id); if (b) b.click(); } catch(e){} }; const p = $("qaBackPrices"), t = $("qaBackSettings"); if (p) p.addEventListener("click", () => go("priceBtn")); if (t) t.addEventListener("click", () => go("setBtn")); })();
 function qaHostInit(){
   const fr = $("qaframe"); if (!fr) return;
-  const fit = () => { fr.style.height = Math.max(520, window.innerHeight - 6 - (document.body.classList.contains("ua-hasback") ? 72 : 0)) + "px"; };
+  let qaObs = null, qaFitQ = false;
+  const mob = () => window.matchMedia("(max-width:700px)").matches;
+  const fit = () => {
+    if (!fr.isConnected || ($("detail") && $("detail").hidden) || fr.getClientRects().length === 0){   /* Back hides the page but keeps the frame, so check it is still shown */ document.body.classList.remove("qa-mob-open"); if (!fr.isConnected && qaObs) qaObs.disconnect(); return; }
+    if (mob()){   /* phone: CSS pins the frame under the Back bar and sizes it to the visible screen (dvh); drop the desktop inline height */
+      if (!document.body.classList.contains("qa-mob-open")) document.body.classList.add("qa-mob-open"); if (!(window.visualViewport && window.visualViewport.height < window.innerHeight - 1) && fr.style.height !== "") fr.style.height = "";
+      const vv = window.visualViewport;
+      if (vv && vv.height < window.innerHeight - 1){ const top = document.body.classList.contains("ua-hasback") ? ($("uaBack") ? $("uaBack").getBoundingClientRect().bottom : 72) : 0; const nt = Math.round(Math.max(top, vv.offsetTop + top)) + "px", nh = Math.round(Math.max(240, vv.height - top)) + "px"; if (fr.style.top !== nt) fr.style.top = nt; if (fr.style.height !== nh) fr.style.height = nh; }
+      else { fr.style.top = ""; }
+      return;
+    }
+    document.body.classList.remove("qa-mob-open"); fr.style.top = "";
+    fr.style.height = Math.max(520, window.innerHeight - 6 - (document.body.classList.contains("ua-hasback") ? 72 : 0)) + "px"; };
   fit(); window.addEventListener("resize", fit);
-  try{ fr.scrollIntoView({block:"start"}); }catch(e){}
+  if (window.visualViewport){ window.visualViewport.addEventListener("resize", fit); }
+  qaObs = new MutationObserver(() => { if (qaFitQ) return; qaFitQ = true; requestAnimationFrame(() => { qaFitQ = false; fit(); }); }); qaObs.observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:["hidden","style","class"]});
+  if (!mob()){ try{ fr.scrollIntoView({block:"start"}); }catch(e){} } else { window.scrollTo(0, 0); }
   if (window.__qaMsg) window.removeEventListener("message", window.__qaMsg);
   window.__qaMsg = async function(e){
     if (!fr.isConnected){ window.removeEventListener("message", window.__qaMsg); return; }

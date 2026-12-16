@@ -3485,7 +3485,9 @@ main.addEventListener('keydown', e => {
   if (el && el.dataset && el.dataset.qsin && e.key === 'Enter'){ e.preventDefault(); qsState(el.dataset.qsin).q = el.value; searchQuotesFor(el.dataset.qsin); }
 });
 function quoteSearchHtml(){ return ''; }
-function chatHtml(){ return '<section class="card chat"><h2>Change it</h2><p class="muted" style="margin:0;font-size:14px">Change any name, quantity, price or wording straight on the lines below; the totals work themselves out.</p></section>'; }
+function chatHtml(){ const pm = (J().chat || []).filter(c => c.priceIt).slice(-1);
+  if (pm.length) return '<section class="card chat"><h2>Change it</h2><div class="msgs">' + pm.map(m => '<div class="msg ai">' + esc(m.text) + (m.qs && m.qs.length ? '<ul>' + m.qs.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '') + (m.total != null ? '<small>' + money(m.total) + ' inc GST' + (m.gp != null ? ' · GP ' + pct(m.gp) : '') + '</small>' : '') + '</div>').join('') + '</div><p class="muted" style="margin:0;font-size:14px">Change any name, quantity, price or wording straight on the lines below; the totals work themselves out.</p></section>';
+  return '<section class="card chat"><h2>Change it</h2><p class="muted" style="margin:0;font-size:14px">Change any name, quantity, price or wording straight on the lines below; the totals work themselves out.</p></section>'; }
 /* ---------- helpers on the old job model ---------- */
 const qaItems = () => D.price.items.filter(isSheet);
 const qaEd = v => c2(v);
@@ -3639,6 +3641,53 @@ function qaParseText(text, items){
 }
 /* ---------- Price it (n8n only, no Claude): the staff page asks the n8n flow "Quote Assistant price it", which reads the Drive pricing sheet and prices each typed item to Shane's rules. Live 16 Dec 2026 (Shane typed yes). ---------- */
 var qaPriceBusy = false, qaPriceOut = null;
+/* ---------- Price it: assemble the quote the way the old Claude Price it did, following the UNLEASH QUOTING RULE BOOK v17 (no AI). Layout and wording only: line prices, costs and hours come straight from the n8n flow. ---------- */
+function qaScopeFor(l, kind){
+  const qty = String(l.qty == null ? '' : l.qty), nm = String(l.name || '').toLowerCase();
+  if (kind === 'gutter') return 'Remove all existing guttering and dispose.\nSupply and install <b>slotted Quad gutter</b> or equivalent in a COLORBOND colour of your choice, set to fall to the downpipes, approx. <b>' + qty + ' m</b>.\nSeal all joins and stop ends and leave the work area clean and tidy.';
+  if (kind === 'downpipe'){ const size = (nm.match(/(\d+\s*x\s*\d+)\s*(?:mm)?\b/) || nm.match(/(\d+)\s*mm/) || [])[1]; const sz = size ? size.replace(/\s+/g, '') + ' mm ' : '';
+    if (/spreader/.test(nm)) return 'Supply and install <b>' + qty + ' x downpipe spreaders</b> or equivalent as required to manage stormwater discharge.';
+    return 'Supply and install <b>' + qty + ' x ' + sz + 'COLORBOND downpipes</b> or equivalent, connected and extended to ground level.'; }
+  return '';
+}
+function qaKindOf(l){ const nm = String(l.name || '').toLowerCase();
+  if (/downpipe|spreader/.test(nm)) return 'downpipe';
+  if (/gutter/.test(nm) && !/fascia|guard|leaf|mesh/.test(nm)) return 'gutter';
+  if (/fascia/.test(nm)) return 'fascia';
+  if (/rainhead/.test(nm)) return 'rainhead';
+  if (/sump/.test(nm)) return 'sump';
+  if (/leaf guard|gutter guard|leaf mesh/.test(nm)) return 'leaf';
+  return 'other'; }
+/* Gutter replacement jobs follow "GUTTER REPLACEMENT OPTIONS": 1 gutter section, 3 downpipes as their own section, 4 fascia / rainheads / sumps / leaf guard as their own optional sections. Repairs and maintenance stay as one section ("Roof Repairs" is the old page's default section name). */
+function qaAssemble(lines, mode, text){
+  const mk = (l, kind) => { const o = newLine({name:String(l.name || ''), qty:String(l.qty == null ? '' : l.qty), unit:String(l.unit || 'ea'), sell:String(l.sell == null ? '' : l.sell), cost:String(l.cost == null ? '' : l.cost), hrs:String(l.hrs == null ? '' : l.hrs), matU:l.matU, msU:l.msU, hpu:l.hpu, simpro:l.simpro || null}); const sc = qaScopeFor(l, kind); if (sc) o.scope = sc; o._kind = kind; return o; };
+  const kinds = lines.map(qaKindOf);
+  const wantsOptions = /\boptions?\b/i.test(String(text || '')) && /profile/i.test(String(text || ''));
+  const gutterJob = kinds.includes('gutter') && (mode === 'regutter' || lines.some((l, i) => kinds[i] === 'gutter' && /replacement/.test(String(l.name || '').toLowerCase())));
+  const clean = secs => secs.map(s => { s.lines.forEach(l => { delete l._kind; }); return s; });
+  if (!gutterJob || wantsOptions){
+    const s = newSection(mode === 'repair' || mode === 'small' ? 'Roof Repairs' : 'From what I typed', MODES[mode].cc); s.priceIt = true;
+    lines.forEach((l, i) => s.lines.push(mk(l, kinds[i])));
+    return {sections:clean([s]), choose:false};
+  }
+  const secs = [];
+  const g = newSection('Gutter replacement \u2013 Quad', 'Gutter replacement'); g.priceIt = true;
+  const d = newSection('Downpipes', 'Gutter replacement'); d.priceIt = true;
+  const extra = {};
+  lines.forEach((l, i) => { const k = kinds[i]; const ln = mk(l, k);
+    if (k === 'gutter') g.lines.push(ln);
+    else if (k === 'downpipe') d.lines.push(ln);
+    else if (k === 'fascia' || k === 'rainhead' || k === 'sump' || k === 'leaf'){ if (!extra[k]){ extra[k] = newSection({fascia:'Fascia cover', rainhead:'Rainheads', sump:'Sumps', leaf:'Leaf guard'}[k], 'Gutter replacement'); extra[k].priceIt = true; extra[k].opt = true; } extra[k].lines.push(ln); }
+    else g.lines.push(ln); });
+  if (g.lines.length) secs.push(g);
+  if (d.lines.length) secs.push(d);
+  ['fascia', 'rainhead', 'sump', 'leaf'].forEach(k => { if (extra[k]) secs.push(extra[k]); });
+  return {sections:clean(secs), choose:true};
+}
+function qaPriceMsg(j, built){
+  const t = totals(j); const names = built.sections.map(s => '\u201c' + s.name + '\u201d').join(' and ');
+  return 'Built ' + names + ' from what you said. Total ' + money(t.inc) + ' inc GST' + (t.costAll ? ', GP ' + pct(t.gp) : '') + '.';
+}
 function qaPriceHtml(j){
   const o = qaPriceOut; if (!o || o.jobId !== j.id) return '';
   const li = a => (a || []).map(x => '<li>' + esc(x) + '</li>').join('');
@@ -3662,9 +3711,13 @@ async function qaPriceIt(text){
     if (lines.length){
       snapshot(j);
       j.sections = j.sections.filter(s => !s.priceIt);
-      const s = newSection((r.section && r.section.name) || 'From what I typed', (r.section && r.section.cc) || MODES[mode].cc); s.priceIt = true;
-      lines.forEach(l => s.lines.push(newLine({name:String(l.name || ''), qty:String(l.qty == null ? '' : l.qty), unit:String(l.unit || 'ea'), sell:String(l.sell == null ? '' : l.sell), cost:String(l.cost == null ? '' : l.cost), hrs:String(l.hrs == null ? '' : l.hrs), matU:l.matU, msU:l.msU, hpu:l.hpu, simpro:l.simpro || null})));
-      j.sections.push(s); touch();
+      const built = qaAssemble(lines, mode, txt);
+      built.sections.forEach(s => j.sections.push(s));
+      if (built.choose) j.choose = true;
+      const tt = totals(j);
+      j.chat = (j.chat || []).filter(c => !c.priceIt);
+      j.chat.push({role:'assistant', priceIt:true, text:qaPriceMsg(j, built), qs:[], total:tt.inc, gp:tt.costAll ? tt.gp : null, at:Date.now()});
+      touch();
     }
     const cant = Array.isArray(r.cantPrice) ? r.cantPrice : [];
     qaPriceOut = {jobId:j.id, msg:lines.length ? 'Priced ' + lines.length + ' line' + (lines.length === 1 ? '' : 's') + ' from the pricing sheet' + (r.totals ? ' (about ' + money(r.totals.inc) + ' inc GST)' : '') + '. Check them on the Quote tab.' : 'Nothing could be priced from that.', cant, notes:r.notes || [], warn:r.warnings || []};

@@ -3647,7 +3647,7 @@ function qaScopeFor(l, kind){
   if (kind === 'gutter') return 'Remove all existing guttering and dispose.\nSupply and install <b>slotted Quad gutter</b> or equivalent in a COLORBOND colour of your choice, set to fall to the downpipes, approx. <b>' + qty + ' m</b>.\nSeal all joins and stop ends and leave the work area clean and tidy.';
   if (kind === 'downpipe'){ const size = (nm.match(/(\d+\s*x\s*\d+)\s*(?:mm)?\b/) || nm.match(/(\d+)\s*mm/) || [])[1]; const sz = size ? size.replace(/\s+/g, '') + ' mm ' : '';
     if (/spreader/.test(nm)) return 'Supply and install <b>' + qty + ' x downpipe spreaders</b> or equivalent as required to manage stormwater discharge.';
-    return 'Supply and install <b>' + qty + ' x ' + sz + 'COLORBOND downpipes</b> or equivalent, connected and extended to ground level.'; }
+    return 'Supply and install <b>' + qty + ' x ' + sz + 'COLORBOND downpipes</b> or equivalent, connected and extended to ground level' + (l.each ? ', approx. <b>' + l.each + ' m each</b>' : '') + '.'; }
   return '';
 }
 function qaKindOf(l){ const nm = String(l.name || '').toLowerCase();
@@ -3659,15 +3659,31 @@ function qaKindOf(l){ const nm = String(l.name || '').toLowerCase();
   if (/leaf guard|gutter guard|leaf mesh/.test(nm)) return 'leaf';
   return 'other'; }
 /* Gutter replacement jobs follow "GUTTER REPLACEMENT OPTIONS": 1 gutter section, 3 downpipes as their own section, 4 fascia / rainheads / sumps / leaf guard as their own optional sections. Repairs and maintenance stay as one section ("Roof Repairs" is the old page's default section name). */
-function qaAssemble(lines, mode, text){
+function qaNeedsScope(l, kind){
+  const nm = String(l.name || '');
+  if (kind === 'gutter') return 'Remove all existing guttering and dispose.\nSupply and install <b>slotted Quad gutter</b> or equivalent in a COLORBOND colour of your choice, set to fall to the downpipes (' + (l.needs || 'needs length') + ').\nSeal all joins and stop ends and leave the work area clean and tidy.';
+  return 'Supply and install <b>' + nm + '</b> or equivalent (' + (l.needs || 'needs quantity') + ').';
+}
+function qaAssemble(lines, mode, text, res){
+  const clean = secs => secs.map(s => { s.lines.forEach(l => { delete l._kind; }); return s; });
   const mk = (l, kind) => { const o = newLine({name:String(l.name || ''), qty:String(l.qty == null ? '' : l.qty), unit:String(l.unit || 'ea'), sell:String(l.sell == null ? '' : l.sell), cost:String(l.cost == null ? '' : l.cost), hrs:String(l.hrs == null ? '' : l.hrs), matU:l.matU, msU:l.msU, hpu:l.hpu, simpro:l.simpro || null}); const sc = qaScopeFor(l, kind); if (sc) o.scope = sc; o._kind = kind; return o; };
+  // reading fixes (test copy): one section per item when the flow read "separate prices"; sections named after the work; "needs length" lines kept
+  if (res && res.separate && Array.isArray(res.groups) && res.groups.length){
+    const out = res.groups.map(g => { const s = newSection(String(g.name || 'From what I typed'), MODES[mode].cc); s.priceIt = true;
+      (g.lines || []).forEach(l => { const k = qaKindOf(l); const o = mk(l, k); if (l.needs){ o.scope = qaNeedsScope(l, k); o.needs = l.needs; } s.lines.push(o); });
+      (g.excl || []).forEach(x => { if (x && !s.excl.includes(x)) s.excl.push(x); });
+      return s; });
+    return {sections:clean(out), choose:false};
+  }
   const kinds = lines.map(qaKindOf);
   const wantsOptions = /\boptions?\b/i.test(String(text || '')) && /profile/i.test(String(text || ''));
   const gutterJob = kinds.includes('gutter') && (mode === 'regutter' || lines.some((l, i) => kinds[i] === 'gutter' && /replacement/.test(String(l.name || '').toLowerCase())));
-  const clean = secs => secs.map(s => { s.lines.forEach(l => { delete l._kind; }); return s; });
   if (!gutterJob || wantsOptions){
-    const s = newSection(mode === 'repair' || mode === 'small' ? 'Roof Repairs' : 'From what I typed', MODES[mode].cc); s.priceIt = true;
-    lines.forEach((l, i) => s.lines.push(mk(l, kinds[i])));
+    const only = [...new Set(kinds)];
+    const workName = only.length === 1 && only[0] === 'downpipe' ? 'Downpipe replacement' : only.length === 1 && only[0] === 'gutter' ? 'Gutter replacement' : '';
+    const s = newSection(workName || (mode === 'repair' || mode === 'small' ? 'Roof Repairs' : 'From what I typed'), MODES[mode].cc); s.priceIt = true;
+    lines.forEach((l, i) => { const o = mk(l, kinds[i]); if (l.needs){ o.scope = qaNeedsScope(l, kinds[i]); o.needs = l.needs; } s.lines.push(o); });
+    if (res && Array.isArray(res.clientNotes)) res.clientNotes.forEach(x => { if (x && !s.excl.includes(x)) s.excl.push(x); });
     return {sections:clean([s]), choose:false};
   }
   const secs = [];
@@ -3711,7 +3727,9 @@ async function qaPriceIt(text){
     if (lines.length){
       snapshot(j);
       j.sections = j.sections.filter(s => !s.priceIt);
-      const built = qaAssemble(lines, mode, txt);
+      // reading fixes (test copy): drop empty leftover sections (no lines, no exclusions) so no $0 headings stay behind
+      j.sections = j.sections.filter(s => s.lines.length || (s.excl || []).some(x => strOf(x)));
+      const built = qaAssemble(lines, mode, txt, r);
       built.sections.forEach(s => j.sections.push(s));
       if (built.choose) j.choose = true;
       const tt = totals(j);

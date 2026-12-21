@@ -52,8 +52,39 @@
   if (navigator.sendBeacon) navigator.sendBeacon = function(){ return false; };
   /* Claude-only helpers: not connected in the app. Pages that need them say so instead of failing quietly. */
   window.__OT_NC = function(what){ try { P.postMessage({ot:1, nc:1, what:String(what || "").slice(0, 160)}, location.origin); } catch (e) {} };
+  /* UA-79: read-only quote queue. claude.use("db") now reads the n8n route "Office Quote Desk queue" through the app (hook "qd").
+     Writes (approve, archive, job type, Push to Simpro) stay off until Shane says yes. */
+  var QD = { rows: null, subs: [], loaded: null };
+  function qdLoad(force){
+    if (QD.loaded && !force) return QD.loaded;
+    QD.loaded = ask("qd", {op:"list"}).then(function(r){
+      var j = null; try { j = JSON.parse(r && typeof r.text === "string" ? r.text : ""); } catch (e) { j = null; }
+      if (!j || j.ok === false || !Array.isArray(j.rows)) { var err = new Error((j && j.message) || "The quote queue didn't answer."); err.code = j && (j.code || j.err); throw err; }
+      QD.rows = j.rows; QD.meta = j; return j.rows;
+    });
+    QD.loaded.catch(function(){ QD.loaded = null; });
+    return QD.loaded;
+  }
+  function qdSnap(rows){ return { docs: rows.map(function(r){ return { id: String(r.id), data: function(){ var o = {}; for (var k in r) if (k !== "id") o[k] = r[k]; return o; } }; }) }; }
+  var qdDb = {
+    collection: function(name){ return { onSnapshot: function(cb, err){
+      if (name !== "enquiries") { if (err) err(new Error("unknown collection")); return function(){}; }
+      QD.subs.push(cb);
+      qdLoad().then(function(rows){ cb(qdSnap(rows)); }, function(e){ if (err) err(e); });
+      return function(){ QD.subs = QD.subs.filter(function(f){ return f !== cb; }); };
+    } }; },
+    doc: function(path){ return {
+      get: function(){ return Promise.resolve({ exists: false, data: function(){ return {}; } }); },
+      update: function(){ return Promise.reject(new Error("The Quote Desk is view-only here for now.")); },
+      set: function(){ return Promise.reject(new Error("The Quote Desk is view-only here for now.")); }
+    }; }
+  };
   if (!window.claude) window.claude = {
-    use: function(n){ if (n === "user" && S) return Promise.resolve({name:S.name, canEdit:function(){ return Promise.resolve(false); }, isOwner:function(){ return Promise.resolve((S.level || 0) >= 3); }}); return Promise.resolve(null); },
+    use: function(n){
+      if (n === "user" && S) return Promise.resolve({name:S.name, can:function(){ return Promise.resolve(false); }, canEdit:function(){ return Promise.resolve(false); }, isOwner:function(){ return Promise.resolve((S.level || 0) >= 3); }});
+      if (n === "db" && S && (S.level || 0) >= 2) return Promise.resolve(qdDb);
+      return Promise.resolve(null);
+    },
     complete: function(){ window.__OT_NC("Claude"); return Promise.reject(new Error("Not connected yet in the app.")); }
   };
   /* links to other sites open in a new tab (inside the app frame they would be blocked) */
@@ -199,7 +230,7 @@ section.links{display:flex;flex-wrap:wrap;gap:8px 24px}
   <header class="top">
     <div>
       <h1>Unleash <span>Quote Desk</span></h1>
-      <p class="how">Claude reads every new email to sales@ (no label needed), saves the plans to Drive and drafts a quote here for you to approve. It checks every hour (Mon–Fri, 7am–5pm Sydney), or straight away when you tap <b>Push to Simpro now</b>. Prices are worked out the way Simpro does it: sheet items at Simpro’s own prices, labour at <b>$200/hr</b> inc on repairs or <b>$175.50/hr</b> on re-roofs and new builds, costed at Simpro’s $68.18/hr. Nothing goes into Simpro until you approve it.</p>
+      <p class="how">Read-only view of the quote queue: <b>plans only</b>. Only enquiries with an actual set of plans (filed in Drive “Unleash Plans”) appear here; bare email enquiries, photos, reports and quotes are left out. The estimator works from this list; once estimated, the quote shows on the Jobs Board for Shane to review. Approving, asking for changes, archiving and <b>Push to Simpro now</b> are off here until Shane says yes.</p>
     </div>
     <div class="counts" id="counts" role="group" aria-label="Filter by status"></div>
   </header>
@@ -210,11 +241,11 @@ section.links{display:flex;flex-wrap:wrap;gap:8px 24px}
 
 <script>
 const STATUS = {
-  new:{l:"New",d:"Picked up, review in progress"},
-  drafted:{l:"Ready to review",d:"Draft quote ready for your approval"},
+  new:{l:"New",d:"Simpro quote still to be completed, or a Quote Assistant draft with no lines yet"},
+  drafted:{l:"Ready to review",d:"Draft ready to review"},
   needs_info:{l:"Needs info",d:"Claude needs more information before pricing"},
   changes_requested:{l:"Changes asked",d:"Claude will revise at the next check"},
-  approved:{l:"Approved",d:"Goes into Simpro at the next check, or tap Push to Simpro now"},
+  approved:{l:"Approved",d:"In Simpro and out with the client (emailed, followed up, scheduled)"},
   in_simpro:{l:"In Simpro",d:"Added to Simpro"},
   declined:{l:"Declined",d:"Not quoting"},
   archived:{l:"Archived",d:"Not a quote request – hidden from the queue. Claude leaves it alone."}
@@ -255,7 +286,7 @@ function renderCounts(){
 
 function renderEmpty(main, msg){
   main.replaceChildren($("div",{class:"empty"},
-    $("h2",{text: msg || "No enquiries in the queue yet"}),
+    $("h2",{text: msg || "No enquiries with plans in the queue yet"}),
     $("p",{class:"note",text:"Quotes Claude drafts will appear here. To send one through:"}),
     $("ol",{},
       $("li",{text:"Open the email in the sales@unleashplumbing.com.au inbox."}),
@@ -277,7 +308,8 @@ function render(){
     const b = $("button",{class:"item",type:"button","aria-current":String(r.id===sel)},
       $("span",{class:"t",text:r.title||r.subject||"Untitled enquiry"}),
       $("span",{class:"amt",text: (Array.isArray(r.lines)&&r.lines.length) ? money(simTotals(r).inc) : (r.totals ? money(r.totals.sellInc) : "")}),
-      $("span",{class:"m"}, pill(r.status), (r.status==="approved"&&r.pushingAt)?$("span",{text:"pushing…"}):null, $("span",{text:r.client||r.from||""}), r.dueDate ? $("span",{text:"Due "+date(r.dueDate)}) : null));
+      $("span",{class:"m"}, pill(r.status), (r.status==="approved"&&r.pushingAt)?$("span",{text:"pushing…"}):null, $("span",{text:r.client||r.from||""}), r.dueDate ? $("span",{text:"Due "+date(r.dueDate)}) : null),
+      (Array.isArray(r.plans)&&r.plans.length) ? $("span",{class:"m plans",text:"Plans: "+r.plans.map(p=>p.name).join("; ")}) : null);
     b.onclick = () => { sel = r.id; render(); };
     q.append(b);
   }
@@ -285,6 +317,7 @@ function render(){
 }
 
 function statusLine(r){
+  if (r.source==="plans_drive" && r.stage) return r.stage + (r.simproStatus ? " (" + r.simproStatus + ")" : "") + ".";
   const t = s => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleTimeString("en-AU",{hour:"numeric",minute:"2-digit",timeZone:"Australia/Sydney"}); };
   if (r.status==="approved" && r.pushingAt) return `Going into Simpro now – started ${t(r.pushingAt)}${r.simproQuoteId ? ", quote "+r.simproQuoteId : ""}. Watch for the ✓ Added to Simpro email.`;
   if (r.status==="approved"){ let p=0; try{ p=+localStorage.getItem("qd-pushed")||0 }catch(e){} if (Date.now()-p < 20*60e3) return "Push started – Claude is picking it up (usually within a few minutes)."; }
@@ -306,7 +339,14 @@ function renderDetail(r){
   const block = (h, body) => body ? d.append($("section",{class:"blk"},$("h3",{text:h}),body)) : null;
   const ul = arr => (Array.isArray(arr) && arr.length) ? $("ul",{}, ...arr.map(x => $("li",{text: typeof x==="string" ? x : (x.name ? `${x.name}${x.notes?" — "+x.notes:""}` : JSON.stringify(x))}))) : null;
   block("Scope of work", r.scopeSummary ? $("p",{text:r.scopeSummary}) : null);
-  block("Documents reviewed", ul(r.attachments));
+  if (Array.isArray(r.plans) && r.plans.length) {
+    const pl = $("ul",{class:"planlist"}, ...r.plans.map(p => $("li",{}, p.url ? $("a",{href:p.url,target:"_blank",rel:"noopener",text:p.name}) : $("span",{text:p.name}), p.sizeKB ? $("span",{class:"note",text:` (${p.sizeKB >= 1024 ? (p.sizeKB/1024).toFixed(1)+" MB" : p.sizeKB+" KB"})`}) : null)));
+    const sec = $("section",{class:"blk"},$("h3",{text:`Plans attached (${r.plans.length})`}), pl);
+    if (r.driveFolderUrl) sec.append($("p",{}, $("a",{href:r.driveFolderUrl,target:"_blank",rel:"noopener",text:"Open the plans folder in Drive"})));
+    if (Array.isArray(r.estimatorFiles) && r.estimatorFiles.length) sec.append($("p",{class:"note",text:"Estimator workings in the folder:"}), $("ul",{}, ...r.estimatorFiles.map(p => $("li",{}, $("a",{href:p.url,target:"_blank",rel:"noopener",text:p.name})))));
+    d.append(sec);
+  } else block("Documents reviewed", ul(r.attachments));
+  if (r.stage || r.jobsBoardFlow) d.append($("section",{class:"blk"}, $("h3",{text:"Where it is up to"}), r.stage ? $("p",{}, $("b",{text:r.stage})) : null, r.jobsBoardFlow ? $("p",{class:"note",text:r.jobsBoardFlow}) : null));
   block("Questions for the client", ul(r.questions));
   if (Array.isArray(r.lines) && r.lines.length){
     const tb = $("tbody");
@@ -478,7 +518,7 @@ render();
   } catch(e){}
   try { mcp = await claude.use("mcp"); } catch(e){ mcp = null; }
   db = await claude.use("db");
-  if (!db){ renderEmpty(document.getElementById("main"), "Not connected in the app yet. The quote queue lived in Claude; it needs an n8n route before it can show here."); return; }
+  if (!db){ renderEmpty(document.getElementById("main"), "The quote queue is not available for this login. It is for Office and Owner logins, opened from the Unleash App."); return; }
   render();
   db.collection("enquiries").onSnapshot(snap => {
     rows = snap.docs.map(d => ({id:d.id, ...d.data()}));

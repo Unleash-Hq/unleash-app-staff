@@ -2926,8 +2926,6 @@ const PAGES = [
   {key:"warranty", title:"Warranty Sheet", group:"admin", min_role:"office", status:"stub", stub:"Not in the app yet. Use the Warranty Sheet in the Toolbox for now.", blurb:"Fill in the job and save the customer's warranty PDF", render: stubPage},
   {key:"expiries", title:"Expiries", group:"admin", min_role:"office", blurb:"Licences, insurances, rego and test gear. Shows what's expired or due in the next 30 days", render: expiriesPage},
   {key:"content_plan", title:"Roofing Content Plan – Nov 2026", group:"marketing", min_role:"office", status:"stub", stub:"Not in the app yet. Use the Content Plan in the Toolbox for now.", blurb:"This month's posts, scripts and competitor notes", render: stubPage},
-  {key:"sop_job", title:"Job SOP: Enquiry to Paid", group:"rules", min_role:"field", status:"stub", stub:"Not in the app yet. Use the SOP in the Toolbox for now.", blurb:"Every step from accepted quote to payment", render: stubPage},
-  {key:"sop_followup", title:"Quote & Invoice Follow-Up SOP", group:"rules", min_role:"office", status:"stub", stub:"Not in the app yet. Use the SOP in the Toolbox for now.", blurb:"When and how to chase quotes and invoices", render: stubPage},
   {key:"business_money", title:"Business $$", group:"money", min_role:"owner", blurb:"Live Xero and Simpro: sales, margins, debtors, cash, job profit and Simpro v Xero. Updates every time you open it", render: stubPage},
   {key:"monday_brief", title:"Monday Brief", group:"money", min_role:"owner", blurb:"The week on one screen: jobs booked, quotes out, money owed, jobs to invoice, expiries", render: mondayBriefPage},
   {key:"website_login", title:"Website login", group:"links", white:true, min_role:"office", status:"stub", stub:"The link isn't set in the app yet. Use the Toolbox link for now.", blurb:"Log in to the unleashplumbing.com.au WordPress back end", render: stubPage},
@@ -6051,10 +6049,56 @@ const SWMS_M = {
   heat: {hazard:"Heat, sun, wind lifting sheets, wet or slippery roof.", control:"Manage under Act s 21. Do not assume outdoor heat alone is HRCW under r 322(q) (“artificial extremes of temperature”) unless that is confirmed (Unverified).", how_ph:"Breaks, water, wind cut-off decided by whom"}
 };
 const SWMS_ROOF = ["fall","objects","elec","asb","silica","manual","heat"].map(k => SWMS_M[k]);
+/* Old Toolbox SWMS work types added 21 Dec 2026. Draft default rows: the office replaces the risk, how and who text with site facts before saving. */
+const SWMS_WHO = "Supervisor (leading hand) on site";
+const swmsRow = (k, risk, how, extra) => Object.assign({}, SWMS_M[k], {risk, how, who: SWMS_WHO}, extra || {});
+const SWMS_FALL_RISK = "Workers, and anyone below, could be killed or seriously injured by a fall of more than 2 metres from the edge, through the surface or through an opening.";
+const SWMS_FALL_HOW = "Before anyone goes up, the supervisor checks the fall controls are in place (scaffold, guard railing or roof safety mesh first), checks access and ladders, and confirms the emergency procedure for a fall is ready.";
+const SWMS_OBJ_RISK = "People below, residents and other trades could be struck by falling sheets, tiles, tools or offcuts.";
+const SWMS_OBJ_HOW = "The supervisor sets the exclusion zone and signs before work starts and checks it through the day; materials are lowered by rope, hoist or chute, never thrown.";
+const SWMS_ELEC_RISK = "Workers could be electrocuted or suffer burns from overhead powerlines, the service line or hidden cables.";
+const SWMS_ELEC_HOW = "The supervisor points out every powerline and service before set-up and keeps plant, scaffold, ladders and sheets outside the No Go Zone; power is isolated before work near cables.";
+const SWMS_ASB_RISK = "Workers and residents could breathe in asbestos fibres if old fibro, eaves, flues, gutters or cladding are disturbed.";
+const SWMS_ASB_HOW = "The supervisor checks the building age and any asbestos register before work starts; if suspect material is found, work stops, the area is kept clear and the office is called.";
+const SWMS_SIL_RISK = "Workers and people nearby could breathe in crystalline silica dust from cutting, drilling or breaking tiles, fibre-cement or masonry.";
+const SWMS_SIL_HOW = "No dry cutting: wet cutting or on-tool dust extraction, P2 respirator or better, and clean-up by vacuum or wet methods; the supervisor checks this before cutting starts.";
+const SWMS_MAN_RISK = "Workers could strain their back, shoulders or arms lifting and carrying sheets, cladding, tiles or ladders.";
+const SWMS_MAN_HOW = "Use a crane, hoist or roof loader where possible, carry long or heavy items with two people, and share the heavy lifts.";
+const SWMS_HEAT_RISK = "Workers could suffer heat stress or sunburn, or slip on a wet, dusty or windy roof.";
+const SWMS_HEAT_HOW = "The supervisor checks the forecast before starting, sets breaks, water and sun protection, and stops roof work in high wind, storms or on wet surfaces.";
+const swmsRoofRows = () => [
+  swmsRow("fall", SWMS_FALL_RISK, SWMS_FALL_HOW),
+  swmsRow("objects", SWMS_OBJ_RISK, SWMS_OBJ_HOW),
+  swmsRow("elec", SWMS_ELEC_RISK, SWMS_ELEC_HOW),
+  swmsRow("asb", SWMS_ASB_RISK, SWMS_ASB_HOW),
+  swmsRow("silica", SWMS_SIL_RISK, SWMS_SIL_HOW),
+  swmsRow("manual", SWMS_MAN_RISK, SWMS_MAN_HOW),
+  swmsRow("heat", SWMS_HEAT_RISK, SWMS_HEAT_HOW)
+];
+const SWMS_OLD_TYPES = {
+  "Box gutters and rainheads": {hrcw:["a","l"], rows: swmsRoofRows().concat([
+    {hazard:"Sharp metal edges on box gutters, sumps and rainheads.", risk:"Workers could cut their hands or arms handling cut sheet and flashings.", control:"Cut-resistant gloves and long sleeves; fold or deburr sharp edges; clear offcuts as you go.", how:"Gloves are checked before starting; the leading hand checks edges are made safe before anyone handles them.", who:SWMS_WHO},
+    {hazard:"Falls into or through openings left for box gutters, sumps or rainheads.", risk:"Workers could fall through an unguarded opening in the roof.", control:"Guard, cover or barricade every opening as soon as it is made, and close it before leaving site.", how:"The supervisor checks all openings are covered or guarded at the end of each day.", who:SWMS_WHO}])},
+  "Wall cladding": {hrcw:["a","l"], rows: swmsRoofRows().map(m => m.hazard === SWMS_M.asb.hazard ? Object.assign({}, m, {hazard:"Asbestos (fibro or fibre-cement wall cladding, eaves and linings) — if likely."}) : m).concat([
+    {hazard:"Working at height from ladders, scaffold or an EWP while fixing cladding.", risk:"Workers could fall from a ladder, scaffold or EWP while handling cladding sheets.", control:"Use scaffold or an EWP in preference to ladders; scaffold complete with handrails; harness clipped in on boom EWPs; ladders set up to r 45 and not used for heavy or awkward sheets.", how:"The supervisor checks the scaffold or EWP before use and decides the access method before work starts.", who:SWMS_WHO}])},
+  "Skylights, vents and penetrations": {hrcw:["a","l"], rows: swmsRoofRows().concat([
+    {hazard:"Falls through skylights, roof lights or new openings cut in the roof.", risk:"Workers could fall through a skylight, polycarbonate sheet or an opening cut for a vent or penetration.", control:"Treat every skylight and roof light as fragile: cover, guard or mesh it; guard or cover each opening as soon as it is cut; never stand or sit on a skylight.", how:"The supervisor identifies every skylight and opening before work starts and checks covers or guards are in place.", who:SWMS_WHO}])},
+  "Roof blanket or insulation": {hrcw:["a","l"], rows: swmsRoofRows().concat([
+    {hazard:"Falls between battens or purlins while laying blanket or insulation.", risk:"Workers could fall through the roof frame before sheets are laid.", control:"Safety mesh (AS/NZS 4389) under the work area, or work from a safe platform; lay blanket just ahead of the sheeting; keep openings covered.", how:"The supervisor checks mesh or other fall protection is in place before blanket is laid.", who:SWMS_WHO},
+    {hazard:"Itchy fibres, dust and cuts from handling insulation.", risk:"Workers could get skin, eye or breathing irritation from insulation fibres and dust.", control:"Long sleeves, gloves, safety glasses and a P2 mask when handling insulation; wash skin after handling.", how:"PPE is issued and checked before work starts; the leading hand checks it is worn.", who:SWMS_WHO}])},
+  "Removing roof tiles": {hrcw:["a","l"], rows: swmsRoofRows().map(m => m.hazard === SWMS_M.silica.hazard ? Object.assign({}, m, {hazard:"Crystalline silica dust from cutting, drilling or breaking concrete or terracotta roof tiles."}) : m).concat([
+    {hazard:"Falling or sliding tiles and debris during the strip.", risk:"Workers, residents and people below could be struck by tiles or debris falling from the roof.", control:"Strip in sections, lower tiles by chute or hoist, never throw them; exclusion zone below the work; keep the roof clear of loose tiles.", how:"The supervisor sets the exclusion zone and lowering method before stripping starts and checks them through the day.", who:SWMS_WHO},
+    {hazard:"Roof left open or partly stripped overnight or in bad weather.", risk:"Workers could fall through an open roof, or rain could enter the building.", control:"Only strip what can be re-sheeted or covered the same day; cover and secure the roof before leaving site; check the forecast.", how:"The supervisor checks the roof is sheeted or covered and secured at the end of each day.", who:SWMS_WHO}])}
+};
 const SWMS_TYPES = {
   "Re-roof": SWMS_ROOF,
   "Gutters and downpipes": SWMS_ROOF.concat([{hazard:"Sharp metal edges"}]),
   "Roof repair / leak": SWMS_ROOF,
+  "Box gutters and rainheads": SWMS_OLD_TYPES["Box gutters and rainheads"].rows,
+  "Wall cladding": SWMS_OLD_TYPES["Wall cladding"].rows,
+  "Skylights, vents and penetrations": SWMS_OLD_TYPES["Skylights, vents and penetrations"].rows,
+  "Roof blanket or insulation": SWMS_OLD_TYPES["Roof blanket or insulation"].rows,
+  "Removing roof tiles": SWMS_OLD_TYPES["Removing roof tiles"].rows,
   "Plumbing: general": ["Manual handling","Hot works","Electrical near water","Trenching / excavation","Confined spaces"].map(h => ({hazard:h}))
 };
 const swmsHrcwText = ids => (ids || []).map(c => { const x = HRCW_CATS.find(y => y[0] === c); return x ? "r 322(" + x[0] + ") " + x[1] : ""; }).filter(Boolean);
@@ -6307,7 +6351,12 @@ function swmsPage(p){
         control: r.querySelector(".m-control").value.trim(), how: r.querySelector(".m-how").value.trim(), who: r.querySelector(".m-who").value.trim()}));
       $("omeas").addEventListener("click", e => { const b = e.target.closest ? e.target.closest(".m-del") : null; if (b) b.closest(".mrow").remove(); });
       $("omadd").addEventListener("click", () => { $("omeas").insertAdjacentHTML("beforeend", rowHtml({})); });
-      const defaults = () => { setRows(SWMS_TYPES[$("f_otype").value] || []); };
+      let swmsAutoHr = [];
+      const defaults = () => { const t = $("f_otype").value; setRows(SWMS_TYPES[t] || []);
+        /* old Toolbox work types: pre-tick their default HRCW categories (r 322); leaving them clears only those ticks */
+        const d = SWMS_OLD_TYPES[t];
+        if (d){ HRCW_CATS.forEach(c => { $("f_hr_" + c[0]).checked = d.hrcw.includes(c[0]); }); swmsAutoHr = d.hrcw.slice(); }
+        else if (swmsAutoHr.length){ swmsAutoHr.forEach(k => { $("f_hr_" + k).checked = false; }); swmsAutoHr = []; } };
       $("f_otype").addEventListener("change", defaults); defaults();
       $("f_oppe").value = "Hard hat when overhead work, gloves, safety glasses, non-slip boots, hi-vis";
       $("f_rdate").value = today();

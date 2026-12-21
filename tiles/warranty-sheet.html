@@ -1,0 +1,397 @@
+<!doctype html><html><head><meta charset=utf8><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src blob: data:; worker-src 'self' blob:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; object-src 'none'"><meta name="ot-build" content="2026-12-05-original-tiles"><script>/* Unleash App bridge for an original Toolbox page (build 2026-12-05-original-tiles).
+   This page runs inside the Unleash App. It has NO outside connection: its content rules block every outside request.
+   Its old Make addresses were taken out. Each call it makes goes, by message, to the app page that opened it; the app adds the login,
+   decides what is allowed (same rules as the rest of the app) and asks the n8n route. Anything not connected yet answers with a plain note. */
+(function(){
+  "use strict";
+  var P = window.parent, IN = !!P && P !== window, S = null;
+  window.__OT_ERRS = []; window.addEventListener("error", function(e){ if (window.__OT_ERRS.length < 20) window.__OT_ERRS.push(String(e && e.message || "error")); });
+  try { S = IN && typeof P.otSess === "function" ? P.otSess(window) : null; } catch (e) { S = null; }
+  window.__OT_IN = IN; window.__OT_SESS = S;
+  /* the page's own login check reads its old session key: answer it from the app login (name and level only, no token) */
+  var SK = "unleash-toolbox-session";
+  try {
+    var gi = Storage.prototype.getItem, si = Storage.prototype.setItem, ri = Storage.prototype.removeItem;
+    Storage.prototype.getItem = function(k){ if (k === SK) return S ? JSON.stringify({t:"app", name:S.name, level:S.level, role:S.role || ""}) : null; return gi.call(this, k); };
+    Storage.prototype.setItem = function(k, v){ if (k === SK) return; return si.call(this, k, v); };
+    Storage.prototype.removeItem = function(k){ if (k === SK) return; return ri.call(this, k); };
+  } catch (e) {}
+  var seq = 0, wait = {};
+  window.addEventListener("message", function(e){
+    if (!IN || e.source !== P || e.origin !== location.origin) return;
+    var m = e.data; if (!m || m.ot !== 1 || !m.id || !wait[m.id]) return;
+    var w = wait[m.id]; delete wait[m.id]; w(m);
+  });
+  function ask(hook, fields){
+    return new Promise(function(res){
+      if (!IN) return res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})});
+      var id = "r" + (++seq) + Date.now().toString(36);
+      wait[id] = res;
+      try { P.postMessage({ot:1, id:id, hook:hook, fields:fields}, location.origin); } catch (x) { delete wait[id]; res({text: JSON.stringify({ok:false, code:"not_in_app", message:"Open this page from the Unleash App."})}); }
+    });
+  }
+  function fieldsOf(body){
+    var f = {};
+    try {
+      if (body == null) return f;
+      if (typeof body === "object" && typeof body.forEach === "function" && typeof body.append === "function" && typeof body.getAll === "function" && !(typeof Blob !== "undefined" && body instanceof Blob)) body.forEach(function(v, k){ if (typeof v === "string") f[k] = v; });
+      else if (typeof body === "string") { var s = body.trim(); if (s.charAt(0) === "{") { var o = JSON.parse(s); Object.keys(o).forEach(function(k){ f[k] = typeof o[k] === "string" ? o[k] : JSON.stringify(o[k]); }); } else new URLSearchParams(s).forEach(function(v, k){ f[k] = String(v); }); }
+    } catch (e) {}
+    delete f.t;
+    return f;
+  }
+  var realFetch = window.fetch ? window.fetch.bind(window) : null;
+  window.fetch = function(input, opt){
+    var u = String(input && input.url || input || "");
+    var m = /^app:([a-z]+)$/.exec(u);
+    if (!m) return Promise.reject(new TypeError("Blocked: this page can't reach outside addresses."));
+    return ask(m[1], fieldsOf(opt && opt.body)).then(function(r){
+      return new Response(typeof r.text === "string" ? r.text : "", {status: r.status || 200, headers: {"Content-Type": "text/plain; charset=utf-8"}});
+    });
+  };
+  if (navigator.sendBeacon) navigator.sendBeacon = function(){ return false; };
+  /* Claude-only helpers: not connected in the app. Pages that need them say so instead of failing quietly. */
+  window.__OT_NC = function(what){ try { P.postMessage({ot:1, nc:1, what:String(what || "").slice(0, 160)}, location.origin); } catch (e) {} };
+  if (!window.claude) window.claude = {
+    use: function(n){ if (n === "user" && S) return Promise.resolve({name:S.name, canEdit:function(){ return Promise.resolve(false); }, isOwner:function(){ return Promise.resolve((S.level || 0) >= 3); }}); return Promise.resolve(null); },
+    complete: function(){ window.__OT_NC("Claude"); return Promise.reject(new Error("Not connected yet in the app.")); }
+  };
+  /* links to other sites open in a new tab (inside the app frame they would be blocked) */
+  document.addEventListener("click", function(e){
+    var a = e.target && e.target.closest ? e.target.closest("a[href]") : null; if (!a) return;
+    var h = a.getAttribute("href") || "";
+    if (/^https?:\/\//i.test(h) && h.indexOf(location.origin + "/") !== 0){ e.preventDefault(); try { window.open(h, "_blank", "noopener"); } catch (x) {} }
+  }, true);
+})();
+</script>
+
+<title>Warranty Sheet</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--bg:#f3f5f6;--panel:#fff;--ink:#14202b;--mut:#5b6876;--line:#d9e0e6;--b:#1e93c8;--bs:#e6f3fa;--ok:#2f7a4f;--warn:#9a6a00;--bad:#b4471f;
+ --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;--body:system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 var(--body)}
+header.top{background:var(--ink);color:#fff;padding:16px 16px 14px;border-bottom:5px solid var(--b)}
+header.top h1{font:700 28px/1 var(--display);margin:0 0 4px;text-transform:uppercase;letter-spacing:.04em}
+header.top p{margin:0;color:#c9d3dc;font-size:13.5px}
+main{padding:12px;max-width:1100px;margin:0 auto;display:grid;gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.card h2{font:700 18px/1.1 var(--display);text-transform:uppercase;letter-spacing:.06em;margin:0 0 8px}
+.banner{background:#fff6df;border:1px solid #ecd28a;color:#6b4b00;border-radius:10px;padding:9px 12px;font-size:13.5px}
+.banner b{color:#4d3600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 11px;font-size:13.5px;cursor:pointer;min-height:36px}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.manual{display:flex;gap:6px;margin:4px 0 8px}
+.manual input{flex:1;min-width:0;padding:9px 10px;border:1px solid var(--line);border-radius:8px;font-size:16px}
+button{font:600 14.5px var(--body);border-radius:9px;border:1px solid var(--line);background:#fff;padding:9px 12px;cursor:pointer;min-height:40px}
+button.primary{background:var(--b);border-color:var(--b);color:#fff}
+button:disabled{opacity:.55;cursor:not-allowed}
+.rows{display:grid;gap:6px}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:9px 10px;cursor:pointer;background:#fff;text-align:left;width:100%}
+.row.sel{border-color:var(--b);box-shadow:0 0 0 2px var(--bs)}
+.row .t{font-weight:600}
+.row .s{color:var(--mut);font-size:13px}
+.pill{font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.p-ready{background:var(--bs);color:#136d97}.p-check{background:#fbf0d2;color:var(--warn)}.p-base{background:#eceff1;color:#45545f}
+.p-saved{background:#e3f2e9;color:var(--ok)}.p-held{background:#f8e0de;color:var(--bad)}
+.empty{color:var(--mut);padding:10px 2px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+label.f{display:grid;gap:3px;font-size:13px;color:var(--mut)}
+label.f.w{grid-column:1/-1}
+label.f input,label.f select,label.f textarea{font:15px var(--body);color:var(--ink);padding:8px 9px;border:1px solid var(--line);border-radius:8px;width:100%}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.msg{margin-top:8px;font-size:13.5px}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.sends{display:grid;gap:6px;margin-top:8px}
+.send{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px dashed var(--line);border-radius:9px;padding:8px 10px;font-size:13.5px}
+.send .off{font-weight:700;color:var(--bad);white-space:nowrap}
+.preview{overflow:auto;background:#e6eaed;border-radius:10px;padding:8px}
+.stage{transform-origin:top left}
+#render{position:absolute;left:-12000px;top:0}
+.muted{color:var(--mut);font-size:13px}
+@media (min-width:900px){main{grid-template-columns:minmax(300px,380px) 1fr;align-items:start}.full{grid-column:1/-1}.left{display:grid;gap:12px}}
+#render{position:absolute;left:-12000px;top:0}
+.sheet{--ink:#14202b;--mut:#5b6876;--ln:#d9e0e6;--b:#1e93c8;--bs:#e6f3fa;--pnl:#f3f5f7;width:794px;min-height:1123px;padding-bottom:30px;background:#fff;color:var(--ink);font-family:var(--body);font-size:12.7px;line-height:1.4;position:relative;overflow:hidden}
+.sheet *{box-sizing:border-box}
+.s-top{display:flex;justify-content:space-between;align-items:center;padding:30px 57px 19px}
+.s-top img{height:72px;width:auto;max-width:none}
+.s-co{text-align:right;font-size:11.5px;line-height:1.55;color:var(--mut)}
+.s-co b{display:block;color:var(--ink);font-family:var(--display);font-size:15px;letter-spacing:.04em}
+.s-head{background:var(--ink);color:#fff;padding:26px 57px 30px;position:relative}
+.s-head:after{content:"";position:absolute;left:0;right:0;bottom:0;height:8px;background:var(--b)}
+.s-head h1{font-family:var(--display);font-weight:700;font-size:40px;line-height:1;margin:0 0 8px}
+.s-head p{margin:0;color:#c9d3dc;max-width:450px}
+.s-badge{position:absolute;right:57px;top:20px;width:113px;height:113px;border-radius:50%;border:4px solid #fff;background:var(--b);text-align:center;padding-top:17px}
+.s-badge b{display:block;font-family:var(--display);font-size:40px;line-height:.95}
+.s-badge small{display:block;font-family:var(--display);font-weight:600;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#d8eefa}
+.s-main{padding:22px 57px 0;display:grid;gap:15px}
+.sheet h2{font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--b);margin:0 0 9px;display:flex;align-items:center;gap:11px}
+.sheet h2:after{content:"";flex:1;border-top:1px solid var(--ln)}
+.s-fields{display:grid;grid-template-columns:1fr 1fr;column-gap:30px;row-gap:9px}
+.s-f{display:flex;gap:8px;align-items:baseline;border-bottom:1px solid #9aa6b1;padding:0 0 3px;min-width:0}
+.s-f.w{grid-column:1/-1}
+.s-f span{font-family:var(--display);font-weight:600;font-size:11.3px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);white-space:nowrap}
+.s-f div{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-text{white-space:pre-wrap;font-size:13px;margin:0}
+.s-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.s-card{background:var(--pnl);border-radius:9px;padding:15px 15px 13px;border-top:4px solid var(--b)}
+.s-big{font-family:var(--display);font-weight:700;font-size:29px;line-height:1;height:29px}
+.s-big small{font-size:14.5px;letter-spacing:.04em}
+.s-big.word{font-size:20px;padding-top:7px}
+.s-card h3{font-family:var(--display);font-weight:700;font-size:14.5px;letter-spacing:.06em;text-transform:uppercase;margin:6px 0 4px}
+.s-card p{margin:0;color:#33414e;font-size:12px}
+.s-note{margin:10px 0 0;font-size:11.5px;color:var(--mut)}
+.s-two{display:grid;grid-template-columns:1.15fr 1fr;gap:26px}
+.sheet ul{margin:0;padding:0;list-style:none;display:grid;gap:5px}
+.sheet li{position:relative;padding-left:19px}
+ul.x li:before{content:"×";position:absolute;left:0;top:-2px;color:var(--b);font-weight:600;font-size:15px}
+ul.t li:before{content:"✓";position:absolute;left:0;color:#2f7a4f;font-weight:700}
+ul.t li.no:before{content:"✗";color:#b4471f}
+ul.t li.no{color:#b4471f}
+ul.t.cols{grid-template-columns:1fr 1fr;column-gap:26px;row-gap:3px;font-size:12px}
+.s-care{background:var(--bs);border-radius:9px;padding:15px 17px}
+.s-care h2{color:#136d97}
+.s-care h2:after{border-color:#bfdff0}
+.s-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.s-step{display:flex;gap:11px;align-items:flex-start}
+.s-step b{flex:none;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--display);font-size:15px;text-align:center;line-height:28px}
+.s-contact{margin-top:17px;display:flex;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:9px;padding:15px 19px}
+.s-contact .l{font-family:var(--display);font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:12px;color:#d8eefa;margin-right:6px}
+.s-contact .v{font-family:var(--display);font-weight:700;font-size:21px}
+.s-stmt{background:var(--bs);border-radius:9px;padding:13px 16px;margin:0 0 12px}
+.s-sig{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+.s-sig .box{border-bottom:1px solid #9aa6b1;height:78px;display:flex;align-items:flex-end}
+.s-sig .box img{max-height:74px;max-width:100%}
+.s-sig .cap{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mut);margin-top:4px}
+</style>
+</head>
+<body>
+<header class="top"><h1>Warranty Sheet</h1><p>Completed and fully invoiced jobs, the customer's Roofing Warranty, and where each warranty is up to.</p></header>
+<main>
+  <div class="banner full" id="banner"><b>Staged, not live.</b> Nothing is emailed from here. Office email and <b>client auto-send</b> (warranty + compliance documents) are built into the staged n8n flow but stay <b>OFF</b> until Shane gives a written yes in chat.</div>
+
+  <div class="left">
+    <section class="card">
+      <h2>Jobs</h2>
+      <div class="chips" id="chips"></div>
+      <div class="manual"><input id="jobNo" inputmode="numeric" placeholder="Job number" aria-label="Job number"><button id="openJob" class="primary">Open job</button></div>
+      <div class="rows" id="rows"><div class="empty">Loading jobs…</div></div>
+      <div class="muted" id="src"></div>
+    </section>
+  </div>
+
+  <div class="right" style="display:grid;gap:12px">
+    <section class="card" id="detail">
+      <h2>Warranty details</h2>
+      <div class="empty" id="pick">Pick a job from the list, or type a job number.</div>
+      <div id="form" hidden>
+        <div class="grid2">
+          <label class="f">Customer<input id="fCustomer"></label>
+          <label class="f">Job no.<input id="fJob" readonly></label>
+          <label class="f w">Site address<input id="fSite"></label>
+          <label class="f w">Work completed<input id="fWork"></label>
+          <label class="f">Date completed<input id="fDate" type="date"></label>
+          <label class="f">Signed off by<input id="fBy" placeholder="Supervisor"></label>
+          <label class="f">Labour warranty<select id="fTerm"><option value="10y">10 years</option><option value="12m">12 months (reseal only)</option></select></label>
+          <label class="f">Compliance certificate<select id="fComp"><option value="no">Not attached</option><option value="yes">Found for this job</option></select></label>
+        </div>
+        <div class="acts">
+          <button id="save" class="primary">Save warranty record</button>
+          <button id="pdf">Save PDF</button>
+        </div>
+        <div class="msg" id="msg"></div>
+        <div class="sends" id="sends"></div>
+      </div>
+    </section>
+    <section class="card" id="prevCard" hidden>
+      <h2>Preview</h2>
+      <div class="preview" id="preview"><div class="stage" id="stage"></div></div>
+    </section>
+  </div>
+</main>
+<div id="render" aria-hidden="true"></div>
+<script src="lib/html2canvas.min.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script>
+(function(){
+"use strict";
+window.__WS_ERRS = window.__WS_ERRS || [];
+window.addEventListener("error", function(e){ window.__WS_ERRS.push(String(e && e.message || "error")); });
+window.addEventListener("unhandledrejection", function(e){ window.__WS_ERRS.push("promise: " + String(e && e.reason && e.reason.message || e.reason)); });
+
+var LOGO = "data:image/png;base64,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";
+var CO = '<b>Unleash Plumbing Pty Ltd</b>ABN 78 169 454 120 · Licence no. 51657<br>0431 113 468 · sales@unleashplumbing.com.au<br>www.unleashplumbing.com.au';
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+function dmy(iso){ var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || "")); return m ? m[3] + "/" + m[2] + "/" + m[1] : String(iso || ""); }
+
+/* Offline sample (real read-only Simpro job data from 5 Dec 2026, money fields removed). Used only when the page is opened
+   outside the app, e.g. for checking. Inside the app every call goes to the staged n8n route through the app page. */
+var SAMPLE = {"jobs": [{"job_id": "2553", "name": "14A Owen St, Kallista - New Roof", "customer": "Darrell Ryan", "customer_type": "Individual", "site": "14A Owen St, Kallista", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-13", "cost_centres": ["New roofing", "Volume 2 Plank", "Additional flashing"]}, {"job_id": "2568", "name": "11 Berwyn Cre, T'stowe - New Guttering", "customer": "Nicole Samargis", "customer_type": "Individual", "site": "11 Berwyn Cres, Templestowe", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-25", "cost_centres": ["Guttering", "delete chimney flashing", "re install"]}, {"job_id": "2811", "name": "499 George St, Fitzroy - Renovation", "customer": "Building Under Construction", "customer_type": "Company", "site": "499 George St, Fitzroy", "stage": "Invoiced", "status_id": "13", "status": "Job : Fully Invoiced", "completed_date": "2026-11-19", "cost_centres": ["New roof", "External cladding deduction", "Additional fascia", "Maintenance/Repairs"]}, {"job_id": "2846", "name": "32 Wolseley St, Coburg - Roof Replacement", "customer": "Lucienne  Di Tempora", "customer_type": "Individual", "site": "32 Wolseley St, Coburg", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-13", "cost_centres": ["Full Roof Replacement", "Laserlight works"]}, {"job_id": "2860", "name": "85 Sylvia Rd, Hoddles Creek - Cladding", "customer": "Michelle Boot", "customer_type": "Individual", "site": "85 Sylvia Rd, Hoddles Creek", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-16", "cost_centres": ["Wall Cladding"]}, {"job_id": "2871", "name": "42 Manningtree Rd, Hawthorn - Gutter Leak", "customer": "MCL Constructions Pty Ltd", "customer_type": "Company", "site": "42 Manningtree Rd, Hawthorn", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-05", "cost_centres": ["Maintenance/Repairs"]}, {"job_id": "2874", "name": "320 Sheffield Rd, Montrose - Tile Repair / Gutter Replacement", "customer": "Melody Williams", "customer_type": "Individual", "site": "320 Sheffield Rd, Montrose", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-04", "cost_centres": ["Roof Tile Resto", "Partial Gutter Replacement / Repair"]}, {"job_id": "2875", "name": "31 Frederick St, Croydon - Tile Roof Repair", "customer": "Charu Sharma", "customer_type": "Individual", "site": "31 Frederick St, Croydon", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-12"}, {"job_id": "2877", "name": "5 Beveridge Rd, Silvan - Garden Arbour Roof", "customer": "Justin Snyder", "customer_type": "Individual", "site": "5 Beveridge Rd, Silvan", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-09"}, {"job_id": "2878", "name": "10 Seamer Rd, Monbulk - Renovation", "customer": "Assender Builders", "customer_type": "Company", "site": "10 Seamer Rd, Monbulk", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-19"}, {"job_id": "2883", "name": "93 Charles Rd, Lilydale - Tile Repair", "customer": "Krystal Beale", "customer_type": "Individual", "site": "93 Charles Rd, Lilydale", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-18"}, {"job_id": "2885", "name": "17 Ceylon St, Nunawading - Repairs", "customer": "Shalvah Nominess Pty Ltd", "customer_type": "Company", "site": "C/O 17 Ceylon St, Nunawading", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-18"}, {"job_id": "2886", "name": "37 Oakland Dr, Warrandyte - Skylight Issues", "customer": "Corrinne Ng", "customer_type": "Individual", "site": "37 Oakland Dr, Warrandyte", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-23"}, {"job_id": "2891", "name": "Unit 6/84 Hereford Rd, Mount Evelyn - Gutter Replacement", "customer": "Brent Oklobdzija", "customer_type": "Individual", "site": "Unit 6/84 Hereford Rd, Mount Evelyn", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-09"}, {"job_id": "2893", "name": "Unit 5/6 Laurel Ave, Boronia - Flashing Works", "customer": "Sobi Lim", "customer_type": "Individual", "site": "Unit 5/6 Laurel Ave, Boronia", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-19"}, {"job_id": "2894", "name": "Unit 6/2 Malcolm Cres, Doncaster - Flashing", "customer": "MCL Constructions Pty Ltd", "customer_type": "Company", "site": "Unit 6/2 Malcolm Cres, Doncaster", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-20"}, {"job_id": "2900", "name": "34 Kiloran Ave, Kilsyth - New Carport Roof", "customer": "Deborah Furnival", "customer_type": "Company", "site": "34 Kiloran Ave, Kilsyth", "stage": "Invoiced", "status_id": "485", "status": "Job:  Complete to be fully invoiced", "completed_date": "2026-11-13", "cost_centres": ["Carport roofing", "Fascia, gutters"]}, {"job_id": "2903", "name": "5 Damon Ct, Millgrove - Guttering", "customer": "Lynette Mainey", "customer_type": "Individual", "site": "5 Damon Ct, Millgrove", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-19"}, {"job_id": "2904", "name": "7 Spensley St, Clifton Hill - Decking Boards", "customer": "Monica Laskowska", "customer_type": "Individual", "site": "7 Spensley St, Clifton Hill ", "stage": "Archived", "status_id": "518", "status": "Job : Subbie Assigned ", "completed_date": "2026-11-30"}, {"job_id": "2908", "name": "28 Spring St, Mount Evelyn - Guttering", "customer": "Bevan Peel", "customer_type": "Individual", "site": "28 Spring St, Mount Evelyn", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-30"}, {"job_id": "2909", "name": "14 Malcolm Ct, Ringwood East -  Partial Gutter Replacement", "customer": "Steve Nichol", "customer_type": "Individual", "site": "14 Malcolm Ct, Ringwood East", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-18"}, {"job_id": "2913", "name": "19 Prion Rd, Mount Dandenong - Extension", "customer": "Holcon Homes", "customer_type": "Company", "site": "19 Prion Rd, Mount Dandenong", "stage": "Invoiced", "status_id": "13", "status": "Job : Fully Invoiced", "completed_date": "2026-11-18", "cost_centres": ["Renovation / extension", "Custom Fascia covers", "Supply skylights", "Done by others"]}, {"job_id": "2917", "name": "8 Ferndale Rd, Glen Iris - Repairs", "customer": "Nicole  Udry", "customer_type": "Individual", "site": "8 Ferndale Rd, Glen Iris", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-16"}, {"job_id": "2918", "name": "3/17 Albert Ave, Boronia - Leak Repair", "customer": "Nicole McDonald", "customer_type": "Individual", "site": "Unit 3/17 Albert Ave, Boronia", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-20"}, {"job_id": "2919", "name": "131 David Hill Rd, Monbulk - Gutter Replacement", "customer": "Belinda Miles", "customer_type": "Individual", "site": "131 David Hill Rd, Monbulk", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-25"}, {"job_id": "2920", "name": "30-32 Montana Parade, Croydon - Metal Leak Repair", "customer": "Anna Jones", "customer_type": "Individual", "site": "30-32 Montana Parade, Croydon", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-20"}, {"job_id": "2921", "name": "34 Tait St, Fitzroy North - Polycarb, Guttering", "customer": "Garry Morris", "customer_type": "Individual", "site": "34 Tait St, Fitzroy North", "stage": "Archived", "status_id": "101", "status": "Job : Completed", "completed_date": "2026-11-19"}, {"job_id": "2923", "name": "4 Cumming St, Heathmont - Gutter Leak Repair", "customer": "Stuart Smith", "customer_type": "Individual", "site": "4 Cumming St, Heathmont", "stage": "Archived", "status_id": "287", "status": "Job : Waiting on Customer", "completed_date": "2026-11-30"}, {"job_id": "2925", "name": "19 Stud Rd, Dandenong - New Clinic Roof", "customer": "Melcom Group", "customer_type": "Company", "site": "19 Stud Rd, Dandenong", "stage": "Archived", "status_id": "749", "status": "Job: Need Deposit Invoice", "completed_date": "2026-11-19"}, {"job_id": "2926", "name": "45 Rosserdale Cres, Mount Eliza - Cor-Vent", "customer": "JON MAC Builders", "customer_type": "Company", "site": "45 Rosserdale Cres, Mount Eliza", "stage": "Archived", "status_id": "749", "status": "Job: Need Deposit Invoice", "completed_date": "2026-11-20"}, {"job_id": "2930", "name": "17 Greenglades Ct, Wandin North - Downpipe Replacement", "customer": "Joshua Martin", "customer_type": "Individual", "site": "17 Greenglades Ct, Wandin North", "stage": "Complete", "status_id": "101", "status": "Job : Completed", "completed_date": "2026-11-30"}, {"job_id": "2931", "name": "499 George St, Fitzroy - Flue", "customer": "Building Under Construction", "customer_type": "Company", "site": "499 George St, Fitzroy", "stage": "Invoiced", "status_id": "13", "status": "Job : Fully Invoiced", "completed_date": "2026-11-30", "cost_centres": ["Roof Penetration - New 150 mm Flue"]}, {"job_id": "2932", "name": "9 Wetherby Ct, Rowville - Tile Leak Repair", "customer": "Beatrice Lim", "customer_type": "Individual", "site": "9 Wetherby Ct, Rowville", "stage": "Archived", "status_id": "14", "status": "Job : Fully-paid", "completed_date": "2026-11-26"}, {"job_id": "2935", "name": "19 Bolton St, Box Hill - Finish Roofing", "customer": "Con Koumouris", "customer_type": "Individual", "site": "19 Bolton St, Box Hill", "stage": "Archived", "status_id": "221", "status": "Job : Materials - NEED TO ORDER", "completed_date": "2026-11-30"}], "extra": []};
+var SAMPLE_RECORDS = {};
+var STANDALONE = !(window.parent && window.parent !== window);
+
+function call(fields){
+  if (STANDALONE) return Promise.resolve(sampleRoute(fields));
+  return fetch("app:warranty", {method:"POST", body: JSON.stringify(fields)}).then(function(r){ return r.text(); }).then(function(t){
+    try { return JSON.parse(t); } catch (e) { return {ok:false, message:"The server's answer couldn't be read."}; }
+  }).catch(function(e){ return {ok:false, message:"Couldn't reach the server. Try again."}; });
+}
+function sampleRoute(f){
+  var jobs = SAMPLE.jobs, recs = SAMPLE_RECORDS;
+  if (f.op === "list") return {ok:true, sample:true, jobs: jobs.map(function(j){ return Object.assign({}, j, {record: recs[j.job_id] || null}); }), records: Object.keys(recs).map(function(k){ return recs[k]; }), switches:{office_email:false, client_send:false, simpro_attach:false}};
+  if (f.op === "job"){ var j = jobs.filter(function(x){ return x.job_id === String(f.job_id); })[0] || SAMPLE.extra.filter(function(x){ return x.job_id === String(f.job_id); })[0];
+    return j ? {ok:true, job:j, record: recs[j.job_id] || null} : {ok:false, err:"not_found", message:"No job " + f.job_id + " in the sample."}; }
+  if (f.op === "save"){ var r = JSON.parse(f.record || "{}"); r.version = ((recs[r.job_id] || {}).version || 0) + 1; r.saved_at = new Date().toISOString(); r.state = "saved"; recs[r.job_id] = r; return {ok:true, record:r, sample:true}; }
+  return {ok:false, err:"off", message:"Off until Shane says yes. Nothing was sent."};
+}
+
+var state = {jobs:[], filter:"todo", cur:null, switches:{office_email:false, client_send:false, simpro_attach:false}};
+var FILTERS = [["todo","To do"],["ready","Fully invoiced"],["check","Check"],["saved","Saved"],["all","All"]];
+
+function bucket(j){
+  if (j.record && j.record.state) return "saved";
+  if (j.status_id === "13" || j.status_id === "14") return "ready";
+  if (j.stage === "Invoiced") return "check";
+  return "other";
+}
+function pill(j){
+  var b = bucket(j);
+  if (b === "saved") return '<span class="pill p-saved">Saved v' + esc(j.record.version || 1) + '</span>';
+  if (b === "ready") return '<span class="pill p-ready">' + (j.status_id === "13" ? "Fully invoiced" : "Fully paid") + '</span>';
+  if (b === "check") return '<span class="pill p-check">Looks invoiced, status not set</span>';
+  return '<span class="pill p-base">' + esc((j.status || "").replace(/^Job\s*:\s*/, "")) + '</span>';
+}
+function renderChips(){
+  $("chips").innerHTML = FILTERS.map(function(f){ return '<button class="chip" data-f="' + f[0] + '" aria-pressed="' + (state.filter === f[0]) + '">' + f[1] + '</button>'; }).join("");
+}
+function renderRows(){
+  var list = state.jobs.filter(function(j){ var b = bucket(j); if (state.filter === "all") return true; if (state.filter === "todo") return b === "ready" || b === "check"; return b === state.filter; });
+  list.sort(function(a, b){ return String(b.completed_date || "").localeCompare(String(a.completed_date || "")); });
+  $("rows").innerHTML = list.length ? list.map(function(j){
+    return '<button class="row' + (state.cur && state.cur.job_id === j.job_id ? " sel" : "") + '" data-j="' + esc(j.job_id) + '"><span><span class="t">Job ' + esc(j.job_id) + ' · ' + esc(j.customer || "") + '</span><br><span class="s">' + esc(j.site || j.name || "") + (j.completed_date ? " · completed " + esc(dmy(j.completed_date)) : "") + '</span></span>' + pill(j) + '</button>';
+  }).join("") : '<div class="empty">No jobs in this view.</div>';
+}
+function load(){
+  renderChips();
+  call({op:"list"}).then(function(r){
+    if (!r || r.ok === false){ $("rows").innerHTML = '<div class="empty">' + esc((r && (r.message || r.err)) || "Couldn't load jobs.") + '</div>'; return; }
+    state.jobs = r.jobs || []; state.switches = r.switches || state.switches;
+    $("src").textContent = (r.sample ? "Offline sample: " : "") + state.jobs.length + " completed jobs" + (r.month ? " (" + r.month + ")" : "");
+    renderRows(); renderSends();
+  });
+}
+function workFrom(j){
+  var n = String(j.name || ""), site = String(j.site || "");
+  var w = site && n.indexOf(site) === 0 ? n.slice(site.length).replace(/^\s*-\s*/, "") : n;
+  if (!w && j.cost_centres && j.cost_centres.length) w = j.cost_centres[0];
+  return w || n;
+}
+function openJob(id){
+  id = String(id || "").replace(/\D/g, "");
+  if (!id) return;
+  call({op:"job", job_id:id}).then(function(r){
+    if (!r || r.ok === false || !r.job){ say((r && (r.message || r.err)) || "Job not found.", "bad"); if (!state.cur) return; return; }
+    var j = r.job, rec = r.record || {};
+    state.cur = j;
+    $("pick").hidden = true; $("form").hidden = false; $("prevCard").hidden = false;
+    $("fCustomer").value = rec.customer || j.customer || "";
+    $("fJob").value = j.job_id;
+    $("fSite").value = rec.site || j.site || "";
+    $("fWork").value = rec.work || workFrom(j);
+    $("fDate").value = rec.completed_date || j.completed_date || "";
+    $("fBy").value = rec.signed_by || j.signed_by || "";
+    $("fTerm").value = rec.labour_term || "10y";
+    $("fComp").value = rec.compliance || "no";
+    say("", "");
+    renderRows(); renderPreview(); renderSends();
+  });
+}
+function say(t, k){ var m = $("msg"); m.textContent = t; m.className = "msg " + (k || ""); }
+function fields(){ return {customer:$("fCustomer").value.trim(), job_id:$("fJob").value, site:$("fSite").value.trim(), work:$("fWork").value.trim(), completed_date:$("fDate").value, signed_by:$("fBy").value.trim(), labour_term:$("fTerm").value, compliance:$("fComp").value}; }
+
+var field = function(l, x, w){ return '<div class="s-f' + (w ? " w" : "") + '"><span>' + l + '</span><div>' + (esc(x) || "&nbsp;") + '</div></div>'; };
+var sheetTop = function(){ return '<div class="s-top"><img src="' + LOGO + '" alt=""><div class="s-co">' + CO + '</div></div>'; };
+function warrantySheet(f){
+  var t12 = f.labour_term === "12m";
+  var big = t12 ? "12" : "10", unit = t12 ? "Month labour<br>warranty" : "Year labour<br>warranty";
+  var lab = t12 ? '12 <small>MONTHS</small>' : '10 <small>YEARS</small>';
+  return '<div class="sheet" id="sheetB">' + sheetTop() +
+  '<div class="s-head"><h1>Roofing Warranty</h1><p>Thank you for choosing Unleash Plumbing. Please keep this with your property records.</p><div class="s-badge"><b>' + big + '</b><small>' + unit + '</small></div></div>' +
+  '<div class="s-main">' +
+  '<section><h2>Job details</h2><div class="s-fields">' + field("Customer", f.customer) + field("Job no.", f.job_id) + field("Site address", f.site, 1) + field("Work completed", String(f.work || "").split("\n")[0], 1) + field("Date completed", dmy(f.completed_date)) + field("Signed off by", f.signed_by) + '</div></section>' +
+  (f.compliance === "yes" ? '<section><h2>Compliance certificate</h2><p class="s-note">A copy of the compliance certificate is attached after this page. Keep it with this warranty.</p></section>' : "") +
+  '<section><h2>What\'s covered</h2><div class="s-cards">' +
+  '<div class="s-card"><div class="s-big">' + lab + '</div><h3>Our labour</h3><p>If something we installed or fixed fails because of our work, we fix it free.</p></div>' +
+  '<div class="s-card"><div class="s-big">36 <small>YEARS*</small></div><h3>COLORBOND® roofing</h3><p>BlueScope covers the steel against rusting through. *Up to 36 years; homes close to the beach get a shorter period.</p></div>' +
+  '<div class="s-card"><div class="s-big word">MAKER\'S</div><h3>Other products</h3><p>VELUX and Daylight skylights, whirlybirds and insulation are covered by the company that made them.</p></div></div>' +
+  '<p class="s-note">Warranty periods run from the date the job was completed. You also keep your rights under Australian Consumer Law.</p></section>' +
+  '<section class="s-two"><div><h2>What\'s not covered</h2><ul class="x"><li>Materials supplied by the customer</li><li>Storm, hail, fallen trees or other accidental damage</li><li>Damage from people walking on the roof, or from antennas, solar panels or air-con units fitted by others</li><li>Repairs or changes by anyone other than Unleash Plumbing</li><li>Parts of the roof we didn\'t work on</li><li>Leaks caused by gutters or downpipes that haven\'t been kept clean</li></ul></div>' +
+  '<div class="s-care"><h2>Keep it valid</h2><ul class="t"><li>Clean your gutters and valleys regularly</li><li>Don\'t let copper or lead touch or drain onto the roof</li><li>Call us before anyone else works on a covered fault</li></ul></div></section>' +
+  '<section><h2>How to make a claim</h2><div class="s-steps"><div class="s-step"><b>1</b><div>Contact us as soon as you notice a problem, quoting your job number.</div></div><div class="s-step"><b>2</b><div>Send photos of the issue if you can.</div></div><div class="s-step"><b>3</b><div>We\'ll book a visit. If it\'s covered, we fix it at no cost to you.</div></div></div>' +
+  '<div class="s-contact"><span><span class="l">Call</span><span class="v">0431 113 468</span></span><span><span class="l">Email</span><span class="v">sales@unleashplumbing.com.au</span></span></div></section>' +
+  '</div></div>';
+}
+function fitPreview(){
+  var box = $("preview"), st = $("stage"), sheet = st.firstElementChild;
+  if (!sheet) return;
+  var w = box.clientWidth - 16, s = Math.min(1, w / 794);
+  st.style.transform = "scale(" + s + ")";
+  st.style.width = 794 + "px";
+  box.style.height = (sheet.offsetHeight * s + 16) + "px";
+}
+function renderPreview(){ if (!state.cur) return; $("stage").innerHTML = warrantySheet(fields()); fitPreview(); }
+function renderSends(){
+  var sw = state.switches;
+  var row = function(label, on){ return '<div class="send"><span>' + label + '</span><span class="' + (on ? "" : "off") + '">' + (on ? "On" : "Off") + '</span></div>'; };
+  $("sends").innerHTML = row("Office email to shane@ when a warranty is ready", sw.office_email) +
+    row("Auto-send to the client at end of job (warranty + compliance documents)", sw.client_send) +
+    row("Attach the warranty to the Simpro job", sw.simpro_attach);
+}
+async function makePdf(){
+  if (!window.html2canvas || !window.jspdf) throw new Error("PDF tools didn't load.");
+  var f = fields();
+  $("render").innerHTML = warrantySheet(f);
+  var el = $("render").querySelector(".sheet");
+  var h = Math.max(1123, el.scrollHeight);
+  var canvas = await window.html2canvas(el, {scale:1.6, backgroundColor:"#ffffff", width:794, height:h, windowWidth:794, logging:false});
+  var pdf = new window.jspdf.jsPDF({unit:"mm", format:"a4", compress:true});
+  pdf.addImage(canvas.toDataURL("image/jpeg", 0.9), "JPEG", 0, 0, 210, Math.min(297, h * 210 / 794));
+  $("render").innerHTML = "";
+  return pdf;
+}
+function fileName(f){ return "Unleash-Warranty-" + f.job_id + "-" + String(f.customer || "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".pdf"; }
+
+$("chips").addEventListener("click", function(e){ var b = e.target.closest("[data-f]"); if (!b) return; state.filter = b.dataset.f; renderChips(); renderRows(); });
+$("rows").addEventListener("click", function(e){ var b = e.target.closest("[data-j]"); if (b) openJob(b.dataset.j); });
+$("openJob").addEventListener("click", function(){ openJob($("jobNo").value); });
+$("jobNo").addEventListener("keydown", function(e){ if (e.key === "Enter"){ e.preventDefault(); openJob($("jobNo").value); } });
+["fCustomer","fSite","fWork","fDate","fBy","fTerm","fComp"].forEach(function(id){ $(id).addEventListener("input", renderPreview); $(id).addEventListener("change", renderPreview); });
+window.addEventListener("resize", fitPreview);
+$("save").addEventListener("click", function(){
+  var f = fields();
+  if (!f.customer || !f.site || !f.work){ say("Customer, site and work completed are needed before saving.", "bad"); return; }
+  $("save").disabled = true;
+  call({op:"save", job_id:f.job_id, record: JSON.stringify(f)}).then(function(r){
+    $("save").disabled = false;
+    if (!r || r.ok === false){ say((r && (r.message || r.err)) || "Couldn't save.", "bad"); return; }
+    var rec = r.record || {};
+    var j = state.jobs.filter(function(x){ return x.job_id === f.job_id; })[0]; if (j) j.record = rec;
+    say("Saved warranty record for job " + f.job_id + " (version " + (rec.version || 1) + ")." + (r.sample ? " Offline sample only." : "") + " Nothing was emailed.", "ok");
+    renderRows();
+  });
+});
+$("pdf").addEventListener("click", function(){
+  $("pdf").disabled = true; say("Making the PDF…", "");
+  makePdf().then(function(pdf){ pdf.save(fileName(fields())); say("PDF saved on this device. Nothing was emailed.", "ok"); })
+    .catch(function(e){ say(String(e && e.message || e), "bad"); })
+    .then(function(){ $("pdf").disabled = false; });
+});
+window.__WS = {state:state, makePdf:makePdf, fields:fields, openJob:openJob};
+load();
+})();
+</script>
+</body>
+</html>

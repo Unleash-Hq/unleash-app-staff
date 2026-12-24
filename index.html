@@ -859,7 +859,7 @@ const AUTH_ROUTE = "Unleash App: logins, job search, alerts";
 /* Workflows that are switched on in n8n (checked by API 4 Dec 2026). Only used to word a failed call: add a route here when its workflow goes live. */
 const LIVE_ROUTES = ["Unleash App: supplier closures", "Unleash App: board tabs (leads, follow-ups, chase, invoices, expiries)", "Unleash App: job converted (roof order drafts)", "Unleash App: quote bookings (sales calendar, read-only)", "Unleash App: search Simpro quotes and jobs (read-only)", "Unleash App: send PO in background", "Unleash App: on-site writes", "Unleash App: Leave requests (Simpro + Xero)", "Unleash App: logins, job search, alerts", "Unleash App: ask Regs Safety", "Dashboard - Serve Jobs JSON", "Dashboard - Serve Schedules JSON", "Dashboard - Roof Tiling Snapshot", "Dashboard - Serve Catalogue JSON",
   "Unleash App: crew order approvals", "Unleash App: job hours (and $ for Owner)", "Unleash App: job checklists", "Unleash App: data and Simpro actions", "Unleash App: SWMS data (cost centres, scope, crew)", "Unleash App: SWMS prepared by the office", "Unleash App: one-on-one notes (Owner only)", "Unleash App: Team Vote (best & worst play)", "Unleash App: Toolbox Talk records", "Unleash - Weekly Check page (read + checklist)", "Unleash App: expiries + Monday brief (reads only)", "Unleash App: plan reading (Estimator)", "Unleash App: plan reading status", "Unleash App: quote drafts (test mode)", "Unleash App: Mud Map requests", "Unleash App: Business money feed (read-only, Owner)", "Unleash App: SWMS sign-on", "Unleash App: site diary list (read-only)", "Unleash App: Quote sign link", "Unleash App: Quote Assistant price it"];
-const APP_BUILD = "2.0.5";
+const APP_BUILD = "2.0.6";
 const MUDMAP_ON = true;   /* Mud Map tile sending: off until Shane says yes (then true, and switch on n8n "Unleash App: Mud Map requests") */
 const SECTIONS = [{"key": "quotes", "title": "Quotes", "status": "wired", "min_role": "office_only", "hub": "Unleash App - quoting", "members": 21, "blurb": "Quote Assistant, quote desk, photos, send and sign links", "routes": [{"what": "Search Simpro quotes", "wf": "Unleash App: data and Simpro actions"}, {"what": "Add quote to Simpro (validation gate runs first)", "wf": "Unleash App: data and Simpro actions"}, {"what": "Aerial photo", "wf": "Unleash App: data and Simpro actions"}, {"what": "Simpro quote photo folder", "wf": "Unleash App: data and Simpro actions"}, {"what": "Quote list (read)", "wf": "Dashboard - Serve Quotes JSON"}]}, {"key": "jobs", "title": "Jobs board", "status": "wired", "min_role": "field", "hub": "Unleash App - Dashboard", "members": 6, "blurb": "Open jobs, checklists and job hours", "routes": [{"what": "Find a job", "wf": "Unleash App: logins, job search, alerts"}, {"what": "Open jobs list (money stripped unless Owner)", "wf": "Dashboard - Serve Jobs JSON"}, {"what": "Job checklists / start dates", "wf": "Unleash App: job checklists"}, {"what": "Job hours ($ Owner only)", "wf": "Unleash App: job hours (and $ for Owner)"}]}, {"key": "pos", "title": "POs", "status": "wired", "min_role": "office", "hub": "Unleash App - POs", "members": 6, "blurb": "Create, send and track purchase orders", "routes": [{"what": "Create Simpro PO", "wf": "Unleash App: data and Simpro actions"}, {"what": "Mark PO sent to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Email PO to supplier", "wf": "Unleash App: data and Simpro actions"}, {"what": "Send PO in background", "wf": "Unleash App: send PO in background"}]}, {"key": "materials", "title": "Materials", "status": "wired", "min_role": "field", "hub": "Unleash App - materials", "members": 4, "blurb": "Quick and photo orders, crew order approvals", "routes": [{"what": "Crew order approvals (Office approves)", "wf": "Unleash App: crew order approvals"}, {"what": "Quick / photo order send", "wf": "Unleash App: background steps (keeps going if the phone locks)"}, {"what": "Catalogue (read)", "wf": "Dashboard - Serve Catalogue JSON"}]}, {"key": "suppliers", "title": "Suppliers", "status": "wired", "min_role": "office_only", "hub": "Unleash App - suppliers", "members": 5, "blurb": "Supplier invoices, receipts and statements", "routes": []}, {"key": "leads", "title": "Leads", "status": "wired", "min_role": "office_only", "hub": "Unleash App - leads", "members": 3, "blurb": "Leads board and lead sources", "routes": [{"what": "Leads board", "wf": "Unleash App: leads & quotes"}]}, {"key": "enquiries", "title": "Enquiries", "status": "coming-soon", "min_role": "office", "hub": "Unleash App - enquiries", "members": 0, "blurb": "New enquiries in one place", "routes": []}, {"key": "social", "title": "Social media", "status": "coming-soon", "min_role": "office_only", "hub": "Unleash App - social media", "members": 0, "blurb": "Facebook and Instagram posts and leads", "routes": []}, {"key": "staff", "title": "Staff", "status": "wired", "min_role": "office", "hub": "Unleash App - Staff", "members": 10, "blurb": "Leave, calendar, Toolbox Talks, team vote", "routes": [{"what": "Leave requests", "wf": "Unleash App: Leave requests (Simpro + Xero)"}, {"what": "Calendar add/remove", "wf": "Unleash App: calendar add/remove (Office)"}, {"what": "Toolbox Talk records", "wf": "Unleash App: Toolbox Talk records"}, {"what": "Team Vote", "wf": "Unleash App: Team Vote (best & worst play)"}, {"what": "One-on-ones (Owner)", "wf": "Unleash App: one-on-one notes (Owner only)"}]}, {"key": "dashboard", "title": "Dashboard", "status": "wired", "min_role": "office", "hub": "Unleash App - Dashboard", "members": 18, "blurb": "Schedules, roof tiling and live Simpro lists", "routes": [{"what": "Schedules / calendar", "wf": "Dashboard - Serve Schedules JSON"}, {"what": "Roof tiling (Owner + tiling subbie)", "wf": "Dashboard - Roof Tiling Snapshot"}, {"what": "Roof tiling page", "wf": "Unleash App: roof tiling dashboard (read-only)"}]}, {"key": "finance", "title": "Finance", "status": "wired", "min_role": "owner", "hub": "Unleash App - Xero/finance", "members": 7, "blurb": "Invoices, retentions, Business $$", "routes": [{"what": "Invoices (read)", "wf": "Dashboard - Serve Invoices JSON"}, {"what": "Retentions", "wf": "Dashboard - Retentions Snapshot"}, {"what": "Expiries + Monday brief", "wf": "Unleash App: expiries + Monday brief (Owner $)"}]}];            /* from section-map.json */
 const SESSION_KEY = "unleash-app-session", NOHINT_KEY = "unleash-app-nohint"; /* separate from /toolbox keys (same site) */
@@ -6177,6 +6177,58 @@ async function swmsSrvFull(job){
 window.swmsSrvFull = swmsSrvFull;
 const swmsBodyOut = o => { const b = {}; Object.keys(o || {}).forEach(k => { if (k[0] !== "_" && k !== "signons" && k !== "extras") b[k] = o[k]; }); return b; };
 const swmsSrvErr = e => (e && e.srv && e.srv.message) || errText(e);
+/* v2.0.6: the SWMS job list merges the server records (swms_records) with the older prepared SWMS kept by
+   "Unleash App: SWMS prepared by the office" (make_ds_256913). Read only: nothing is copied or written.
+   A job on the server wins over the older copy of the same job. */
+const SWMS_OLD_ACT = {reroof:"Re-roof or new roof sheeting", repair:"Roof repairs and leaks", gutter:"Gutters, fascia and downpipes", box:"Box gutters and rainheads", clad:"Wall cladding", pen:"Skylights, vents and penetrations", insul:"Roof blanket or insulation", tiles:"Removing roof tiles"};
+const SWMS_OLD_HR = {falls:"a", asb:"d", struct:"e", conf:"f", trench:"g", gas:"j", elec:"l", atmos:"m", road:"o", plant:"p", temp:"q"};
+function swmsOldNorm(x){
+  if (!x || typeof x !== "object") return null;
+  const job = String(x.job == null ? "" : x.job).trim();
+  if (!/^[0-9]{1,7}$/.test(job)) return null;
+  const f = x.form && typeof x.form === "object" ? x.form : null;
+  if (!f) return Object.assign({}, x, {job, title: x.title || x.jobName || ""});
+  const acts = (Array.isArray(f.act) ? f.act : []).map(a => SWMS_OLD_ACT[a] || String(a));
+  const hr = (Array.isArray(f.hr) ? f.hr : []).map(h => SWMS_OLD_HR[h] || (/^[a-s]$/.test(String(h)) ? String(h) : "")).filter(Boolean);
+  const signons = [];
+  (Array.isArray(x.signons) ? x.signons : []).forEach(g => {
+    if (!g || typeof g !== "object") return;
+    if (Array.isArray(g.names)) g.names.forEach(n => { if (n && n.name) signons.push({name: String(n.name), org: n.co || "", date: g.date || "", time: "", old: true}); });
+    else if (g.name) signons.push(g);
+  });
+  const ppe = Array.isArray(f.ppe) ? f.ppe.join(", ") : String(f.ppe || "");
+  return {job, title: x.jobName || f.site || x.site || "", site: x.site || f.site || "", type: acts.join(", "), by: x.preparedBy || "office",
+    prepared: String(x.prepared || "").slice(0, 10), hrcw: hr, emerg: f.rescue || "", ppe, hazards: acts, controls: [], signons,
+    extras: Array.isArray(f.extras) ? f.extras.filter(e => e && typeof e === "object" && e.hazard) : [],
+    _old: true, _oldRaw: x, _v: 0};
+}
+function swmsOldItems(r){
+  const list = r && Array.isArray(r.items) ? r.items : [];
+  return list.map(x => { let v = x && x.json !== undefined ? x.json : x; for (let i = 0; i < 3 && typeof v === "string"; i++){ try{ v = JSON.parse(v); }catch(e){ v = null; } } return swmsOldNorm(v); }).filter(Boolean);
+}
+function swmsMergePrepared(server, old){
+  const by = new Map();
+  (old || []).forEach(o => { if (o && o.job) by.set(String(o.job), o); });
+  (server || []).forEach(x => { if (x && x.job != null) by.set(String(x.job), {job: String(x.job), title: x.jobName || "", type: x.type || "", _v: x.version, _summary: true}); });
+  return Array.from(by.values()).sort((a, b) => (+b.job) - (+a.job));
+}
+function swmsPickJobs(open, prepared){
+  const by = new Map();
+  (open || []).forEach(j => { if (j && j.ID != null && /^[0-9]{1,7}$/.test(String(j.ID))) by.set(String(j.ID), Object.assign({}, j, {_prepared: false})); });
+  (prepared || []).forEach(o => {
+    const id = String(o && o.job || ""); if (!/^[0-9]{1,7}$/.test(id)) return;
+    if (by.has(id)){ by.get(id)._prepared = true; return; }
+    by.set(id, {ID: id, Name: o.title || o.site || "", _prepared: true, _past: true});
+  });
+  return Array.from(by.values()).sort((a, b) => (+b.ID) - (+a.ID));
+}
+function swmsJobMatch(j, q){
+  const qt = String(q || "").trim().toLowerCase();
+  if (!qt) return true;
+  const words = qt.split(/\s+/).filter(Boolean);
+  const hay = [String(j.ID), String(j.Name || ""), String(j.Site && j.Site.Name || ""), String(cjCust(j) || "")].join(" ").toLowerCase();
+  return words.every(w => hay.includes(w));
+}
 function swmsPage(p){
   const office = lvl() >= 2;
   const ofs = [{id:"ojob", label:"Job number", ph:"numbers only"}, {id:"otype", label:"Job type", type:"select", opts:Object.keys(SWMS_TYPES)},
@@ -6212,7 +6264,9 @@ function swmsPage(p){
       <div class="row2"><label>Worker's name<input id="mname" maxlength="60" autocomplete="off"></label><label>Company or role<input id="morg" maxlength="60" autocomplete="off"></label></div>
       <div class="acts"><button class="primary" type="button" id="madd">Add worker to this SWMS</button></div>
       <h4>Prepare a SWMS (office)</h4>
+      <label>Find a job<input id="ojobq" type="search" autocomplete="off" placeholder="Job number, job name, customer or suburb" aria-controls="ojobpick"></label>
       <label>Open Simpro job<select id="ojobpick"><option value="">Loading open Simpro jobs…</option></select></label>
+      <p class="note" id="ojobcount" role="status"></p>
       <p class="note" id="ojobnote"></p>
       ${grid(ofs.slice(0, 2))}
       <b class="small">High risk construction work (HRCW), r 322</b>
@@ -6260,7 +6314,7 @@ function swmsPage(p){
         ${fc.length ? `<b class="small">Fall controls</b><ul>${fc.map(h => `<li>${esc(h)}</li>`).join("")}</ul>` : ""}
         ${o.emerg ? `<p class="note"><b>Emergency procedure for a fall:</b> ${esc(o.emerg)}</p>` : ""}
         ${mm.length ? `<b class="small">Hazards, risks and controls</b><ul>${mm.map(m => `<li><b>${esc(m.hazard)}</b><br>Risk: ${esc(m.risk)}<br>Control: ${esc(m.control)}<br>How: ${esc(m.how)}${m.who ? `<br>Who: ${esc(m.who)}` : ""}</li>`).join("")}</ul>`
-          : `<b class="small">Hazards</b><ul>${(o.hazards || []).map(h => `<li>${esc(h)}</li>`).join("")}</ul><b class="small">Controls</b><ul>${(o.controls || []).map(h => `<li>${esc(h)}</li>`).join("")}</ul>`}
+          : `<b class="small">${o._old ? "Work covered" : "Hazards"}</b><ul>${(o.hazards || []).map(h => `<li>${esc(h)}</li>`).join("")}</ul>${o._old && !(o.controls || []).length ? `<p class="note">Older SWMS from the previous Toolbox page${o.site ? " for " + esc(o.site) : ""}. Its full hazards, controls and earlier sign-ons are on the SWMS PDF saved on the Simpro job.</p>` : `<b class="small">Controls</b><ul>${(o.controls || []).map(h => `<li>${esc(h)}</li>`).join("")}</ul>`}`}
         ${(o.extras || []).length ? `<b class="small">Extra hazards raised on site (for the office to review)</b><ul>${o.extras.map(x => `<li>${esc(x.hazard)} (${esc(x.name || "")}, ${esc(x.date || "")})</li>`).join("")}</ul>` : ""}
         ${o.ppe ? `<p class="note"><b>PPE:</b> ${esc(o.ppe)}</p>` : ""}
         ${(o.reviews || []).length ? `<b class="small">Reviews</b><ul>${o.reviews.map(r => `<li>${esc(r.date || "")}: ${esc((SWMS_REVIEW.find(x => x[0] === r.trigger) || [0, r.trigger || ""])[1])} — ${esc(r.reason || "")} (${r.changed ? "revised" : "reviewed, no change"}${r.consulted ? ", consulted" : ""}, by ${esc(r.by || "")})</li>`).join("")}</ul>` : ""}
@@ -6270,9 +6324,12 @@ function swmsPage(p){
         ${wit_.length ? `<b class="small">Signed on one phone today</b><ul class="manual">${wit_.map(s => `<li>${esc(s.name)}${s.org ? " (" + esc(s.org) + ")" : ""} — witnessed by ${esc(s.witnessedBy || "")} at ${esc(s.time || "")}</li>`).join("")}</ul>` : ""}
         ${office ? `<div class="acts"><button class="ghost" type="button" id="sedit">Edit this SWMS</button></div>` : ""}`;
       const eb = $("sedit"); if (eb) eb.addEventListener("click", () => window.__swmsLoadForm(o)); if (window.__swmsWSync) window.__swmsWSync(); };
-    const refresh = async job => { const i = items.findIndex(x => String(x.job) === String(job)); const full = await swmsSrvFull(job); if (full){ if (i < 0) items.push(full); else items[i] = full; } return full; };
+    const refresh = async job => { const i = items.findIndex(x => String(x.job) === String(job)); let full = null;
+      try{ full = await swmsSrvFull(job); }catch(e){ if (i >= 0 && items[i] && items[i]._old) return items[i]; throw e; }   /* v2.0.6: an older prepared SWMS stays on screen if the server read fails */
+      if (full){ if (i < 0) items.push(full); else items[i] = full; return full; }
+      return i >= 0 ? items[i] : null; };   /* v2.0.6: no server record: keep the older prepared SWMS (or the summary) instead of blanking it */
     $("sjob").addEventListener("change", async () => {
-      if (SWMS_SERVER && $("sjob").value){ say("smsg", "Loading…"); try{ await refresh($("sjob").value); say("smsg", ""); }catch(e){ say("smsg", swmsSrvErr(e)); } }
+      if (SWMS_SERVER && $("sjob").value){ say("smsg", "Loading…"); try{ const f_ = await refresh($("sjob").value); say("smsg", f_ && f_._old ? "Older SWMS prepared by the office before the server records. Sign-ons for it are not recorded on the server: the office can save it again under Prepare a SWMS (office) to turn server sign-on on." : ""); }catch(e){ say("smsg", swmsSrvErr(e)); } }
       show();
     });
     const saveBody = async (job, old, body, rev) => {
@@ -6313,7 +6370,16 @@ function swmsPage(p){
     }
 
     const loadList = async () => {
-      if (SWMS_SERVER){ const r = await swmsSrv("records", {}); items = (r.records || []).map(x => ({job: x.job, title: x.jobName || "", type: x.type || "", _v: x.version, _summary: true})); }
+      if (SWMS_SERVER){
+        /* v2.0.6: read the server records and the older prepared SWMS list together; show whichever answered */
+        const [a_, b_] = await Promise.allSettled([swmsSrv("records", {}), api(RT.swms, {op:"list"})]);
+        const srv = a_.status === "fulfilled" ? ((a_.value && a_.value.records) || []) : null;
+        const oldL = b_.status === "fulfilled" && b_.value && b_.value.ok !== false && Array.isArray(b_.value.items) ? swmsOldItems(b_.value) : null;
+        if (srv === null && oldL === null) throw (a_.reason || b_.reason || new Error("swms list"));
+        items = swmsMergePrepared(srv || [], oldL || []);
+        preparedJobs = items.slice();
+        if (typeof ojobRefill === "function") ojobRefill();
+      }
       else {
       const r = await api(RT.swms, {op:"list"});
       items = (r && Array.isArray(r.items) ? r.items : []).map(x => unwrap(x && x.json !== undefined ? x.json : x)).filter(x => x && x.job);
@@ -6322,6 +6388,8 @@ function swmsPage(p){
       $("sjob").innerHTML = `<option value="">Pick a job</option>` + items.map(o => `<option value="${esc(o.job)}">${esc(o.job)} ${esc(o.title || o.type || "")}</option>`).join("");
       if (keep && items.some(x => String(x.job) === keep)) $("sjob").value = keep;
     };
+    let preparedJobs = [];
+    let ojobRefill = null;
     const loadListSay = async () => {
       say("smsg", "Loading…");
       try{ await loadList(); say("smsg", items.length ? "" : (office ? "No SWMS prepared yet. Prepare one under Prepare a SWMS below." : "No SWMS prepared yet.")); if (!items.length && $("sjob").options[0]) $("sjob").options[0].textContent = "No SWMS prepared yet"; }catch(e){ say("smsg", swmsSrvErr(e)); if ($("sjob").options[0] && !$("sjob").value) $("sjob").options[0].textContent = "Could not load. Press Load this week's SWMS to try again"; }
@@ -6334,6 +6402,7 @@ function swmsPage(p){
       const nm = swmsNorm(session.name).slice(0, 60); $("sname").value = nm;   /* always the login name, whatever the box says */
       if (!nm || !pad.used()){ say("smsg", "Add your signature."); return; }
       if (swmsDup(o, nm, today())){ say("smsg", nm + " has already signed on to this SWMS today. Sign on again tomorrow."); return; }
+      if (SWMS_SERVER && o._old){ say("smsg", "This is an older SWMS prepared by the office, so sign-on is not recorded on the server for it. Sign on the printed or PDF SWMS on site. The office can save it again under Prepare a SWMS (office) to turn server sign-on on."); return; }   /* v2.0.6 */
       if (SWMS_SERVER){
         const sk = "swms|" + o.job + "|" + slug(nm) + "|" + today();
         if (obFindSig("swms", sk)){ say("smsg", "Your sign-on is being checked. Don’t sign again: it shows under Sent once confirmed."); return; }
@@ -6357,6 +6426,7 @@ function swmsPage(p){
         const nm = swmsNorm($("mname").value).slice(0, 60), org = swmsNorm($("morg").value).slice(0, 60);
         if (!nm || !org){ say("smsg", "Add the worker's name and their company or role."); return; }
         if (swmsDup(o, nm, today())){ say("smsg", nm + " has already signed on to this SWMS today."); return; }
+        if (SWMS_SERVER && o._old){ say("smsg", "This is an older SWMS prepared by the office. Save it again under Prepare a SWMS (office) before adding workers on the server."); return; }   /* v2.0.6 */
         if (SWMS_SERVER){
           say("smsg", "Adding…");
           try{ await swmsSrv("add_manual", {job: String(o.job), version: o._v, name: nm, org}); $("mname").value = ""; $("morg").value = ""; try{ await refresh(o.job); }catch(e){} show(); say("smsg", nm + " added by " + session.name + "."); }
@@ -6407,7 +6477,8 @@ function swmsPage(p){
         const job = $("f_ojob").value.trim();
         if (/^[0-9]{1,7}$/.test(job)){ try{ await loadList(); }catch(e){ say("smsg", "Could not check for an existing SWMS: " + errText(e)); return; } }
         let old = items.find(x => String(x.job) === job);
-        if (SWMS_SERVER && old){ try{ old = await swmsSrvFull(job); }catch(e){ say("smsg", swmsSrvErr(e)); return; } }
+        if (SWMS_SERVER && old && old._old){ try{ const f_ = await swmsSrvFull(job); if (f_) old = f_; }catch(e){} }   /* v2.0.6: an older prepared SWMS not on the server yet is saved as its first server version */
+        else if (SWMS_SERVER && old){ try{ old = await swmsSrvFull(job); }catch(e){ say("smsg", swmsSrvErr(e)); return; } }
         const v = {job, type: $("f_otype").value, hrcw: ticks("hr_", HRCW_CATS), fall: ticks("fc_", FALL_CTLS), emerg: $("f_oemerg").value, measures: readRows(), existing: !!old, rev: revFromForm()};
         const bad = swmsValidate(v); if (bad){ say("smsg", bad); return; }
         const L = swmsLines(v.measures);
@@ -6420,6 +6491,7 @@ function swmsPage(p){
         if (!/^[0-9]{1,7}$/.test(job)){ say("smsg", "Job number: numbers only."); return; }
         try{ await loadList(); }catch(e){ say("smsg", swmsSrvErr(e)); return; }
         let old = items.find(x => String(x.job) === job);
+        if (SWMS_SERVER && old && old._old){ say("smsg", "Job " + job + " has an older SWMS prepared by the office. Load it with Edit this SWMS, check it, and Save SWMS to put it on the server first."); return; }   /* v2.0.6 */
         if (SWMS_SERVER && old){ try{ old = await swmsSrvFull(job); }catch(e){ say("smsg", swmsSrvErr(e)); return; } }
         if (!old){ say("smsg", "No SWMS is saved for job " + job + " yet."); return; }
         const rev = revFromForm(), bad = swmsReviewValidate(rev); if (bad){ say("smsg", bad); return; }
@@ -6440,8 +6512,8 @@ function swmsPage(p){
       });
       /* v2.0.5: open Simpro jobs dropdown for Prepare a SWMS (Dashboard - Serve Jobs JSON, read only, same cached list as the Jobs Board). Typing a job number by hand stays as a fallback. */
       const ojobManual = "__manual__";
-      let ojobJobs = [];
-      const ojobLabel = j => [String(j.ID), String(j.Name || (j.Site && j.Site.Name) || ""), cjCust(j) && cjCust(j) !== String(j.Name || "") ? cjCust(j) : ""].filter(Boolean).join(" · ") + (j.Stage === "Progress" ? " (in progress)" : "");
+      let ojobJobs = [], ojobOpen = [];
+      const ojobLabel = j => [String(j.ID), String(j.Name || (j.Site && j.Site.Name) || ""), cjCust(j) && cjCust(j) !== String(j.Name || "") ? cjCust(j) : ""].filter(Boolean).join(" · ") + (j.Stage === "Progress" ? " (in progress)" : "") + (j._past ? " · Prepared SWMS, not open in Simpro" : j._prepared ? " · Prepared SWMS" : "");
       const ojobSync = () => {
         const sel = $("ojobpick"); if (!sel) return;
         const cur = $("f_ojob").value.trim();
@@ -6451,29 +6523,41 @@ function swmsPage(p){
       };
       const ojobFill = () => {
         const sel = $("ojobpick"); if (!sel) return;
+        const q = $("ojobq") ? $("ojobq").value : "";
+        const shown = ojobJobs.filter(j => swmsJobMatch(j, q));
         const opts = ['<option value="">Pick an open Simpro job</option>']
-          .concat(ojobJobs.map(j => '<option value="' + esc(String(j.ID)) + '">' + esc(ojobLabel(j)) + '</option>'))
+          .concat(shown.map(j => '<option value="' + esc(String(j.ID)) + '">' + esc(ojobLabel(j)) + '</option>'))
           .concat(['<option value="' + ojobManual + '">Not listed: type the job number below</option>']);
         if (!ojobJobs.length) opts[0] = '<option value="">No open Simpro jobs loaded</option>';
+        else if (!shown.length) opts[0] = '<option value="">No jobs match that search</option>';
         sel.innerHTML = opts.join("");
+        const cnt = $("ojobcount");
+        if (cnt) cnt.textContent = ojobJobs.length && String(q).trim() ? shown.length + " of " + ojobJobs.length + " jobs match." : "";
         ojobSync();
       };
+      const ojobNote = () => { const note = $("ojobnote"); if (!note || !ojobJobs.length) return;
+        const past = ojobJobs.filter(j => j._past).length;
+        note.textContent = ojobOpen.length + ' open Simpro jobs (Pending and In progress)' + (past ? ' and ' + past + ' job' + (past === 1 ? '' : 's') + ' with a prepared SWMS that ' + (past === 1 ? 'is' : 'are') + ' no longer open' : '') + '. Search above, pick one, or choose "Not listed" to type a job number.'; };
+      ojobRefill = () => { ojobJobs = swmsPickJobs(ojobOpen, preparedJobs); ojobFill(); ojobNote(); };
       const ojobLoad = async () => {
         const note = $("ojobnote");
         try{
           await jbRead("jobs", jbJobsFetch, {wait:20000});
           const c = store.get(jbKey("jobs")); let rows = [];
           try{ rows = JSON.parse(c && c.v && c.v.json || "[]"); }catch(e){ rows = []; }
-          ojobJobs = (Array.isArray(rows) ? rows : []).filter(j => j && j.ID != null && /^[0-9]{1,7}$/.test(String(j.ID)))
-            .sort((a, b) => (+b.ID) - (+a.ID));
-          if (note) note.textContent = ojobJobs.length ? ojobJobs.length + ' open Simpro jobs (Pending and In progress). Pick one, or choose "Not listed" to type a job number.' : "No open Simpro jobs came back. Type the job number below.";
+          ojobOpen = (Array.isArray(rows) ? rows : []).filter(j => j && j.ID != null && /^[0-9]{1,7}$/.test(String(j.ID)));
+          ojobJobs = swmsPickJobs(ojobOpen, preparedJobs);
+          if (note) note.textContent = ojobJobs.length ? "" : "No open Simpro jobs came back. Type the job number below.";
+          ojobNote();
         }catch(e){
-          ojobJobs = [];
+          ojobOpen = [];
+          ojobJobs = swmsPickJobs([], preparedJobs);
           if (note) note.textContent = "Couldn't load the open Simpro jobs just now. Type the job number below.";
         }
         if (!ojobJobs.length){ $("f_ojob").closest("label").hidden = false; }
         ojobFill();
       };
+      if ($("ojobq")) $("ojobq").addEventListener("input", () => ojobFill());
       $("ojobpick").addEventListener("change", () => {
         const v = $("ojobpick").value, lab = $("f_ojob").closest("label");
         if (v === ojobManual){ lab.hidden = false; $("f_ojob").value = ""; $("f_ojob").focus(); }
